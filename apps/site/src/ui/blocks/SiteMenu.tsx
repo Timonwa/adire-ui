@@ -30,8 +30,6 @@ export function SiteMenu() {
     <>
       <IconButton
         label="Menu"
-        variant="ghost"
-        tone="neutral"
         size="sm"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
@@ -83,7 +81,6 @@ export function SiteMenu() {
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
             <Link
               external
-              variant="plain"
               href={GITHUB_URL}
               externalIcon={null}
               className={FOOTER_LINK}
@@ -92,7 +89,6 @@ export function SiteMenu() {
             </Link>
             <Link
               external
-              variant="plain"
               href={DISCUSSIONS_URL}
               externalIcon={null}
               className={FOOTER_LINK}
@@ -108,7 +104,6 @@ export function SiteMenu() {
             </Link>
             <Link
               external
-              variant="plain"
               href={X_URL}
               externalIcon={null}
               className={FOOTER_LINK}

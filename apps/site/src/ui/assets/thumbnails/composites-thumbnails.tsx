@@ -240,7 +240,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
   ),
   "list-filter-menu": (
     <>
-      <Box x={64} y={12} w={22} h={22} r={6} />
+      <Box x={64} y={12} w={22} h={22} />
       <Glyph d="M70 19 h10 M70 23 h10 M70 27 h10" width={1.25} />
       <Dot cx={74} cy={19} r={1.5} className="fill-muted" />
       <Dot cx={78} cy={23} r={1.5} className="fill-muted" />
@@ -283,7 +283,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
   ),
   menu: (
     <>
-      <Box x={76} y={10} w={52} h={20} r={6} />
+      <Box x={76} y={10} w={52} h={20} />
       <Bar x={84} y={18} w={26} className="fill-muted" />
       <Glyph d={chevronDown(119, 20)} width={1.25} />
       <Box x={76} y={36} w={88} h={74} r={8} />
@@ -405,7 +405,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
   ),
   popover: (
     <>
-      <Box x={96} y={8} w={48} h={20} r={6} />
+      <Box x={96} y={8} w={48} h={20} />
       <Bar x={106} y={16} w={28} className="fill-muted" />
       <Box x={64} y={38} w={112} h={70} r={8} />
       <path
@@ -463,7 +463,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
   "segmented-control": (
     <>
       <Box x={60} y={46} w={120} h={28} r={8} className="fill-neutral-soft" />
-      <Box x={63} y={49} w={38} h={22} r={6} />
+      <Box x={63} y={49} w={38} h={22} />
       <Bar x={72} y={58} w={20} className="fill-heading" />
       <Bar x={110} y={58} w={20} />
       <Bar x={148} y={58} w={20} />
@@ -496,7 +496,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
       {[60, 100].map((cx) => (
         <g key={cx}>
           <Dot cx={cx} cy={48} r={10} className="fill-accent" />
-          <Glyph d={check(cx, 48)} width={1.75} className="stroke-on-accent" />
+          <Glyph d={check(cx, 48)} className="stroke-on-accent" />
         </g>
       ))}
       <Dot
@@ -562,10 +562,10 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
   ),
   tooltip: (
     <>
-      <Box x={78} y={28} w={84} h={24} r={6} className="fill-heading" />
+      <Box x={78} y={28} w={84} h={24} className="fill-heading" />
       <path d="M114 52 L120 58 L126 52 Z" className="fill-heading" />
       <Bar x={88} y={38} w={64} className="fill-bg" />
-      <Box x={96} y={66} w={48} h={24} r={6} />
+      <Box x={96} y={66} w={48} h={24} />
       <Bar x={106} y={76} w={28} className="fill-muted" />
     </>
   ),
@@ -746,7 +746,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
         vectorEffect="non-scaling-stroke"
         className="stroke-border-strong [stroke-dasharray:4_3]"
       />
-      <Lines x={54} y={28} widths={[44, 32]} gap={10} />
+      <Lines x={54} y={28} widths={[44, 32]} />
       <Box x={110} y={42} w={84} h={64} r={8} />
       <Bar x={114} y={47} w={76} h={16} r={4} className="fill-neutral-soft" />
       <Bar x={122} y={53} w={40} className="fill-heading" />
@@ -986,7 +986,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
   toolbar: (
     <>
       <Box x={40} y={42} w={160} h={36} r={9} />
-      <Box x={46} y={48} w={24} h={24} r={6} className="fill-neutral-soft" />
+      <Box x={46} y={48} w={24} h={24} className="fill-neutral-soft" />
       {["B", "I", "U"].map((letter, index) => (
         <text
           key={letter}
@@ -1007,7 +1007,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
       ))}
       <Bar x={126} y={50} w={1} h={20} r={0} className="fill-border-strong" />
       <Glyph d="M134 56 h12 M134 60 h8 M134 64 h12" />
-      <Box x={156} y={49} w={36} h={22} r={6} className="fill-accent" />
+      <Box x={156} y={49} w={36} h={22} className="fill-accent" />
       <Bar x={165} y={58} w={18} className="fill-on-accent" />
     </>
   ),
@@ -1021,7 +1021,7 @@ export const COMPOSITES_THUMBNAILS: Record<string, ReactNode> = {
         r={9}
         className="fill-none stroke-border-focus"
       />
-      <Box x={47} y={21} w={46} h={20} r={6} className="fill-neutral-soft" />
+      <Box x={47} y={21} w={46} h={20} className="fill-neutral-soft" />
       <Bar x={56} y={29} w={28} className="fill-heading" />
       <path
         d="M66 56 l6 -6 l6 6 z"

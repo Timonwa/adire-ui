@@ -297,10 +297,10 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
   ),
   tag: (
     <>
-      <Box x={66} y={48} w={52} h={24} r={6} className="fill-neutral-soft" />
+      <Box x={66} y={48} w={52} h={24} className="fill-neutral-soft" />
       <Bar x={76} y={58} w={22} className="fill-muted" />
       <Glyph d={cross(108, 60, 2.5)} width={1.5} />
-      <Box x={124} y={48} w={52} h={24} r={6} className="fill-neutral-soft" />
+      <Box x={124} y={48} w={52} h={24} className="fill-neutral-soft" />
       <Bar x={134} y={58} w={22} className="fill-muted" />
       <Glyph d={cross(166, 60, 2.5)} width={1.5} />
     </>
@@ -450,7 +450,6 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
         y={48}
         w={60}
         h={24}
-        r={6}
         className="fill-surface-raised stroke-border-strong"
       />
       <text
@@ -665,7 +664,7 @@ export const BASE_THUMBNAILS: Record<string, ReactNode> = {
         r={8}
         className="fill-none stroke-border-focus"
       />
-      <Box x={52} y={23} w={60} h={20} r={6} className="fill-accent" />
+      <Box x={52} y={23} w={60} h={20} className="fill-accent" />
       <Bar x={62} y={31} w={40} className="fill-on-accent" />
       <Lines x={58} y={60} widths={[92, 120, 76]} gap={12} />
     </Frame>

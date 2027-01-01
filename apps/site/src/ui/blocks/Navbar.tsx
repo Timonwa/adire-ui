@@ -28,7 +28,6 @@ export async function Navbar() {
           <ThemeModeToggle
             variant="button"
             modes={["light", "dark"]}
-            size="sm"
             className="hidden sm:inline-flex"
           />
           <Button

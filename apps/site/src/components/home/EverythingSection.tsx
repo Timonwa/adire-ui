@@ -71,7 +71,7 @@ export function EverythingSection() {
         {POINTS.map(({ Icon, title, detail }) => (
           <ListItem key={title}>
             <Card size="lg" className="h-full">
-              <IconTile tone="primary" size="sm">
+              <IconTile size="sm">
                 <Icon />
               </IconTile>
               <CardTitle>{title}</CardTitle>

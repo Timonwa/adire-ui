@@ -40,7 +40,6 @@ export function OpenPresetDialog({
       title="Open a preset"
       description="Paste the preset code of a theme you or someone else made here."
       confirmLabel="Open preset"
-      cancelLabel="Cancel"
       onConfirm={submit}
       confirmDisabled={code.trim() === ""}
     >

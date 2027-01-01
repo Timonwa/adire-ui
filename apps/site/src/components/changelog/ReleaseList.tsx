@@ -175,8 +175,6 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
                     href={`${GITHUB_URL}/releases/tag/${release.name.replace(" ", "@")}`}
                     {...NEW_TAB}
                     label={`${release.name} on GitHub (opens in a new tab)`}
-                    variant="ghost"
-                    tone="neutral"
                     size="xs"
                   >
                     <GitHubMark />

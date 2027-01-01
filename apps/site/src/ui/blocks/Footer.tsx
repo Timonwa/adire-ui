@@ -22,8 +22,6 @@ function SocialLinks() {
         href={GITHUB_URL}
         {...NEW_TAB}
         label="Adire UI on GitHub (opens in a new tab)"
-        variant="ghost"
-        tone="neutral"
         size="xs"
       >
         <GitHubMark />
@@ -32,8 +30,6 @@ function SocialLinks() {
         href={X_URL}
         {...NEW_TAB}
         label="Adire UI on X (opens in a new tab)"
-        variant="ghost"
-        tone="neutral"
         size="xs"
       >
         <XMark />
@@ -70,7 +66,6 @@ export function Footer() {
                   {link.external ? (
                     <Link
                       external
-                      variant="plain"
                       href={link.href}
                       externalIcon={null}
                       className={FOOTER_LINK}

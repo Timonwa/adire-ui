@@ -48,7 +48,7 @@ function PageCard({
   className?: string;
 }) {
   return (
-    <Card href={page.href} variant="outline" className={className}>
+    <Card href={page.href} className={className}>
       {/* One block, so the card's own gap doesn't part the label from the name. */}
       <div>
         <span className="text-xs text-muted">{label}</span>

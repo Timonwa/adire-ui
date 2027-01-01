@@ -52,7 +52,7 @@ export function QuestionsSection() {
         Questions
       </h2>
       <div className="mt-10">
-        <Accordion headingLevel={3} items={QUESTIONS} />
+        <Accordion items={QUESTIONS} />
       </div>
     </section>
   );

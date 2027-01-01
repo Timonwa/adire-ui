@@ -76,7 +76,6 @@ export function DocsLayout({
             <IconButton
               label="Show the sidebar"
               variant="outline"
-              tone="neutral"
               size="sm"
               onClick={() => setIsHidden(false)}
               className="fixed start-4 top-[7.5rem] z-[5] hidden bg-surface-raised shadow-2 lg:inline-flex xl:top-20"

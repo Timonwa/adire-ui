@@ -120,7 +120,6 @@ export function CopyPageMenu({
           <IconButton
             label="More ways to use this page"
             variant="outline"
-            tone="neutral"
             size="sm"
             className="-ms-px rounded-s-none bg-surface-raised"
           >

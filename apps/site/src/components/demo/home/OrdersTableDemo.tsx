@@ -60,10 +60,7 @@ const COLUMNS: DataColumn<Order>[] = [
     id: "status",
     header: "Status",
     cell: (order) => (
-      <Badge
-        tone={STATUS_BADGE[order.status].tone}
-        className="px-2 py-0.5 text-xs"
-      >
+      <Badge tone={STATUS_BADGE[order.status].tone}>
         {STATUS_BADGE[order.status].label}
       </Badge>
     ),
@@ -190,7 +187,6 @@ export function OrdersTableDemo() {
           loading={loading}
           labels={labels}
           variant="outline"
-          size="md"
           toolbar={
             <DataTableToolbar list={list}>
               <DataTableSearch

@@ -24,7 +24,6 @@ export function DocsPageFooter({
       <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-subtle">
         <Link
           external
-          variant="plain"
           href={editUrl}
           externalIcon={null}
           className="underline-offset-4 transition-colors hover:text-heading hover:underline"

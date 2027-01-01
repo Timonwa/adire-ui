@@ -28,8 +28,6 @@ export function FrameworksHeading() {
       {!isReduced && (
         <IconButton
           label={paused ? "Play the animation" : "Pause the animation"}
-          variant="ghost"
-          tone="neutral"
           size="xs"
           onClick={() => setPaused((current) => !current)}
           className="ms-2 align-middle"

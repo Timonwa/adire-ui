@@ -51,13 +51,13 @@ export function StyleCardPreview({ seeds }: { seeds: StyleSeeds }) {
                   <CardTitle>New order</CardTitle>
                   <p className="text-sm text-muted">Indigo Studio</p>
                 </div>
-                <Badge tone="success" variant="soft" className="shrink-0">
+                <Badge tone="success" className="shrink-0">
                   Open
                 </Badge>
               </div>
             </CardHeader>
             <CardBody className="flex flex-col gap-4">
-              <Input label="Buyer" defaultValue="Tunde Okafor" size="md" />
+              <Input label="Buyer" defaultValue="Tunde Okafor" />
               <Switch
                 label="Text when ready"
                 defaultChecked

@@ -61,8 +61,6 @@ export function PageBar({ groupTitle, headings }: PageBarProps) {
           {/* Icon only, so On this page keeps the room; the name still says which section it opens. */}
           <IconButton
             label={`Docs menu: ${groupTitle}`}
-            variant="ghost"
-            tone="neutral"
             size="sm"
             aria-haspopup="dialog"
             onClick={() => {

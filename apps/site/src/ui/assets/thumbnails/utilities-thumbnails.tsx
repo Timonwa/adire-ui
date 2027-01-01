@@ -40,12 +40,12 @@ function Code({
 export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
   cn: (
     <>
-      <Box x={32} y={48} w={44} h={24} r={6} />
+      <Box x={32} y={48} w={44} h={24} />
       <Code x={54} y={64}>
         px-2
       </Code>
       <Glyph d="M88 60 h8 M92 56 v8" width={1.5} />
-      <Box x={108} y={48} w={44} h={24} r={6} />
+      <Box x={108} y={48} w={44} h={24} />
       <Code x={130} y={64}>
         px-4
       </Code>
@@ -55,7 +55,6 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
         y={48}
         w={44}
         h={24}
-        r={6}
         className="fill-accent-soft stroke-accent"
       />
       <Code x={202} y={64} className="fill-accent-text font-mono">
@@ -100,7 +99,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
       >
         12,500.00
       </text>
-      <Bar x={64} y={76} w={112} h={4} className="fill-border" />
+      <Bar x={64} y={76} w={112} className="fill-border" />
       <Bar x={64} y={72} w={2} h={12} r={1} className="fill-border-strong" />
       <Bar x={174} y={72} w={2} h={12} r={1} className="fill-border-strong" />
       <Dot cx={132} cy={78} r={6} className="fill-accent" />
@@ -112,7 +111,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
       <Dot cx={64} cy={82} r={8} className="fill-secondary" />
       <Glyph d="M72 38 C108 38 112 60 140 60" className="stroke-accent" />
       <Glyph d="M72 82 C108 82 112 60 140 60" className="stroke-secondary" />
-      <Box x={140} y={46} w={56} h={28} r={6} />
+      <Box x={140} y={46} w={56} h={28} />
       <Bar x={152} y={58} w={32} className="fill-heading" />
     </>
   ),
@@ -136,9 +135,9 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
       />
       <Glyph d="M58.5 28 l2.5 2.5" width={1.25} />
       <Bar x={66} y={24} w={40} />
-      <Box x={154} y={16} w={20} h={20} r={6} />
+      <Box x={154} y={16} w={20} h={20} />
       <Glyph d="M159 22 h10 M159 26 h10 M159 30 h10" width={1.25} />
-      <Box x={178} y={16} w={20} h={20} r={6} />
+      <Box x={178} y={16} w={20} h={20} />
       <Glyph d="M184 24 l4 -4 l4 4 M184 28 l4 4 l4 -4" width={1.25} />
       {[44, 92].map((x) => (
         <g key={x}>
@@ -163,7 +162,6 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
         y={14}
         w={48}
         h={20}
-        r={6}
         className="fill-accent-soft stroke-accent"
       />
       <Bar x={74} y={22} w={28} className="fill-accent" />
@@ -174,7 +172,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
       />
       <Box x={64} y={46} w={100} h={60} r={8} />
       <Bar x={74} y={56} w={44} h={5} className="fill-heading" />
-      <Lines x={74} y={70} widths={[80, 64, 72]} gap={10} />
+      <Lines x={74} y={70} widths={[80, 64, 72]} />
       <Glyph
         d="M184 44 v48 M180 48 l4 -4 l4 4 M180 88 l4 4 l4 -4"
         width={1.25}
@@ -186,7 +184,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
     <>
       <Box x={48} y={18} w={96} h={68} r={8} />
       <Bar x={58} y={28} w={44} h={5} className="fill-heading" />
-      <Lines x={58} y={42} widths={[76, 60, 68, 52]} gap={10} />
+      <Lines x={58} y={42} widths={[76, 60, 68, 52]} />
       <Dot
         cx={178}
         cy={78}
@@ -229,13 +227,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
         vectorEffect="non-scaling-stroke"
         className="stroke-border-strong [stroke-dasharray:4_3]"
       />
-      <Lines
-        x={146}
-        y={28}
-        widths={[44, 52, 36]}
-        gap={10}
-        className="fill-border"
-      />
+      <Lines x={146} y={28} widths={[44, 52, 36]} className="fill-border" />
       <Box
         x={44}
         y={66}
@@ -276,7 +268,6 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
         y={14}
         w={64}
         h={22}
-        r={6}
         className="fill-accent-soft stroke-accent"
       />
       <Code x={120} y={29} className="fill-accent-text font-mono">
@@ -288,7 +279,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
       />
       {[40, 136].map((x, index) => (
         <g key={x}>
-          <Box x={x} y={64} w={64} h={22} r={6} />
+          <Box x={x} y={64} w={64} h={22} />
           <Code x={x + 32} y={79}>
             {index === 0 ? "<p>" : "<a>"}
           </Code>
@@ -465,7 +456,7 @@ export const UTILITIES_THUMBNAILS: Record<string, ReactNode> = {
         r={9}
         className="fill-none stroke-border-focus"
       />
-      <Box x={68} y={72} w={48} h={20} r={6} className="fill-neutral-soft" />
+      <Box x={68} y={72} w={48} h={20} className="fill-neutral-soft" />
       <Bar x={78} y={80} w={28} className="fill-subtle" />
       <circle
         cx={156}

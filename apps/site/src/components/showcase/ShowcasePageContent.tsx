@@ -2,7 +2,6 @@ import { Image } from "@/ui/base/image";
 import { Link } from "@/ui/base/link";
 import { List, ListItem } from "@/ui/base/list";
 import { VisuallyHidden } from "@/ui/base/visually-hidden";
-import { DocsDescription, DocsTitle } from "@/ui/base/docs";
 import {
   Card,
   CardDescription,
@@ -10,15 +9,17 @@ import {
   CardImage,
   CardTitle,
 } from "@/ui/composites/card";
+import { SitePage } from "@/ui/layouts/SitePage";
 import { GITHUB_URL } from "@/lib/config";
 import { listShowcaseProjects } from "@/lib/server";
 
 export function ShowcasePageContent() {
   const projects = listShowcaseProjects();
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pt-10 pb-24">
-      <DocsTitle>Showcase</DocsTitle>
-      <DocsDescription>Apps and websites built with Adire UI.</DocsDescription>
+    <SitePage
+      title="Showcase"
+      description="Apps and websites built with Adire UI."
+    >
       <List
         marker="none"
         className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
@@ -29,7 +30,6 @@ export function ShowcasePageContent() {
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              variant="outline"
               className="h-full"
             >
               <CardImage>
@@ -39,7 +39,6 @@ export function ShowcasePageContent() {
                   alt=""
                   aspect="video"
                   radius="none"
-                  fit="cover"
                   className="object-top"
                 />
               </CardImage>
@@ -62,6 +61,6 @@ export function ShowcasePageContent() {
           Add it to the showcase
         </Link>
       </p>
-    </div>
+    </SitePage>
   );
 }

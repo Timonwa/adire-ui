@@ -37,7 +37,6 @@ export function FullPreviewModeSwitch() {
     <IconButton
       label={`Preview: ${mode}. Switch to ${next}`}
       variant="outline"
-      tone="neutral"
       onClick={() => setModeAttribute(next)}
       className="fixed end-4 bottom-4 z-50 bg-surface-raised shadow-2"
     >

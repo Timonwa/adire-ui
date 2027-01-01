@@ -124,7 +124,7 @@ export function KeyboardDemo() {
       style={isHighContrast ? readHighContrastColors(resolvedMode) : undefined}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle headingLevel={3}>Try the keyboard</CardTitle>
+        <CardTitle>Try the keyboard</CardTitle>
         <Button
           variant="outline"
           tone="neutral"

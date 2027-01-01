@@ -60,7 +60,6 @@ export function ShareLinks({
         <IconButton
           label={isCopied ? "Link copied" : "Copy link"}
           variant="outline"
-          tone="neutral"
           size="sm"
           onClick={() => void copy(url)}
         >
@@ -74,7 +73,6 @@ export function ShareLinks({
             {...NEW_TAB}
             label={`Share on ${site.label} (opens in a new tab)`}
             variant="outline"
-            tone="neutral"
             size="sm"
           >
             {site.icon}

@@ -31,7 +31,7 @@ export function ArticleCard({
   actionLabel,
 }: ArticleCardProps) {
   return (
-    <Card href={href} variant="outline" className="h-full">
+    <Card href={href} className="h-full">
       <CardHeader action={aside}>
         {meta && <p className="mb-1 text-xs text-muted">{meta}</p>}
         <CardTitle headingLevel={2}>{title}</CardTitle>

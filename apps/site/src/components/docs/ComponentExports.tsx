@@ -74,8 +74,7 @@ export function ComponentExports({
 
 /* An object type lists its fields; anything else shows its definition as code. */
 function ShapeView({ shape }: { shape: ExportShape }) {
-  if (shape.kind === "code")
-    return <CodePanel code={shape.code} lang="tsx" hideCopy />;
+  if (shape.kind === "code") return <CodePanel code={shape.code} hideCopy />;
   return (
     <DescriptionList
       items={shape.members.map((member) => ({

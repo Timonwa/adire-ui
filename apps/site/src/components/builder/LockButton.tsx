@@ -21,7 +21,6 @@ export function LockButton({
       <IconButton
         label={`Lock ${name}`}
         pressed={isLocked}
-        variant="ghost"
         tone={isLocked ? "primary" : "neutral"}
         size="xs"
         onClick={onToggle}

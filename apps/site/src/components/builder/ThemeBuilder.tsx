@@ -230,8 +230,6 @@ export function ThemeBuilder({
                     ? "Preview: dark. Switch to light"
                     : "Preview: light. Switch to dark"
                 }
-                variant="ghost"
-                tone="neutral"
                 size="sm"
                 onClick={() =>
                   setChosenMode(mode === "dark" ? "light" : "dark")

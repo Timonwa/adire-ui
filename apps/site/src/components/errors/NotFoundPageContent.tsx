@@ -1,5 +1,6 @@
 import { getDocsNav } from "@/lib/server";
 import { Badge } from "@/ui/base/badge";
+import { DocsDescription, DocsTitle } from "@/ui/base/docs";
 import { Link } from "@/ui/base/link";
 import { List, ListItem } from "@/ui/base/list";
 import { Separator } from "@/ui/base/separator";
@@ -18,7 +19,7 @@ import { SiteProviders } from "@/ui/providers/SiteProviders";
 const POPULAR = [
   {
     title: "Set up Adire UI",
-    detail: "Add it to a new app, an existing app or a monorepo.",
+    detail: "Add it to a new app, an existing app, or a monorepo.",
     href: ROUTES.docs.installation,
   },
   {
@@ -45,13 +46,11 @@ export function NotFoundPageContent() {
         <DocsLayout nav={getDocsNav()}>
           <div className="mx-auto box-content max-w-[46rem] px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
             <Badge>404</Badge>
-            <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-heading sm:text-4xl">
-              Page not found
-            </h1>
-            <p className="mt-3 max-w-[40rem] text-base leading-relaxed text-muted sm:text-lg">
+            <DocsTitle>Page not found</DocsTitle>
+            <DocsDescription>
               This page may have moved, or its address may be wrong. Search the
               docs, or start from one of these pages.
-            </p>
+            </DocsDescription>
             <div role="search" className="mt-8">
               <SearchField size="lg" className="w-full" />
             </div>
@@ -65,9 +64,9 @@ export function NotFoundPageContent() {
               <List marker="none" className="mt-4 grid gap-4 sm:grid-cols-3">
                 {POPULAR.map((page) => (
                   <ListItem key={page.href}>
-                    <Card href={page.href} variant="outline" className="h-full">
+                    <Card href={page.href} className="h-full">
                       <CardHeader>
-                        <CardTitle headingLevel={3}>{page.title}</CardTitle>
+                        <CardTitle>{page.title}</CardTitle>
                         <CardDescription>{page.detail}</CardDescription>
                       </CardHeader>
                     </Card>

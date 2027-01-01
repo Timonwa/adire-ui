@@ -13,7 +13,6 @@ export function PageTip({
   return (
     <Alert
       tone="primary"
-      variant="soft"
       size="sm"
       icon={false}
       title={

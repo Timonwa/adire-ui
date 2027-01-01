@@ -12,8 +12,6 @@ export function SearchButton() {
     <>
       <IconButton
         label="Search the docs"
-        variant="ghost"
-        tone="neutral"
         size="sm"
         aria-haspopup="dialog"
         onClick={openSearch}

@@ -153,13 +153,7 @@ export function DocsSidebar({
           />
         </div>
         {onHide && (
-          <IconButton
-            label="Hide the sidebar"
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            onClick={onHide}
-          >
+          <IconButton label="Hide the sidebar" size="sm" onClick={onHide}>
             <PanelLeftClose />
           </IconButton>
         )}
