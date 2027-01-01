@@ -46,10 +46,10 @@ it("reads the drawer named by its heading and described, then its body as a regi
   ).resolves.toEqual([
     "dialog, Indigo Wax, Twelve colors, published in March.",
     "heading, Indigo Wax, level 2",
+    "button, Close",
     "paragraph",
     "Twelve colors, published in March.",
     "end of paragraph",
-    "button, Close",
     "region, Indigo Wax",
     "paragraph",
     "Adeola Lawal dyed this set.",
