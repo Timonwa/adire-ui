@@ -1,0 +1,130 @@
+{
+  "name": "splitter",
+  "components": [
+    {
+      "name": "Splitter",
+      "description": "Two panels with a separator between them the reader drags or moves with the arrow keys, such as a list beside the pattern it opens. It's the ARIA window splitter pattern: the separator is focusable and reports the first panel's share as its value.",
+      "props": [
+        {
+          "name": "children",
+          "type": "[ReactNode, ReactNode]",
+          "required": true,
+          "description": "The two panels, in order"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The separator's accessible name"
+        },
+        {
+          "name": "orientation",
+          "type": "SplitterOrientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ],
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Side by side, or one above the other"
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "required": false,
+          "description": "The first panel's share, to control it"
+        },
+        {
+          "name": "defaultSize",
+          "type": "number",
+          "required": false,
+          "default": "50",
+          "description": "The first panel's share at first"
+        },
+        {
+          "name": "onSizeChange",
+          "type": "(size: number) => void",
+          "required": false,
+          "description": "Called with the first panel's new share"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "The smallest share of the first panel"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "90",
+          "description": "The largest share of the first panel"
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "description": "How much an arrow key moves the separator"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "setup": "import { Splitter } from \"@/ui/composites/splitter\";\n\nfunction Panel({ children }: { children: string }) {\n  return <div style={{ padding: \"1rem\", height: \"100%\" }}>{children}</div>;\n}",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Two panels side by side, with a line between them to drag.",
+      "code": "<Splitter label=\"Resize the pattern list\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "WithLimits",
+      "kind": "example",
+      "description": "`defaultSize` sets the first panel's share, and `min` and `max` how small and large it can get, all in percent.",
+      "code": "<Splitter label=\"Resize the pattern list\" defaultSize={40} min={20} max={80}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "CustomStep",
+      "kind": "example",
+      "description": "`step` sets how far one press of an arrow key moves the line, here 20% of the space in place of 5%. Click the line, then press the left and right arrow keys. Dragging isn't affected.",
+      "code": "<Splitter label=\"Resize the pattern list\" step={20}>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "One panel above the other.",
+      "code": "<Splitter label=\"Resize the pattern list\" orientation=\"vertical\">\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the handle inside it, here for a thicker one with a gradient.",
+      "code": "<Splitter\n  label=\"Resize the pattern list\"\n  className=\"**:data-[slot=splitter-handle]:w-1.5 **:data-[slot=splitter-handle]:bg-linear-to-b **:data-[slot=splitter-handle]:from-violet-600 **:data-[slot=splitter-handle]:to-fuchsia-600 **:data-[slot=splitter-handle]:*:hidden\"\n>\n  {[\n    <Panel key=\"list\">Patterns: Eleko, Oniko, Alabere</Panel>,\n    <Panel key=\"view\">The Eleko pattern, opened</Panel>,\n  ]}\n</Splitter>"
+    },
+    {
+      "name": "ActionsDraggingResizes",
+      "kind": "behavior",
+      "description": "Dragging the separator resizes the first panel to where the pointer is."
+    },
+    {
+      "name": "KeyboardResizes",
+      "kind": "behavior",
+      "description": "The separator reports its value; the arrows step it, Home and End reach the limits, and the panel follows."
+    },
+    {
+      "name": "KeyboardVerticalUsesUpAndDown",
+      "kind": "behavior",
+      "description": "In a column, Down grows the first panel and the separator runs across."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first panel sits at the right, and the left arrow grows it."
+    }
+  ]
+}

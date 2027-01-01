@@ -1,0 +1,53 @@
+import { ListItem } from "@/ui/base/list";
+import { EmptyState } from "@/ui/composites/empty-state";
+import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
+import { SitePage } from "@/ui/layouts/SitePage";
+import { listCategories, listPosts } from "@/lib/server";
+import { formatDay } from "@/lib/utils";
+import { AuthorPhoto } from "./BlogAuthor";
+import { CategoryBadge, CategoryFilter } from "./BlogCategory";
+import type { BlogCategory } from "@/lib/constants";
+
+export function BlogListContent({ category }: { category?: BlogCategory }) {
+  const posts = listPosts(category);
+  return (
+    <SitePage
+      title="Blog"
+      description="News, releases, and stories from building Adire UI."
+    >
+      <CategoryFilter categories={listCategories()} current={category} />
+      {posts.length === 0 ? (
+        <EmptyState
+          className="mt-12"
+          title="No posts yet"
+          description="News, releases, and stories show here once they're published."
+        />
+      ) : (
+        <ArticleGrid wide>
+          {posts.map((post) => (
+            <ListItem key={post.slug}>
+              <ArticleCard
+                title={post.title}
+                description={post.description}
+                href={`/blog/${post.slug}`}
+                meta={
+                  <>
+                    <time dateTime={post.date}>{formatDay(post.date)}</time> ·{" "}
+                    {post.readingMinutes} min read
+                  </>
+                }
+                aside={<AuthorPhoto author={post.author} />}
+                footer={
+                  <CategoryBadge
+                    category={post.category}
+                    version={post.version}
+                  />
+                }
+              />
+            </ListItem>
+          ))}
+        </ArticleGrid>
+      )}
+    </SitePage>
+  );
+}

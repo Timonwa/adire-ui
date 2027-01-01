@@ -9,9 +9,9 @@ export interface ThemeFonts {
   body: string;
 }
 
-/** A theme the release ships, as its file's header describes it. */
-export interface ReleaseTheme {
-  /** The name `npx adire theme <name>` takes. */
+/** A theme Adire UI ships, as its file's header describes it. */
+export interface ThemeSummary {
+  /** The name `npx adire-ui theme <name>` takes. */
   name: string;
   title: string;
   /** The style it's built on, such as "Soft"; null when the header doesn't say. */
@@ -24,6 +24,6 @@ export interface ReleaseTheme {
   suits: string | null;
   /** Its theme builder preset code; null when the header doesn't give one. */
   preset: string | null;
-  /** The theme `npx adire init` installs. */
+  /** The theme `npx adire-ui init` installs. */
   isDefault: boolean;
 }

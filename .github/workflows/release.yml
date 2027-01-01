@@ -19,10 +19,10 @@ jobs:
     permissions:
       contents: write # changesets commits the version bump and tags the release
       pull-requests: write # and opens the "Version Packages" PR
-      actions: write # dispatches CI on the version PR
+      actions: write # dispatches CI on the version PR, and the website's refresh
       # Trusted Publishing: npm mints a short-lived credential from this OIDC token,
       # so there is no NPM_TOKEN secret to leak or rotate. Also what signs provenance.
-      # ONE-TIME SETUP on npmjs.com → adire → Settings → Trusted Publisher:
+      # ONE-TIME SETUP on npmjs.com → adire-ui → Settings → Trusted Publisher:
       # org `Timonwa`, repo `adire-ui`, workflow `release.yml`.
       id-token: write
     steps:
@@ -40,39 +40,26 @@ jobs:
           cache: "false"
 
       # Opens a version PR when changesets are pending; publishes when that PR is merged.
-      # Two packages, versioned separately: the components (adire-ui, private, so it is
-      # only tagged) and the CLI (adire, published to npm).
+      # Two packages, versioned separately: the components (adire-ui-registry, private, so it is
+      # only tagged) and the CLI (adire-ui, published to npm). The CLI installs from the newest
+      # adire-ui-registry@x.y.z tag, so main's unreleased work never reaches an app.
       - id: changesets
-        uses: changesets/action@198f833dd7d863100ea6e28967bc9a9fdefadb0a # v2.1.0
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           publish-script: pnpm release
           version-script: pnpm version-packages
           commit-message: "chore(release): version packages"
           pr-title: "chore(release): version packages"
 
-      # Installs read the registry from the release branch, so it moves only when the components get a new version.
-      - if: contains(steps.changesets.outputs.publishedPackages, '"adire-ui"')
-        run: >-
-          gh api "repos/$GITHUB_REPOSITORY/git/refs/heads/release" -X PATCH -f sha="$GITHUB_SHA"
-          || gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/release -f sha="$GITHUB_SHA"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-      # The website's demos render the latest release, read at build time, so a new release
-      # rebuilds the site. Skipped until the VERCEL_SITE_DEPLOY_HOOK secret is set.
-      - if: contains(steps.changesets.outputs.publishedPackages, '"adire-ui"')
-        run: |
-          if [ -z "$VERCEL_SITE_DEPLOY_HOOK" ]; then
-            echo "VERCEL_SITE_DEPLOY_HOOK isn't set, so the site isn't rebuilt."
-          else
-            curl -fsS -X POST "$VERCEL_SITE_DEPLOY_HOOK"
-          fi
-        env:
-          VERCEL_SITE_DEPLOY_HOOK: ${{ secrets.VERCEL_SITE_DEPLOY_HOOK }}
-
       # GitHub starts no workflow from a PR the workflow token opened or updated,
       # so dispatch CI on the version branch.
       - if: steps.changesets.outputs.pr-number != ''
         run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref changeset-release/main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # The website's changelog reads the releases this run just created.
+      - if: steps.changesets.outputs.published == 'true'
+        run: gh workflow run refresh-site.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           GH_TOKEN: ${{ github.token }}

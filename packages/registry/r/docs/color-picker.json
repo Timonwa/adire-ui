@@ -1,0 +1,177 @@
+{
+  "name": "color-picker",
+  "components": [
+    {
+      "name": "ColorPicker",
+      "description": "A color field: the browser's own color picker, a hex field to type a code into, and optional swatches to pick in one press. All three show the same color, and the value is always lowercase `#rrggbb`, submitted through a hidden input.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the color is for"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The color, to control it"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "The color at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the new color as #rrggbb"
+        },
+        {
+          "name": "swatches",
+          "type": "readonly Omit<Swatch, \"key\">[]",
+          "required": false,
+          "description": "Colors to pick in one press"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A description under the fields"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the color submits under"
+        },
+        {
+          "name": "size",
+          "type": "ColorPickerSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The fields' and swatches' size"
+        },
+        {
+          "name": "variant",
+          "type": "ColorPickerVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ColorPickerLabels>",
+          "required": false,
+          "description": "The words the fields read"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns every field off"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "setup": "import { ColorPicker } from \"@/ui/composites/color-picker\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES = [\n  { color: \"#1e3a8a\", label: \"Indigo\" },\n  { color: \"#9a3412\", label: \"Camwood\" },\n  { color: \"#a16207\", label: \"Kola nut\" },\n  { color: \"#14532d\", label: \"Leaf green\" },\n];",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The browser's own picker, beside a field for the color's code.",
+      "code": "<ColorPicker label=\"Thread color\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <ColorPicker key={variant} variant={variant} label={variant} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the height and the text together, so fields and buttons at one step line up.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <ColorPicker key={size} size={size} label={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithSwatches",
+      "kind": "example",
+      "description": "Colors to choose from in one press, and the one chosen at first.",
+      "code": "<ColorPicker label=\"Thread color\" defaultValue=\"#1e3a8a\" swatches={DYES} />"
+    },
+    {
+      "name": "WithDescriptionAndError",
+      "kind": "example",
+      "description": "A description and an error under the fields.",
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  description=\"The color the pattern is stitched in.\"\n  error=\"Choose a darker thread.\"\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A color the reader can't change.",
+      "code": "<ColorPicker label=\"Thread color\" disabled defaultValue=\"#1e3a8a\" />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the color square and the code inside it, here for round ones with a gradient.",
+      "code": "<ColorPicker\n  label=\"Thread color\"\n  className=\"**:data-[slot=color-picker-input]:rounded-full **:data-[slot=color-picker-input]:border-violet-500 **:data-[slot=color-picker-hex]:rounded-full **:data-[slot=color-picker-hex]:border-violet-500 **:data-[slot=color-picker-hex]:bg-linear-to-r **:data-[slot=color-picker-hex]:from-violet-500/20 **:data-[slot=color-picker-hex]:to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsTypingACodeSetsTheColor",
+      "kind": "behavior",
+      "description": "A hex typed in three digits commits on Enter as lowercase #rrggbb, and the picker follows."
+    },
+    {
+      "name": "ActionsSwatchesAndPickerAgree",
+      "kind": "behavior",
+      "description": "A swatch sets the color, and the picker's own change moves the swatch off."
+    },
+    {
+      "name": "StatesInvalidTextGoesBack",
+      "kind": "behavior",
+      "description": "Text that isn't a color is marked invalid, and leaving puts the color back."
+    },
+    {
+      "name": "FormsSendTheColor",
+      "kind": "behavior",
+      "description": "The color submits under `name` as #rrggbb."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the picker sits at the right of the hex field."
+    }
+  ]
+}

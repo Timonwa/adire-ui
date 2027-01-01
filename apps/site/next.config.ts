@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 /* Docs pages compile their MDX in src/lib/server/utils/mdx.utils.ts, not through the bundler. */
 const nextConfig: NextConfig = {
-  // Served as static files. Static export can't run Cache Components or partial prefetching.
+  // Static on purpose: pages that refresh themselves use up Vercel's allowance, so `revalidate` does
+  // nothing once deployed. refresh-site.yml rebuilds the site daily instead.
   output: "export",
   // Every page exports as <path>/index.html, which any static host serves without rewrites.
   trailingSlash: true,
@@ -15,10 +16,6 @@ const nextConfig: NextConfig = {
   // The props tables read component types with the TypeScript compiler at build time.
   serverExternalPackages: ["typescript"],
   turbopack: {
-    // Stories render on the site without Storybook; see src/lib/utils/story/storybook-test.utils.ts.
-    resolveAlias: {
-      "storybook/test": "./src/lib/utils/story/storybook-test.utils.ts",
-    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

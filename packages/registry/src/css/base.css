@@ -1,11 +1,11 @@
 /* --- Base ---
-   Element defaults layered on top of Tailwind's preflight. Preflight already
+   Element defaults layered on top of Tailwind CSS's preflight. Preflight already
    handles box-sizing, margin/list/button resets, and media defaults — this file
    only adds what preflight doesn't. */
 
 @layer base {
-  /* Adire's components space by the theme's --density; the app's own classes, outside
-     them, keep Tailwind's --spacing. Every component names its root with data-slot. */
+  /* Adire UI's components space by the theme's --density; the app's own classes, outside
+     them, keep Tailwind CSS's --spacing. Every component names its root with data-slot. */
   [data-slot] {
     --spacing: var(--density);
   }
@@ -38,6 +38,15 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+
+  /* ThemeModeProvider's suppressTransitions sets this for one frame, so every color
+	   changes mode at once rather than fading at each element's own speed. */
+  [data-mode-changing],
+  [data-mode-changing] *,
+  [data-mode-changing] *::before,
+  [data-mode-changing] *::after {
+    transition: none !important;
   }
 
   /* Anything targeted by a fragment link clears a fixed header when scrolled to.
@@ -76,7 +85,7 @@
     color: var(--color-on-accent);
   }
 
-  /* One focus language everywhere; components refine with focus-ring. */
+  /* One focus language everywhere; components refine it with FOCUS_RING and FOCUS_RING_INSET (scales.ts). */
   :focus-visible {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 2px;

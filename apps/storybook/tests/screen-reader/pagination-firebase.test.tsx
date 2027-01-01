@@ -2,10 +2,10 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/pagination-firebase.stories";
+import * as stories from "@/ui/composites/pagination-firebase.stories";
 import { cleanup, render } from "./render";
 
-const { Default, LastPage, RealLinks } = composeStories(stories);
+const { WithSummary, LastPage, RealLinks } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,7 +27,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads each step by its full name, and the summary as the current page", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<WithSummary />)).resolves.toEqual([
     "navigation, Pagination",
     "list",
     "listitem, level 1, position 1, set size 3",

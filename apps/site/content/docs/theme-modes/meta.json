@@ -2,9 +2,9 @@
   "title": "Theme modes",
   "pages": [
     "index",
-    "theme-script",
+    "theme-mode-script",
     "theme-mode-provider",
-    "theme-toggle",
+    "theme-mode-toggle",
     "keep-the-choice",
     "high-contrast"
   ]

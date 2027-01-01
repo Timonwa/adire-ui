@@ -1,4 +1,4 @@
 {
-  "extends": "@adire/typescript-config/react.json",
+  "extends": "@adire-ui/typescript-config/react.json",
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mergeThreeWay } from "./diff.js";
 
-const labels = { ours: "yours", theirs: "Adire 0.2.0" };
+const labels = { ours: "yours", theirs: "Adire UI 0.2.0" };
 const lines = (...all: string[]) => `${all.join("\n")}\n`;
 
 describe("mergeThreeWay", () => {
@@ -26,7 +26,7 @@ describe("mergeThreeWay", () => {
 
   it("marks lines both sides changed differently, keeping both", () => {
     const ours = lines("a", "b", "mine", "d", "e");
-    const theirs = lines("a", "b", "adire", "d", "e");
+    const theirs = lines("a", "b", "adire-ui", "d", "e");
     expect(mergeThreeWay(base, ours, theirs, labels)).toEqual({
       content: lines(
         "a",
@@ -34,8 +34,8 @@ describe("mergeThreeWay", () => {
         "<<<<<<< yours",
         "mine",
         "=======",
-        "adire",
-        ">>>>>>> Adire 0.2.0",
+        "adire-ui",
+        ">>>>>>> Adire UI 0.2.0",
         "d",
         "e",
       ),
@@ -43,7 +43,7 @@ describe("mergeThreeWay", () => {
     });
   });
 
-  it("keeps your file when Adire changed nothing, and takes Adire's when you changed nothing", () => {
+  it("keeps your file when Adire UI changed nothing, and takes Adire UI's when you changed nothing", () => {
     const changed = lines("x", "a", "b", "c", "d", "e");
     expect(mergeThreeWay(base, changed, base, labels).content).toBe(changed);
     expect(mergeThreeWay(base, base, changed, labels).content).toBe(changed);

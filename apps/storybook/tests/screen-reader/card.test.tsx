@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/card.stories";
+import * as stories from "@/ui/composites/card.stories";
 import { cleanup, render } from "./render";
 
 const { Default, SemanticElement, Composed, ComposedAsLink } =
@@ -38,7 +38,11 @@ it("reads a plain card as its words, with no role", async () => {
 it("reads a card given an element as that element", async () => {
   await expect(readStory(<SemanticElement />)).resolves.toEqual([
     "article",
-    "A plain card, holding whatever you put in it.",
+    "heading, Adire workshop, level 3",
+    "paragraph",
+    "Lagos, Saturday at 10am",
+    "end of paragraph",
+    "Learn to fold, tie and dye a cloth of your own.",
     "end of article",
   ]);
 });
@@ -49,10 +53,10 @@ it("reads a composed card's parts in order", async () => {
     "image, Indigo-dyed cloth drying on a line",
     "heading, Adire workshop, level 3",
     "paragraph",
-    "Lagos · Saturday, 10am",
+    "Lagos, Saturday at 10am",
     "end of paragraph",
     "New",
-    "Learn resist-dyeing from scratch: folding, tying, and two indigo dips. Materials included.",
+    "Learn to fold, tie and dye a cloth of your own.",
     "button, Reserve a place",
     "button, Details",
     "end of article",
@@ -61,7 +65,9 @@ it("reads a composed card's parts in order", async () => {
 
 it("reads a linking card as one link named by its text", async () => {
   const phrases = await readStory(<ComposedAsLink />);
-  await expect(phrases[0]).toBe("link, Adire workshop Lagos · Saturday, 10am");
+  await expect(phrases[0]).toBe(
+    "link, Adire workshop Lagos, Saturday at 10am New Learn to fold, tie and dye a cloth of your own.",
+  );
   await expect(
     phrases.filter((phrase) => phrase.startsWith("link")),
   ).toHaveLength(1);

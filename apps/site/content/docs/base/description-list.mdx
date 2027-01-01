@@ -1,0 +1,226 @@
+---
+title: "DescriptionList"
+description: "Pairs of terms and descriptions on a native `<dl>`, such as an order's details, each term above its description or beside it."
+---
+
+```tsx preview
+import { DescriptionList } from "@/ui/base/description-list";
+
+export default function OrderDetails() {
+  return (
+    <DescriptionList
+      items={[
+        { term: "Dyer", description: "Adeola Lawal" },
+        { term: "Cloth", description: "Indigo wax, 4 yards" },
+        { term: "Market", description: "Night market, stall 12" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="description-list" />
+
+## Usage
+
+Import DescriptionList from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { DescriptionList } from "@/ui/base/description-list";
+```
+
+Pass the pairs as `items`, each with a `term` and a `description`:
+
+```tsx
+<DescriptionList
+  items={[
+    { term: "Dyer", description: order.dyer },
+    { term: "Cloth", description: order.cloth },
+  ]}
+/>
+```
+
+DescriptionList renders a `<dl>`, the HTML element for pairs of names and values. Each pair is a `<div>` holding a `<dt>` for the term and a `<dd>` for the description, with the term in smaller, muted text above it.
+
+## When to use it
+
+Use DescriptionList for a short set of labeled values, such as an order's details, a dyer's profile or a file's properties. These do nearby jobs:
+
+- **[DataTable](/docs/composites/data-table)** shows many records with the same fields, in rows and columns.
+- **[List](/docs/base/list)** shows items with no label each, such as steps or features.
+
+## Examples
+
+### Put terms beside their descriptions
+
+`orientation="horizontal"` puts each term beside its description, in place of above it. The descriptions line up in one column, as wide as the longest term allows:
+
+```tsx preview
+import { DescriptionList } from "@/ui/base/description-list";
+
+export default function Horizontal() {
+  return (
+    <DescriptionList
+      orientation="horizontal"
+      items={[
+        { term: "Dyer", description: "Adeola Lawal" },
+        { term: "Cloth", description: "Indigo wax, 4 yards" },
+        { term: "Market", description: "Night market, stall 12" },
+      ]}
+    />
+  );
+}
+```
+
+### Draw lines between the entries
+
+`divided` draws a line between the entries, for a list with many of them:
+
+```tsx preview
+import { DescriptionList } from "@/ui/base/description-list";
+
+export default function Divided() {
+  return (
+    <DescriptionList
+      divided
+      orientation="horizontal"
+      items={[
+        { term: "Dyer", description: "Adeola Lawal" },
+        { term: "Cloth", description: "Indigo wax, 4 yards" },
+        { term: "Market", description: "Night market, stall 12" },
+      ]}
+    />
+  );
+}
+```
+
+### Build it from parts
+
+`DescriptionListItem` is one pair, with the term as its `term` prop and the description as its children. Use the parts for a description that holds more than text, such as a link or a badge, or to give one pair its own classes:
+
+```tsx preview
+import {
+  DescriptionList,
+  DescriptionListItem,
+} from "@/ui/base/description-list";
+
+export default function FromParts() {
+  return (
+    <DescriptionList orientation="horizontal">
+      <DescriptionListItem term="Dyer">
+        <a href="#">Adeola Lawal</a>
+      </DescriptionListItem>
+      <DescriptionListItem term="Status">Ready to collect</DescriptionListItem>
+    </DescriptionList>
+  );
+}
+```
+
+`items` and children can be used together; the items come first.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a horizontal list puts each term at the right and its description to its left.
+
+This example's Arabic terms and descriptions are a dyer's name and a cloth, with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { DescriptionList } from "@/ui/base/description-list";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <DescriptionList
+        orientation="horizontal"
+        items={[
+          { term: "الصباغ", description: "ليلى حسن" },
+          { term: "القماش", description: "شمع نيلي" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <DescriptionList
+      orientation="horizontal"
+      items={[
+        { term: "Dyer", description: "Laila Hassan" },
+        { term: "Cloth", description: "Indigo wax" },
+      ]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+DescriptionList handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<dl>`, `<dt>` and `<dd>`, so screen readers read each term with its description.
+- The pairs are in reading order in both orientations, so the layout never changes what's read first.
+- Each pair's `<div>` is allowed inside a `<dl>` by HTML, so the markup stays valid.
+
+Your part:
+
+- Keep terms short, and make each one name its value, such as "Market", not "Info".
+
+DescriptionList takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the `<dl>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Each `DescriptionListItem` takes its own `className`, too. Here the gap between the entries grows:
+
+```tsx
+<DescriptionList className="gap-y-6" items={items} />
+```
+
+To change every list, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every term in the text color:
+
+```css
+[data-slot="description-list-term"] {
+  color: var(--color-text);
+}
+```
+
+DescriptionList is your own file in `ui/base/description-list.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="description-list" />
+
+### Slots
+
+<SlotsTable item="description-list" />
+
+### Tokens
+
+DescriptionList reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                  |
+| ----------------------------- | ----------------------------------------- |
+| `--muted`                     | The terms                                 |
+| `--text`                      | The descriptions                          |
+| `--border`                    | The lines between entries, with `divided` |
+| `--type-root`, `--type-ratio` | The terms' text size                      |
+| `--density`                   | The gaps between terms and descriptions   |
+
+### Types and exports
+
+<TypesAndExports item="description-list" />
+
+## Related
+
+<Cards>
+  <Card title="List" href="/docs/base/list">
+    A bulleted, numbered or plain list of items.
+  </Card>
+  <Card title="Card" href="/docs/composites/card">
+    A raised panel, such as for an order with its details.
+  </Card>
+</Cards>

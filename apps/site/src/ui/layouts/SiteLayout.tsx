@@ -1,3 +1,4 @@
+import { SkipLink } from "@/ui/base/skip-link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/ui/blocks/Footer";
@@ -14,12 +15,7 @@ export function SiteLayout({
 }) {
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-md bg-surface-raised px-3 py-2 text-sm font-medium text-heading shadow-3 focus:not-sr-only focus:fixed focus:start-4 focus:top-3"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <Navbar />
       <main
         id="main"

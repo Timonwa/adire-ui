@@ -1,5 +1,5 @@
 /* --- Utility classes ---
-   Single-purpose classes components and apps compose with Tailwind utilities.
+   Single-purpose classes components and apps compose with Tailwind CSS utilities.
    Motion tokens and keyframes live in animations.css; tokens in the theme files (themes/). */
 
 /* Hide scrollbars while keeping the element scrollable (carousels, chip rows). */
@@ -9,6 +9,37 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Fade the end of a sideways scroller where more content runs past it. The scroll position
+   drives the fade, so a row that fits, or a browser without scroll timelines, has none. */
+@utility overflow-fade {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--overflow-fade-start),
+      #000 calc(100% - var(--overflow-fade-end)),
+      transparent
+    );
+    animation:
+      overflow-fade-start linear both,
+      overflow-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 1.5rem,
+      calc(100% - 1.5rem) 100%;
+
+    &:where([dir="rtl"], [dir="rtl"] *) {
+      mask-image: linear-gradient(
+        to left,
+        transparent,
+        #000 var(--overflow-fade-start),
+        #000 calc(100% - var(--overflow-fade-end)),
+        transparent
+      );
+    }
   }
 }
 
@@ -26,6 +57,75 @@
   }
 }
 
+/* The outline look of a form field: its border and fill, and the border's color on hover
+   and focus. Bare fields take it from forms.css, and FIELD_VARIANT_CLASSES names it. The
+   states add no specificity, so a border color of your own holds in every one of them. */
+@utility field-outline {
+  border-color: var(--color-border-strong);
+  /* See-through: a solid fill vanishes on any surface that matches it. */
+  background-color: var(--color-field);
+
+  /* Nothing that can't be typed in invites it. The last selector is the input inside a frame. */
+  &:where(
+    :hover:not(
+      :focus-within,
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      :has(input:read-only)
+    )
+  ) {
+    border-color: var(--color-accent);
+  }
+
+  &:where(:focus-within) {
+    border-color: var(--color-border-focus);
+  }
+
+  /* Read-only is set, not off: still focusable and selectable, but filled so it doesn't
+     pass for a field waiting for input. */
+  &:where([readonly]:not(:disabled)) {
+    background-color: var(--color-bg-subtle);
+  }
+}
+
+/* The box behind inline code, for Code's `soft` look and for a bare <code> in prose. */
+@utility code-soft {
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.125em 0.375em;
+}
+
+/* The warning tone as a plain fill or stroke. Its yellow can't reach 3:1 on a light track, and its
+   text color reads as brown; between the two is an amber that passes in every mode. */
+@utility bg-warning-fill {
+  background-color: color-mix(
+    in oklab,
+    var(--warning) 45%,
+    var(--warning-text)
+  );
+}
+
+@utility text-warning-fill {
+  color: color-mix(in oklab, var(--warning) 45%, var(--warning-text));
+}
+
+/* A button that's pushed in and stays in: dark under its top edge, with light caught on the lip
+   below. The lip takes the text's color, so it shows in dark mode, where the shadow is faint. */
+@utility shadow-pressed {
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.45),
+    inset 0 -1.5px 0 color-mix(in oklab, currentColor 45%, transparent);
+}
+
+/* The same on a solid fill, darkened all over: its hover is lighter in dark mode, so it would rise. */
+@utility shadow-pressed-solid {
+  box-shadow:
+    inset 0 3px 6px rgb(0 0 0 / 0.5),
+    inset 0 0 0 10rem rgb(0 0 0 / 0.05);
+}
+
 /* Skeleton loading surface — shimmer over the subtle background. */
 @utility skeleton {
   background: linear-gradient(
@@ -37,6 +137,23 @@
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
   border-radius: var(--radius-md);
+}
+
+/* Paints text with the gradient set on it, such as bg-linear-to-r from-primary-400
+   to-secondary-500. Forced colors drop background images, so the text falls back to the
+   system text color instead of turning invisible. */
+@utility text-gradient {
+  background-clip: text;
+  color: transparent;
+  @media (forced-colors: active) {
+    background-image: none;
+    color: CanvasText;
+  }
+}
+
+/* The theme's --gradient-ambient as a still background. */
+@utility bg-ambient {
+  background-image: var(--gradient-ambient);
 }
 
 /* Ambient gradient — a slow-drifting tinted glow behind an element (featured
@@ -60,28 +177,6 @@
   }
 }
 
-/* Focus ring for keyboard nav. */
-@utility focus-ring {
-  &:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: var(--radius-xl);
-  }
-}
-
-/* Card surface — translucent panel used by cards and link rows. */
-@utility card-surface {
-  background: var(--color-card-bg);
-  /* Split from the `border` shorthand so a Tailwind hover:border-* utility in
-	   the same layer can override just the color. */
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-card-border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-glass);
-}
-
 /* Glass surface — translucent + blur + soft border/shadow. Use for stationary
    panels (select lists, overlays) where blur is part of the look. Avoid combining
    with transform-on-hover — animating a backdrop-filtered element forces the
@@ -98,7 +193,7 @@
    stay on the GPU fast path. Use for small animating buttons (theme toggle, menu
    button). Sets no radius — pair it with whichever `rounded-*` the control wants. */
 @utility glass-control {
-  background: var(--color-card-bg);
+  background: var(--color-glass-bg);
   border: 1px solid var(--color-glass-border);
   box-shadow: var(--shadow-glass);
 }

@@ -3,45 +3,78 @@
   "components": [
     {
       "name": "Button",
+      "description": "A native `<button>` for an action, or an `<a>` with the same classes when you pass `href`.",
       "props": [
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a spinner and blocks interaction"
+          "description": "Shows a spinner in place of the `start` icon and ignores clicks, while the button keeps focus"
+        },
+        {
+          "name": "loadingText",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The label while `loading`, in place of `children`"
+        },
+        {
+          "name": "loadingPlacement",
+          "type": "ButtonLoadingPlacement",
+          "values": [
+            "center",
+            "start"
+          ],
+          "required": false,
+          "default": "\"start\"",
+          "description": "Where the spinner shows while `loading`: in place of the `start` icon, or centered over the hidden label"
+        },
+        {
+          "name": "spinner",
+          "type": "ReactNode",
+          "required": false,
+          "default": "Spinner",
+          "description": "Your own spinner in place of Adire UI's"
+        },
+        {
+          "name": "focusableWhenDisabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps a disabled button in the Tab order with `aria-disabled`, so a tooltip can say why"
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon before the text"
+          "description": "An icon before the label, sized to match `size`"
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon after the text"
+          "description": "An icon after the label, sized to match `size`"
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "Required: a button with no content has no accessible name."
+          "description": "The label"
         },
         {
           "name": "variant",
           "type": "ButtonVariant",
           "values": [
-            "solid",
-            "soft",
             "outline",
-            "link",
-            "ghost"
+            "soft",
+            "solid",
+            "surface",
+            "ghost",
+            "link"
           ],
           "required": false,
           "default": "\"solid\"",
-          "description": "How the button is painted"
+          "description": "How much the button stands out, from `solid` down to `link`"
         },
         {
           "name": "tone",
@@ -56,8 +89,8 @@
             "info"
           ],
           "required": false,
-          "default": "containerTone ?? \"primary\"",
-          "description": "Which color family it speaks"
+          "default": "The tone of a container that sets `ButtonToneContext`, such as Alert, or \"primary\"",
+          "description": "The color family, such as `primary` or `danger`"
         },
         {
           "name": "size",
@@ -73,7 +106,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Height and padding preset"
+          "description": "The height, padding, text size and icon size together"
         },
         {
           "name": "radius",
@@ -91,37 +124,58 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Corner rounding"
+          "description": "The corners, from `none` to `full`"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Stretches to the container width"
+          "description": "Stretches the button to the width of its container"
+        },
+        {
+          "name": "justify",
+          "type": "ButtonJustify",
+          "values": [
+            "center",
+            "start",
+            "end",
+            "between"
+          ],
+          "required": false,
+          "default": "\"center\"",
+          "description": "Where a full-width button puts its content: `between` pushes `start` and `end` to the edges"
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes added after Button's own, which win where they clash."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Dims it and takes it out of the tab order"
+          "description": "Dims the button and takes it out of the Tab order"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Renders an anchor instead of a button"
+          "description": "Renders an `<a>` to this address, styled as a button"
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the button a toggle that stays pressed. The `link` variant ignores it"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the router component for this one link — see Base/Link"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this one button, such as `\"a\"` so the browser downloads a file"
         }
       ],
       "passesThrough": [
@@ -130,118 +184,218 @@
       ]
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  type ButtonVariant,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}\n\nconst PRESSED_VARIANTS = INTERACTIVE_VARIANTS.filter(\n  (variant) => variant !== \"link\",\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "The house default: a solid primary button at md.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(\n      canvas.getByRole(\"button\", { name: \"Dye the cloth\" }),\n    );\n    await expect(args.onClick).toHaveBeenCalledOnce();\n  },\n}"
-    },
-    {
-      "name": "VariantsAndTones",
-      "kind": "example",
-      "description": "The full variant × tone matrix — every combination the API can express.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <div\n          key={variant}\n          style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}\n        >\n          {TONES.map((tone) => (\n            <Button {...args} key={tone} variant={variant} tone={tone}>\n              {`${variant} ${tone}`}\n            </Button>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "description": "A solid button in your theme's main color.",
+      "code": "<Button>Dye the cloth</Button>"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each variant in the primary tone, loudest first: one solid button per view leads.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <Button {...args} key={variant} variant={variant}>\n          {variant.charAt(0).toUpperCase() + variant.slice(1)}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each look, loudest first. One solid button on a page leads.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <Button key={variant} variant={variant}>\n      {variant}\n    </Button>\n  ))}\n</div>"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Each tone as a solid button: the color says what the action does.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {TONES.map((tone) => (\n        <Button {...args} key={tone} tone={tone}>\n          {tone}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each tone. The color says what the action does.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {TONES.map((tone) => (\n    <Button key={tone} tone={tone}>\n      {tone}\n    </Button>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Height, padding and text together. A button and a field at the same step line up in one row, which is what makes forms sit straight.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Button {...args} key={size} size={size}>\n          {size}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "StartAndEndIcons",
-      "kind": "example",
-      "description": "`start` and `end` take the icon, and the size decides how big it is — as icon-button does. A caller passing its own width is what put a 16px glyph in a button whose label was 20px.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      <Button {...args} start={<PlusIcon />}>\n        New event\n      </Button>\n      <Button {...args} variant=\"outline\" tone=\"neutral\" end={<ChevronIcon />}>\n        Continue\n      </Button>\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "IconSizesWithTheButton",
-      "kind": "example",
-      "description": "The glyph grows with the label, rather than holding one hard-coded size.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <Button {...args} key={size} size={size} start={<PlusIcon />}>\n          {size}\n        </Button>\n      ))}\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* A missing glyph measures NaN, which fails the comparison below. */\n    const glyphOf = (name: string) =>\n      canvas\n        .getByRole(\"button\", { name })\n        .querySelector(\"svg\")\n        ?.getBoundingClientRect().width ?? Number.NaN;\n    await expect(glyphOf(\"xs\")).toBeLessThan(glyphOf(\"3xl\"));\n  },\n}"
-    },
-    {
-      "name": "LoadingReplacesTheStartIcon",
-      "kind": "example",
-      "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work.",
-      "code": "{\n  args: { loading: true, start: <PlusIcon />, children: \"Saving\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* One glyph, not two: the spinner stands in for the icon. */\n    await expect(\n      canvas.getByRole(\"button\").querySelectorAll(\"svg\"),\n    ).toHaveLength(1);\n  },\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <Button key={size} size={size}>\n      {size}\n    </Button>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Every corner the radius axis can take.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Button {...args} key={radius} radius={radius}>\n          {radius}\n        </Button>\n      ))}\n    </div>\n  ),\n}"
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Button key={radius} radius={radius}>\n      {radius}\n    </Button>\n  ))}\n</div>"
     },
     {
-      "name": "Loading",
+      "name": "WithIcons",
       "kind": "example",
-      "description": "Announced as busy and inert to clicks while it works, without dropping focus.",
-      "code": "{\n  args: { loading: true },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\");\n    /* Stays focusable and announced while loading — a disabled button would\n\t\t   drop focus to <body> and silence aria-busy — but activation is inert. */\n    await expect(button).not.toBeDisabled();\n    await expect(button).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(button).toHaveAttribute(\"aria-busy\", \"true\");\n    await userEvent.click(button);\n    await expect(args.onClick).not.toHaveBeenCalled();\n  },\n}"
+      "description": "`start` and `end` take the icon, and `size` decides how big it is, as IconButton does. Pass the icon without a width, or it won't match the label.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  <Button start={<PlusIcon />}>New event</Button>\n  <Button variant=\"outline\" tone=\"neutral\" end={<ChevronIcon />}>\n    Continue\n  </Button>\n</div>"
     },
     {
-      "name": "Disabled",
+      "name": "FullWidth",
       "kind": "example",
-      "description": "Unavailable and skipped by Tab, while staying in the accessibility tree so it is still reported.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\")).toBeDisabled();\n  },\n}"
+      "description": "Stretches to the container's width, for a form's main action or a narrow column on a phone.",
+      "code": "<Button fullWidth>Dye the cloth</Button>"
+    },
+    {
+      "name": "Justify",
+      "kind": "example",
+      "description": "Where a full-width button puts its content: `center`, `start`, `end`, or `between`, which pushes the icon to the far edge.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {BUTTON_JUSTIFY.map((justify) => (\n    <Button\n      fullWidth\n      variant=\"outline\"\n      end={<ChevronIcon />}\n      key={justify}\n      justify={justify}\n    >\n      {justify}\n    </Button>\n  ))}\n</div>"
     },
     {
       "name": "AsLink",
       "kind": "example",
       "description": "With href it renders an anchor, which brings Enter, the context menu and open-in-new-tab with it.",
-      "code": "{\n  args: { href: \"https://example.com\", children: \"Visit site\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Visit site\" });\n    await expect(link).toHaveAttribute(\"href\", \"https://example.com\");\n  },\n}"
+      "code": "<Button href=\"https://example.com\">Visit site</Button>"
     },
     {
       "name": "DownloadLink",
       "kind": "example",
       "description": "`linkAs=\"a\"` swaps the router's link for a plain anchor on this one button, so the browser downloads the file instead of the router treating it as a page.",
-      "code": "{\n  args: {\n    href: \"/patterns.pdf\",\n    linkAs: \"a\",\n    download: true,\n    variant: \"soft\",\n    start: <DownloadIcon />,\n    children: \"Download the patterns\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Download the patterns\" });\n    await expect(link).toHaveAttribute(\"download\");\n    await expect(link).toHaveAttribute(\"href\", \"/patterns.pdf\");\n  },\n}"
+      "code": "<Button\n  href=\"/patterns.pdf\"\n  linkAs=\"a\"\n  download\n  variant=\"soft\"\n  start={<DownloadIcon />}\n>\n  Download the patterns\n</Button>"
     },
     {
-      "name": "FullWidth",
+      "name": "Loading",
       "kind": "example",
-      "description": "Stretches to the container — a form's primary action, or a narrow column on a phone.",
-      "code": "{\n  args: { fullWidth: true },\n  parameters: { layout: \"padded\" },\n}"
+      "description": "Announced as busy and inert to clicks while it works, without dropping focus.",
+      "code": "<Button loading>Dye the cloth</Button>"
     },
     {
-      "name": "CustomClasses",
+      "name": "LoadingText",
       "kind": "example",
-      "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
-      "code": "{\n  args: {\n    className: \"px-8 tracking-wide uppercase\",\n    children: \"Start dyeing\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Start dyeing\" });\n    await expect(button).toHaveClass(\"px-8\");\n    /* The md size's own padding is gone, not left to fight px-8. */\n    await expect(button).not.toHaveClass(\"px-4\");\n  },\n}"
+      "description": "The label changes while the action runs, such as \"Saving…\" in place of \"Save the pattern\".",
+      "code": "<Button loading loadingText=\"Saving…\">\n  Save the pattern\n</Button>"
     },
     {
-      "name": "ButtonClassesOnALabel",
+      "name": "CenteredSpinner",
       "kind": "example",
-      "description": "`getButtonClasses` dresses an element that can't be a Button, such as the label of a file input, in the same variant, tone, size and radius.",
-      "code": "{\n  /* The rendered label would show the resolved class string; readers write the call. */\n  parameters: {\n    docs: {\n      source: {\n        code: `<label className={getButtonClasses({ variant: \"soft\" })}>\n  Upload a swatch\n  <input type=\"file\" className=\"sr-only\" />\n</label>`,\n      },\n    },\n  },\n  render: () => (\n    <label className={getButtonClasses({ variant: \"soft\" })}>\n      Upload a swatch\n      <input type=\"file\" className=\"sr-only\" />\n    </label>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const input = canvas.getByLabelText(\"Upload a swatch\");\n    await expect(input).toHaveAttribute(\"type\", \"file\");\n    await expect(input.closest(\"label\")).toHaveClass(\"bg-accent-soft\");\n  },\n}"
+      "description": "The spinner centered over the hidden label, so the button keeps its width and shows only the wait.",
+      "code": "<Button loading loadingPlacement=\"center\">\n  Dye the cloth\n</Button>"
+    },
+    {
+      "name": "WithYourOwnSpinner",
+      "kind": "example",
+      "description": "Your own spinner in place of Adire UI's, such as one that matches your brand.",
+      "code": "<Button\n  loading\n  spinner={\n    <span\n      aria-hidden=\"true\"\n      className=\"size-[1em] animate-pulse rounded-full bg-current\"\n    />\n  }\n>\n  Dye the cloth\n</Button>"
+    },
+    {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "`pressed` makes a toggle, such as Bold in a toolbar. Each variant but `link` looks pushed in while it's on; press one to compare.",
+      "code": "function Example() {\n  const [on, setOn] = useState<ButtonVariant[]>([...PRESSED_VARIANTS]);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {PRESSED_VARIANTS.map((variant) => (\n        <Button\n          key={variant}\n\n          variant={variant}\n          pressed={on.includes(variant)}\n          onClick={() =>\n            setOn((current) =>\n              current.includes(variant)\n                ? current.filter((each) => each !== variant)\n                : [...current, variant],\n            )\n          }\n        >\n          {variant}\n        </Button>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Unavailable and skipped by Tab, while staying in the accessibility tree so it is still reported.",
+      "code": "<Button disabled>Dye the cloth</Button>"
+    },
+    {
+      "name": "FocusableWhileDisabled",
+      "kind": "example",
+      "description": "With `focusableWhenDisabled`, a disabled button stays in the Tab order with `aria-disabled`, so a tooltip can explain it, and still ignores a press.",
+      "code": "<Button disabled focusableWhenDisabled>\n  Dye the cloth\n</Button>"
+    },
+    {
+      "name": "SubmitsAForm",
+      "kind": "example",
+      "description": "A submit button that shows its form's action running: `useFormStatus` reports the pending form, and `loading` turns it into the spinner, so a second click can't submit again.",
+      "code": "<form action={savePattern}>\n  <SavePatternButton />\n</form>"
     },
     {
       "name": "BesideAField",
       "kind": "example",
       "description": "Beside a text field it shares the field's corners, so a search box and its button read as one row.",
-      "code": "{\n  /* Unset, so the story checks the default rather than the meta's own `md`. */\n  args: { children: \"Search\", radius: undefined },\n  render: (args) => (\n    <div className=\"flex items-center gap-2\">\n      <input type=\"search\" aria-label=\"Search the dye works\" />\n      <Button {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const radius = (element: HTMLElement) =>\n      getComputedStyle(element).borderTopLeftRadius;\n    const field = canvas.getByRole(\"searchbox\");\n    await expect(radius(field)).not.toBe(\"0px\");\n    await expect(radius(canvas.getByRole(\"button\"))).toBe(radius(field));\n  },\n}"
+      "code": "<div className=\"flex items-center gap-2\">\n  <Input type=\"search\" aria-label=\"Search the dye works\" />\n  <Button>Search</Button>\n</div>"
     },
     {
-      "name": "KeyboardActivates",
+      "name": "ButtonClassesOnALabel",
+      "kind": "example",
+      "description": "`getButtonClasses` dresses an element that can't be a Button, such as the label of a file input, in the same variant, tone, size and radius.",
+      "code": "<label className={getButtonClasses({ variant: \"soft\" })}>\n  Upload a pattern\n  <input type=\"file\" className=\"sr-only\" />\n</label>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` lands after Button's own classes and wins a clash, so `px-8` replaces the size's padding instead of fighting it.",
+      "code": "<Button className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-8 text-white\">\n  Start dyeing\n</Button>"
+    },
+    {
+      "name": "NamesStayWhileLoading",
+      "kind": "behavior",
+      "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs."
+    },
+    {
+      "name": "ActionsReportAPress",
+      "kind": "behavior",
+      "description": "Pressing the button tells the app once."
+    },
+    {
+      "name": "ActionsGoToTheAddress",
+      "kind": "behavior",
+      "description": "With `href` it's a link named by its text that points to the address."
+    },
+    {
+      "name": "ActionsDownloadTheFile",
+      "kind": "behavior",
+      "description": "The plain anchor keeps the file's address and the `download` attribute."
+    },
+    {
+      "name": "KeyboardPresses",
       "kind": "behavior",
       "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
     },
     {
-      "name": "RefReachesTheButton",
+      "name": "FocusReachesItThroughARef",
       "kind": "behavior",
       "description": "A ref reaches the button element."
+    },
+    {
+      "name": "FocusReachesItWhileDisabled",
+      "kind": "behavior",
+      "description": "Tab reaches the disabled button, which is marked `aria-disabled` and ignores a press."
+    },
+    {
+      "name": "StatesPressedLooksPushedIn",
+      "kind": "behavior",
+      "description": "A toggle that's on sets `aria-pressed` and looks pushed in, without changing its width."
+    },
+    {
+      "name": "StatesLinkIgnoresPressed",
+      "kind": "behavior",
+      "description": "The `link` variant can't be a toggle: `pressed` neither sets `aria-pressed` nor changes how it looks."
+    },
+    {
+      "name": "StatesSpinnerReplacesTheStartIcon",
+      "kind": "behavior",
+      "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work."
+    },
+    {
+      "name": "StatesLoadingIgnoresAPress",
+      "kind": "behavior",
+      "description": "A loading button is marked busy and unavailable but isn't natively disabled, so it can keep focus. A press doesn't reach the app."
+    },
+    {
+      "name": "StatesDisabledReachesTheButton",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native button, so the browser and screen readers both know."
+    },
+    {
+      "name": "FormsRunTheAction",
+      "kind": "behavior",
+      "description": "Pressing the submit button runs the form's action once."
+    },
+    {
+      "name": "LayoutIconsGrowWithTheButton",
+      "kind": "behavior",
+      "description": "The glyph grows with the label, rather than holding one hard-coded size."
+    },
+    {
+      "name": "LayoutCornersMatchAField",
+      "kind": "behavior",
+      "description": "With no `radius` set, the button's corners are rounded exactly as much as the field's."
+    },
+    {
+      "name": "LayoutClassesDressALabel",
+      "kind": "behavior",
+      "description": "The label takes the soft button look and still names its file input."
+    },
+    {
+      "name": "LayoutYourClassesWin",
+      "kind": "behavior",
+      "description": "Your padding class replaces the size's own, so only one of the two is on the button."
     },
     {
       "name": "RightToLeft",

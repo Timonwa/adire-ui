@@ -1,4 +1,140 @@
 ---
 title: "init"
-description: "Coming soon."
+description: "Set Adire UI up in your React app: its stylesheets, a theme, dark mode before the first paint and the `adire-ui.json` file."
 ---
+
+`init` sets Adire UI up in your React app, so [`add`](/docs/cli/add) can install components. [Installation](/docs/get-started/installation) walks through it for each framework.
+
+## Usage
+
+Run `init` in your app's folder:
+
+```bash
+npx adire-ui init [options]
+```
+
+`init` lists every file it will create or change, then asks `Make these changes?` before it writes anything. Run it again later and it adds only what's missing.
+
+## What your app needs
+
+`init` stops when your app doesn't have React 19.2 or later. It adds the rest where it can:
+
+- **Tailwind CSS v4:** it's set up for you in Next.js, Vite, React Router, TanStack Start and Astro. In another setup, install it before you run `init`.
+- **An import alias:** without one, `init` adds `@/*` to your `tsconfig.json`, and to your Vite config when your app uses Vite.
+
+## What it changes
+
+- **Adire UI's stylesheets:** it writes them to an `adire-ui/` folder beside your main stylesheet, the one that imports Tailwind CSS.
+- **A theme:** it writes one theme file to `adire-ui/themes/`. The file is yours to edit.
+- **Your stylesheet:** it adds one import, right after Tailwind CSS's.
+- **Dark mode:** it sets light or dark before the page first paints. A server-rendered app gets [ThemeModeScript](/docs/theme-modes/theme-mode-script) in the `<head>` of its layouts. An app rendered only in the browser gets an `adire-ui-mode.js` file, loaded from `index.html`.
+- **adire-ui.json:** it records your folders, aliases, theme and installed items. [adire-ui.json](/docs/cli/adire-ui-json) lists every field.
+
+Your stylesheet then starts like this:
+
+```css title="src/app/globals.css"
+@import "tailwindcss";
+@import "./adire-ui/index.css";
+```
+
+Keep your changes out of the `adire-ui/` folder, apart from your theme file, because [`update`](/docs/cli/update) has to merge each one with the next release. Put them in your theme or in an [overrides.css](/docs/theming/overrides) that you import last.
+
+## What's left for you to do
+
+`init` ends with a `Left for you to do` list when something needs you:
+
+- **CSS that beats Adire UI's:** a starter's stylesheet often sets its own page colors, font or `h1` and `a` rules. `init` names them and never removes them.
+- **A dark mode script you already have:** Adire UI's replaces it, so remove yours.
+- **A file it can't edit safely:** one example is a Vite config that spreads another config into it. The step gives the code to add.
+
+In Astro, `init` can't finish without React and Tailwind CSS in the config. When it can't add them, it stops and gives you the `npx astro add` command to run first.
+
+## Options
+
+| Option                  | What it does                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--theme <name>`        | Installs this theme instead of `default`. [Themes](/docs/theming/themes) shows each one.                           |
+| `--preset <code>`       | Writes your own theme from a [theme builder](/docs/theming/make-your-own) preset code.                             |
+| `--name <name>`         | Names the theme `--preset` writes. Without it, the name is `custom`.                                               |
+| `--stylesheet <path>`   | Your app's main stylesheet, when several import Tailwind CSS.                                                      |
+| `--ui-package <name>`   | The monorepo package to install into, by its name in `package.json`, when several fit.                             |
+| `-y`, `--yes`           | Applies the changes without asking.                                                                                |
+| `--dry-run`             | Shows the changes and writes nothing.                                                                              |
+| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry), and saves it in `adire-ui.json` for later commands. |
+
+## Examples
+
+### Start with another theme
+
+Name one of Adire UI's themes:
+
+```bash
+npx adire-ui init --theme ocean
+```
+
+### Start with your own theme
+
+The theme builder gives you a preset code. Replace `<code>` with it:
+
+```bash
+npx adire-ui init --preset <code> --name brand
+```
+
+`init` writes `adire-ui/themes/brand.css` and makes it your theme. When a color pair is below WCAG AA contrast, `init` lists it as a warning and still installs the theme.
+
+`--theme` and `--preset` choose your first theme. After setup, change it with [`theme`](/docs/cli/theme).
+
+### Set up a monorepo
+
+Run `init` in the app. When the workspace has a shared UI package, Adire UI installs there and dark mode is set up in the app:
+
+```bash
+cd apps/web
+npx adire-ui init
+```
+
+[Install in a monorepo](/docs/get-started/monorepo) covers the package's `exports` and adding more apps.
+
+### Set up without a terminal
+
+In CI or a script, pass `--yes`, and name the stylesheet or UI package when several fit:
+
+```bash
+npx adire-ui init --yes --stylesheet src/app/globals.css
+```
+
+## Errors and fixes
+
+| Message                                                                               | Fix                                                          |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Adire UI needs React, and this project doesn't use it yet.`                          | Run `init` in the folder whose `package.json` lists `react`. |
+| `Adire UI needs React 19.2 or later; this project has <version>.`                     | Run the update command the message gives, then `init` again. |
+| `Adire UI needs Tailwind CSS v4, and this project doesn't use Tailwind CSS yet.`      | Install Tailwind CSS v4, then run `init` again.              |
+| `Adire UI needs Tailwind CSS v4; this project uses v<version>.`                       | Upgrade Tailwind CSS to v4, then run `init` again.           |
+| `No stylesheet here imports Tailwind CSS (@import "tailwindcss";).`                   | Add that import to the top of your app's main stylesheet.    |
+| `Which stylesheet is your app's main one? Name one with --stylesheet <path>: <files>` | Pass the one your app loads on every page.                   |
+| `Which package holds your shared UI? Name one with --ui-package <name>: <packages>`   | Pass the package your apps import components from.           |
+| `<package>/package.json has no "name", and your apps import Adire UI by it.`          | Give the UI package a `name`, then run `init` again.         |
+| `There's no theme called "<name>". Themes: <names>.`                                  | Use a name from the list.                                    |
+| `That preset code doesn't work: <reason>`                                             | Copy the whole code from the theme builder again.            |
+| `Adire UI is already set up here. To change its theme: <command>`                     | Run the command the message gives.                           |
+| `Adire UI's files are in place, but installing its npm packages failed.`              | Run the commands listed under the message.                   |
+
+[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+
+## Related
+
+<Cards>
+  <Card title="Installation" href="/docs/get-started/installation">
+    Set Adire UI up in a new or existing app, step by step.
+  </Card>
+  <Card title="add" href="/docs/cli/add">
+    Install components once your app is set up.
+  </Card>
+  <Card title="theme" href="/docs/cli/theme">
+    Change your theme, or list the ones you can install.
+  </Card>
+  <Card title="mcp" href="/docs/cli/mcp">
+    Connect your AI coding tool to Adire UI's components.
+  </Card>
+</Cards>

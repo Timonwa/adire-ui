@@ -37,6 +37,16 @@
       "danger",
       "info"
     ],
+    "BRAND_TONES": [
+      "primary",
+      "secondary",
+      "neutral"
+    ],
+    "BrandTone": [
+      "primary",
+      "secondary",
+      "neutral"
+    ],
     "SwatchKey": [
       "light-gray",
       "gray",
@@ -50,7 +60,7 @@
       "pink",
       "red"
     ],
-    "SwatchToken": [
+    "SwatchColor": [
       "var(--color-tint-1)",
       "var(--color-tint-2)",
       "var(--color-tint-3)",
@@ -85,6 +95,26 @@
       "none",
       "full"
     ],
+    "BOX_RADII": [
+      "none",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl"
+    ],
+    "BoxRadius": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "2xl",
+      "3xl",
+      "none"
+    ],
     "Gap": [
       "xs",
       "sm",
@@ -95,12 +125,68 @@
       "3xl",
       "none"
     ],
+    "TABLE_VARIANTS": [
+      "plain",
+      "outline",
+      "bordered"
+    ],
+    "TableVariant": [
+      "plain",
+      "outline",
+      "bordered"
+    ],
+    "FIELD_VARIANTS": [
+      "outline",
+      "soft"
+    ],
+    "FieldVariant": [
+      "outline",
+      "soft"
+    ],
+    "INTERACTIVE_VARIANTS": [
+      "solid",
+      "surface",
+      "soft",
+      "outline",
+      "ghost",
+      "link"
+    ],
+    "InteractiveVariant": [
+      "outline",
+      "soft",
+      "solid",
+      "surface",
+      "ghost",
+      "link"
+    ],
+    "ELEVATION_STEPS": [
+      "none",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "Elevation": [
+      "1",
+      "2",
+      "none",
+      "3",
+      "4"
+    ],
+    "SORT_DIRECTIONS": [
+      "asc",
+      "desc"
+    ],
+    "SortDirection": [
+      "asc",
+      "desc"
+    ],
     "LIVE_LEVELS": [
       "off",
       "polite",
       "assertive"
     ],
-    "Live": [
+    "LiveLevel": [
       "off",
       "polite",
       "assertive"
@@ -120,14 +206,17 @@
       "outline"
     ],
     "PassiveVariant": [
-      "solid",
+      "outline",
       "soft",
-      "outline"
+      "solid"
+    ],
+    "LINK_VARIANTS": [
+      "plain",
+      "underline"
     ],
     "LinkVariant": [
-      "primary",
-      "secondary",
-      "none"
+      "plain",
+      "underline"
     ]
   }
 }

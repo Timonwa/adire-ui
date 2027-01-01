@@ -1,0 +1,16 @@
+{
+  "name": "figure",
+  "type": "registry:ui",
+  "title": "Figure",
+  "description": "A picture, quotation or code sample with a caption under it, on a native <figure> and <figcaption>.",
+  "registryDependencies": [
+    "@adire-ui/cn"
+  ],
+  "files": [
+    {
+      "path": "src/base/figure.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** Figure's props, plus a `<figure>`'s attributes. */\nexport interface FigureProps extends ComponentProps<\"figure\"> {\n  /** What the caption is about, such as an Image, a quotation or a code sample. */\n  children: ReactNode;\n  /** The text under the content, such as what a picture shows or where a code sample goes. */\n  caption: ReactNode;\n  /** Classes for the caption. */\n  captionClassName?: string;\n}\n\n/**\n * A picture, quotation or code sample with a caption under it, on a native `<figure>` and\n * `<figcaption>`, so the two stay together for screen readers.\n */\nexport function Figure({\n  caption,\n  captionClassName,\n  className,\n  children,\n  ...props\n}: FigureProps) {\n  const hasCaption = caption !== undefined && caption !== null;\n  return (\n    <figure\n      /* The content and its caption together. */\n      data-slot=\"figure\"\n      className={className}\n      {...props}\n    >\n      {children}\n      {hasCaption && (\n        <figcaption\n          /* The caption, under the content. */\n          data-slot=\"figure-caption\"\n          className={cn(\"mt-2 text-sm text-muted\", captionClassName)}\n        >\n          {caption}\n        </figcaption>\n      )}\n    </figure>\n  );\n}\n"
+    }
+  ]
+}

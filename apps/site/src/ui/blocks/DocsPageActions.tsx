@@ -1,5 +1,5 @@
 import { CopyPageMenu } from "@/ui/blocks/CopyPageMenu";
-import { Breadcrumbs, type BreadcrumbEntry } from "@/ui/components/breadcrumbs";
+import { Breadcrumbs, type BreadcrumbEntry } from "@/ui/composites/breadcrumbs";
 
 export interface DocsPageActionsProps {
   breadcrumbs: BreadcrumbEntry[];
@@ -20,7 +20,7 @@ export function DocsPageActions({
       data-pagefind-ignore
       className="flex flex-wrap items-center justify-between gap-3"
     >
-      <Breadcrumbs items={breadcrumbs} size="sm" tone="neutral" />
+      <Breadcrumbs items={breadcrumbs} />
       <CopyPageMenu
         markdown={markdown}
         markdownUrl={markdownUrl}

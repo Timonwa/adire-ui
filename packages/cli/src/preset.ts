@@ -246,7 +246,7 @@ export function presetFromBytes(bytes: Uint8Array): Preset {
   const version = next("version");
   if (version !== PRESET_VERSION) {
     throw new PresetError(
-      `The preset code uses format version ${version}; this version of adire reads version ${PRESET_VERSION}. Update adire and try again.`,
+      `The preset code uses format version ${version}; this version of adire-ui reads version ${PRESET_VERSION}. Update adire-ui and try again.`,
     );
   }
 

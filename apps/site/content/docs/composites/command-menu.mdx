@@ -1,0 +1,301 @@
+---
+title: "CommandMenu"
+description: "A command palette in a modal: a search field over a list of commands, narrowed as the reader types and run with Enter, opened from anywhere by a shortcut such as Cmd+K."
+---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+const COMMANDS = [
+  { value: "new-pattern", label: "New pattern" },
+  { value: "orders", label: "Go to orders" },
+  { value: "dyers", label: "Go to dyers" },
+];
+
+export default function Palette() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <CommandMenu open={open} onOpenChange={setOpen} items={COMMANDS} />
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="command-menu" />
+
+## Usage
+
+Import CommandMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { CommandMenu } from "@/ui/composites/command-menu";
+```
+
+Keep whether it's open in your own state, pass the commands as `items`, and run each one from its `onSelect`:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<CommandMenu
+  open={open}
+  onOpenChange={setOpen}
+  items={[
+    {
+      value: "new-pattern",
+      label: "New pattern",
+      onSelect: () => createPattern(),
+    },
+    { value: "orders", label: "Go to orders", onSelect: () => goTo("/orders") },
+  ]}
+/>;
+```
+
+CommandMenu opens in a [Modal](/docs/composites/modal) with focus in its search field. Typing narrows the commands, the arrows move through them, and <kbd>Enter</kbd> runs the active one and closes the menu.
+
+## When to use it
+
+Use CommandMenu to give keyboard users a fast way to any action or page in an app with many of them, such as a dyer's dashboard. Keep every command reachable some other way too, since not every reader knows the shortcut. These do nearby jobs:
+
+- **[Menu](/docs/composites/menu)** lists the actions for one button, such as a row's actions.
+- **[Combobox](/docs/composites/combobox)** chooses a value for a form field by typing.
+
+## Examples
+
+### Open it with a shortcut
+
+`shortcut` takes a key that opens the menu from anywhere on the page, with <kbd>Cmd</kbd> on a Mac or <kbd>Ctrl</kbd> elsewhere. Pressing it again closes the menu:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function WithShortcut() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        shortcut="k"
+        items={[
+          { value: "new-pattern", label: "New pattern" },
+          { value: "orders", label: "Go to orders" },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+### Group the commands
+
+Put a group, with a `label` and its own `options`, in `items` to list commands under a heading. A group with no matches is left out as the reader types:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function Groups() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        items={[
+          {
+            label: "Patterns",
+            options: [
+              { value: "new-pattern", label: "New pattern" },
+              {
+                value: "import",
+                label: "Import a pattern",
+                description: "From a photo or a file",
+              },
+            ],
+          },
+          {
+            label: "Go to",
+            options: [
+              { value: "orders", label: "Orders" },
+              { value: "archive", label: "Archive", disabled: true },
+            ],
+          },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+### Help the search find a command
+
+The search matches each typed word against a command's text, in any order. `keywords` adds words it matches too, such as other names for the same thing. `shortcut` on a command shows its own keyboard shortcut at its end, in a [Kbd](/docs/base/kbd); handling that shortcut is your app's job:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function Keywords() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        items={[
+          {
+            value: "dye",
+            label: "Change the dye",
+            keywords: ["colour", "color", "indigo"],
+          },
+          { value: "new-pattern", label: "New pattern", shortcut: "⌘ N" },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the search text and the commands start at the right, and a command's shortcut sits at the left.
+
+This example's Arabic text names the commands, with `lang="ar"` so screen readers pronounce it in Arabic. `labels` and `placeholder` give the menu's words in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={() => setOpen(true)}>افتح قائمة الأوامر</Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        label="قائمة الأوامر"
+        placeholder="اكتب أمرًا أو ابحث…"
+        labels={{ empty: "لا توجد أوامر", search: "ابحث في الأوامر" }}
+        items={[
+          { value: "new-pattern", label: "نقش جديد", shortcut: "⌘ N" },
+          { value: "orders", label: "الطلبات" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        items={[
+          { value: "new-pattern", label: "New pattern", shortcut: "⌘ N" },
+          { value: "orders", label: "Orders" },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+## Accessibility
+
+CommandMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a [Modal](/docs/composites/modal), a native `<dialog>` named by `label`, so the browser traps focus, blocks the page behind, and closes it on <kbd>Escape</kbd>, with focus going back where it was.
+- The search field is a `combobox` whose `listbox` is always open. Focus stays in the field, and the active command is pointed at through `aria-activedescendant`.
+- The active command shows a tint and an inset ring in your theme's focus color.
+- A command's shortcut is hidden from screen readers, since it only repeats what the command does.
+- The empty message is a `status`, so a screen reader reads it when nothing matches.
+
+Your part:
+
+- Make every command reachable some other way, such as a button or a link, since the shortcut isn't discoverable.
+- Don't pick a `shortcut` the browser or a screen reader already uses for something else.
+- Pass `labels`, `label` and `placeholder` in your app's language.
+
+### Keyboard
+
+| Key                                            | What it does                                        |
+| ---------------------------------------------- | --------------------------------------------------- |
+| <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> + `shortcut` | Opens the menu, or closes it.                       |
+| Typing                                         | Narrows the commands.                               |
+| <kbd>ArrowDown</kbd> or <kbd>ArrowUp</kbd>     | Moves through the commands, skipping disabled ones. |
+| <kbd>Page Down</kbd> or <kbd>Page Up</kbd>     | Moves ten commands.                                 |
+| <kbd>Enter</kbd>                               | Runs the active command and closes the menu.        |
+| <kbd>Escape</kbd>                              | Closes the menu.                                    |
+
+## Styling
+
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every menu, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to give the list more room:
+
+```css
+[data-slot="command-menu-list"] {
+  max-height: 28rem;
+}
+```
+
+CommandMenu is your own file in `ui/composites/command-menu.tsx`, so you can also edit it directly. Its panel is a [Modal](/docs/composites/modal), and its commands draw from `listbox-shared.tsx`, which Select and Combobox share. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="command-menu" />
+
+### Slots
+
+<SlotsTable item="command-menu" />
+
+### Tokens
+
+CommandMenu reads these tokens from your [theme](/docs/theming/themes), on top of the ones [Modal](/docs/composites/modal#tokens) reads. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                          |
+| ----------------------------- | ------------------------------------------------- |
+| `--border`                    | The rule under the search and between groups      |
+| `--neutral-soft`              | The active command's tint                         |
+| `--border-focus`              | The active command's ring                         |
+| `--muted`, `--subtle`         | The headings, the empty message and the shortcuts |
+| `--type-root`, `--type-ratio` | The text sizes at each `size`                     |
+
+### Types and exports
+
+<TypesAndExports item="command-menu" />
+
+## Related
+
+<Cards>
+  <Card title="Modal" href="/docs/composites/modal">
+    The panel CommandMenu opens in.
+  </Card>
+  <Card title="Menu" href="/docs/composites/menu">
+    The actions for one button.
+  </Card>
+</Cards>

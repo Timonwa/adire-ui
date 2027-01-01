@@ -3,35 +3,36 @@
   "components": [
     {
       "name": "Stepper",
-      "description": "Progress through a flow: an ordered list where each step is finished, in progress, or still ahead, with the current one marked `aria-current=\"step\"`. The tick and the ring are decoration — every state is announced in words too, so the progress survives a screen reader and forced-colors mode. Read-only by default. Pass `onStepChange` or `href` to let a reader return to a finished step, and it becomes a `nav` landmark, since by then it navigates.",
+      "description": "Shows progress through a flow as an ordered list of finished, current and upcoming steps, with the current one marked `aria-current=\"step\"` and each finished one named in words. Read-only by default. Pass `onStepChange` or `href` to let the reader go back to a finished step, and it becomes a `<nav>` landmark.",
       "props": [
         {
           "name": "ref",
           "type": "Ref<HTMLElement>",
           "required": false,
-          "description": "Lands on the `nav`, or the `div` when the steps aren't links or buttons."
+          "description": "Lands on the `<nav>`, or on the `<div>` when the steps aren't links or buttons."
         },
         {
           "name": "steps",
           "type": "StepperStep[]",
-          "required": true
+          "required": true,
+          "description": "The steps, in order, each with an `id` and a `label`"
         },
         {
           "name": "current",
           "type": "number",
           "required": true,
-          "description": "The step in progress, counting from zero"
+          "description": "The index of the step in progress, counting from zero. `steps.length` marks every step done"
         },
         {
           "name": "orientation",
           "type": "StepperOrientation",
           "values": [
-            "vertical",
-            "horizontal"
+            "horizontal",
+            "vertical"
           ],
           "required": false,
           "default": "\"horizontal\"",
-          "description": "\"horizontal\" is horizontal only while the stepper is wide enough, and stacks\nbelow that; \"vertical\" stays vertical at every width."
+          "description": "A row while the stepper is wide enough, or stacked at every width"
         },
         {
           "name": "size",
@@ -46,144 +47,186 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The markers, text and spacing together"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Progress\"",
-          "description": "Names the list or the landmark"
+          "description": "The list's accessible name, or the navigation landmark's when steps are links or buttons"
         },
         {
-          "name": "completeLabel",
-          "type": "string",
+          "name": "labels",
+          "type": "Partial<StepperLabels>",
           "required": false,
-          "default": "\"completed\"",
-          "description": "Announced after a finished step's label, since the tick is decorative."
+          "default": "DEFAULT_STEPPER_LABELS",
+          "description": "The words for finished, failed and optional steps, to replace any of the English defaults"
+        },
+        {
+          "name": "tone",
+          "type": "StepperTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color of finished steps, the current step and the rules between them"
         },
         {
           "name": "allowAhead",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets a reader jump to steps not yet reached"
+          "description": "Makes the steps not yet reached links or buttons too, with `href` or `onStepChange`"
         },
         {
           "name": "onStepChange",
           "type": "(index: number) => void",
           "required": false,
-          "description": "Makes finished steps navigable"
+          "description": "Called with a step's index when the reader picks it. It makes finished steps buttons"
         },
         {
           "name": "href",
           "type": "(step: StepperStep, index: number) => string",
           "required": false,
-          "description": "Renders links instead of buttons"
+          "description": "Returns a step's address, given the step and its index. It makes finished steps links"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
-          "required": false
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for every step link"
         }
       ],
       "passesThrough": [
         "HTMLElement"
       ]
-    },
-    {
-      "name": "StepperList",
-      "description": "Numbered steps that hold any content: a heading, paragraphs, code, a list. A how-to's steps rather than a flow's progress, so no step is done or current. Write `StepperItem`s inside; each numbers itself, so the list works from MDX.",
-      "props": [],
-      "passesThrough": [
-        "ol"
-      ]
-    },
-    {
-      "name": "StepperItem",
-      "description": "One step of a `StepperList`: its number in a circle, joined to the next by a rule.",
-      "props": [],
-      "passesThrough": [
-        "li"
-      ]
     }
   ],
+  "setup": "import { Stepper, type StepperStep } from \"@/ui/composites/stepper\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst STEPS: StepperStep[] = [\n  { id: \"pattern\", label: \"Pattern\", description: \"Pick the pattern\" },\n  { id: \"cloth\", label: \"Cloth\", description: \"Choose the length\" },\n  { id: \"delivery\", label: \"Delivery\", description: \"Where it goes\" },\n  { id: \"placed\", label: \"Placed\" },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Read-only by default: a list, not a landmark, because nothing here navigates.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"list\", { name: \"Progress\" });\n    await expect(within(list).getAllByRole(\"listitem\")).toHaveLength(4);\n    await expect(canvas.queryByRole(\"navigation\")).toBeNull();\n  },\n}"
+      "description": "The steps of a flow, with the ones behind you ticked and the one you're on marked.",
+      "code": "<Stepper steps={STEPS} current={1} />"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone the progress can take.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {BRAND_TONES.map((tone) => (\n    <div key={tone} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{tone}</p>\n      <Stepper\n        steps={STEPS}\n        current={1}\n        tone={tone}\n        label={`Checkout progress, ${tone}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the markers, the text and the line between them together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Stepper\n        steps={STEPS}\n        current={1}\n        size={size}\n        label={`Checkout progress, ${size}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomColor",
+      "kind": "example",
+      "description": "A color of your own on the progress, by setting the main color's variables in `className`.",
+      "code": "<Stepper\n  steps={STEPS}\n  current={2}\n  className=\"[--accent:var(--color-violet-700)] [--on-accent:white] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)] dark:[--accent:var(--color-violet-600)]\"\n/>"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "Steps in a column, for a sidebar or for long descriptions.",
+      "code": "<Stepper steps={STEPS} current={2} orientation=\"vertical\" />"
+    },
+    {
+      "name": "WithoutDescriptions",
+      "kind": "example",
+      "description": "Labels alone, for steps that need no explaining.",
+      "code": "<Stepper steps={STEPS.map(({ id, label }) => ({ id, label }))} current={1} />"
+    },
+    {
+      "name": "RealLinks",
+      "kind": "example",
+      "description": "With `href`, each finished step is a real link.",
+      "code": "<Stepper\n  steps={STEPS}\n  current={2}\n  href={(step: StepperStep) => `#/order/${step.id}`}\n/>"
+    },
+    {
+      "name": "FinishedStepsAsButtons",
+      "kind": "example",
+      "description": "With `onStepChange`, each finished step is a button that goes back to it.",
+      "code": "<Stepper steps={STEPS} current={2} onStepChange={() => {}} />"
+    },
+    {
+      "name": "StepsAheadReachable",
+      "kind": "example",
+      "description": "`allowAhead` lets the reader jump ahead as well, for a flow that checks nothing along the way.",
+      "code": "<Stepper steps={STEPS} current={1} onStepChange={() => {}} allowAhead />"
     },
     {
       "name": "FirstStep",
       "kind": "example",
       "description": "At the start, with nothing behind to go back to.",
-      "code": "{\n  args: { current: 0 },\n}"
+      "code": "<Stepper steps={STEPS} current={0} />"
     },
     {
       "name": "AllComplete",
       "kind": "example",
-      "description": "Pass `steps.length` when the flow is finished — every step ticks, none is current.",
-      "code": "{\n  args: { current: STEPS.length },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByText(/, completed/)).toHaveLength(STEPS.length);\n    await expect(\n      canvas.queryByRole(\"listitem\", { current: \"step\" }),\n    ).toBeNull();\n  },\n}"
+      "description": "At the end, with every step ticked. `current` is the number of steps.",
+      "code": "<Stepper steps={STEPS} current={STEPS.length} />"
     },
     {
-      "name": "Vertical",
+      "name": "WithStatuses",
       "kind": "example",
-      "description": "The shape for a sidebar, or for steps whose descriptions run long.",
-      "code": "{\n  args: { orientation: \"vertical\", current: 2 },\n}"
+      "description": "A step that needs fixing, and one that can be skipped. Both say so in words as well.",
+      "code": "<Stepper\n  steps={[\n    { id: \"pattern\", label: \"Pattern\", description: \"Pick the pattern\" },\n    {\n      id: \"cloth\",\n      label: \"Cloth\",\n      description: \"Choose the length\",\n      status: \"error\",\n    },\n    {\n      id: \"note\",\n      label: \"Note\",\n      description: \"A note for the dyer\",\n      status: \"optional\",\n    },\n    { id: \"placed\", label: \"Placed\" },\n  ]}\n  current={2}\n/>"
     },
     {
-      "name": "FinishedStepsAreNavigable",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "With a callback, finished steps become buttons — a way back, not a way forward. Each is a real button: tabbable, Enter and Space work, and the focus ring is the library's. The current step carries `aria-current` on the control itself, which is what a keyboard user actually lands on.",
-      "code": "{\n  args: { current: 2, onStepChange: fn() },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Every marker on one line. A button centers its own content vertically, so a\n\t\t   stretched control drops the marker of any step with fewer words than its\n\t\t   tallest sibling — visible only once the steps have uneven descriptions. */\n    const markers = [...canvasElement.querySelectorAll(\"li\")].map((li) =>\n      Math.round(\n        li\n          .querySelector(\"span[aria-hidden='true'].rounded-full\")\n          ?.getBoundingClientRect().top ?? -1,\n      ),\n    );\n    await expect(new Set(markers).size).toBe(1);\n\n    /* A finished step is a real button: focusable, and reachable by keyboard alone. */\n    const swatches = canvas.getByRole(\"button\", { name: /Swatches/ });\n    swatches.focus();\n    await expect(swatches).toHaveFocus();\n    /* The step you are on is not a control — there is nowhere to go — so its\n\t\t   aria-current stays on the list item. */\n    await expect(\n      canvas.getByRole(\"listitem\", { current: \"step\" }),\n    ).toHaveTextContent(\"Name\");\n    /* Navigable, so it is a landmark now. */\n    await expect(\n      canvas.getByRole(\"navigation\", { name: \"Progress\" }),\n    ).toBeVisible();\n    await userEvent.click(canvas.getByRole(\"button\", { name: /Swatches/ }));\n    await expect(args.onStepChange).toHaveBeenCalledWith(0);\n\n    /* The step ahead is not a control: the flow has not validated it yet. */\n    await expect(\n      canvas.queryByRole(\"button\", { name: /Published/ }),\n    ).toBeNull();\n  },\n}"
+      "description": "`className` on the component reaches the finished steps inside it, here for a gradient.",
+      "code": "<Stepper\n  steps={STEPS}\n  current={1}\n  className={\n    \"[&_[data-slot=stepper-indicator]:has(svg)]:bg-linear-to-r [&_[data-slot=stepper-indicator]:has(svg)]:from-violet-700 [&_[data-slot=stepper-indicator]:has(svg)]:to-fuchsia-700 [&_[data-slot=stepper-indicator]:has(svg)]:text-white [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n  }\n/>"
     },
     {
-      "name": "StepsAheadReachable",
-      "kind": "example",
-      "description": "`allowAhead` opens the steps not yet reached, for a flow that validates nothing.",
-      "code": "{\n  args: { current: 1, onStepChange: fn(), allowAhead: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: /Published/ }),\n    ).toBeVisible();\n  },\n}"
-    },
-    {
-      "name": "RealLinks",
-      "kind": "example",
-      "description": "With `href`, steps become real links — point `linkAs` at your router's link.",
-      "code": "{\n  args: {\n    current: 2,\n    href: (step: StepperStep) => `#/publish/${step.id}`,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: /Contrast/ }),\n    ).toHaveAttribute(\"href\", \"#/publish/contrast\");\n  },\n}"
-    },
-    {
-      "name": "DrivenByState",
-      "kind": "example",
-      "description": "The component tracks nothing — it draws the step it is given.",
-      "code": "{\n  render: function Render(args) {\n    const [current, setCurrent] = useState(0);\n    return (\n      <div style={{ display: \"grid\", gap: \"1rem\" }}>\n        <Stepper {...args} current={current} />\n        <div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n          <Button\n            variant=\"outline\"\n            tone=\"neutral\"\n            disabled={current === 0}\n            onClick={() => setCurrent(current - 1)}\n          >\n            Back\n          </Button>\n          <Button\n            disabled={current === STEPS.length}\n            onClick={() => setCurrent(current + 1)}\n          >\n            Continue\n          </Button>\n        </div>\n      </div>\n    );\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Continue\" }));\n    await expect(canvas.getByText(/, completed/)).toBeInTheDocument();\n  },\n}"
-    },
-    {
-      "name": "WithoutDescriptions",
-      "kind": "example",
-      "description": "Labels alone, for a flow whose steps need no explaining.",
-      "code": "{\n  args: {\n    steps: STEPS.map(({ id, label }) => ({ id, label })),\n  },\n}"
-    },
-    {
-      "name": "Sizes",
-      "kind": "example",
-      "description": "Marker, text and rail together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n          <p className=\"font-semibold text-muted\">size={size}</p>\n          <Stepper {...args} size={size} label={`Progress at ${size}`} />\n        </div>\n      ))}\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "NumberedSteps",
-      "kind": "example",
-      "description": "`StepperList` and `StepperItem` number steps that hold any content, for a how-to rather than a flow: no step is done or current, and each numbers itself.",
-      "code": "{\n  render: () => numberedSteps,\n}"
-    },
-    {
-      "name": "StatesAreAnnounced",
+      "name": "NamesEachStepsState",
       "kind": "behavior",
       "description": "No state rides on color alone: a finished step says \"completed\" in words, since no ARIA state means done, and the current step carries `aria-current=\"step\"`, which a screen reader announces in its own language."
     },
     {
-      "name": "NumberedStepsAreAPlainList",
+      "name": "NamesAPlainList",
       "kind": "behavior",
-      "description": "Numbered steps are a list of three with real headings inside, and no step claims to be current. The circled numbers are hidden, since the list gives the count, and the rule stops at the last step."
+      "description": "The steps are a named list. With nothing to press, it isn't a navigation landmark."
+    },
+    {
+      "name": "NamesRealLinksWithTheirAddress",
+      "kind": "behavior",
+      "description": "A finished step is a link to its own address."
+    },
+    {
+      "name": "NamesEveryStepAsCompleted",
+      "kind": "behavior",
+      "description": "Every step is announced as completed, and none as the current one."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the step, here with its own Back and Continue buttons."
+    },
+    {
+      "name": "ActionsGoBackToAFinishedStep",
+      "kind": "behavior",
+      "description": "Pressing a finished step tells the app which one. The step you're on and the ones ahead aren't buttons, and every marker sits on one line."
+    },
+    {
+      "name": "KeyboardGoesBack",
+      "kind": "behavior",
+      "description": "Tab stops at each finished step and nowhere else, and Enter and Space both go back to the one in focus."
+    },
+    {
+      "name": "LayoutStepsAheadAreButtons",
+      "kind": "behavior",
+      "description": "A step that's still ahead is a button too."
     },
     {
       "name": "RightToLeft",

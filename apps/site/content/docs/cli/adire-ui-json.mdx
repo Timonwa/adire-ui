@@ -1,0 +1,83 @@
+---
+title: "adire-ui.json"
+description: "The file where the CLI records your app's folders, import aliases, active theme and every installed item with its files."
+---
+
+`adire-ui.json` tells the CLI where Adire UI lives in your app and what's installed. [`init`](/docs/cli/init) writes it and the other commands keep it up to date. Commit it with your app.
+
+It sits beside your app's `package.json`. In a monorepo with a shared UI package, it sits in that package, and commands find it from any app in the workspace.
+
+## A sample
+
+This is the file for a Next.js app with a `src/` folder, shortened to one installed item. `<version>` and `<hash>` stand for values the CLI writes:
+
+```json title="adire-ui.json"
+{
+  "theme": "default",
+  "stylesheet": "src/app/globals.css",
+  "css": "src/app/adire-ui",
+  "ui": {
+    "dir": "src/ui",
+    "import": "@/ui"
+  },
+  "lib": {
+    "dir": "src/lib",
+    "import": "@/lib"
+  },
+  "installed": {
+    "button": {
+      "version": "<version>",
+      "files": {
+        "src/ui/base/button.tsx": "<hash>"
+      }
+    }
+  }
+}
+```
+
+## Fields
+
+Paths are relative to the folder that holds `adire-ui.json`:
+
+| Field                   | What it holds                                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `theme`                 | The active theme's name. Change it with [`theme`](/docs/cli/theme), which also changes the import in `adire-ui/index.css`. |
+| `stylesheet`            | Your app's main stylesheet, the one that imports Tailwind CSS.                                                             |
+| `css`                   | The folder with Adire UI's stylesheets and your themes.                                                                    |
+| `ui.dir`, `ui.import`   | Where components install, into `base/` and `composites/` folders, and the path your code imports them from.                |
+| `lib.dir`, `lib.import` | Where helpers install, into a `utils/` folder, and the path your code imports them from.                                   |
+| `registry`              | The [registry](/docs/cli/registry) to install from, as a URL or a folder. It's there only when you gave `init` one.        |
+| `installed`             | Each installed item, the version it came from and its files, each with a hash of what the CLI wrote.                       |
+
+## How your edits are tracked
+
+A file's hash is a short fingerprint of its content. When a file no longer matches its hash, you've edited it. [`update`](/docs/cli/update) then merges into the file instead of replacing it, and [`remove`](/docs/cli/remove) asks before deleting it.
+
+A theme written from a preset isn't in `installed`. It's your own file, so `update` leaves it alone.
+
+## Edit it by hand
+
+You can change `ui`, `lib` and their import paths before you add components. The CLI doesn't move files that are already installed.
+
+Leave `installed` to the CLI. With a wrong hash, `update` can't tell your edits from Adire UI's own code.
+
+## Errors and fixes
+
+| Message                                                                                           | Fix                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first.`                                    | Run the command in the folder that holds `adire-ui.json`. If it's there, check that it's valid JSON and has `theme`, `stylesheet`, `css`, `ui` and `lib`. |
+| `Several packages here have an adire-ui.json (<names>); run the command inside the one you mean.` | In a monorepo with more than one, run the command in the package you want to change.                                                                      |
+
+## Related
+
+<Cards>
+  <Card title="init" href="/docs/cli/init">
+    Set Adire UI up and write this file.
+  </Card>
+  <Card title="Registry" href="/docs/cli/registry">
+    How the CLI chooses where to install from.
+  </Card>
+  <Card title="Install in a monorepo" href="/docs/get-started/monorepo">
+    Share one set of components between apps.
+  </Card>
+</Cards>

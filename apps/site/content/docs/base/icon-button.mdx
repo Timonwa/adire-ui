@@ -1,4 +1,426 @@
 ---
 title: "IconButton"
-description: "Coming soon."
+description: "A square button that shows one icon, named for screen readers by a required label, or a link when you pass href."
 ---
+
+```tsx preview
+import { X } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+
+export default function CloseThePanel() {
+  return (
+    <IconButton label="Close">
+      <X aria-hidden />
+    </IconButton>
+  );
+}
+```
+
+## Install
+
+<Install item="icon-button" />
+
+## Usage
+
+Import IconButton from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { IconButton } from "@/ui/base/icon-button";
+```
+
+Pass the icon as `children`, the action as `onClick` and a `label` that names the action:
+
+```tsx
+<IconButton label="Delete the pattern" onClick={deletePattern}>
+  <Trash2 aria-hidden />
+</IconButton>
+```
+
+IconButton renders a `<button type="button">`, so it doesn't submit a form unless you set `type="submit"`. It sets `label` as the button's `aria-label`, and a screen reader reads "Delete the pattern, button". `label` is required, because the icon alone gives a screen reader nothing to read.
+
+## When to use it
+
+Use IconButton for an action whose icon is clear without words, such as closing a panel, deleting a row or opening a menu. These do nearby jobs:
+
+- **[Button](/docs/base/button)** shows a text label, with an optional icon beside it. Use it when the icon alone could mean more than one thing.
+- **[Link](/docs/base/link)** goes to another page from inside a sentence, styled as text.
+- **[IconTile](/docs/base/icon-tile)** shows an icon that does nothing when clicked.
+
+## Examples
+
+### Choose a variant
+
+`variant` sets how much the button stands out. It takes the same steps as Button, from `solid` down to `link`, and defaults to `ghost`, which suits a close button or a row of tools:
+
+```tsx preview
+import { Heart } from "lucide-react";
+import { IconButton, type IconButtonVariant } from "@/ui/base/icon-button";
+
+const VARIANTS: IconButtonVariant[] = [
+  "solid",
+  "surface",
+  "soft",
+  "outline",
+  "ghost",
+  "link",
+];
+
+export default function Variants() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {VARIANTS.map((variant) => (
+        <IconButton
+          key={variant}
+          label={`Save to favorites, ${variant}`}
+          variant={variant}
+          tone="primary"
+        >
+          <Heart aria-hidden />
+        </IconButton>
+      ))}
+    </div>
+  );
+}
+```
+
+`surface` tints the button and draws a border in the tone's color, between `solid` and `soft` in how much it stands out.
+
+### Choose a tone
+
+`tone` picks the color family. It defaults to `neutral`, where Button defaults to `primary`. Use `danger` for an action that deletes something:
+
+```tsx preview
+import { Trash2 } from "lucide-react";
+import { IconButton, type IconButtonTone } from "@/ui/base/icon-button";
+
+const TONES: IconButtonTone[] = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+];
+
+export default function Tones() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {TONES.map((tone) => (
+        <IconButton
+          key={tone}
+          label={`Delete the pattern, ${tone}`}
+          variant="soft"
+          tone={tone}
+        >
+          <Trash2 aria-hidden />
+        </IconButton>
+      ))}
+    </div>
+  );
+}
+```
+
+Inside a component that colors its own buttons, such as an [Alert](/docs/composites/alert), an IconButton with no `tone` takes the container's tone, as a Button does. Its own `tone` still wins.
+
+### Set the size
+
+`size` sets the square's side and the icon's size together, from `xs` to `3xl`. It defaults to `md`. Each step is as tall as a Button at the same `size`, so the two line up in one row. IconButton sizes any `<svg>` inside it, so pass the icon without a size class:
+
+```tsx preview
+import { Settings } from "lucide-react";
+import { IconButton, type IconButtonSize } from "@/ui/base/icon-button";
+
+const SIZES: IconButtonSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {SIZES.map((size) => (
+        <IconButton
+          key={size}
+          label={`Dye works settings, ${size}`}
+          variant="outline"
+          size={size}
+        >
+          <Settings aria-hidden />
+        </IconButton>
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`. It defaults to `md`, the same step Button uses, and `full` makes a round button. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
+
+```tsx preview
+import { Plus } from "lucide-react";
+import { IconButton, type IconButtonRadius } from "@/ui/base/icon-button";
+
+const RADII: IconButtonRadius[] = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+];
+
+export default function Radii() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {RADII.map((radius) => (
+        <IconButton
+          key={radius}
+          label={`Add a pattern, ${radius}`}
+          variant="soft"
+          tone="primary"
+          radius={radius}
+        >
+          <Plus aria-hidden />
+        </IconButton>
+      ))}
+    </div>
+  );
+}
+```
+
+### Line the icon up with text
+
+A ghost IconButton has empty space around its icon. Beside a heading, the icon then sits in from the text's edge. `edge="end"` pulls the button out by that space on its end side, so the icon lines up with the end of the text below. `edge="start"` does the same at the start:
+
+```tsx preview
+import { X } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+
+export default function HeadingRow() {
+  return (
+    <div className="grid max-w-xs gap-1">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">Pattern notes</h3>
+        <IconButton label="Close the notes" edge="end">
+          <X aria-hidden />
+        </IconButton>
+      </div>
+      <p>Fold the cloth into squares and tie each one.</p>
+    </div>
+  );
+}
+```
+
+`edge` changes only the button's margin. Its size and click area stay the same.
+
+### Show that an action is running
+
+`loading` replaces the icon with a [Spinner](/docs/base/spinner), and the button keeps its size. While loading, the button stays focusable and ignores clicks, and the action can't run twice. It also sets `aria-busy` and `aria-disabled`, which screen readers announce as busy and unavailable.
+
+```tsx preview
+import { RefreshCw } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+
+export default function Loading() {
+  return (
+    <IconButton label="Refresh the market prices" variant="soft" loading>
+      <RefreshCw aria-hidden />
+    </IconButton>
+  );
+}
+```
+
+Use `disabled` instead when the action isn't available at all.
+
+### Make it a toggle
+
+`pressed` makes the button a toggle that stays pressed, such as "Show the grid" in an editor's toolbar. It sets `aria-pressed`, which screen readers read as "pressed" or "not pressed", and shows a bar under the icon while `true`:
+
+```tsx preview
+import { useState } from "react";
+import { IconButton } from "@/ui/base/icon-button";
+
+function Grid() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="M4 4h16v16H4zM4 12h16M12 4v16" />
+    </svg>
+  );
+}
+
+export default function Toggle() {
+  const [grid, setGrid] = useState(true);
+
+  return (
+    <IconButton
+      label="Show the grid"
+      pressed={grid}
+      onClick={() => setGrid(!grid)}
+    >
+      <Grid />
+    </IconButton>
+  );
+}
+```
+
+Keep `label` the same whether pressed or not, since the state already says which.
+
+### Make it a link
+
+`href` renders a link with the icon button's look, in place of a `<button>`. It renders through [Link](/docs/base/link), which uses your router's link. `label` names it, and a screen reader reads "Open the dye works settings, link".
+
+```tsx preview
+import { Settings } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+
+export default function AsLink() {
+  return (
+    <IconButton href="#" label="Open the dye works settings" variant="outline">
+      <Settings aria-hidden />
+    </IconButton>
+  );
+}
+```
+
+`linkAs` replaces your router's link for one icon button. `linkAs="a"` renders a plain `<a>`, and the browser handles the address.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the icon stays centered in its square, and IconButton doesn't flip it. A close mark means the same in both directions. An icon that points a way, such as a chevron, needs `rtl:-scale-x-100` to point the right way.
+
+This example's Arabic labels say "Previous", "Next" and "Close", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="flex flex-wrap gap-3">
+      <IconButton label="السابق" variant="outline">
+        <ChevronLeft aria-hidden className="rtl:-scale-x-100" />
+      </IconButton>
+      <IconButton label="التالي" variant="outline">
+        <ChevronRight aria-hidden className="rtl:-scale-x-100" />
+      </IconButton>
+      <IconButton label="إغلاق">
+        <X aria-hidden />
+      </IconButton>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <IconButton label="Previous" variant="outline">
+        <ChevronLeft aria-hidden className="rtl:-scale-x-100" />
+      </IconButton>
+      <IconButton label="Next" variant="outline">
+        <ChevronRight aria-hidden className="rtl:-scale-x-100" />
+      </IconButton>
+      <IconButton label="Close">
+        <X aria-hidden />
+      </IconButton>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+IconButton handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<button>`, or an `<a>` with `href`, and the browser gives it its role, focus and keys.
+- `label` is required and becomes the `aria-label`: the button always has a name. A screen reader reads it in place of the icon.
+- It defaults to `type="button"`, and a button inside a form doesn't submit it by accident.
+- `disabled` sets the native attribute, which takes the button out of the Tab order.
+- `loading` keeps the button focusable, sets `aria-busy` and `aria-disabled`, and ignores clicks. On a submit button, it also stops the form from submitting.
+- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+
+Your part:
+
+- Write a `label` that names the action and what it acts on, such as "Delete the pattern", not "Delete" or "Trash".
+- Pass `label` in the reader's language. It's the only text the button has.
+- Use [Button](/docs/base/button) with visible text when the icon could mean more than one thing. Sighted readers don't see `label`.
+- Use `href` for anything that goes to another page, so the reader can open it in a new tab.
+- With `href`, `loading` sets only `aria-busy` and doesn't block clicks. If the reader must not leave while work runs, stop the navigation in your own handler.
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does                                                                    |
+| ---------------- | ------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the button. A `disabled` button is skipped.                      |
+| <kbd>Enter</kbd> | Runs the action, or follows the link when the button has `href`.                |
+| <kbd>Space</kbd> | Runs the action. A button with `href` is a link, and links don't respond to it. |
+
+## Styling
+
+`className` adds your classes after IconButton's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-danger-text` replaces the `neutral` tone's icon color:
+
+```tsx
+<IconButton label="Delete the pattern" className="text-danger-text">
+  <Trash2 aria-hidden />
+</IconButton>
+```
+
+To change every icon button, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to make every icon button round:
+
+```css
+[data-slot="icon-button"] {
+  border-radius: 9999px;
+}
+```
+
+IconButton is your own file in `ui/base/icon-button.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="icon-button" />
+
+### Slots
+
+<SlotsTable item="icon-button" />
+
+### Tokens
+
+IconButton takes its colors from Button's classes and reads these tokens from your [theme](/docs/theming/themes). The color rows show the default `ghost` variant in the `neutral` tone. The other variants and tones read the roles [Button](/docs/base/button#tokens) lists, such as `--accent` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token            | Used for                                              |
+| ---------------- | ----------------------------------------------------- |
+| `--muted`        | The icon's color at rest                              |
+| `--text`         | The icon's color on hover                             |
+| `--neutral-soft` | The fill on hover                                     |
+| `--border-focus` | The focus ring                                        |
+| `--radius`       | The corners at every `radius` step from `xs` to `3xl` |
+| `--density`      | The square's side, the icon's size and `edge`'s pull  |
+
+### Types and exports
+
+<TypesAndExports item="icon-button" />
+
+## Related
+
+<Cards>
+  <Card title="Button" href="/docs/base/button">
+    A button with a text label, for actions an icon alone can't name.
+  </Card>
+  <Card title="Tooltip" href="/docs/composites/tooltip">
+    A short phrase shown on hover and focus, such as what an icon button does.
+  </Card>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Set your router once, so every IconButton with `href` navigates through it.
+  </Card>
+</Cards>

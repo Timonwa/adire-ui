@@ -1,4 +1,5 @@
 import { createInterface } from "node:readline/promises";
+import { runChecklist } from "./checklist.js";
 
 export interface Choice<T> {
   label: string;
@@ -13,6 +14,8 @@ export interface Io {
     choices: Choice<T>[],
     defaultIndex?: number,
   ): Promise<T>;
+  /** Picks any number of choices; null when the user cancels. */
+  pickMany<T>(question: string, choices: Choice<T>[]): Promise<T[] | null>;
   confirm(question: string, defaultYes?: boolean): Promise<boolean>;
   /** False without a terminal (CI, a pipe): questions can't be asked there. */
   readonly interactive: boolean;
@@ -50,6 +53,8 @@ export function createTerminalIo(): Io {
         if (choice) return choice.value;
       }
     },
+    pickMany: (question, choices) =>
+      runChecklist(question, choices, process.stdin, process.stdout),
     async confirm(question, defaultYes = true) {
       const answer = (
         await ask(`${question} ${defaultYes ? "[Y/n]" : "[y/N]"} `)

@@ -38,7 +38,7 @@ describe("readCatalogs", () => {
 
 describe("getInstallCommand", () => {
   const workspace = () => {
-    const root = mkdtempSync(join(tmpdir(), "adire-catalog-"));
+    const root = mkdtempSync(join(tmpdir(), "adire-ui-catalog-"));
     writeFileSync(join(root, "pnpm-workspace.yaml"), WORKSPACE);
     const app = join(root, "apps", "web");
     mkdirSync(app, { recursive: true });
@@ -68,5 +68,26 @@ describe("getInstallCommand", () => {
       getInstallCommand({ packageManager: "bun", dir: workspace() }, ["clsx"])
         .args,
     ).toEqual(["add", "clsx"]);
+  });
+
+  it("adds development packages with each package manager's own flag", () => {
+    const dir = mkdtempSync(join(tmpdir(), "adire-ui-install-"));
+    const args = (
+      packageManager: "pnpm" | "npm" | "yarn" | "bun",
+      workspace?: { root: string; packageName: string },
+    ) =>
+      getInstallCommand(
+        { packageManager, dir, ...(workspace ? { workspace } : {}) },
+        ["tailwindcss"],
+        { dev: true },
+      ).args.join(" ");
+    const workspace = { root: dir, packageName: "web" };
+    expect(args("npm")).toBe("install -D tailwindcss");
+    expect(args("npm", workspace)).toBe(
+      "install -D --workspace web tailwindcss",
+    );
+    expect(args("yarn", workspace)).toBe("workspace web add -D tailwindcss");
+    expect(args("pnpm")).toBe("add -D tailwindcss");
+    expect(args("bun")).toBe("add -d tailwindcss");
   });
 });

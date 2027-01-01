@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.react-router/
+.tanstack/
+.astro/
+build/
+dist/
+.output/
+next-env.d.ts
+routeTree.gen.ts

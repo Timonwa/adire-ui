@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/spinner.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Labeled } = composeStories(stories);
+const { Default, WithHiddenLabel, WithVisibleLabel } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -33,9 +33,17 @@ it("reads nothing for a bare spinner", async () => {
 });
 
 it("reads a labeled spinner as a status with its label", async () => {
-  await expect(readStory(<Labeled />)).resolves.toEqual([
+  await expect(readStory(<WithHiddenLabel />)).resolves.toEqual([
     "status",
     "Loading results",
+    "end of status",
+  ]);
+});
+
+it("reads a visible label once", async () => {
+  await expect(readStory(<WithVisibleLabel />)).resolves.toEqual([
+    "status",
+    "Loading\u2026",
     "end of status",
   ]);
 });

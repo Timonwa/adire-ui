@@ -1,16 +1,17 @@
-import type { Decorator, Preview } from "@storybook/react-vite";
+import type { Decorator, Preview, StoryContext } from "@storybook/react-vite";
 import { PASSES, isPassName, type Pass } from "./passes";
 import "./app.css";
 import "./preview-themes.css";
 
 /* Set by vitest.config.ts for a test pass; absent in Storybook itself. */
-declare const __ADIRE_PASS__: string | undefined;
-const passName = typeof __ADIRE_PASS__ === "string" ? __ADIRE_PASS__ : "light";
+declare const __ADIRE_UI_PASS__: string | undefined;
+const passName =
+  typeof __ADIRE_UI_PASS__ === "string" ? __ADIRE_UI_PASS__ : "light";
 const pass: Pass = isPassName(passName) ? PASSES[passName] : PASSES.light;
 
 /* Mode, direction and style are attributes on <html>, the way an app sets them, so the
    built-in backgrounds addon is disabled: it would fight the token model. The toolbar
-   drives the attributes, and a test pass sets their starting values. Every story
+   drives the mode and direction, and a test pass sets their starting values. Every story
    renders in the default theme, the one index.css imports. */
 const withPage: Decorator = (Story, context) => {
   const root = document.documentElement;
@@ -43,6 +44,18 @@ const checkPassMedia = () => {
   }
 };
 
+/* The app's own code while the controls are untouched. Once one changes, Storybook's live
+   version, without the callbacks it writes for the Actions panel. */
+const showAppCode = (code: string, context: StoryContext) => {
+  const appCode: unknown = context.parameters.appCode;
+  const isUntouched = Object.entries(context.args).every(
+    ([name, value]) => value === context.initialArgs[name],
+  );
+  return typeof appCode === "string" && isUntouched
+    ? appCode
+    : code.replace(/\n\s*\w+=\{(?:function \w*\(\)\s*|\(\) => )\{\}\}/g, "");
+};
+
 const preview: Preview = {
   beforeAll: checkPassMedia,
   globalTypes: {
@@ -51,7 +64,10 @@ const preview: Preview = {
       toolbar: {
         title: "Mode",
         icon: "mirror",
-        items: ["light", "dark"],
+        items: [
+          { value: "light", title: "Light" },
+          { value: "dark", title: "Dark" },
+        ],
         dynamicTitle: true,
       },
     },
@@ -67,20 +83,8 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    style: {
-      description:
-        "The default theme's style, or Compact, the smallest density",
-      toolbar: {
-        title: "Style",
-        icon: "component",
-        items: [
-          { value: "default", title: "Default" },
-          { value: "compact", title: "Compact" },
-        ],
-        dynamicTitle: true,
-      },
-    },
   },
+  /* `style` has no button: the Styles page and the theme builder show every style, and the Compact pass and the gallery set it here. */
   initialGlobals: { mode: pass.mode, dir: pass.dir, style: pass.style },
   decorators: [withPage],
   parameters: {
@@ -92,10 +96,9 @@ const preview: Preview = {
 			   stories too and throws out each file's reading order. */
       storySort: {
         order: [
+          "Introduction",
           "Foundations",
           [
-            "Brand",
-            ["AdireLogo", "Usage", "Rules"],
             "Styles",
             "Colors",
             "Typography",
@@ -113,7 +116,7 @@ const preview: Preview = {
             "Navigation",
             "Overlay",
           ],
-          "Components",
+          "Composites",
           [
             "Disclosure",
             "Display",
@@ -122,14 +125,14 @@ const preview: Preview = {
             "Navigation",
             "Overlay",
           ],
-          "Patterns",
-          "Layouts",
-          "Icons",
-          "Assets",
+          /* Shown only with ADIRE_UI_BRAND=1: nothing in it installs into an app. */
+          "Brand",
+          ["AdireUiLogo", "Usage", "Rules"],
         ],
       },
     },
     backgrounds: { disable: true },
+    docs: { codePanel: true, source: { transform: showAppCode } },
     /* Accessibility violations fail the test run. WCAG 2.2 is listed in full because
        axe runs `target-size` only when `wcag22aa` is asked for. */
     a11y: {

@@ -1,4 +1,62 @@
 ---
 title: "Connect the MCP server"
-description: "Coming soon."
+description: "Let Claude Code, Cursor, VS Code or another AI coding tool look up Adire UI's components, props, examples and your theme's tokens."
 ---
+
+With Adire UI's MCP server, your AI coding tool looks up a component's real props and examples instead of guessing them. It also reads your theme's tokens and which components your app has. The server only reads, and never changes your app.
+
+You need an app with Adire UI [installed](/docs/get-started/installation) and Node.js 22 or later.
+
+## Add the server
+
+1. In your app's folder, run `mcp add` with your tool's name: `claude-code`, `cursor` or `vscode`:
+
+   ```bash
+   npx adire-ui mcp add claude-code
+   ```
+
+2. Answer `y` to write the tool's file. It's in your project, such as `.mcp.json` for Claude Code, so commit it to share the server with your team.
+
+3. Restart your tool if it's open. It may ask you to approve the new server the first time.
+
+For another tool, open its MCP settings and add a server with the command `npx` and the arguments `-y adire-ui mcp`. [`mcp`](/docs/cli/mcp#add-it-by-hand) has the entry to copy.
+
+## Check that it answers
+
+Ask your tool something only the server knows:
+
+```text
+Which Adire UI components does this app have installed, and which props does Button take?
+```
+
+The answer should match what this command lists:
+
+```bash
+npx adire-ui list
+```
+
+## Ask for what you need
+
+Your tool decides when to use the server, and naming Adire UI helps it choose. These requests each use a different part of it:
+
+- **Find a component:** "Which Adire UI component suits a list of cloths with prices?"
+- **Build with one:** "Use Adire UI's DataTable to list the night market's stalls. Start from its examples."
+- **Match your theme:** "Which of my Adire UI theme's colors should a sold-out label use?"
+
+## Fix a server that doesn't answer
+
+Start the server yourself to see whether the problem is the server or the tool. In your app's folder, send it one request:
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx -y adire-ui mcp
+```
+
+- **It prints one line of JSON** that names `list_components`, `get_component` and `get_tokens`: the server works. Check that your tool has the entry, and restart it.
+- **It prints an error:** check that `node --version` shows 22 or later, and that you're online.
+
+When the tool answers but says nothing is installed, it started the server in the wrong folder. Open your app's folder, or the workspace root, in the tool.
+
+## Next steps
+
+- [mcp](/docs/cli/mcp) lists what the server answers, with every input.
+- [Use Adire UI with AI tools](/docs/get-started/ai-tools) covers the docs' own files for AI tools.

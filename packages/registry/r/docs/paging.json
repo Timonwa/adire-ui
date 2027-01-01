@@ -1,0 +1,156 @@
+{
+  "name": "paging",
+  "components": [
+    {
+      "name": "PageBar",
+      "description": "The bar under a paged list: the count, the rows-per-page control, the pages.",
+      "props": [
+        {
+          "name": "paging",
+          "type": "Paging<Item>",
+          "required": true,
+          "description": "The result of `usePaging`, which the bar shows and moves."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the pagination landmark: say what is being paged, such as \"Orders pages\"."
+        },
+        {
+          "name": "size",
+          "type": "PaginationSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"sm\"",
+          "description": "The size of the page controls, as Pagination's `size` takes it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Density classes from the host, so the bar matches what it sits under."
+        },
+        {
+          "name": "slots",
+          "type": "PageBarSlots",
+          "required": false,
+          "description": "Each part's `data-slot`, named for the list the bar sits under, such as `data-table-page-bar`."
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false,
+          "description": "Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.\nWithout it, the component keeps the size, starting at `defaultPageSize`."
+        },
+        {
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\nit's given, so a long list never becomes one endless scroll."
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "number[]",
+          "required": false,
+          "default": "[], so no control shows",
+          "description": "Shows a rows-per-page control with these choices. It's off by default, because each\nchange refetches at the reader's size: useful in an admin table, noise on a public list."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": "1, kept by the component",
+          "description": "The current page, for a list your server pages. Pass it with only that page's rows\nand the component stops slicing. It needs `totalCount` or `hasNextPage`."
+        },
+        {
+          "name": "totalCount",
+          "type": "number",
+          "required": false,
+          "description": "The number of rows across every page, which page numbers need. When your API returns\nno count, pass `hasNextPage` instead, and the control shows only Previous and Next."
+        },
+        {
+          "name": "hasNextPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether another page exists, for an API that reports no total."
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "required": false,
+          "description": "Called with the page the reader asked for. Fetch it when your server pages."
+        },
+        {
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
+          "required": false,
+          "description": "Called with the new rows per page. A new size also means page one: when you keep the\nsize, set both in one update, since `onPageChange` doesn't fire as well, or one\nchange could overwrite the other."
+        },
+        {
+          "name": "paginationVariant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "numbers",
+            "worded"
+          ],
+          "required": false,
+          "default": "\"summary\"",
+          "description": "The shape of the page control, as Pagination's `variant` takes it. It defaults to\n`summary`, two arrows beside the range line, since the line already says where you are."
+        },
+        {
+          "name": "showPaginationEdges",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. They need `totalCount`, or every row, to know the last page."
+        },
+        {
+          "name": "pageHref",
+          "type": "(page: number) => string",
+          "required": false,
+          "description": "Returns each page's address, so the page controls are links instead of buttons."
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for the page links, such as `\"a\"`."
+        },
+        {
+          "name": "hideRange",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Leaves out the line saying which rows show. The range is still announced after each move."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
+          "description": "The locale the range line writes its numbers in, such as `\"de-DE\"` for \"1.001–1.010\"."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<PagingLabels>",
+          "required": false,
+          "default": "DEFAULT_PAGING_LABELS",
+          "description": "The paging's words, to replace any of the English defaults, such as for translation."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

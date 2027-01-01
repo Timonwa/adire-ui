@@ -1,4 +1,105 @@
 ---
 title: "Customize with overrides.css"
-description: "Coming soon."
+description: "Change how a component looks everywhere it appears, or in one area of a page, from a stylesheet of your own that no update touches."
 ---
+
+`overrides.css` is a stylesheet you create for the changes a theme can't make: a line under every card's header, tighter spacing in one sidebar. Adire UI never writes to it, so an update can't undo your changes.
+
+To change a color, corner or size for your whole app, edit your [theme file](/docs/theming) instead.
+
+## Create the file
+
+1. Create `overrides.css` beside the stylesheet that imports Tailwind CSS.
+2. Import it after Adire UI's stylesheet:
+
+   ```css title="globals.css"
+   @import "tailwindcss";
+   @import "./adire-ui/index.css";
+   @import "./overrides.css";
+   ```
+
+## Change a component everywhere
+
+Each component and each of its parts has a name in a `data-slot` attribute, such as `card` and `card-header`. Select it to style every instance:
+
+```css title="overrides.css"
+[data-slot="card-header"] {
+  border-bottom: 1px solid var(--border);
+}
+```
+
+Each component's page lists its names under **Slots**, such as [Card's](/docs/composites/card#slots). [Style a component's parts](/docs/guides/style-parts) covers finding and combining them.
+
+Use your theme's variables for colors, such as `var(--border)`, and the rule stays right in dark mode and high contrast.
+
+## Change a variable for one component
+
+A variable set on an element applies to everything inside it. Set one on a component's slot to change only that component:
+
+```css title="overrides.css"
+[data-slot="card"] {
+  --card-bg: var(--surface-raised);
+}
+
+[data-slot="button"] {
+  --density: 0.2rem;
+}
+```
+
+The first rule gives every card a solid surface. The second makes every button smaller, because `--density` sets the padding, gaps and height inside a component.
+
+Each component's page lists the variables it reads under **Tokens**, such as [Button's](/docs/base/button#tokens).
+
+## Change a variable for one area
+
+Set the variable on a class of your own, and every Adire UI component inside follows:
+
+```css title="overrides.css"
+.dense {
+  --density: 0.2rem;
+}
+```
+
+```tsx
+<aside className="dense">
+  <SearchInput label="Search patterns" />
+  <Button>Save the pattern</Button>
+</aside>
+```
+
+Only Adire UI's components tighten. Your own elements in the sidebar keep Tailwind CSS's spacing.
+
+## Change one instance
+
+For one button on one page, you don't need this file. Pass classes to the component, and they win over its own:
+
+```tsx
+<Button className="px-8">Start dyeing</Button>
+```
+
+You can set a variable the same way:
+
+```tsx
+<Button className="[--density:0.2rem]">Save the pattern</Button>
+```
+
+## When a change doesn't apply
+
+- **A `className` loses to `overrides.css`.** Rules in `overrides.css` sit outside Tailwind CSS's layers, so they win over every class. To let one instance win, make its class important with `!` at the end, such as `className="tracking-normal!"`.
+- **A color changes in light mode and not in dark.** Setting a color role such as `--muted` on `:root` here doesn't reach dark mode for a reader whose device is dark. Change the role in your theme file, once for each mode.
+- **A seed changes nothing.** `--radius`, `--type-ratio` and the shadow seeds are worked out once, on `:root`. Setting one on a slot or a class is too late. Set the value that depends on it, such as `--radius-md`, or change the seed in your theme file. `--density` is the exception and works anywhere.
+
+## Check your colors
+
+`theme check` reads `overrides.css` along with each theme, so it reports a color you set on `:root` here that's hard to read, and names the file it came from:
+
+```bash
+npx adire-ui theme check
+```
+
+It can't see a color you set on a slot or a class. Check those yourself in light mode, dark mode and high contrast.
+
+## Next steps
+
+- [Style a component's parts](/docs/guides/style-parts): find a part's name and style it by state.
+- [Token reference](/docs/theming/tokens): the variables you can set.

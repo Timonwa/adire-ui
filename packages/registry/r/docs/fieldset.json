@@ -1,0 +1,207 @@
+{
+  "name": "fieldset",
+  "components": [
+    {
+      "name": "Fieldset",
+      "description": "A `<fieldset>` and `<legend>` around controls that answer one question together, such as the lines of an address or a set of radios. A screen reader announces the legend with each control inside it. For one control, use Field.",
+      "props": [
+        {
+          "name": "legend",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The group's name: the question its controls answer together"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A description under the legend, read with the group through `aria-describedby`"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message for the whole group; sets `aria-invalid` on the fieldset"
+        },
+        {
+          "name": "size",
+          "type": "FieldsetSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The legend and helper text size and the gap between controls"
+        },
+        {
+          "name": "layout",
+          "type": "FieldsetLayout",
+          "values": [
+            "columns",
+            "stack",
+            "row"
+          ],
+          "required": false,
+          "default": "\"stack\"",
+          "description": "How the controls are arranged: one under another, side by side, or in equal columns"
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "How many columns the `columns` layout has, with fewer on a narrow screen"
+        },
+        {
+          "name": "minColumnWidth",
+          "type": "string",
+          "required": false,
+          "default": "\"12rem\"",
+          "description": "The narrowest a column gets in the `columns` layout"
+        },
+        {
+          "name": "variant",
+          "type": "FieldsetVariant",
+          "values": [
+            "plain",
+            "outline"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "No frame, or a border with the legend set into it"
+        },
+        {
+          "name": "hideLegend",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the legend from view but keeps it for screen readers"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The controls inside the group, each with its own label"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "setup": "import { Input } from \"@/ui/base/input\";\nimport { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport {\n  FIELDSET_LAYOUTS,\n  FIELDSET_VARIANTS,\n  Fieldset,\n} from \"@/ui/composites/fieldset\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ADDRESS_FIELDS = (\n  <>\n    <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    <Input label=\"City\" placeholder=\"Lagos\" />\n    <Input label=\"State\" placeholder=\"Lagos\" />\n    <Input label=\"Postcode\" placeholder=\"101241\" />\n  </>\n);",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Several fields under one question. A screen reader reads the question with each field.",
+      "code": "<Fieldset legend=\"Delivery address\">\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: no box, or a border with the legend set into its top edge.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {FIELDSET_VARIANTS.map((variant) => (\n    <Fieldset key={variant} variant={variant} legend={variant}>\n      <Input label=\"Street\" />\n      <Input label=\"City\" />\n    </Fieldset>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the legend and the lines under it. Each field keeps its own size.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\", maxWidth: \"26rem\" }}>\n  {SIZES.map((size) => (\n    <Fieldset key={size} size={size} legend={size}>\n      <Input label=\"Street\" placeholder=\"12 Marina Road\" />\n    </Fieldset>\n  ))}\n</div>"
+    },
+    {
+      "name": "Layouts",
+      "kind": "example",
+      "description": "Each layout: `stack` puts the fields one under another, `row` puts them side by side and wraps, and `columns` lines them up in equal columns.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\", maxWidth: \"40rem\" }}>\n  {FIELDSET_LAYOUTS.map((layout) => (\n    <Fieldset key={layout} legend={layout} layout={layout} columns={2}>\n      {ADDRESS_FIELDS}\n    </Fieldset>\n  ))}\n</div>"
+    },
+    {
+      "name": "Columns",
+      "kind": "example",
+      "description": "`columns` sets how many columns the `columns` layout has. A narrow screen gets fewer.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {[2, 3, 4].map((columns) => (\n    <Fieldset\n      key={columns}\n      legend={`${columns} columns`}\n      layout=\"columns\"\n      columns={columns}\n      minColumnWidth=\"8rem\"\n    >\n      {ADDRESS_FIELDS}\n    </Fieldset>\n  ))}\n</div>"
+    },
+    {
+      "name": "ColumnWidths",
+      "kind": "example",
+      "description": "`minColumnWidth` sets the column width instead, and as many columns as fit go side by side.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\", maxWidth: \"40rem\" }}>\n  {[\"8rem\", \"12rem\", \"20rem\"].map((width) => (\n    <Fieldset\n      key={width}\n      legend={width}\n      layout=\"columns\"\n      minColumnWidth={width}\n    >\n      {ADDRESS_FIELDS}\n    </Fieldset>\n  ))}\n</div>"
+    },
+    {
+      "name": "HiddenLegend",
+      "kind": "example",
+      "description": "The legend hidden on screen and still read, for a group that a heading nearby already names.",
+      "code": "<Fieldset legend=\"Delivery address\" hideLegend>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A description for the whole group, above its fields.",
+      "code": "<Fieldset\n  legend=\"Delivery address\"\n  description=\"Where the cloth gets delivered.\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+    },
+    {
+      "name": "AroundRadios",
+      "kind": "example",
+      "description": "Around a radio group, where the legend is the question the options answer.",
+      "code": "<Fieldset legend=\"Delivery speed\" description=\"Standard arrives in three days.\">\n  <RadioGroup aria-label=\"Delivery speed\">\n    <Radio value=\"standard\" label=\"Standard\" defaultChecked />\n    <Radio value=\"express\" label=\"Express\" />\n  </RadioGroup>\n</Fieldset>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error on the group, for a rule about its fields together.",
+      "code": "<Fieldset legend=\"Delivery address\" error=\"Enter a street and a city.\">\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Turning the group off turns off every field in it.",
+      "code": "<Fieldset legend=\"Delivery address\" disabled>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the legend inside it, here for large gradient text.",
+      "code": "<Fieldset\n  legend=\"Delivery address\"\n  className=\"max-w-sm **:data-[slot=fieldset-legend]:text-2xl **:data-[slot=fieldset-legend]:bg-linear-to-r **:data-[slot=fieldset-legend]:from-violet-700 **:data-[slot=fieldset-legend]:to-fuchsia-700 **:data-[slot=fieldset-legend]:text-gradient dark:**:data-[slot=fieldset-legend]:from-violet-300 dark:**:data-[slot=fieldset-legend]:to-fuchsia-300\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
+    },
+    {
+      "name": "NamesTheGroup",
+      "kind": "behavior",
+      "description": "A real fieldset and legend, which is the only way several controls share one name: the legend is announced with each control inside the group. A heading or a bold paragraph cannot do that, however much it looks the same."
+    },
+    {
+      "name": "NamesKeepYourOwnDescription",
+      "kind": "behavior",
+      "description": "A description of your own is read first, then the group's own and its error."
+    },
+    {
+      "name": "NamesTheGroupByAHiddenLegend",
+      "kind": "behavior",
+      "description": "A hidden legend takes no room on screen and still names the group."
+    },
+    {
+      "name": "StatesErrorWithoutAMessage",
+      "kind": "behavior",
+      "description": "`error={true}` marks the group invalid with no empty message to point at."
+    },
+    {
+      "name": "StatesDisabledReachesEveryField",
+      "kind": "behavior",
+      "description": "`disabled` on the group turns off every field inside it."
+    },
+    {
+      "name": "LayoutColumnsFollowTheNumber",
+      "kind": "behavior",
+      "description": "`columns` gives that many equal columns, and one where the space is too narrow for two."
+    },
+    {
+      "name": "LayoutOnlyOutlineDrawsABorder",
+      "kind": "behavior",
+      "description": "The outline look draws a border around the group, and the plain one draws none."
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+---
+title: "Indicator"
+description: "A dot or a count anchored to the corner of another element, such as unread messages on a bell button, with a cap such as 99+ and words for screen readers."
+---
+
+```tsx preview
+import { Bell } from "lucide-react";
+import { Indicator } from "@/ui/base/indicator";
+
+export default function Messages() {
+  return (
+    <Indicator count={3} label="3 unread messages">
+      <button
+        type="button"
+        aria-label="Messages"
+        className="grid size-10 place-items-center rounded-md border border-border"
+      >
+        <Bell aria-hidden className="size-5" />
+      </button>
+    </Indicator>
+  );
+}
+```
+
+## Install
+
+<Install item="indicator" />
+
+## Usage
+
+Import Indicator from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Indicator } from "@/ui/base/indicator";
+```
+
+Wrap the element the badge sits on, and pass the `count` and a `label` that says what it means:
+
+```tsx
+<Indicator count={unread} label={`${unread} unread messages`}>
+  <IconButton label="Messages">
+    <Bell aria-hidden />
+  </IconButton>
+</Indicator>
+```
+
+Indicator renders a `<span>` around the element, with the badge on its top end corner. The badge is hidden from screen readers. `label` is read in its place, as text right after the element.
+
+## When to use it
+
+Use Indicator to flag something new or waiting on another element, such as unread messages on a button or a status on an avatar. These do nearby jobs:
+
+- **[Badge](/docs/base/badge)** is a label of its own, in the flow of the text, such as a status beside a name.
+- **[Avatar](/docs/base/avatar)** shows a person, which Indicator can mark as online.
+
+## Examples
+
+### Show a dot
+
+Without `count`, the badge is a dot, which says something new is there without saying how much:
+
+```tsx preview
+import { Bell } from "lucide-react";
+import { Indicator } from "@/ui/base/indicator";
+
+export default function NewMessages() {
+  return (
+    <Indicator label="New messages">
+      <button
+        type="button"
+        aria-label="Messages"
+        className="grid size-10 place-items-center rounded-md border border-border"
+      >
+        <Bell aria-hidden className="size-5" />
+      </button>
+    </Indicator>
+  );
+}
+```
+
+### Cap a large count
+
+`max` sets the largest number shown. Above it, the badge shows `max` and a plus, such as "99+". It defaults to `99`. Say the real count in `label`, since the badge doesn't:
+
+```tsx preview
+import { Bell } from "lucide-react";
+import { Indicator } from "@/ui/base/indicator";
+
+export default function ManyMessages() {
+  return (
+    <Indicator count={140} label="140 unread messages">
+      <button
+        type="button"
+        aria-label="Messages"
+        className="grid size-10 place-items-center rounded-md border border-border"
+      >
+        <Bell aria-hidden className="size-5" />
+      </button>
+    </Indicator>
+  );
+}
+```
+
+### Hide the badge
+
+A `count` of `0` hides the badge and its label, since there's nothing to flag. `showZero` shows it anyway. `hidden` hides the badge for any count, such as once the reader has opened the messages:
+
+```tsx
+<Indicator count={unread} hidden={isOpen} label={`${unread} unread messages`}>
+  <IconButton label="Messages">
+    <Bell aria-hidden />
+  </IconButton>
+</Indicator>
+```
+
+### Choose a corner and a tone
+
+`placement` sets the corner the badge sits on: `top-end`, the default, `top-start`, `bottom-end` or `bottom-start`. `tone` sets its color, from `primary` to `info`. It defaults to `danger`, the usual color for something waiting. Here a `success` dot on an avatar's bottom corner marks a dyer who's online:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+import { Indicator } from "@/ui/base/indicator";
+
+export default function Online() {
+  return (
+    <Indicator placement="bottom-end" tone="success" label="Online">
+      <Avatar name="Adeola Lawal" />
+    </Indicator>
+  );
+}
+```
+
+A status tone such as `success` or `danger` needs words that say the status, which `label` gives.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, `top-end` puts the badge on the top left corner, since the end of the line is on the left.
+
+This example's Arabic button and label say "Messages" and "3 unread messages", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Bell } from "lucide-react";
+import { Indicator } from "@/ui/base/indicator";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Indicator count={3} label="3 رسائل غير مقروءة">
+        <button
+          type="button"
+          aria-label="الرسائل"
+          className="grid size-10 place-items-center rounded-md border border-border"
+        >
+          <Bell aria-hidden className="size-5" />
+        </button>
+      </Indicator>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Indicator count={3} label="3 unread messages">
+      <button
+        type="button"
+        aria-label="Messages"
+        className="grid size-10 place-items-center rounded-md border border-border"
+      >
+        <Bell aria-hidden className="size-5" />
+      </button>
+    </Indicator>
+  );
+}
+```
+
+## Accessibility
+
+Indicator handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The badge has `aria-hidden="true"`, so a screen reader never reads a bare number or nothing at all for a dot.
+- `label` is text for screen readers only, right after the element, so it's read in order.
+- A hidden badge hides its label too, so a screen reader never hears "3 unread messages" when none are shown.
+- In Windows forced colors mode, the badge takes the system highlight colors, so it stays visible.
+
+Your part:
+
+- Pass a `label` whenever the badge means something, in words that make sense on their own, such as "3 unread messages".
+- Or put the count in the element's own name, such as `label="Messages, 3 unread"` on an IconButton, and leave Indicator's `label` out.
+- Update the label when the count changes; Indicator doesn't announce changes.
+
+Indicator takes no keyboard input; the element inside it keeps its own.
+
+## Styling
+
+`className` adds your classes to the wrapping `<span>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every badge, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the ring around every badge:
+
+```css
+[data-slot="indicator-badge"] {
+  box-shadow: none;
+}
+```
+
+Indicator is your own file in `ui/base/indicator.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="indicator" />
+
+### Slots
+
+<SlotsTable item="indicator" />
+
+### Tokens
+
+Indicator reads these tokens from your [theme](/docs/theming/themes). The color rows show the default `danger` tone. The other tones read their own roles, such as `--accent` and `--on-accent`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token         | Used for                                           |
+| ------------- | -------------------------------------------------- |
+| `--danger`    | The badge's fill                                   |
+| `--on-danger` | The count                                          |
+| `--bg`        | The ring that separates the badge from the element |
+| `--density`   | The badge's size                                   |
+
+### Types and exports
+
+<TypesAndExports item="indicator" />
+
+## Related
+
+<Cards>
+  <Card title="Badge" href="/docs/base/badge">
+    A short label for a status, a category or a count, in the text.
+  </Card>
+  <Card title="Avatar" href="/docs/base/avatar">
+    A person's photo or initials, which Indicator can mark.
+  </Card>
+</Cards>

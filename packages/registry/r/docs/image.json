@@ -3,42 +3,45 @@
   "components": [
     {
       "name": "ImageProvider",
+      "description": "Sets the image component every Image and Avatar inside it renders, so they go through your framework's image optimization.",
       "props": [
         {
           "name": "component",
           "type": "ElementType",
           "required": true,
-          "description": "Your framework's image component. It is given an <img>'s props."
+          "description": "The image component Image and Avatar render inside this provider, such as your framework's. It receives an `<img>`'s props."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The part of your app, usually all of it, whose images render through `component`."
         }
       ],
       "passesThrough": []
     },
     {
       "name": "Image",
-      "description": "Framework-agnostic image with aspect presets, a failure fallback (never a broken-image glyph), and a loading shimmer. Dimensions come from the wrapper: size it with wrapperClassName (e.g. \"w-64\").",
+      "description": "Shows an image in a sized frame with a fixed shape, a shimmer while it loads and a fallback in place of the browser's broken-image icon. Size it with `wrapperClassName`, such as `w-64`.",
       "props": [
         {
           "name": "src",
           "type": "string",
-          "required": true
+          "required": true,
+          "description": "The image's address; an empty string shows the fallback"
         },
         {
           "name": "alt",
           "type": "string",
           "required": true,
-          "description": "Required; \"\" only for pure decoration"
+          "description": "What the image shows, kept when the file fails; `\"\"` only for a decorative image"
         },
         {
           "name": "aspect",
           "type": "ImageAspect",
           "required": false,
           "default": "\"auto\"",
-          "description": "Preset (auto/square/video/portrait/wide) or a custom \"w/h\" like \"4/3\""
+          "description": "The frame's shape: `auto`, `square`, `video`, `portrait`, `wide` or a ratio such as `\"4/3\"`"
         },
         {
           "name": "fit",
@@ -52,7 +55,7 @@
           ],
           "required": false,
           "default": "\"cover\"",
-          "description": "How the image fills the frame"
+          "description": "How the picture fills the frame, as CSS `object-fit` does"
         },
         {
           "name": "radius",
@@ -70,38 +73,39 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The frame's corners, from `none` to `full`"
         },
         {
           "name": "fallback",
           "type": "ReactNode",
           "required": false,
-          "description": "Shown when the URL is missing or fails; defaults to a token-toned frame."
+          "description": "What the frame shows when `src` is empty or the file fails to load. Without it, the frame shows a picture icon."
         },
         {
           "name": "fallbackClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the frame the fallback sits in — its fill and color."
+          "description": "Classes for the box the fallback sits in, such as its fill and text color."
         },
         {
           "name": "shimmer",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Skeleton shimmer while loading"
+          "description": "Shows a shimmer on the frame until the image loads"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Dimensions live on the wrapper"
+          "description": "Classes for the frame, which sets the size, such as `w-64`"
         },
         {
-          "name": "as",
+          "name": "imageAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the provider's image component for one instance."
+          "default": "The ImageProvider's component, or \"img\"",
+          "description": "The image component for this one Image, in place of the one `ImageProvider` sets."
         }
       ],
       "passesThrough": [
@@ -109,73 +113,100 @@
       ]
     }
   ],
+  "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";\n\nconst DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><pattern id=\"p\" width=\"50\" height=\"50\" patternUnits=\"userSpaceOnUse\"><rect width=\"50\" height=\"50\" fill=\"#23346b\"/><circle cx=\"25\" cy=\"25\" r=\"15\" fill=\"none\" stroke=\"#c9d6f5\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"5\" fill=\"#c9d6f5\"/></pattern></defs><rect width=\"400\" height=\"300\" fill=\"url(#p)\"/></svg>',\n)}`;",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Lazy by default, in a frame that holds its aspect so the page does not jump when the file arrives.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const img = canvas.getByAltText(\"Abstract landscape\");\n    await expect(img).toHaveAttribute(\"loading\", \"lazy\");\n  },\n}"
-    },
-    {
-      "name": "Eager",
-      "kind": "example",
-      "description": "Eager, for the one image above the fold. Lazy is right for everything else, but lazy-loading the hero delays the largest paint the page is measured on.",
-      "code": "{\n  args: { loading: \"eager\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByAltText(\"Abstract landscape\")).toHaveAttribute(\n      \"loading\",\n      \"eager\",\n    );\n  },\n}"
-    },
-    {
-      "name": "Aspects",
-      "kind": "example",
-      "description": "Every frame shape.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        gap: \"1rem\",\n        alignItems: \"flex-start\",\n        flexWrap: \"wrap\",\n      }}\n    >\n      {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-48\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "CustomAspect",
-      "kind": "example",
-      "description": "Custom ratios — any \"w/h\" string, type-checked.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n        <figure key={aspect} style={{ margin: 0 }}>\n          <Image {...args} aspect={aspect} wrapperClassName=\"w-40\" />\n          <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n            {aspect}\n          </figcaption>\n        </figure>\n      ))}\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "Fits",
-      "kind": "example",
-      "description": "Every object-fit behavior in the same frame.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map(\n        (fit) => (\n          <figure key={fit} style={{ margin: 0 }}>\n            <Image\n              {...args}\n              fit={fit}\n              aspect=\"square\"\n              wrapperClassName=\"w-40 bg-bg-subtle\"\n            />\n            <figcaption style={{ fontSize: \"0.75rem\", marginTop: \"0.25rem\" }}>\n              {fit}\n            </figcaption>\n          </figure>\n        ),\n      )}\n    </div>\n  ),\n}"
+      "description": "Loaded only as the reader nears it, in a frame that keeps its shape so the page doesn't jump when the file arrives.",
+      "code": "<Image src={DEMO_SRC} alt=\"Rows of pale rings on dark blue\" />"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Rounding is clipped on the frame, not the file, so the image can be swapped without re-cutting it.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <Image\n          {...args}\n          key={radius}\n          radius={radius}\n          aspect=\"square\"\n          wrapperClassName=\"w-24\"\n        />\n      ))}\n    </div>\n  ),\n}"
+      "description": "The corners, from square to round. The frame is clipped, not the file, so you can change the picture without cutting it again.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        radius={radius}\n        aspect=\"square\"\n        wrapperClassName=\"w-24\"\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Aspects",
+      "kind": "example",
+      "description": "Each frame shape.",
+      "code": "<div\n  style={{\n    display: \"flex\",\n    gap: \"1rem\",\n    alignItems: \"flex-start\",\n    flexWrap: \"wrap\",\n  }}\n>\n  {([\"square\", \"video\", \"portrait\", \"wide\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        aspect={aspect}\n        wrapperClassName=\"w-48\"\n      />\n    </Figure>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomAspects",
+      "kind": "example",
+      "description": "Any other shape, as a `\"<width>/<height>\"` string that TypeScript checks.",
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"4/3\", \"2/1\", \"1/2\", \"5/4\"] as const).map((aspect) => (\n    <Figure key={aspect} caption={aspect}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        aspect={aspect}\n        wrapperClassName=\"w-40\"\n      />\n    </Figure>\n  ))}\n</div>"
+    },
+    {
+      "name": "Fits",
+      "kind": "example",
+      "description": "How the picture fills a frame of another shape.",
+      "code": "<div style={{ display: \"flex\", gap: \"1rem\", flexWrap: \"wrap\" }}>\n  {([\"cover\", \"contain\", \"fill\", \"none\", \"scale-down\"] as const).map((fit) => (\n    <Figure key={fit} caption={fit}>\n      <Image\n        src={DEMO_SRC}\n        alt=\"Rows of pale rings on dark blue\"\n        fit={fit}\n        aspect=\"square\"\n        wrapperClassName=\"w-40 bg-bg-subtle\"\n      />\n    </Figure>\n  ))}\n</div>"
+    },
+    {
+      "name": "Eager",
+      "kind": "example",
+      "description": "Loaded at once, for the one image at the top of the page. Loading that one lazily delays what the reader sees first.",
+      "code": "<Image src={DEMO_SRC} alt=\"Rows of pale rings on dark blue\" loading=\"eager\" />"
     },
     {
       "name": "CustomFallback",
       "kind": "example",
-      "description": "Custom fallback content.",
-      "code": "{\n  args: {\n    src: \"\",\n    fallback: (\n      <span\n        style={{\n          display: \"flex\",\n          width: \"100%\",\n          height: \"100%\",\n          alignItems: \"center\",\n          justifyContent: \"center\",\n          background: \"var(--color-accent-soft)\",\n          color: \"var(--color-accent-strong)\",\n          fontWeight: 600,\n        }}\n      >\n        No cover yet\n      </span>\n    ),\n  },\n}"
+      "description": "Your own content in the frame when there's no picture to show.",
+      "code": "<Image\n  src=\"\"\n  alt=\"Rows of pale rings on dark blue\"\n  wrapperClassName=\"w-64\"\n  fallbackClassName=\"flex-col gap-2 bg-accent-soft font-medium text-accent-text\"\n  fallback={\n    <>\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.5\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n        className=\"size-10\"\n      >\n        <path d=\"M3 8h4l2-3h6l2 3h4v11H3z\" />\n        <circle cx=\"12\" cy=\"13\" r=\"3.5\" />\n      </svg>\n      No cover yet\n    </>\n  }\n/>"
     },
     {
-      "name": "BrokenImageFallsBack",
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`wrapperClassName` styles the frame around the picture, here with a tilted white print. `className` styles the picture itself.",
+      "code": "<Image\n  src={DEMO_SRC}\n  alt=\"Rows of pale rings on dark blue\"\n  wrapperClassName=\"w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl\"\n/>"
+    },
+    {
+      "name": "ActionsRunYourHandlersToo",
       "kind": "behavior",
-      "description": "A dead URL shows the token-toned frame — never the browser's broken glyph."
+      "description": "Your `onLoad` runs, and Image's own still clears the shimmer."
     },
     {
-      "name": "RendersThroughTheProvider",
+      "name": "ActionsRenderThroughYourImageComponent",
       "kind": "behavior",
       "description": "Inside an ImageProvider, the picture renders through the app's image component."
     },
     {
-      "name": "OneInstanceOverrides",
+      "name": "ActionsSwapTheImageForOneInstance",
       "kind": "behavior",
-      "description": "`as` swaps the image component for one instance, provider or not."
+      "description": "`imageAs` swaps the image component for one instance, provider or not."
     },
     {
-      "name": "FillModeStaysInTheFrame",
+      "name": "StatesBrokenImageShowsTheFallback",
+      "kind": "behavior",
+      "description": "A dead URL shows the fallback frame, never the browser's broken-image icon."
+    },
+    {
+      "name": "StatesFallbackKeepsAPictureShape",
+      "kind": "behavior",
+      "description": "With no `aspect` and no picture to set the height, the fallback still takes a picture's shape."
+    },
+    {
+      "name": "StatesNewSourceReplacesABrokenOne",
+      "kind": "behavior",
+      "description": "A new `src` after a failed one shows the new picture, not the old fallback."
+    },
+    {
+      "name": "StatesLoadsLazilyByDefault",
+      "kind": "behavior",
+      "description": "With no `loading` set, the image is marked to load lazily."
+    },
+    {
+      "name": "StatesLoadsAtOnceWhenEager",
+      "kind": "behavior",
+      "description": "`loading=\"eager\"` reaches the image, so the browser loads it at once."
+    },
+    {
+      "name": "LayoutFillModeStaysInTheFrame",
       "kind": "behavior",
       "description": "A fill-mode image stays inside the frame, because the frame is positioned."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left a frame narrower than its row starts at the right edge."
     }
   ]
 }

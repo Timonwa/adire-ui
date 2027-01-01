@@ -3,40 +3,39 @@
   "components": [
     {
       "name": "SwatchPicker",
-      "description": "A row of color swatches picking one decorative tint. Values are keys, which read plainly in a database and survive a re-theme — paint a stored one with `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.",
+      "description": "A set of color swatches for picking one decorative color, such as a label's color. It reports a key, which reads plainly in a database and survives a change of theme; paint a stored key with `SWATCH_COLORS[key]`. Pressing the chosen swatch again clears it. The swatches are one Tab stop, and the arrow keys move between them.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Group name for assistive tech"
+          "description": "Names the group for screen readers, such as \"Pattern color\". It isn't shown."
+        },
+        {
+          "name": "swatches",
+          "type": "readonly Swatch<Key>[]",
+          "required": false,
+          "default": "SWATCHES",
+          "description": "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label` and an optional `disabled`. Defaults to `SWATCHES`."
         },
         {
           "name": "value",
-          "type": "SwatchKey | \"\"",
-          "values": [
-            "",
-            "light-gray",
-            "gray",
-            "brown",
-            "orange",
-            "amber",
-            "green",
-            "teal",
-            "blue",
-            "purple",
-            "pink",
-            "red"
-          ],
+          "type": "Key | \"\"",
+          "required": false,
+          "description": "The chosen swatch's key, such as `teal`, or an empty string for none. Pass it with `onValueChange` to control the picker."
+        },
+        {
+          "name": "defaultValue",
+          "type": "Key | \"\"",
           "required": false,
           "default": "\"\"",
-          "description": "Selected swatch key; empty = none"
+          "description": "The swatch chosen at first when `value` isn't passed, so the picker keeps its own state."
         },
         {
           "name": "onValueChange",
-          "type": "(value: SwatchKey | \"\") => void",
-          "required": true,
-          "description": "Picked key, or \"\" when the selected swatch is toggled off."
+          "type": "(value: Key | \"\") => void",
+          "required": false,
+          "description": "Called with the key of the swatch the reader picks, or an empty string when they press the chosen swatch again to clear it."
         },
         {
           "name": "size",
@@ -52,19 +51,57 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Swatch diameter"
+          "description": "Sets each swatch's diameter. The hit area stays at least 24px at every size."
+        },
+        {
+          "name": "radius",
+          "type": "SwatchRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"full\"",
+          "description": "Rounds each swatch's corners: `full` for circles, down to `none` for squares."
+        },
+        {
+          "name": "showCheck",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws a check mark on the chosen swatch, along with the ring around it."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "Lays the swatches out in this many columns, and the up and down arrow keys move by a row. Without it, the swatches wrap in a row."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stops every swatch being picked, and leaves the value out of a form."
         },
         {
           "name": "getSwatchLabel",
           "type": "(label: string) => string",
           "required": false,
-          "description": "Rewords each swatch's accessible name"
+          "description": "Returns a swatch's accessible name from its `label`, to translate the names or say what each color means."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Submits the selected key with a form, under this name, through a hidden input."
+          "description": "Submits the chosen key with a form under this name, through a hidden input."
         }
       ],
       "passesThrough": [
@@ -72,54 +109,168 @@
       ]
     }
   ],
+  "setup": "import { SwatchPicker } from \"@/ui/base/swatch-picker\";\nimport { RADIUS_STEPS, SIZES, SWATCHES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Pick, see the key it hands back painted with its token, toggle off by clicking again.",
-      "code": "{\n  render: () => <PickerDemo />,\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const teal = canvas.getByRole(\"button\", { name: \"Teal\" });\n    await userEvent.click(teal);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal\", pressed: true }),\n    ).toBeVisible();\n    await expect(canvas.getByText(\"teal\")).toBeVisible();\n    /* Clicking the selected swatch clears the choice. */\n    await userEvent.click(teal);\n    await expect(canvas.getByText(\"none\")).toBeVisible();\n  },\n}"
+      "description": "Pick a color, and press it again to clear it.",
+      "code": "<SwatchPicker label=\"Label color\" />"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Swatch diameter. Larger steps are easier to hit on a touch screen.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <SwatchPicker\n          {...args}\n          key={size}\n          size={size}\n          label={`Swatches ${size}`}\n        />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each size of the swatches. A larger one is easier to hit on a touch screen.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <SwatchPicker size={size} label={`Color, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "CustomSwatchLabels",
+      "name": "Radii",
       "kind": "example",
-      "description": "`getSwatchLabel` rewrites each swatch's accessible name — for a picker whose colors mean something in your app, or a UI that isn't in English. The hue name is passed in, so the wording stays tied to the color.",
-      "code": "{\n  args: { getSwatchLabel: (label: string) => `${label} label` },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"Teal label\" }),\n    ).toBeVisible();\n  },\n}"
+      "description": "Each step of `radius`, from squares to circles.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div key={radius} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{radius}</p>\n      <SwatchPicker radius={radius} label={`Color, ${radius}`} />\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "EverySwatchIsNamed",
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` chooses the first color.",
+      "code": "<SwatchPicker label=\"Label color\" defaultValue=\"green\" />"
+    },
+    {
+      "name": "Grid",
+      "kind": "example",
+      "description": "`columns` lays the swatches out in a grid of that many columns.",
+      "code": "<SwatchPicker label=\"Label color\" columns={4} />"
+    },
+    {
+      "name": "WithACheckMark",
+      "kind": "example",
+      "description": "`showCheck` draws a check mark on the chosen swatch, which reads on a light or a dark color.",
+      "code": "<SwatchPicker label=\"Label color\" defaultValue=\"teal\" showCheck />"
+    },
+    {
+      "name": "WithYourOwnColors",
+      "kind": "example",
+      "description": "`swatches` takes any colors, each with its own key, color and name.",
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  swatches={[\n    { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n    { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n    { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n    { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n  ]}\n/>"
+    },
+    {
+      "name": "WithYourOwnNames",
+      "kind": "example",
+      "description": "`getSwatchLabel` names each swatch, for colors that mean something in your app or a page that isn't in English.",
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  getSwatchLabel={(label: string) => `${label} label`}\n/>"
+    },
+    {
+      "name": "WithADisabledSwatch",
+      "kind": "example",
+      "description": "A swatch with `disabled` stays in the set but can't be picked.",
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  swatches={SWATCHES.map((swatch) =>\n    swatch.key === \"amber\" ? { ...swatch, disabled: true } : swatch,\n  )}\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "`disabled` stops every swatch being picked.",
+      "code": "<SwatchPicker label=\"Label color\" disabled value=\"teal\" />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the swatches inside it, here turned into diamonds.",
+      "code": "<SwatchPicker\n  label=\"Label color\"\n  className=\"gap-5 p-2 **:data-[slot=swatch-picker-item]:rotate-45 **:data-[slot=swatch-picker-item]:rounded-sm\"\n/>"
+    },
+    {
+      "name": "NamesEverySwatch",
       "kind": "behavior",
       "description": "The group is named; every swatch has a hue name."
     },
     {
+      "name": "NamesComeFromGetSwatchLabel",
+      "kind": "behavior",
+      "description": "A screen reader hears the name that getSwatchLabel returns for each swatch."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the color, such as to show it on a label."
+    },
+    {
+      "name": "ActionsPressAgainClearsTheChoice",
+      "kind": "behavior",
+      "description": "Pressing a swatch picks it, and pressing it again clears the choice."
+    },
+    {
+      "name": "ActionsPickReplacesTheStartingColor",
+      "kind": "behavior",
+      "description": "The starting color is picked at first. Pressing another swatch picks that one instead and tells the app."
+    },
+    {
+      "name": "ActionsPickOneOfYourOwnColors",
+      "kind": "behavior",
+      "description": "Your own swatches replace the default ones, and picking one tells the app its key."
+    },
+    {
       "name": "KeyboardPicks",
       "kind": "behavior",
-      "description": "Every swatch is a button, so the palette is walkable by Tab and pressed by Enter."
+      "description": "Tab reaches the first swatch, and Enter picks it."
     },
     {
-      "name": "SubmitsWithAForm",
+      "name": "KeyboardArrowsMoveBetweenSwatches",
       "kind": "behavior",
-      "description": "Given a `name`, the selected key is submitted with the form."
+      "description": "The swatches are one Tab stop: the arrow keys move between them and wrap, Home and End jump to the ends, and a disabled swatch is stepped over."
     },
     {
-      "name": "HitAreaIsAtLeast24Pixels",
+      "name": "KeyboardArrowsMoveByRowInAGrid",
       "kind": "behavior",
-      "description": "Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the target doesn't. A press just past the drawn edge still picks it."
+      "description": "With `columns`, the up and down arrows move by a row and stop at the first and last rows."
     },
     {
-      "name": "ColorsAndChoiceSurviveForcedColors",
+      "name": "StatesColorsAndChoiceSurviveForcedColors",
       "kind": "behavior",
       "description": "The colors are the content, so forced colors keeps them, and the chosen swatch keeps a ring the others don't have."
     },
     {
+      "name": "StatesCheckFollowsTheChoice",
+      "kind": "behavior",
+      "description": "The check mark is on the chosen swatch alone, moves with the choice, and leaves its name as it was."
+    },
+    {
+      "name": "StatesDisabledSwatchLeavesTheRestOn",
+      "kind": "behavior",
+      "description": "A disabled swatch is turned off while the others can still be picked."
+    },
+    {
+      "name": "StatesDisabledStopsEverySwatch",
+      "kind": "behavior",
+      "description": "A disabled picker turns off every swatch, and clicking one tells the app nothing."
+    },
+    {
+      "name": "FormsSendTheColor",
+      "kind": "behavior",
+      "description": "Given a `name`, the selected key is submitted with the form."
+    },
+    {
+      "name": "FormsLeaveOutADisabledPicker",
+      "kind": "behavior",
+      "description": "A disabled picker leaves its value out of the form, as a disabled native control does."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
+      "kind": "behavior",
+      "description": "Below 24px a swatch's hit area still reaches 24px: the dot shrinks with density, the target doesn't. A press just past the drawn edge still picks it."
+    },
+    {
+      "name": "LayoutColumnsSetTheRows",
+      "kind": "behavior",
+      "description": "With four columns, the fifth swatch starts a second row right under the first."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the palette starts at the right: the first swatch is rightmost."
+      "description": "In right to left the pattern starts at the right: the first swatch is rightmost, and the left arrow moves on to the next swatch."
     }
   ]
 }

@@ -30,7 +30,7 @@ it("reads the page behind in order and nothing for the scrim", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "heading, Page content, level 3",
     "paragraph",
-    "This text sits behind the overlay to show the dim and blur.",
+    "This text sits behind the overlay.",
     "end of paragraph",
   ]);
 });

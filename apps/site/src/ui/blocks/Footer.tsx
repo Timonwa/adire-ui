@@ -1,12 +1,13 @@
-import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
 import { SiteLogo } from "@/ui/assets/SiteLogo";
 import { GitHubMark } from "@/ui/assets/GitHubMark";
 import { XMark } from "@/ui/assets/XMark";
 import {
   AUTHOR_URL,
   GITHUB_URL,
+  LICENSE_URL,
   NEW_TAB,
   SITE_NAME,
   X_URL,
@@ -21,8 +22,6 @@ function SocialLinks() {
         href={GITHUB_URL}
         {...NEW_TAB}
         label="Adire UI on GitHub (opens in a new tab)"
-        variant="ghost"
-        tone="neutral"
         size="xs"
       >
         <GitHubMark />
@@ -31,8 +30,6 @@ function SocialLinks() {
         href={X_URL}
         {...NEW_TAB}
         label="Adire UI on X (opens in a new tab)"
-        variant="ghost"
-        tone="neutral"
         size="xs"
       >
         <XMark />
@@ -41,8 +38,8 @@ function SocialLinks() {
   );
 }
 
-export const FOOTER_LINK =
-  "text-muted underline-offset-4 transition-colors hover:text-heading hover:underline";
+/** The one touch a list of plain links needs: which one the pointer is on. */
+export const FOOTER_LINK = "hover:underline";
 
 export function Footer() {
   return (
@@ -53,8 +50,8 @@ export function Footer() {
             <SiteLogo />
           </Link>
           <p className="mt-2 max-w-xs text-muted">
-            Named for adire, the resist-dyed cloth of Yoruba women dyers: many
-            patterns, one dye pot.
+            React components you own, for Tailwind CSS v4. Named after adire,
+            the indigo-dyed cloth Yoruba women make in Nigeria.
           </p>
           <div className="mt-4 -ms-1.5">
             <SocialLinks />
@@ -63,49 +60,57 @@ export function Footer() {
         {FOOTER_COLUMNS.map((column) => (
           <div key={column.title}>
             <h2 className="text-sm font-medium text-heading">{column.title}</h2>
-            <ul className="mt-3 flex flex-col gap-2">
+            <List marker="none" size="sm" className="mt-3 gap-2 text-muted">
               {column.links.map((link) => (
-                <li key={link.title}>
+                <ListItem key={link.title}>
                   {link.external ? (
-                    <ExternalLink
-                      variant="none"
+                    <Link
+                      external
                       href={link.href}
-                      hideIcon
+                      externalIcon={null}
                       className={FOOTER_LINK}
                     >
                       {link.title}
-                    </ExternalLink>
+                    </Link>
                   ) : (
                     <Link href={link.href} className={FOOTER_LINK}>
                       {link.title}
                     </Link>
                   )}
-                </li>
+                </ListItem>
               ))}
-            </ul>
+            </List>
           </div>
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-border px-6 py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 {SITE_NAME}. Released under the MIT license.</p>
-        <div className="flex items-center gap-5">
-          <p>
-            Built with{" "}
-            <span role="img" aria-label="love">
-              💜
-            </span>{" "}
-            by{" "}
-            <ExternalLink
-              variant="none"
-              href={AUTHOR_URL}
-              hideIcon
-              className="text-text underline decoration-border-strong underline-offset-2 hover:decoration-text"
-            >
-              Timonwa
-            </ExternalLink>
-          </p>
-          <SocialLinks />
-        </div>
+        <p>
+          © {new Date().getFullYear()} {SITE_NAME}. Open source under the{" "}
+          <Link
+            external
+            variant="underline"
+            href={LICENSE_URL}
+            externalIcon={null}
+          >
+            MIT license
+          </Link>
+          .
+        </p>
+        <p>
+          Made with{" "}
+          <span role="img" aria-label="love">
+            💜
+          </span>{" "}
+          by{" "}
+          <Link
+            external
+            variant="underline"
+            href={AUTHOR_URL}
+            externalIcon={null}
+          >
+            Timonwa
+          </Link>
+        </p>
       </div>
     </footer>
   );

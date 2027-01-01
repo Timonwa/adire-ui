@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Asterisk,
   Check,
@@ -14,23 +14,18 @@ import {
 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
-import { Menu, type MenuAction } from "@/ui/components/menu";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
+import { useCopyToClipboard } from "@/lib/hooks";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
 
-function MenuLine({ title, detail }: { title: string; detail: string }) {
-  return (
-    <span className="flex flex-col">
-      <span className="font-medium text-heading">{title}</span>
-      <span className="text-xs text-muted">{detail}</span>
-    </span>
-  );
-}
-
-function openAssistant(base: string) {
-  const prompt = `Read ${window.location.href} and answer my questions about it.`;
+function openAssistant(base: string, markdownUrl: string) {
+  /* The Markdown copy carries every code sample and table, so the assistant reads the whole page. */
+  const markdown = new URL(markdownUrl, window.location.origin).href;
+  const prompt = `I'm looking at this Adire UI documentation: ${window.location.href} (also as Markdown: ${markdown}). Help me understand how to use it. Be ready to explain concepts, give examples, or help debug my code based on it.`;
   window.open(`${base}${encodeURIComponent(prompt)}`, "_blank", "noopener");
 }
 
-/* Each assistant opens with the page's address and a question about it. */
+/* Each assistant opens with the page's address, its Markdown copy and what you want help with. */
 const ASSISTANTS = [
   {
     id: "claude",
@@ -72,62 +67,34 @@ export function CopyPageMenu({
   sourceUrl,
 }: CopyPageMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
+  const { isCopied, copy } = useCopyToClipboard();
 
-  useEffect(() => {
-    if (!isCopied) return;
-    const timer = window.setTimeout(() => setIsCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [isCopied]);
-
-  async function copy() {
-    await navigator.clipboard.writeText(markdown);
-    setIsCopied(true);
-  }
-
-  const actions: MenuAction[] = [
+  const items: MenuItem[] = [
     {
       id: "copy",
       icon: <Copy />,
-      label: (
-        <MenuLine
-          title="Copy as Markdown"
-          detail="For pasting into a chat or a note"
-        />
-      ),
-      onSelect: () => void copy(),
+      label: "Copy as Markdown",
+      onSelect: () => void copy(markdown),
     },
     {
       id: "view",
       icon: <FileText />,
-      label: (
-        <MenuLine
-          title="View as Markdown"
-          detail="The plain text, in a new tab"
-        />
-      ),
+      label: "View as Markdown",
       onSelect: () => window.open(markdownUrl, "_blank", "noopener"),
     },
     {
       id: "github",
       icon: <FileCode />,
-      label: (
-        <MenuLine title="Open in GitHub" detail="This page's source file" />
-      ),
+      label: "Open in GitHub",
       onSelect: () => window.open(sourceUrl, "_blank", "noopener"),
     },
-    ...ASSISTANTS.map((assistant, index): MenuAction => ({
+    ...ASSISTANTS.map((assistant, index): MenuItem => ({
       id: assistant.id,
       separatorBefore: index === 0,
       groupLabel: "Ask about this page in",
       icon: assistant.icon,
-      label: (
-        <MenuLine
-          title={assistant.name}
-          detail={`Ask ${assistant.name} about this page`}
-        />
-      ),
-      onSelect: () => openAssistant(assistant.url),
+      label: assistant.name,
+      onSelect: () => openAssistant(assistant.url, markdownUrl),
     })),
   ];
 
@@ -137,7 +104,7 @@ export function CopyPageMenu({
         variant="outline"
         tone="neutral"
         size="sm"
-        onClick={() => void copy()}
+        onClick={() => void copy(markdown)}
         start={isCopied ? <Check /> : <Copy />}
         className="rounded-e-none bg-surface-raised"
       >
@@ -147,14 +114,13 @@ export function CopyPageMenu({
         label="More ways to use this page"
         open={isOpen}
         onOpenChange={setIsOpen}
-        actions={actions}
+        items={items}
         align="end"
         size="sm"
         trigger={
           <IconButton
             label="More ways to use this page"
             variant="outline"
-            tone="neutral"
             size="sm"
             className="-ms-px rounded-s-none bg-surface-raised"
           >
@@ -162,9 +128,9 @@ export function CopyPageMenu({
           </IconButton>
         }
       />
-      <span role="status" className="sr-only">
+      <VisuallyHidden role="status">
         {isCopied ? "Page copied as Markdown" : ""}
-      </span>
+      </VisuallyHidden>
     </div>
   );
 }

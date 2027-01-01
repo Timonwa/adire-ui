@@ -1,4 +1,60 @@
 ---
 title: "FAQ"
-description: "Coming soon."
+description: "Short answers about what Adire UI needs, why a page isn't picking up its fonts, colors or modes, and what happens to your edits when you update."
 ---
+
+## Before you start
+
+### What does my app need?
+
+React 19.2 or later, TypeScript and Tailwind CSS v4, plus Node.js 22 or later to run the CLI. `npx adire-ui init` sets up Tailwind CSS for you in the frameworks it knows. [Installation](/docs/get-started/installation#what-your-app-needs) has the full list.
+
+### Does it work with my framework?
+
+It works in any React app with Tailwind CSS v4. `init` sets up Next.js, Vite, React Router, TanStack Start and Astro on its own. In anything else, you set up Tailwind CSS first, as [Other setups](/docs/get-started/other-setups) shows.
+
+### Can I use Tailwind CSS v3?
+
+No. Adire UI's stylesheets use features that v4 introduced. Tailwind CSS has an upgrade tool, `npx @tailwindcss/upgrade`. Run it, then run `init`.
+
+### Is it a package I import?
+
+No. The CLI copies each component into your app as a source file, so you import it from your own folder and can change anything in it. [Add your first component](/docs/get-started/first-component) shows one from start to finish.
+
+## When something looks wrong
+
+### Why does my page still have the starter's colors?
+
+Your framework's starter came with CSS of its own, and it wins over Adire UI's. Delete its color rules, as [Set up modes](/docs/theme-modes#remove-a-starters-color-rules) shows.
+
+### Why does dark mode follow my device and ignore the toggle?
+
+It's usually the same starter CSS: a `body` rule whose colors change under `@media (prefers-color-scheme: dark)`. Delete it.
+
+If only your own `dark:` classes ignore the toggle, look for a `@custom-variant dark` line in your stylesheet. It replaces Adire UI's, so delete that too.
+
+### Why isn't my font showing?
+
+Adire UI's themes load no fonts, so you load yours and name it in `--font-family`. If you've done that, [Fix a font that doesn't show](/docs/theming/fonts#fix-a-font-that-doesnt-show) goes through the causes.
+
+### Why does my Astro page have no styles?
+
+The page or layout that holds `<head>` has to import your stylesheet, with a line such as `import "../styles/global.css";` between the `---` marks. [Add to an Astro app](/docs/get-started/add-existing/astro) covers it.
+
+### Why does the whole page reload when I follow a link?
+
+Adire UI doesn't know your router yet. [Connect your router](/docs/guides/connect-your-router) sets it once for every component.
+
+## Changing things
+
+### How do I change every button at once?
+
+Add a rule for `[data-slot="button"]` to a stylesheet of your own. [Customize with overrides.css](/docs/theming/overrides) covers this, and changing only some of them.
+
+### How do I change my app's colors?
+
+Build a theme in the [theme builder](/builder) and write it into your app with the command it gives you. [Make your own theme](/docs/theming/make-your-own) has the steps.
+
+### Will an update overwrite my edits?
+
+No. `npx adire-ui update` merges the new version into your file. Where you and Adire UI changed the same lines, it marks them for you to settle. To see your edits first, run `npx adire-ui diff`. [Install and update](/docs/get-started/install-and-update) covers both.

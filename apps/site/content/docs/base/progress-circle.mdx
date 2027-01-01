@@ -1,0 +1,215 @@
+---
+title: "ProgressCircle"
+description: "Shows how far along a task is as a ring that fills clockwise, read by screen readers as progress, with its value in the middle when you want it."
+---
+
+```tsx preview
+import { ProgressCircle } from "@/ui/base/progress-circle";
+
+export default function Upload() {
+  return <ProgressCircle value={62} label="Uploading photos" />;
+}
+```
+
+## Install
+
+<Install item="progress-circle" />
+
+## Usage
+
+Import ProgressCircle from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ProgressCircle } from "@/ui/base/progress-circle";
+```
+
+Pass how far along the work is as `value`, from 0 to 100, and what's progressing as `label`:
+
+```tsx
+<ProgressCircle value={uploaded} label="Uploading photos" />
+```
+
+`label` is the circle's accessible name, which screen readers read; it isn't shown. ProgressCircle renders a `<div>` with `role="progressbar"`, holding a ring drawn in SVG that fills clockwise from the top.
+
+## When to use it
+
+Use ProgressCircle where a bar doesn't fit, such as beside a file name, on a card or inside a small tile. These do nearby jobs:
+
+- **[ProgressBar](/docs/base/progress-bar)** shows progress as a bar, and also works when you don't know how long the wait is.
+- **[Spinner](/docs/base/spinner)** shows that something is loading, with no amount.
+
+## Examples
+
+### Show the value
+
+`showValue` shows the value as text in the middle, as a whole percentage by default. Use a size with room for the text, such as `xl`:
+
+```tsx preview
+import { ProgressCircle } from "@/ui/base/progress-circle";
+
+export default function WithValue() {
+  return (
+    <ProgressCircle value={62} label="Uploading photos" showValue size="xl" />
+  );
+}
+```
+
+### Count in your own units
+
+`max` sets the value that means done, and `min` the value that means nothing is done. `valueLabel` returns the value as words, such as "3 of 8", given the percentage, the value, `min` and `max`. It's shown with `showValue`, and screen readers read it as the circle's value:
+
+```tsx preview
+import { ProgressCircle } from "@/ui/base/progress-circle";
+
+export default function Cloths() {
+  return (
+    <ProgressCircle
+      value={3}
+      max={8}
+      label="Dyeing the cloths"
+      showValue
+      size="2xl"
+      valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}
+    />
+  );
+}
+```
+
+Without `valueLabel`, the percentage is written in `locale`, which sets where the sign goes: `locale="tr-TR"` writes "%62", and it defaults to US English.
+
+Values outside `min` and `max` are clamped, so the ring never overflows.
+
+### Choose a tone
+
+`tone` sets the color family of the ring and its track, from `primary`, the default, to `info`. In every tone the ring keeps 3:1 contrast against its track; `warning` draws with its text color, because its yellow can't reach that:
+
+```tsx preview
+import { ProgressCircle } from "@/ui/base/progress-circle";
+
+export default function Tones() {
+  return (
+    <div className="flex gap-3">
+      <ProgressCircle value={62} tone="primary" label="Primary" />
+      <ProgressCircle value={62} tone="secondary" label="Secondary" />
+      <ProgressCircle value={62} tone="success" label="Success" />
+      <ProgressCircle value={62} tone="warning" label="Warning" />
+      <ProgressCircle value={62} tone="danger" label="Danger" />
+    </div>
+  );
+}
+```
+
+### Set the size and thickness
+
+`size` sets the diameter, from `xs` to `3xl`, and the value's text size with it. It defaults to `md`. `thickness` sets how heavy the ring is: `thin`, `medium`, the default, or `thick`:
+
+```tsx preview
+import { ProgressCircle } from "@/ui/base/progress-circle";
+
+export default function SizeAndThickness() {
+  return (
+    <div className="flex items-center gap-3">
+      <ProgressCircle value={62} size="sm" label="Small" />
+      <ProgressCircle value={62} size="xl" thickness="thin" label="Thin" />
+      <ProgressCircle value={62} size="xl" thickness="thick" label="Thick" />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the ring is mirrored, so it fills counterclockwise from the top, in the reading direction.
+
+This example's Arabic label says "Uploading photos", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ProgressCircle } from "@/ui/base/progress-circle";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <ProgressCircle value={40} label="جارٍ رفع الصور" showValue size="xl" />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <ProgressCircle value={40} label="Uploading photos" showValue size="xl" />
+  );
+}
+```
+
+## Accessibility
+
+ProgressCircle handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It has `role="progressbar"`, named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`. A screen reader reads the name and the value.
+- `aria-valuenow` holds the clamped value, so it never reports more than `max`.
+- The ring keeps 3:1 contrast against its track in every tone.
+- In Windows forced colors mode, the ring takes the system highlight color and the track gray, so the amount done stays visible.
+
+Your part:
+
+- Write a `label` that names the task, such as "Uploading photos".
+- ProgressCircle has no live region, so screen readers don't announce its value as it changes. When the work finishes or fails, say so in text, such as with a [Toast](/docs/composites/toast).
+
+ProgressCircle takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the `<div>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `size-14` sets a diameter between two `size` steps:
+
+```tsx
+<ProgressCircle className="size-14" value={62} label="Uploading photos" />
+```
+
+To change every progress circle, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every value in bold:
+
+```css
+[data-slot="progress-circle-value"] {
+  font-weight: 700;
+}
+```
+
+ProgressCircle is your own file in `ui/base/progress-circle.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="progress-circle" />
+
+### Slots
+
+<SlotsTable item="progress-circle" />
+
+### Tokens
+
+ProgressCircle reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                       |
+| ----------------------------- | ---------------------------------------------- |
+| `--accent`                    | The ring                                       |
+| `--accent-soft`               | The track                                      |
+| `--warning-text`              | The ring in the `warning` tone                 |
+| `--text`                      | The value, with `showValue`                    |
+| `--type-root`, `--type-ratio` | The value's text size                          |
+| `--density`                   | The diameter at each `size`                    |
+| `--duration-slow`             | How long the ring takes to move to a new value |
+
+### Types and exports
+
+<TypesAndExports item="progress-circle" />
+
+## Related
+
+<Cards>
+  <Card title="ProgressBar" href="/docs/base/progress-bar">
+    Progress as a bar, including when you don't know how long the wait is.
+  </Card>
+  <Card title="Spinner" href="/docs/base/spinner">
+    Shows that something is loading, with no amount.
+  </Card>
+</Cards>

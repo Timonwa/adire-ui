@@ -8,9 +8,9 @@ import { cleanup, render } from "./render";
 const {
   Default,
   WithImage,
-  NoNameSilhouette,
-  Decorative,
-  BrokenImageFallsBack,
+  WithoutAName,
+  NamesNothingWhenDecorative,
+  StatesBrokenPhotoShowsInitials,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -36,30 +36,30 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads an initials avatar as an image named by the person", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "image, Ada Lovelace",
+    "image, Adeola Lawal",
     "AL",
-    "end of image, Ada Lovelace",
+    "end of image, Adeola Lawal",
   ]);
 });
 
 it("reads a photo by its alt, which defaults to the name", async () => {
   await expect(readStory(<WithImage />)).resolves.toEqual([
-    "image, Ada Lovelace",
+    "image, Adeola Lawal",
   ]);
 });
 
 it("names a silhouette with no name by its fallback label", async () => {
-  await expect(readStory(<NoNameSilhouette />)).resolves.toEqual([
-    "image, Avatar",
-  ]);
+  await expect(readStory(<WithoutAName />)).resolves.toEqual(["image, Avatar"]);
 });
 
 it("keeps the name when the photo fails", async () => {
-  await expect(readStory(<BrokenImageFallsBack />)).resolves.toEqual([
-    "image, Grace Hopper",
+  await expect(readStory(<StatesBrokenPhotoShowsInitials />)).resolves.toEqual([
+    "image, Gbemi Haruna",
   ]);
 });
 
 it("reads nothing for a decorative avatar", async () => {
-  await expect(readStory(<Decorative />)).resolves.toEqual([""]);
+  await expect(readStory(<NamesNothingWhenDecorative />)).resolves.toEqual([
+    "",
+  ]);
 });

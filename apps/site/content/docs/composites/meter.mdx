@@ -1,0 +1,266 @@
+---
+title: "Meter"
+description: "Shows how much of a quota is used, as a labeled bar with the amounts beside it that turns amber and then red as it fills, with optional parts of the whole."
+---
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Storage() {
+  return <Meter className="w-80" label="Seats" value={4} limit={10} />;
+}
+```
+
+## Install
+
+<Install item="meter" />
+
+## Usage
+
+Import Meter from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Meter } from "@/ui/composites/meter";
+```
+
+Pass what the quota is as `label`, how much is used as `value`, and the most that can be used as `limit`:
+
+```tsx
+<Meter label="Seats" value={seatsTaken} limit={seatLimit} />
+```
+
+Meter renders the label with the amounts beside it, such as "4 of 10", and a bar under them with `role="meter"`. The bar turns amber at 80% of the limit and red at 95%, and the amounts change color with it.
+
+## When to use it
+
+Use Meter for a level within a range, such as storage, seats or API calls this month. These do nearby jobs:
+
+- **[ProgressBar](/docs/base/progress-bar)** shows a task moving toward done, such as an upload.
+- **[ProgressCircle](/docs/base/progress-circle)** shows a task's progress as a ring, where a bar doesn't fit.
+
+## Examples
+
+### Format the amounts
+
+`formatValue` writes each amount, for the line beside the label and for screen readers, such as with a unit. Without it, amounts are written as plain numbers with grouped digits:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Formatted() {
+  return (
+    <Meter
+      className="w-80"
+      label="Gallery storage"
+      value={8.2}
+      limit={10}
+      formatValue={(amount) => `${amount} GB`}
+    />
+  );
+}
+```
+
+`locale` sets the language the default formatter writes numbers in, such as `"de-DE"` for "1.234". It defaults to the fixed `DEFAULT_LOCALE`, so your server and the reader's browser write the same digits.
+
+### Set the thresholds
+
+`thresholds` sets the fractions of `limit` at which the bar turns amber, then red. They default to `0.8` and `0.95`. Pass `false` to keep `tone` all the way, for a level that isn't bad news, such as a reading goal:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Thresholds() {
+  return (
+    <div className="grid w-80 gap-4">
+      <Meter
+        label="API calls"
+        value={620}
+        limit={1000}
+        thresholds={{ warning: 0.5, danger: 0.9 }}
+      />
+      <Meter label="Patterns learned" value={9} limit={10} thresholds={false} />
+    </div>
+  );
+}
+```
+
+### Show the parts of the whole
+
+`sections` splits the bar into the parts of the whole, such as what fills a storage quota. Each part draws in its own tone, and a legend under the bar names each one with its amount. Their sum is the amount used, in place of `value`:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Parts() {
+  return (
+    <Meter
+      className="w-80"
+      label="Gallery storage"
+      value={0}
+      limit={10}
+      formatValue={(amount) => `${amount} GB`}
+      sections={[
+        { label: "Photos", value: 4.1 },
+        { label: "Patterns", value: 2.3 },
+        { label: "Orders", value: 0.8 },
+      ]}
+    />
+  );
+}
+```
+
+A section's `tone` sets its color; without it, the parts take `primary`, `secondary`, `neutral` and `info` in turn.
+
+### Show what happens over the limit
+
+A `value` past `limit` fills the bar and adds a line under it saying how far over it is, such as "Over by 2". `overLabel` writes that line from the formatted amount:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Over() {
+  return <Meter className="w-80" label="Seats" value={12} limit={10} />;
+}
+```
+
+### Add a description or replace the amounts
+
+`description` adds a line under the bar, such as what happens at the limit. `summary` replaces the amounts beside the label, such as "742K of 1M this month"; screen readers still hear the amounts from `amountLabel`:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Words() {
+  return (
+    <Meter
+      className="w-80"
+      label="API calls this month"
+      value={742000}
+      limit={1000000}
+      summary="742K of 1M this month"
+      description="Calls past the limit are refused until the 1st."
+    />
+  );
+}
+```
+
+`amountLabel` writes the used and limit amounts as one line, "4 of 10" by default, for translation.
+
+### Choose a tone, size and corners
+
+`tone` sets the fill's color below the thresholds: `primary`, the default, `secondary`, `neutral` or `info`. `size` sets the bar's thickness and the text around it, from `xs` to `3xl`, and defaults to `md`. `radius` sets the bar's corners, and defaults to `full`:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function Looks() {
+  return (
+    <div className="grid w-80 gap-4">
+      <Meter label="Seats" value={4} limit={10} tone="secondary" size="sm" />
+      <Meter
+        label="Seats"
+        value={4}
+        limit={10}
+        tone="info"
+        size="xl"
+        radius="none"
+      />
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label sits at the right, the amounts at the left, and the bar fills from the right.
+
+This example's Arabic label says "Gallery storage", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Meter } from "@/ui/composites/meter";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-80">
+      <Meter
+        label="مساحة المعرض"
+        value={4}
+        limit={10}
+        amountLabel={(used, limit) => `${used} من ${limit}`}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Meter className="w-80" label="Gallery storage" value={4} limit={10} />
+  );
+}
+```
+
+## Accessibility
+
+Meter handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The bar has `role="meter"`, named by the visible label, with `aria-valuetext` reading the amounts, such as "8.2 GB of 10 GB", not a bare percentage.
+- `aria-valuenow` stays within the range, as a meter's must; the real amount over the limit is in the words.
+- The amounts are always shown, and over the limit a line says by how much, so the state never rests on color.
+- With `sections`, a legend names each part and its amount, so no part is told apart by its color.
+- In Windows forced colors mode, the track keeps a border, the fill takes the system highlight color, and a line separates the parts.
+
+Your part:
+
+- Write a `label` that names the quota, such as "Seats".
+- Give `formatValue` the unit, so the amounts say what they count.
+
+Meter takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the outer box, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every meter, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+Meter is your own file in `ui/composites/meter.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="meter" />
+
+### Slots
+
+<SlotsTable item="meter" />
+
+### Tokens
+
+Meter reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                  |
+| ----------------------------- | --------------------------------------------------------- |
+| `--accent`                    | The fill below the thresholds, and the first section      |
+| `--warning-text`              | The fill and the amounts at the warning threshold         |
+| `--danger`                    | The fill at the danger threshold                          |
+| `--danger-text`               | The amounts at the danger threshold, and the overage line |
+| `--neutral-soft`              | The track                                                 |
+| `--text`                      | The label, and each section's name                        |
+| `--muted`                     | The amounts and the description below the thresholds      |
+| `--radius`                    | The bar's corners at every `radius` step                  |
+| `--duration-base`             | How long the fill takes to grow or shrink                 |
+| `--type-root`, `--type-ratio` | The text size at each `size`                              |
+| `--density`                   | The bar's thickness and the spacing at each `size`        |
+
+### Types and exports
+
+<TypesAndExports item="meter" />
+
+## Related
+
+<Cards>
+  <Card title="ProgressBar" href="/docs/base/progress-bar">
+    A task moving toward done.
+  </Card>
+  <Card title="ProgressCircle" href="/docs/base/progress-circle">
+    A task's progress as a ring.
+  </Card>
+</Cards>

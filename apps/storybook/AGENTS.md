@@ -1,22 +1,23 @@
 # AGENTS.md: Storybook
 
-This app, `@adire/storybook`, renders every story in `packages/registry/src` and `packages/brand/src`, and the Foundations pages in `.storybook/`. Vercel deploys it to [adire-ui-storybook.vercel.app](https://adire-ui-storybook.vercel.app/). The rules are in the root [AGENTS.md](../../AGENTS.md), and the steps for stories and tests are in the `adire-stories` skill.
+This app, `@adire-ui/storybook`, shows every story at [storybook.adire-ui.com](https://storybook.adire-ui.com/) and runs the registry's browser tests. The rules for the whole repo are in the root [AGENTS.md](../../AGENTS.md), and the `adire-ui-stories` skill covers writing stories and tests.
 
 Run these from the repo root:
 
 ```bash
-pnpm storybook                           # every story at localhost:6006
-pnpm build-storybook                     # static build into storybook-static/
-pnpm --filter @adire/storybook test      # every project, then the stories in every other pass
-pnpm test:passes rtl                     # the stories in the passes named, or all but light
-pnpm test:coverage                       # every project once, with coverage thresholds
-pnpm --filter @adire/storybook gallery   # screenshots of every story in the passes a person checks
-pnpm --filter @adire/storybook screen-reader voiceover   # real VoiceOver through every story
+pnpm storybook                                              # every story at localhost:6006
+pnpm build-storybook                                        # the static build in storybook-static/
+pnpm test:passes rtl                                        # the stories in the passes named
+pnpm test:coverage                                          # every project once, with coverage thresholds
+pnpm --filter @adire-ui/storybook gallery button                   # screenshots of one component, to check by eye
+pnpm --filter @adire-ui/storybook screen-reader voiceover button   # real VoiceOver through one component
 ```
 
-- `vitest.config.ts` here runs the browser tests for the registry: each story with its `play` and Axe (`storybook`), what the virtual screen reader says (`screen-reader`, `tests/screen-reader/`), and the `*.test.ts` files in `packages/registry/src` (`unit`). `tests/` also holds the Node checks (`storybook-styles`).
-- `ADIRE_PASS` picks the pass the `storybook` project runs in, from `.storybook/passes.ts`; `scripts/test-passes.mjs` runs the canary story, then each pass; with `ADIRE_SKIP_PASSES=1` it runs the canary alone, which is how CI's `verify` job runs it while the `passes` job runs each pass in parallel. `tests/ci-passes.test.ts` checks that the `passes` matrix in `.github/workflows/ci.yml` lists every pass in `passes.ts`. One project read from the environment, not one per pass, because Storybook's Run tests button fails on two Storybook projects.
-- The toolbar's Mode, Direction and Style switches set `data-mode`, `dir` and `data-style` on `<html>`, as an app does; a pass sets their starting values.
-- `scripts/gallery.mjs` and `scripts/screen-reader.mjs` read `storybook-static/`, so run `pnpm build-storybook` first. The screen-reader script needs `npx @guidepup/setup` once per machine; the Screen readers workflow runs it with NVDA on Windows.
-- `scripts/build-storybook-themes.mjs` writes `.storybook/preview-themes.css` (gitignored) from `packages/registry/styles` before Storybook or its tests start.
-- The registry aliases (`@/ui`, `@/lib/utils/…`) are mapped in `.storybook/main.ts` and `vitest.config.ts`, as in `packages/typescript-config/registry.json`; a new `@/lib/utils/<file>` needs an entry in all three.
+- `gallery` and `screen-reader` read `storybook-static/`, so run `pnpm build-storybook` first. `screen-reader` also needs `npx @guidepup/setup` once per machine.
+- `ADIRE_UI_PASS` picks the pass that one Vitest project runs in. Don't add a project per pass: Storybook's Run tests button fails with two Storybook projects.
+- A new pass goes in `.storybook/passes.ts` and in the `passes` matrix in `.github/workflows/ci.yml`. A test compares them.
+- A new `@/lib/utils/<file>` needs an entry in `.storybook/main.ts`, in `vitest.config.ts`, and in `packages/typescript-config/registry.json`.
+- A story's Show code panel comes from `packages/registry/r/docs/`, so run `pnpm build` after changing a story to see its new code.
+- The Firebase twins' stories and the Brand section run as tests but are hidden in Storybook. `ADIRE_UI_FIREBASE=1 pnpm storybook` and `ADIRE_UI_BRAND=1 pnpm storybook` show them.
+- The published Storybook leaves out the behavior stories and the testing tools, because people visit it to choose a component. `.storybook/manager.ts` and `main.ts` set that; `pnpm storybook` keeps them.
+- Vercel skips a build when a commit touches none of the paths in `ignoreCommand` in `vercel.json`. When this app starts reading another folder, add it there.

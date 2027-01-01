@@ -1,0 +1,153 @@
+{
+  "name": "indicator",
+  "components": [
+    {
+      "name": "Indicator",
+      "description": "A dot or a count anchored to the corner of another element, such as unread messages on a bell button. The badge is hidden from screen readers; pass `label` for the words to read, or say it in the element's own name.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The element the badge sits on"
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": false,
+          "description": "The number to show; without it, the badge is a dot"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "99",
+          "description": "The largest number shown; above it, the badge shows `max` and a plus"
+        },
+        {
+          "name": "showZero",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the badge when `count` is 0"
+        },
+        {
+          "name": "hidden",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the badge while keeping the element"
+        },
+        {
+          "name": "placement",
+          "type": "IndicatorPlacement",
+          "values": [
+            "top-end",
+            "top-start",
+            "bottom-end",
+            "bottom-start"
+          ],
+          "required": false,
+          "default": "\"top-end\"",
+          "description": "The corner the badge sits on"
+        },
+        {
+          "name": "tone",
+          "type": "IndicatorTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"danger\"",
+          "description": "The badge's color"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Words screen readers read for the badge"
+        }
+      ],
+      "passesThrough": [
+        "span"
+      ]
+    }
+  ],
+  "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport {\n  INDICATOR_PLACEMENTS,\n  INDICATOR_TONES,\n  Indicator,\n} from \"@/ui/base/indicator\";\n\nfunction BellButton({ label = \"Order updates\" }: { label?: string }) {\n  return (\n    <IconButton label={label} variant=\"outline\">\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\" />\n      </svg>\n    </IconButton>\n  );\n}",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A dot on a bell button, for new messages.",
+      "code": "<Indicator label=\"New order updates\">\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INDICATOR_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <Indicator tone={tone} count={3}>\n        <BellButton label={`Order updates, ${tone}`} />\n      </Indicator>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Placements",
+      "kind": "example",
+      "description": "Each corner.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INDICATOR_PLACEMENTS.map((placement) => (\n    <div\n      key={placement}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{placement}</p>\n      <Indicator placement={placement} count={3}>\n        <BellButton label={`Order updates, ${placement}`} />\n      </Indicator>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithCount",
+      "kind": "example",
+      "description": "A count in the badge, with a label that says it in words.",
+      "code": "<Indicator label=\"3 new order updates\" count={3}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "OverMax",
+      "kind": "example",
+      "description": "Above `max`, the count shows `max` and a plus.",
+      "code": "<Indicator label=\"140 new order updates\" count={140}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "CustomMax",
+      "kind": "example",
+      "description": "`max` sets where the count stops, here at 9.",
+      "code": "<Indicator label=\"12 new order updates\" count={12} max={9}>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "ShowingZero",
+      "kind": "example",
+      "description": "`showZero` keeps the badge at 0, which it hides otherwise.",
+      "code": "<Indicator label=\"No new order updates\" count={0} showZero>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the badge inside it, here for a gradient in the shape of a speech bubble.",
+      "code": "<Indicator\n  label=\"New order updates\"\n  count={3}\n  className=\"**:data-[slot=indicator-badge]:rounded-es-none **:data-[slot=indicator-badge]:bg-linear-to-r **:data-[slot=indicator-badge]:from-violet-700 **:data-[slot=indicator-badge]:to-fuchsia-700 **:data-[slot=indicator-badge]:text-white\"\n>\n  <BellButton />\n</Indicator>"
+    },
+    {
+      "name": "NamesReadTheLabelNotTheBadge",
+      "kind": "behavior",
+      "description": "The badge is hidden from screen readers, and `label` is read in its place."
+    },
+    {
+      "name": "StatesZeroHidesTheBadge",
+      "kind": "behavior",
+      "description": "A count of 0 hides the badge and its label, unless `showZero` is set."
+    },
+    {
+      "name": "StatesCountStopsAtMax",
+      "kind": "behavior",
+      "description": "Above `max`, the badge reads \"99+\", not the full count."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, `top-end` puts the badge on the top left corner."
+    }
+  ]
+}

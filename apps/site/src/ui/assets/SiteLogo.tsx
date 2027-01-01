@@ -6,7 +6,7 @@ const WIDTH = 85;
 const HEIGHT = 24;
 
 /**
- * Adire's logo, from the files the brand generator writes into public/brand. The brand's
+ * Adire UI's logo, from the files the brand generator writes into public/brand. The brand's
  * colors are fixed, so light mode shows the dark artwork and dark mode the light artwork.
  */
 export function SiteLogo({ className }: { className?: string }) {

@@ -2,77 +2,140 @@
 
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useFormReset } from "@/lib/utils/state";
 import { cn } from "@/lib/utils/cn";
+import { joinIds } from "@/lib/utils/dom";
 import { useMergedRefs } from "@/lib/utils/refs";
-import type { Size } from "@/lib/utils/scales";
+import {
+  FIELD_TEXT_CLASSES,
+  FIELD_VARIANT_CLASSES,
+  type FieldVariant,
+  type Size,
+  FIELD_INVALID,
+  DISABLED_BOX,
+} from "@/lib/utils/scales";
+import { FieldMessages, type FieldMessageSlots } from "@/ui/base/field-shared";
+import { Label } from "@/ui/base/label";
 
-export type TextareaSize = Size;
-
-/* Padding and text scale like Input; height comes from rows or auto-grow. */
-const SIZES: Record<
-  TextareaSize,
-  { field: string; label: string; helper: string }
-> = {
-  xs: {
-    field: "px-2.5 py-1.5 text-xs",
-    label: "text-xs",
-    helper: "text-2xs",
+const MESSAGE_SLOTS: FieldMessageSlots = {
+  description: {
+    /* The description under the field. */
+    "data-slot": "textarea-description",
   },
-  sm: { field: "px-3 py-1.5 text-sm", label: "text-xs", helper: "text-xs" },
-  md: {
-    field: "px-3.5 py-2 text-control",
-    label: "text-sm",
-    helper: "text-xs",
+  error: {
+    /* The error message under the description. */
+    "data-slot": "textarea-error",
   },
-  lg: { field: "px-4 py-2.5 text-base", label: "text-sm", helper: "text-sm" },
-  xl: { field: "px-4 py-3 text-base", label: "text-base", helper: "text-sm" },
-  "2xl": {
-    field: "px-5 py-3.5 text-lg",
-    label: "text-lg",
-    helper: "text-base",
-  },
-  "3xl": { field: "px-6 py-4 text-xl", label: "text-xl", helper: "text-lg" },
 };
 
+/** A value of `size`: the field's padding and text size, from `xs` to `3xl`. */
+export type TextareaSize = Size;
+/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+export type TextareaVariant = FieldVariant;
+
+/* Padding and text scale like Input; height comes from rows or auto-grow. */
+/* A textarea takes a field's text and side padding, and its own space above and below, since it grows with its text. */
+const PADDING_Y: Record<TextareaSize, string> = {
+  xs: "py-1.5",
+  sm: "py-1.5",
+  md: "py-2",
+  lg: "py-2.5",
+  xl: "py-3",
+  "2xl": "py-3.5",
+  "3xl": "py-4",
+};
+
+/** The values of `resize`: which way the reader can drag the field's corner to resize it. */
+export const TEXTAREA_RESIZES = [
+  "vertical",
+  "none",
+  "horizontal",
+  "both",
+] as const;
+/** A value of `resize`: `vertical`, `none`, `horizontal` or `both`. */
+export type TextareaResize = (typeof TEXTAREA_RESIZES)[number];
+
+const RESIZE_CLASSES: Record<TextareaResize, string> = {
+  vertical: "resize-y",
+  none: "resize-none",
+  horizontal: "resize-x",
+  both: "resize",
+};
+
+/** The props Textarea takes besides its name, plus every `<textarea>` attribute. */
 export interface TextareaBaseProps extends Omit<
   ComponentProps<"textarea">,
   "aria-label"
 > {
-  /** Muted helper line, wired via aria-describedby. */
+  /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
+  hint?: ReactNode;
+  /** A description under the field, such as a format or a rule. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** Error message — sets aria-invalid and danger styling, and reads below the description. */
+  /** An error message under the description. It sets `aria-invalid` on the textarea and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
+  /** Sets the padding and text size together. The height comes from `rows`, or from the content with `autoGrow`. */
   size?: TextareaSize;
-  /** Grows with the content instead of scrolling; disables manual resize. */
+  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  variant?: TextareaVariant;
+  /** Grows the field with its content instead of scrolling, and turns off the resize handle. */
   autoGrow?: boolean;
-  /** Upper bound for autoGrow, in rows. */
+  /** The most rows `autoGrow` grows to, after which the field scrolls. With no value, it keeps growing. */
   maxRows?: number;
-  /** Shows "n/maxLength" at the reading end of the helper row. */
+  /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
   showCount?: boolean;
+  /**
+   * Which way the reader can drag the field's corner to resize it. `autoGrow` turns the handle off.
+   * @default "vertical"
+   */
+  resize?: TextareaResize;
+  /** Classes for the field's outer box, which holds the label, the textarea and the lines under it. `className` styles the textarea itself. */
+  wrapperClassName?: string;
 }
 
 /**
- * Requires either a visible `label` or an explicit `aria-label`: the type refuses a
- * field with no accessible name.
+ * Textarea's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * refuses a field with none of them, so every field has an accessible name.
  */
 export type TextareaProps = TextareaBaseProps &
   (
-    | { label: ReactNode; "aria-label"?: string }
-    | { label?: ReactNode; "aria-label": string }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label": string;
+      }
+    | {
+        /** The visible label above the field. Required unless you pass `aria-label` or name it with a Label of your own. */
+        label?: ReactNode;
+        /** The field's accessible name when it has no visible label. */
+        "aria-label"?: string;
+        /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
+        id: string;
+      }
   );
 
 /**
- * Multi-line field with Input's anatomy — label, helper/error wiring — plus
- * optional auto-grow and a character counter.
+ * A native `<textarea>` for text over more than one line, with its label, description,
+ * error and character count wired to it. It can grow with its content.
  */
 export function Textarea({
   label,
+  hint,
   description,
   error,
   size = "md",
+  variant = "outline",
   autoGrow = false,
   maxRows,
   showCount = false,
+  resize: resizeDirection = "vertical",
+  wrapperClassName,
   className,
   id,
   disabled,
@@ -88,11 +151,12 @@ export function Textarea({
 }: TextareaProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const hintId = `${fieldId}-hint`;
   const descriptionId = `${fieldId}-description`;
   const errorId = `${fieldId}-error`;
+  /* `error={true}` marks the control invalid with no message to show or point at. */
+  const errorText = error === true ? undefined : error;
   const countId = `${fieldId}-count`;
-  const sizes = SIZES[size];
-  const hasHelper = Boolean(error || description);
   const ref = useRef<HTMLTextAreaElement>(null);
   const mergedRef = useMergedRefs(ref, callerRef);
   const [typedLength, setLength] = useState(
@@ -118,39 +182,45 @@ export function Textarea({
   /* Resize on mount and whenever a controlled value changes from outside. */
   useEffect(() => resizeOnChange(), [value, autoGrow, maxRows]);
 
+  useFormReset(ref, () => {
+    setLength(ref.current?.value.length ?? 0);
+    resize();
+  });
+
   /* Named first: the React Compiler can't yet compile a conditional whose test is `a && b`. */
+  const showsHint = Boolean(label && hint);
   const isAtLimit = Boolean(maxLength && length >= maxLength);
 
   /* Merge, never replace: a form library may pass its own describedby. */
-  /* Two steps: the React Compiler can't yet compile conditionals inside an `||`. */
-  const describedByIds = [
+  const describedBy = joinIds(
     consumerDescribedBy,
+    showsHint ? hintId : undefined,
     description ? descriptionId : undefined,
-    error ? errorId : undefined,
+    errorText ? errorId : undefined,
     showCount ? countId : undefined,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const describedBy = describedByIds || undefined;
+  );
 
   return (
-    <span className={cn("block", disabled && "opacity-70")}>
+    <span
+      /* The field's outer box: its label, the textarea and the lines under it. It takes `wrapperClassName`. */
+      data-slot="textarea-field"
+      className={cn("block", disabled && DISABLED_BOX, wrapperClassName)}
+    >
       {label && (
-        <label
-          data-slot="textarea-label"
-          htmlFor={fieldId}
-          className={cn("mb-1.5 block font-medium text-text", sizes.label)}
-        >
-          {label}
-          {required && (
-            <span aria-hidden="true" className="text-danger">
-              {" "}
-              *
-            </span>
-          )}
-        </label>
+        <span className="mb-1.5 block">
+          <Label
+            htmlFor={fieldId}
+            size={size}
+            required={required}
+            hint={hint}
+            hintId={hintId}
+          >
+            {label}
+          </Label>
+        </span>
       )}
       <textarea
+        /* The textarea itself. */
         data-slot="textarea"
         ref={mergedRef}
         id={fieldId}
@@ -169,46 +239,26 @@ export function Textarea({
         }}
         className={cn(
           "block w-full",
-          sizes.field,
-          autoGrow && "resize-none",
-          "aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:shadow-focus-danger",
+          FIELD_TEXT_CLASSES[size],
+          PADDING_Y[size],
+          autoGrow ? "resize-none" : RESIZE_CLASSES[resizeDirection],
+          FIELD_VARIANT_CLASSES[variant],
+          FIELD_INVALID,
           className,
         )}
         {...props}
       />
-      {(hasHelper || showCount) && (
-        <span
-          className={cn(
-            "mt-1.5 flex items-baseline justify-between gap-3",
-            sizes.helper,
-          )}
-        >
-          <span className="flex flex-col gap-1">
-            {description && (
-              <span
-                data-slot="textarea-description"
-                id={descriptionId}
-                className="text-muted"
-              >
-                {description}
-              </span>
-            )}
-            {error && (
-              /* An error that appears after submit must announce itself. The
-							   hint stays put: the rule it states is what the reader needs
-							   most while fixing the error. */
-              <span
-                data-slot="textarea-error"
-                id={errorId}
-                role="alert"
-                className="text-danger-text"
-              >
-                {error}
-              </span>
-            )}
-          </span>
-          {showCount && (
+      <FieldMessages
+        size={size}
+        description={description}
+        descriptionId={descriptionId}
+        error={errorText}
+        errorId={errorId}
+        slots={MESSAGE_SLOTS}
+        end={
+          showCount && (
             <span
+              /* The character count under the field at its end. */
               data-slot="textarea-count"
               id={countId}
               className={cn(
@@ -218,9 +268,9 @@ export function Textarea({
             >
               {maxLength ? `${length}/${maxLength}` : length}
             </span>
-          )}
-        </span>
-      )}
+          )
+        }
+      />
     </span>
   );
 }

@@ -1,4 +1,109 @@
 ---
 title: "Use your image component"
-description: "Coming soon."
+description: "Give Adire UI your framework's image component once, so the pictures in Image and Avatar are resized and converted like the rest of your app's."
 ---
+
+Adire UI's [Image](/docs/base/image) and [Avatar](/docs/base/avatar) render a plain `<img>`. If your framework has an image component that resizes and converts files, such as `next/image`, set it once with `ImageProvider` and both use it.
+
+You don't need this if your framework has none, or if an image service already resizes your files. Pass the service's address as `src`.
+
+## In Next.js
+
+`next/image` needs either a width and height, or `fill`. Adire UI's frames already have a size, so the wrapper here fills the frame unless you give one:
+
+1. Add the wrapper and the provider to a client file:
+
+   ```tsx title="src/app/providers.tsx"
+   "use client";
+
+   import type { ComponentProps, ReactNode } from "react";
+   import NextImage from "next/image";
+   import { ImageProvider } from "@/ui/base/image";
+
+   function FrameImage(props: ComponentProps<typeof NextImage>) {
+     return props.width && props.height ? (
+       <NextImage {...props} />
+     ) : (
+       <NextImage fill sizes="100vw" {...props} />
+     );
+   }
+
+   export function Providers({ children }: { children: ReactNode }) {
+     return <ImageProvider component={FrameImage}>{children}</ImageProvider>;
+   }
+   ```
+
+   If you already have this file for [your router](/docs/guides/connect-your-router#in-nextjs), put one provider inside the other.
+
+2. Wrap the page in `Providers`, in your root layout:
+
+   ```tsx title="src/app/layout.tsx"
+   <body>
+     <Providers>{children}</Providers>
+   </body>
+   ```
+
+3. For pictures from another site, add its domain to `images.remotePatterns` in `next.config.ts`, as for any `next/image`.
+
+Keep the wrapper even though the build passes without it. `next/image` checks for a size only in development, where it stops with `missing required "width" property`.
+
+### Load a smaller file
+
+`sizes="100vw"` tells the browser the picture could fill the screen, so it may download more than it needs. Where you know the width, pass it:
+
+```tsx
+<Image
+  src="/olokun.jpg"
+  alt="Olokun cloth, folded"
+  aspect="4/3"
+  sizes="(min-width: 48rem) 20rem, 100vw"
+/>
+```
+
+## In Astro
+
+Astro's own `<Image>` can't go into `ImageProvider`, because React can't render an Astro component. Resize the file with `getImage()` and pass Adire UI's Image the result:
+
+```astro title="src/pages/index.astro"
+---
+import { getImage } from "astro:assets";
+import { Image } from "@/ui/base/image";
+import cloth from "../assets/cloth.png";
+
+const small = await getImage({ src: cloth, width: 384, format: "webp" });
+---
+
+<Image
+  src={small.src}
+  alt="Indigo cloth with white circles"
+  aspect="square"
+  wrapperClassName="w-48"
+  shimmer={false}
+/>
+```
+
+`shimmer={false}` matters here. Without a `client:` directive, no JavaScript runs to clear the loading shimmer when the picture arrives.
+
+## In another framework
+
+Pass your framework's image component as `component`, near the root of your app:
+
+```tsx
+<ImageProvider component={FrameworkImage}>{children}</ImageProvider>
+```
+
+It receives the props an `<img>` takes, including `ref`, `onLoad` and `onError`, which Image and Avatar use to know when a picture has loaded or failed. If it needs more than that, wrap it as in the Next.js steps.
+
+## Use another component for one picture
+
+`imageAs` replaces the provider's component for one Image or Avatar. A small SVG gains nothing from resizing, so it can stay a plain `<img>`:
+
+```tsx
+<Image imageAs="img" src="/patterns/olokun.svg" alt="The Olokun pattern" />
+```
+
+## Next steps
+
+- [Image](/docs/base/image): set a shape, a fallback and how the picture fills its frame.
+- [Image's hook](/docs/base/image#follow-the-provider-in-your-own-component): make your own components use the same image component.
+- [Connect your router](/docs/guides/connect-your-router): the same setup, for links.

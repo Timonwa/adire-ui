@@ -2,8 +2,8 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { Modal } from "@/ui/components/modal";
-import * as stories from "@/ui/components/modal.stories";
+import { Modal } from "@/ui/composites/modal";
+import * as stories from "@/ui/composites/modal.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);
@@ -31,21 +31,23 @@ it("reads the trigger while the modal is shut", async () => {
   await expect(readStory(<Default />)).resolves.toEqual(["button, Open modal"]);
 });
 
-it("reads the modal by its name, then the close button and the content", async () => {
+it("reads the modal by its name, then the close button and the region that scrolls", async () => {
   await expect(
     readStory(
-      <Modal open label="Edit palette" onClose={() => {}}>
-        <p>Indigo Wax, twelve swatches.</p>
+      <Modal open label="Edit pattern" onOpenChange={() => {}}>
+        <p>Indigo Wax, twelve yards.</p>
       </Modal>,
     ),
   ).resolves.toEqual([
-    "dialog, Edit palette",
+    "dialog, Edit pattern",
     "button, Close",
+    "region, Edit pattern",
     "paragraph",
-    "Indigo Wax, twelve swatches.",
+    "Indigo Wax, twelve yards.",
     "end of paragraph",
     "paragraph",
-    "end of dialog, Edit palette",
+    "end of region, Edit pattern",
+    "end of dialog, Edit pattern",
   ]);
 });
 
@@ -55,7 +57,7 @@ it("reads the close button as unavailable while busy, and a body region by the h
       open
       busy
       labelledBy="dye-log"
-      onClose={() => {}}
+      onOpenChange={() => {}}
       header={<h2 id="dye-log">Dye log</h2>}
       footer={<button type="button">Save</button>}
     >

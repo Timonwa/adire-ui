@@ -4,12 +4,13 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/ui/base/button";
-import { ExternalLink } from "@/ui/base/external-link";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
+import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { FOOTER_LINK } from "@/ui/blocks/Footer";
-import { Drawer } from "@/ui/components/drawer";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { Drawer } from "@/ui/composites/drawer";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import {
   DISCUSSIONS_URL,
   GITHUB_URL,
@@ -24,12 +25,11 @@ import { getNavSection } from "@/lib/utils";
 export function SiteMenu() {
   const [open, setOpen] = useState(false);
   const section = getNavSection(usePathname());
+  const { resolvedMode, setMode } = useThemeMode();
   return (
     <>
       <IconButton
         label="Menu"
-        variant="ghost"
-        tone="neutral"
         size="sm"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
@@ -39,67 +39,62 @@ export function SiteMenu() {
       </IconButton>
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onOpenChange={setOpen}
         title="Menu"
         edge="top"
-        size="md"
         /* Sized to its content, not the depth ladder's cap, which cut the footer off on
            phones; the screen's height still caps it, and the body scrolls under the header. */
         className="max-h-dvh"
       >
         <nav aria-label="Site">
-          <ul className="flex flex-col text-base">
+          <List marker="none" className="gap-1">
             {MAIN_NAV.map((link) => (
-              <li
-                key={link.href}
-                className="border-b border-border last:border-b-0"
-              >
+              <ListItem key={link.href}>
                 <Button
                   href={link.href}
-                  variant="ghost"
-                  tone="neutral"
+                  variant={link.section === section ? "soft" : "ghost"}
+                  tone={link.section === section ? "primary" : "neutral"}
+                  size="lg"
                   fullWidth
+                  justify="start"
                   onClick={() => setOpen(false)}
                   aria-current={link.section === section ? "page" : undefined}
-                  className="h-12 justify-start text-base font-normal text-text aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent-text"
                 >
                   {link.title}
                 </Button>
-              </li>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
-          <ThemeToggle
-            variant="button"
+          {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}
+          <ThemeModeToggle
             modes={["light", "dark"]}
-            showLabel
-            showNextMode
-            labels={{ light: "Light mode", dark: "Dark mode" }}
-            size="sm"
-            radius="md"
-            /* Drawn as the action, outlined, in the links' weight rather than a quieter ghost. */
-            className="border border-border px-2.5 font-normal text-text"
+            mode={resolvedMode}
+            onModeChange={(next) => {
+              setMode(next);
+              setOpen(false);
+            }}
           />
         </div>
         <div className="mt-4 border-t border-border pt-4">
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <ExternalLink
-              variant="none"
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+            <Link
+              external
               href={GITHUB_URL}
-              hideIcon
+              externalIcon={null}
               className={FOOTER_LINK}
             >
               GitHub
-            </ExternalLink>
-            <ExternalLink
-              variant="none"
+            </Link>
+            <Link
+              external
               href={DISCUSSIONS_URL}
-              hideIcon
+              externalIcon={null}
               className={FOOTER_LINK}
             >
               Discussions
-            </ExternalLink>
+            </Link>
             <Link
               href={ROUTES.site.changelog}
               onClick={() => setOpen(false)}
@@ -107,17 +102,18 @@ export function SiteMenu() {
             >
               Changelog
             </Link>
-            <ExternalLink
-              variant="none"
+            <Link
+              external
               href={X_URL}
-              hideIcon
+              externalIcon={null}
               className={FOOTER_LINK}
             >
               X
-            </ExternalLink>
+            </Link>
           </div>
           <p className="mt-3 text-xs text-subtle">
-            © 2026 {SITE_NAME}. Released under the MIT license.
+            © {new Date().getFullYear()} {SITE_NAME}. Open source under the MIT
+            license.
           </p>
         </div>
       </Drawer>

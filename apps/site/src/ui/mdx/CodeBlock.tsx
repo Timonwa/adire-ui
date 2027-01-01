@@ -5,7 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
-import { CodeFrame } from "@/ui/blocks/CodePanel";
+import { CodeFrame, CodePanel } from "@/ui/blocks/CodePanel";
 import { CommandTabs } from "@/ui/blocks/CommandTabs";
 
 const SHELLS = new Set(["bash", "sh", "shell", "zsh"]);
@@ -30,7 +30,7 @@ export interface CodeBlockProps extends ComponentProps<"pre"> {
   "data-title"?: string;
 }
 
-/** Every fenced code block: commands dark, `npx adire` with package-manager tabs, files light with their name. */
+/** Every fenced code block: commands dark, `npx adire-ui` with package-manager tabs, files light with their name. */
 export function CodeBlock({
   "data-language": dataLanguage,
   "data-title": title,
@@ -45,20 +45,20 @@ export function CodeBlock({
   /* `sh` is a command shown on its own, as the design's plain dark block draws it. */
   if (language === "sh" && isOneLine) {
     return (
-      <div
-        data-mode="dark"
-        className="not-prose overflow-hidden rounded-xl border border-base-800 bg-base-950 text-base-200"
-      >
-        <pre className="overflow-x-auto px-5 py-4 font-mono text-sm">
-          <span className="text-base-400 select-none">$</span>{" "}
-          <span className="text-base-50">{text.trim()}</span>
-        </pre>
-      </div>
+      <CodePanel
+        code={text.trim()}
+        lang="bash"
+        prompt="$"
+        tone="dark"
+        hideCopy
+        className="not-prose"
+      />
     );
   }
 
-  /* One `npx adire` command gets a tab for each package manager. */
-  const command = isShell && isOneLine && text.trim().match(/^npx adire (.+)$/);
+  /* One `npx adire-ui` command gets a tab for each package manager. */
+  const command =
+    isShell && isOneLine && text.trim().match(/^npx adire-ui (.+)$/);
   if (command && command[1]) {
     return (
       <div className="not-prose">

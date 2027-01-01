@@ -1,4 +1,166 @@
 ---
 title: "Server components"
-description: "Coming soon."
+description: "Use Adire UI from React Server Components: what works from a server page as it is, and what has to move into a client file of your own."
 ---
+
+You can render every Adire UI component from a server page. What you can't do from there is pass a function to a component that runs in the browser, or keep state. When a component needs either, put that piece in a client file and leave the rest of the page on the server.
+
+This applies to frameworks with React Server Components, such as Next.js with the App Router. In other apps, such as one built with Vite, you can skip this page.
+
+## Know which components run in the browser
+
+Open the component's file in your app. If its first line is `"use client"`, it runs in the browser as well as on the server. If not, it adds no JavaScript to your page.
+
+- **In the browser:** ones that respond to people, such as [Button](/docs/base/button), [Input](/docs/base/input), [Tabs](/docs/composites/tabs) and [DataTable](/docs/composites/data-table).
+- **On the server only:** ones that display, or that rely on plain HTML, such as [Badge](/docs/base/badge), [Card](/docs/composites/card), [Accordion](/docs/composites/accordion) and [Pagination](/docs/composites/pagination).
+
+## Render from a server page
+
+Text, numbers, objects and JSX all pass from a server page to any component:
+
+```tsx title="src/app/page.tsx"
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+
+export default function Home() {
+  return (
+    <main className="grid justify-items-start gap-4 p-8">
+      <Badge tone="success">New patterns</Badge>
+      <Button href="/patterns">See the patterns</Button>
+    </main>
+  );
+}
+```
+
+Button runs in the browser, but this one needs no function. It has an `href`, so it's a link.
+
+## Move handlers and state into a client file
+
+`onClick`, `onValueChange` and other functions can't cross from a server page. If you pass one, Next.js stops with `Event handlers cannot be passed to Client Component props`. Put the component and its handler in a file that starts with `"use client"`:
+
+```tsx title="src/app/dye-dialog.tsx"
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export function DyeDialog() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Dye the cloth</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Dye this cloth indigo?"
+        description="The pattern can't be washed out once the cloth is dyed."
+        confirmLabel="Dye cloth"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+The server page renders `<DyeDialog />` like any other component. Keep these files small, so less of your page is sent as JavaScript.
+
+## Fetch on the server, display in the browser
+
+DataTable's columns hold functions, so they belong in a client file. The rows are plain data, so the server page can fetch them:
+
+```tsx title="src/app/orders/orders-table.tsx"
+"use client";
+
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
+
+export type Order = { id: string; cloth: string; dyer: string };
+
+const columns: DataColumn<Order>[] = [
+  {
+    id: "cloth",
+    header: "Cloth",
+    cell: (order) => order.cloth,
+    rowHeader: true,
+  },
+  { id: "dyer", header: "Dyer", cell: (order) => order.dyer },
+];
+
+export function OrdersTable({ orders }: { orders: Order[] }) {
+  return (
+    <DataTable
+      caption="Cloth orders"
+      columns={columns}
+      rows={orders}
+      rowKey={(order) => order.id}
+    />
+  );
+}
+```
+
+```tsx title="src/app/orders/page.tsx"
+import { getOrders } from "./get-orders";
+import { OrdersTable } from "./orders-table";
+
+export default async function OrdersPage() {
+  const orders = await getOrders();
+  return <OrdersTable orders={orders} />;
+}
+```
+
+`getOrders` stands in for your own data call.
+
+## Use links instead of handlers
+
+A component that stays on the server can take a function from a server page. Pagination's `href` builds the address of each page, so paging works with no client file at all:
+
+```tsx title="src/app/patterns/page.tsx"
+import { Pagination } from "@/ui/composites/pagination";
+
+export default async function PatternsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const page = Number((await searchParams).page) || 1;
+
+  return (
+    <Pagination
+      page={page}
+      pageCount={12}
+      href={(next) => `/patterns?page=${next}`}
+    />
+  );
+}
+```
+
+[TabsNav](/docs/composites/tabs-nav) and [Stepper](/docs/composites/stepper) work the same way: they move between pages with links, and stay on the server.
+
+## Put providers in one client file
+
+Your router's link and your image component are functions too, so their providers go in a client file. Keep all of them together, and wrap your root layout's children in it:
+
+```tsx title="src/app/providers.tsx"
+"use client";
+
+import type { ReactNode } from "react";
+import NextLink from "next/link";
+import { LinkProvider } from "@/ui/base/link";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <ThemeModeProvider>
+      <LinkProvider component={NextLink}>{children}</LinkProvider>
+    </ThemeModeProvider>
+  );
+}
+```
+
+Wrapping your pages in a client component doesn't turn them into client components. They arrive as `children`, already rendered on the server.
+
+## Next steps
+
+- [Connect your router](/docs/guides/connect-your-router) and [Use your image component](/docs/guides/images): what goes in the providers file.
+- [Show records in a table](/docs/guides/tables): add search, filters and paging to the table.

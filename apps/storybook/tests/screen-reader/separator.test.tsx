@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/separator.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Labeled, RichLabelNamesIt, AnnouncedAsSeparator } =
+const { Default, WithLabel, NamesItByItsLabel, AnnouncedAsSeparator } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -32,10 +32,10 @@ async function readStory(story: ReactNode): Promise<string[]> {
 it("reads nothing for a decorative rule, only the text around it", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
     "paragraph",
-    "Sign in with your email and password.",
+    "Pay in cash at the market.",
     "end of paragraph",
     "paragraph",
-    "Or continue with a provider.",
+    "Or pay by card before you collect.",
     "end of paragraph",
   ]);
 });
@@ -46,11 +46,11 @@ it("reads a meaningful rule as a separator", async () => {
 });
 
 it("names a labeled rule by its words", async () => {
-  const phrases = await readStory(<Labeled />);
+  const phrases = await readStory(<WithLabel />);
   await expect(phrases[3]).toMatch(/^separator, OR, /);
 });
 
 it("names a rule by a label with markup in it", async () => {
-  const phrases = await readStory(<RichLabelNamesIt />);
+  const phrases = await readStory(<NamesItByItsLabel />);
   await expect(phrases[3]).toMatch(/^separator, Or pay at the market, /);
 });

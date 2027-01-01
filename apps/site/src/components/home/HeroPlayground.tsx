@@ -1,14 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { RotateCcw, Save } from "lucide-react";
 import { Button, type ButtonTone, type ButtonVariant } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
-import { SegmentedControl } from "@/ui/components/segmented-control";
-import { CopyButton } from "@/ui/components/docs";
-import { PreviewStage } from "@/ui/blocks/PreviewStage";
-import { getDemoUrl } from "@/lib/utils";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+import { CodeFrame } from "@/ui/blocks/CodePanel";
 
 const VARIANTS = [
   "solid",
@@ -46,12 +44,10 @@ const START: State = {
 const pick = <T extends string>(options: readonly T[], value: string) =>
   options.find((option) => option === value);
 
-/** The hero's live Button: Adire's own, with a few of its props to change. */
+/** The hero's live Button: Adire UI's own, with a few of its props to change. */
 export function HeroPlayground() {
   const [state, setState] = useState<State>(START);
-  const label = state.label || "Save order";
-  /* One object per change, so the frame hears each change once. */
-  const args = useMemo(() => ({ ...state, label }), [state, label]);
+  const label = state.label || START.label;
   const code = `<Button variant="${state.variant}" size="${state.size}" tone="${state.tone}"${state.loading ? " loading" : ""}${state.disabled ? " disabled" : ""} start={<Save />}>${label}</Button>`;
   const set = (next: Partial<State>) =>
     setState((current) => ({ ...current, ...next }));
@@ -61,11 +57,11 @@ export function HeroPlayground() {
   return (
     <div className="grid overflow-hidden rounded-2xl border border-border bg-surface-raised text-start shadow-4 md:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="flex min-w-0 flex-col">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3 text-sm">
+        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3 text-sm">
           <span className="font-medium text-heading">Button</span>
           <span className="flex items-center gap-3">
             <span className="text-xs text-subtle">
-              Try it: everything here is live
+              Change a setting to see the button and its code follow
             </span>
             <Button
               variant="ghost"
@@ -73,39 +69,56 @@ export function HeroPlayground() {
               size="xs"
               start={<RotateCcw />}
               onClick={() => setState(START)}
-              className="font-normal text-muted"
             >
               Reset
             </Button>
           </span>
         </div>
-        {/* The release's Button in its frame; every control here sends it a prop. */}
-        <PreviewStage
-          src={getDemoUrl("hero-button")}
-          title="Button preview"
-          args={args}
-          className="min-h-64 flex-1"
-        />
-        <div className="relative border-t border-border bg-bg-subtle">
-          <pre className="py-4 ps-5 pe-20 font-mono text-[0.8125rem] leading-6 break-words whitespace-pre-wrap text-text">
-            <span className="text-subtle">&lt;</span>
-            <span className="text-accent-text">Button</span> variant=&quot;
-            <span className="text-heading">{state.variant}</span>&quot;
-            size=&quot;
-            <span className="text-heading">{state.size}</span>&quot; tone=&quot;
-            <span className="text-heading">{state.tone}</span>&quot;
-            {state.loading && " loading"}
-            {state.disabled && " disabled"} start=&#123;&lt;Save /&gt;&#125;
-            <span className="text-subtle">&gt;</span>
+        <div className="flex min-h-64 flex-1 items-center justify-center p-6">
+          <Button
+            variant={state.variant}
+            tone={state.tone}
+            size={state.size}
+            loading={state.loading}
+            disabled={state.disabled}
+            start={<Save />}
+          >
             {label}
-            <span className="text-subtle">&lt;/</span>
-            <span className="text-accent-text">Button</span>
-            <span className="text-subtle">&gt;</span>
-          </pre>
-          <CopyButton text={code} className="absolute end-2.5 top-2.5" />
+          </Button>
         </div>
+        {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
+        <CodeFrame
+          copyText={code}
+          frameClassName="rounded-none border-0 border-t bg-bg-inset"
+          className="text-(--code-foreground)"
+        >
+          <span className="text-(--code-token-punctuation)">&lt;</span>
+          <span className="text-(--code-token-constant)">Button</span>
+          {` variant=`}
+          <span className="text-(--code-token-string)">
+            &quot;{state.variant}&quot;
+          </span>
+          {` size=`}
+          <span className="text-(--code-token-string)">
+            &quot;{state.size}&quot;
+          </span>
+          {` tone=`}
+          <span className="text-(--code-token-string)">
+            &quot;{state.tone}&quot;
+          </span>
+          {state.loading && " loading"}
+          {state.disabled && " disabled"}
+          {" start="}
+          <span className="text-(--code-token-punctuation)">{"{<"}</span>
+          <span className="text-(--code-token-constant)">Save</span>
+          <span className="text-(--code-token-punctuation)">{" />}>"}</span>
+          {label}
+          <span className="text-(--code-token-punctuation)">&lt;/</span>
+          <span className="text-(--code-token-constant)">Button</span>
+          <span className="text-(--code-token-punctuation)">&gt;</span>
+        </CodeFrame>
       </div>
-      <div className="flex flex-col gap-5 border-t border-border p-5 text-sm md:border-t-0 md:border-s">
+      <div className="flex flex-col gap-5 border-t border-border p-5 md:border-t-0 md:border-s">
         <Input
           label="Label"
           size="sm"
@@ -116,7 +129,6 @@ export function HeroPlayground() {
           label="Variant"
           name="hero-variant"
           size="xs"
-          tone="neutral"
           fullWidth
           value={state.variant}
           onValueChange={(value) => {
@@ -129,7 +141,6 @@ export function HeroPlayground() {
           label="Tone"
           name="hero-tone"
           size="xs"
-          tone="neutral"
           fullWidth
           value={state.tone}
           onValueChange={(value) => {
@@ -142,7 +153,6 @@ export function HeroPlayground() {
           label="Size"
           name="hero-size"
           size="xs"
-          tone="neutral"
           fullWidth
           value={state.size}
           onValueChange={(value) => {

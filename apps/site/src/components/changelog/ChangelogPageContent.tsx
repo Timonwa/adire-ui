@@ -1,17 +1,23 @@
-import { notFound } from "next/navigation";
-import { getReleasesMarkdown, getRootPageSource } from "@/lib/server";
-import { ROUTES } from "@/lib/config";
-import { DocsPageView } from "@/components/docs/DocsPageView";
+import { Link } from "@/ui/base/link";
+import { SitePage } from "@/ui/layouts/SitePage";
+import { GITHUB_URL } from "@/lib/config";
+import { fetchReleases } from "@/lib/server";
+import { ReleaseList } from "./ReleaseList";
 
-/** The changelog, from content/pages/changelog.mdx, in the docs frame. */
-export function ChangelogPageContent() {
-  const source = getRootPageSource("changelog");
-  if (!source) notFound();
-  /* The releases are data, so their Markdown stands in for the page's own <Releases />. */
+export async function ChangelogPageContent() {
+  const releases = await fetchReleases();
+
   return (
-    <DocsPageView
-      source={{ ...source, markdown: getReleasesMarkdown() }}
-      href={ROUTES.site.changelog}
-    />
+    <SitePage
+      title="Changelog"
+      description="What changed in each release of the CLI and the components."
+    >
+      <ReleaseList releases={releases} />
+      <p className="mt-12 text-muted">
+        <Link external variant="underline" href={`${GITHUB_URL}/releases`}>
+          Every release on GitHub
+        </Link>
+      </p>
+    </SitePage>
   );
 }

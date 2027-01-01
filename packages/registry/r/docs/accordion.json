@@ -3,147 +3,71 @@
   "components": [
     {
       "name": "AccordionItem",
-      "description": "One disclosure panel, built on `<details>`/`<summary>`. The element gives us keyboard operation, focus, and the expanded/collapsed announcement for free — an ARIA reimplementation would be more code and worse.",
+      "description": "One panel that opens and closes, built on `<details>` and `<summary>`, so the browser gives it its keyboard support, focus and expanded state. Use it in place of `Accordion` when a panel needs its own markup.",
       "props": [
         {
           "name": "title",
           "type": "ReactNode",
           "required": true,
-          "description": "The always-visible heading text."
+          "description": "The panel's title, shown whether the panel is open or closed."
         },
         {
           "name": "headingLevel",
           "type": "AccordionHeadingLevel",
           "required": false,
           "default": "3",
-          "description": "Rendered inside the summary's heading, so screen readers can jump to it."
+          "description": "The level of the title's heading, which sits inside the `<summary>` so screen readers list it with the page's headings. Match it to your page outline."
         },
         {
           "name": "defaultOpen",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Open on first render — uncontrolled, like the native attribute."
+          "description": "Opens the panel on first render, when `open` isn't passed. After that the browser keeps the open state."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the panel is open, for a panel you control. The panel follows it each time it changes; pass the new state back from `onOpenChange`."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with the new state when the reader opens or closes the panel. Pass it from a client component."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the panel in place but stops the reader opening or closing it."
+        },
+        {
+          "name": "chevron",
+          "type": "ReactNode",
+          "required": false,
+          "default": "A chevron pointing down",
+          "description": "The icon at the end of the title, in place of the chevron. It turns upside down while the panel is open."
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Shared name that makes a group mutually exclusive: opening one closes the\nothers, natively. Browsers without support just allow several open at once."
+          "description": "Groups the panels that share it, so opening one closes the others, through the\n`<details>` `name` attribute. A browser without support lets several stay open."
         },
         {
           "name": "variant",
           "type": "AccordionVariant",
           "values": [
-            "solid",
-            "soft",
-            "outline"
+            "plain",
+            "outline",
+            "separated"
           ],
           "required": false,
-          "default": "\"soft\""
-        },
-        {
-          "name": "tone",
-          "type": "AccordionTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\""
-        },
-        {
-          "name": "size",
-          "type": "AccordionSize",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl"
-          ],
-          "required": false,
-          "default": "\"md\""
-        },
-        {
-          "name": "radius",
-          "type": "AccordionRadius",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-            "2xl",
-            "3xl",
-            "none",
-            "full"
-          ],
-          "required": false,
-          "default": "\"lg\""
-        }
-      ],
-      "passesThrough": [
-        "details"
-      ]
-    },
-    {
-      "name": "Accordion",
-      "description": "Data-driven accordion — pass `items` and the axes apply to every panel. Compose `AccordionItem` by hand instead when a panel needs its own markup. No context and no client boundary: an FAQ stays a server component.",
-      "props": [
-        {
-          "name": "items",
-          "type": "AccordionEntry[]",
-          "required": true,
-          "description": "Panels, in display order"
-        },
-        {
-          "name": "headingLevel",
-          "type": "AccordionHeadingLevel",
-          "required": false,
-          "default": "3",
-          "description": "Heading rank inside each summary — match the page outline"
-        },
-        {
-          "name": "exclusive",
-          "type": "string",
-          "required": false,
-          "description": "Group name that limits the accordion to one open panel"
-        },
-        {
-          "name": "variant",
-          "type": "AccordionVariant",
-          "values": [
-            "solid",
-            "soft",
-            "outline"
-          ],
-          "required": false,
-          "default": "\"soft\"",
-          "description": "How each panel is painted"
-        },
-        {
-          "name": "tone",
-          "type": "AccordionTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "Which color family it speaks"
+          "default": "\"separated\"",
+          "description": "How the panels are set apart: `plain` draws a line between them, `outline` adds one border around them all, and `separated` tints each one with a gap between."
         },
         {
           "name": "size",
@@ -159,7 +83,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Padding and text size"
+          "description": "Sets the padding and text size of the title and the content together."
         },
         {
           "name": "radius",
@@ -177,7 +101,89 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Corner rounding"
+          "description": "The corners of each `separated` panel, or of the border around an `outline` accordion. `plain` has none."
+        }
+      ],
+      "passesThrough": [
+        "details"
+      ]
+    },
+    {
+      "name": "Accordion",
+      "description": "A stack of panels that open and close, built from `items`. It uses no context and no client JavaScript, so a server component can render it.",
+      "props": [
+        {
+          "name": "items",
+          "type": "AccordionEntry[]",
+          "required": true,
+          "description": "The panels, in the order they show, each with an `id`, a `title` and its `content`"
+        },
+        {
+          "name": "headingLevel",
+          "type": "AccordionHeadingLevel",
+          "required": false,
+          "default": "3",
+          "description": "The level of each title's heading. Match it to your page outline"
+        },
+        {
+          "name": "exclusive",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Lets only one panel open at a time"
+        },
+        {
+          "name": "chevron",
+          "type": "ReactNode",
+          "required": false,
+          "default": "A chevron pointing down",
+          "description": "The icon at the end of every title, in place of the chevron"
+        },
+        {
+          "name": "variant",
+          "type": "AccordionVariant",
+          "values": [
+            "plain",
+            "outline",
+            "separated"
+          ],
+          "required": false,
+          "default": "\"separated\"",
+          "description": "How the panels are set apart: a line between them, one border around them all, or a tint on each"
+        },
+        {
+          "name": "size",
+          "type": "AccordionSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding and text size of each title and its content"
+        },
+        {
+          "name": "radius",
+          "type": "AccordionRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The corners of each panel, from `none` to `full`"
         }
       ],
       "passesThrough": [
@@ -185,59 +191,107 @@
       ]
     }
   ],
+  "setup": "import type { ComponentProps } from \"react\";\nimport { List, ListItem } from \"@/ui/base/list\";\nimport {\n  ACCORDION_VARIANTS,\n  Accordion,\n  AccordionItem,\n  type AccordionEntry,\n  type AccordionProps,\n} from \"@/ui/composites/accordion\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: AccordionEntry[] = [\n  {\n    id: \"dyeing\",\n    title: \"How is the cloth dyed?\",\n    content:\n      \"Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun. The pattern comes from the parts the dye can't reach.\",\n  },\n  {\n    id: \"order\",\n    title: \"Can I order my own pattern?\",\n    content:\n      \"Yes. Tell the dyer the pattern and the length you need, and they'll quote a price before they start.\",\n  },\n  {\n    id: \"washing\",\n    title: \"How do I wash it?\",\n    content:\n      \"Wash it by hand in cold water, on its own for the first few washes, and dry it out of direct sun.\",\n  },\n];\n\nconst axes = ({ variant, size, radius, headingLevel }: AccordionProps) => ({\n  variant,\n  size,\n  radius,\n  headingLevel,\n});",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "Every panel closed, so the page opens at its shortest and the reader chooses what to expand.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const panel = panelOf(canvas, \"Can I edit the files?\");\n    await expect(panel).not.toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(panel).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(panel).not.toHaveAttribute(\"open\");\n  },\n}"
+      "code": "<Accordion items={ITEMS} />"
     },
     {
-      "name": "HeadingSemantics",
+      "name": "Variants",
       "kind": "example",
-      "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list.",
-      "code": "{\n  args: { headingLevel: 4 },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"heading\", {\n        level: 4,\n        name: \"How do I change the look?\",\n      }),\n    ).toBeVisible();\n  },\n}"
-    },
-    {
-      "name": "Exclusive",
-      "kind": "example",
-      "description": "One panel at a time — the browser closes the previous one, with no JavaScript.",
-      "code": "{\n  args: { exclusive: \"faq\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const first = panelOf(canvas, \"How does installing work?\");\n    const second = panelOf(canvas, \"Can I edit the files?\");\n    await userEvent.click(summaryOf(canvas, \"How does installing work?\"));\n    await expect(first).toHaveAttribute(\"open\");\n    await userEvent.click(summaryOf(canvas, \"Can I edit the files?\"));\n    await expect(second).toHaveAttribute(\"open\");\n    await expect(first).not.toHaveAttribute(\"open\");\n  },\n}"
-    },
-    {
-      "name": "DefaultOpen",
-      "kind": "example",
-      "description": "One panel open on arrival — for the answer most readers came for.",
-      "code": "{\n  args: {\n    items: ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 })),\n  },\n}"
-    },
-    {
-      "name": "VariantsAndTones",
-      "kind": "example",
-      "description": "The full variant × tone matrix, every panel open so the surfaces are comparable.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {PASSIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n          {TONES.map((tone) => (\n            <AccordionItem\n              {...axes(args)}\n              key={tone}\n              variant={variant}\n              tone={tone}\n              defaultOpen\n              title={`${variant} · ${tone}`}\n            >\n              Panel content in the {tone} tone.\n            </AccordionItem>\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each look: lines between the panels, one border around them all, or each panel on its own.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {ACCORDION_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Accordion items={ITEMS} variant={variant} />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Trigger padding and text together; the panel follows the trigger.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <AccordionItem\n          {...axes(args)}\n          key={size}\n          size={size}\n          title={`Size ${size}`}\n        >\n          Content at the {size} step.\n        </AccordionItem>\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each size sets the title, its padding and the panel together.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <AccordionItem {...axes(args)} key={size} size={size} title={size}>\n          Content at the {size} step.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Rounding of the whole item, trigger and panel as one box.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AccordionItem\n          {...axes(args)}\n          key={radius}\n          radius={radius}\n          title={`Radius ${radius}`}\n        >\n          Content with {radius} corners.\n        </AccordionItem>\n      ))}\n    </div>\n  ),\n}"
+      "description": "The corners of each panel, from square to round.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <AccordionItem\n          {...axes(args)}\n          key={radius}\n          radius={radius}\n          title={radius}\n        >\n          Content with {radius} corners.\n        </AccordionItem>\n      ))}\n    </div>\n  );\n}"
     },
     {
-      "name": "ManualComposition",
+      "name": "OpenAtFirst",
       "kind": "example",
-      "description": "Compose by hand when a panel needs its own markup rather than a content string.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <ul style={{ margin: 0, paddingInlineStart: \"1.25rem\" }}>\n          <li>Card</li>\n          <li>Bank transfer</li>\n          <li>Apple Pay</li>\n        </ul>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Invoices\" tone=\"neutral\">\n        Every component ships with its own story.\n      </AccordionItem>\n    </div>\n  ),\n}"
+      "description": "One panel open on arrival, for the answer most readers came for.",
+      "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, defaultOpen: index === 0 }))}\n/>"
     },
     {
-      "name": "KeyboardFocus",
+      "name": "WithYourOwnMarkup",
+      "kind": "example",
+      "description": "Panels put together by hand, for one that holds more than text.",
+      "code": "function Example() {\n  const args: ComponentProps<typeof Accordion> = { items: ITEMS };\n  return (\n    <div style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <AccordionItem {...axes(args)} title=\"Payment methods\" defaultOpen>\n        <List size=\"sm\">\n          <ListItem>Card</ListItem>\n          <ListItem>Bank transfer</ListItem>\n          <ListItem>Cash at the market</ListItem>\n        </List>\n      </AccordionItem>\n      <AccordionItem {...axes(args)} title=\"Delivery\">\n        Cloth ships from Abeokuta within three days.\n      </AccordionItem>\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithYourOwnIcon",
+      "kind": "example",
+      "description": "Your own icon in place of the arrow. It still turns over while the panel is open.",
+      "code": "<Accordion\n  items={ITEMS}\n  chevron={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M12 5v14M5 12h14\" />\n    </svg>\n  }\n/>"
+    },
+    {
+      "name": "Exclusive",
+      "kind": "example",
+      "description": "One panel at a time: the browser closes the open one when another opens, with no JavaScript.",
+      "code": "<Accordion items={ITEMS} exclusive />"
+    },
+    {
+      "name": "WithADisabledPanel",
+      "kind": "example",
+      "description": "A disabled panel stays in place, dimmed, and can't be opened.",
+      "code": "<Accordion\n  items={ITEMS.map((item, index) => ({ ...item, disabled: index === 1 }))}\n/>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches every panel inside it, here for a gradient title over a matching tint. An AccordionItem takes its own.",
+      "code": "<Accordion\n  items={ITEMS}\n  className=\"max-w-lg **:data-[slot=accordion-item]:bg-linear-to-r **:data-[slot=accordion-item]:from-violet-500/20 **:data-[slot=accordion-item]:to-fuchsia-500/20 **:data-[slot=accordion-trigger]:bg-linear-to-r **:data-[slot=accordion-trigger]:from-violet-700 **:data-[slot=accordion-trigger]:to-fuchsia-700 **:data-[slot=accordion-trigger]:text-white **:data-[slot=accordion-trigger]:hover:text-white\"\n/>"
+    },
+    {
+      "name": "NamesEachPanelWithAHeading",
       "kind": "behavior",
-      "description": "Reachable by keyboard with no tabindex of our own — `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. Default covers the equivalent toggle via click."
+      "description": "Each summary carries a real heading, so the panels appear in a screen reader's heading list."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps one panel open or closed, with `open` and `onOpenChange`."
+    },
+    {
+      "name": "ActionsReportOpening",
+      "kind": "behavior",
+      "description": "`onOpenChange` reports each open and close, and `open` from outside opens the panel."
+    },
+    {
+      "name": "ActionsExclusiveAccordionsStayApart",
+      "kind": "behavior",
+      "description": "Two exclusive accordions on one page each get their own group name, so opening a panel in one leaves the other's open panel alone."
+    },
+    {
+      "name": "ActionsPressOpensAndCloses",
+      "kind": "behavior",
+      "description": "Pressing a panel's title opens it, and pressing it again closes it."
+    },
+    {
+      "name": "ActionsOpeningOneClosesTheOther",
+      "kind": "behavior",
+      "description": "With `exclusive`, opening a second panel closes the first."
+    },
+    {
+      "name": "KeyboardReachesEachTitle",
+      "kind": "behavior",
+      "description": "Tab reaches each title in order with no tabindex of our own: `<summary>` is already in the tab order, and Enter/Space activation is the element's native behavior. That last part can't be asserted here: synthetic key events are untrusted, and browsers only run native activation for trusted ones. ActionsPressOpensAndCloses covers the same toggle by a press."
+    },
+    {
+      "name": "StatesDisabledPanelStaysShut",
+      "kind": "behavior",
+      "description": "A disabled panel ignores a press and leaves the Tab order; its neighbors still open."
     },
     {
       "name": "RightToLeft",

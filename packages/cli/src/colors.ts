@@ -302,7 +302,7 @@ export const GRAY_SWATCHES: Readonly<Record<string, string>> =
   );
 
 /* OKLCH lightness and relative chroma per step, averaged over the hue presets
-   and over the gray presets (Tailwind's palettes), so a custom ramp lands
+   and over the gray presets (Tailwind CSS's palettes), so a custom ramp lands
    where a preset would and its roles take the same steps. */
 interface Ladder {
   lightness: readonly number[];
@@ -411,7 +411,7 @@ function rampFromHex(hex: string, ladder: Ladder): Ramp {
   );
 }
 
-/* ---- Contrast, measured the way `adire check contrast` measures it ---- */
+/* ---- Contrast, measured the way `adire-ui theme check` measures it ---- */
 
 const luminance = (rgb: Rgb) => {
   const [r, g, b] = rgb.map(toLinear) as Rgb;
@@ -463,6 +463,8 @@ const STATUS_LIGHT: Declarations = [
   ["--warning-strong", "var(--color-warning-500)"],
   ["--warning-soft", mix("--color-warning-500", 20)],
   ["--on-warning", "var(--color-warning-950)"],
+  /* A filled rating star. Its amber edge carries the contrast. */
+  ["--rating", "#ffc107"],
   ["--danger", "var(--color-danger-600)"],
   ["--danger-strong", "var(--color-danger-700)"],
   ["--danger-soft", mix("--color-danger-600", 14)],
@@ -815,8 +817,8 @@ function roleValues(c: Resolved, mode: ModeName): Record<string, string> {
     ...accent
   } = toneRoles("accent", "primary", c.primarySteps);
   const {
-    link: secondaryLink,
-    hover: secondaryHover,
+    link: _link,
+    hover: _hover,
     ...secondary
   } = toneRoles("secondary", "secondary", c.secondarySteps);
   const glassAlpha = contrasting ? (dark ? 0.28 : 0.12) : dark ? 0.3 : 0.14;
@@ -824,7 +826,7 @@ function roleValues(c: Resolved, mode: ModeName): Record<string, string> {
     "--bg": dark ? c.darkBg : ref("base", 100),
     "--bg-subtle": ref("base", dark ? 950 : 50),
     "--bg-inset": ref("base", dark ? 900 : 200),
-    "--surface": dark ? rgba(c.base[9], 0.35) : rgba(c.base[0], 0.18),
+    "--surface": dark ? c.darkRaised : ref("base", 50),
     "--surface-raised": dark ? c.darkRaised : ref("base", 50),
     "--field": mix(`--color-base-${dark ? 400 : 600}`, dark ? 8 : 7),
     "--overlay": dark ? "rgba(0, 0, 0, 0.6)" : rgba(c.base[10], 0.5),
@@ -841,8 +843,6 @@ function roleValues(c: Resolved, mode: ModeName): Record<string, string> {
     "--disabled": ref("base", dark ? 700 : 400),
     "--link": accentLink,
     "--link-hover": accentHover,
-    "--link-secondary": secondaryLink,
-    "--link-secondary-hover": secondaryHover,
     "--nav-item": "var(--muted)",
     "--nav-item-hover": "var(--text)",
     "--nav-item-current": accentHover,
@@ -871,8 +871,6 @@ const CONTRAST_ROLES = [
   "--glass-bg",
   "--link",
   "--link-hover",
-  "--link-secondary",
-  "--link-secondary-hover",
   "--muted",
   "--nav-item",
   "--nav-item-current",

@@ -1,0 +1,449 @@
+{
+  "name": "card-grid",
+  "components": [
+    {
+      "name": "CardGrid",
+      "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics and the loading, busy and empty states; each card comes from `renderItem`.",
+      "props": [
+        {
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": "12",
+          "description": "Cards on one page at first, when you don't pass `pageSize`."
+        },
+        {
+          "name": "items",
+          "type": "Row[]",
+          "required": true,
+          "description": "The items to show"
+        },
+        {
+          "name": "itemKey",
+          "type": "(item: Row) => string",
+          "required": true,
+          "description": "Returns a stable, unique id for an item"
+        },
+        {
+          "name": "renderItem",
+          "type": "(item: Row) => ReactNode",
+          "required": true,
+          "description": "Returns the card for one item"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The list's name for screen readers"
+        },
+        {
+          "name": "minItemWidth",
+          "type": "string",
+          "required": false,
+          "default": "\"16rem\"",
+          "description": "The narrowest an item gets before the grid drops a column"
+        },
+        {
+          "name": "gap",
+          "type": "CardGridGap",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The space between items"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Replaces the grid with a loading state, for the first fetch"
+        },
+        {
+          "name": "loadingCount",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "How many renderSkeleton placeholders to draw while loading"
+        },
+        {
+          "name": "renderSkeleton",
+          "type": "() => ReactNode",
+          "required": false,
+          "description": "Returns a placeholder shaped like your card, drawn while loading"
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "required": false,
+          "default": "An EmptyState with `labels.emptyTitle` and `labels.emptyDescription`",
+          "description": "Replaces the empty state shown when there are no items"
+        },
+        {
+          "name": "paged",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Pages the items and shows the paging bar; off for a list you grow in place"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<CardGridLabels>",
+          "required": false,
+          "default": "DEFAULT_CARD_GRID_LABELS",
+          "description": "The grid's words, to replace any of the English defaults, such as for translation"
+        },
+        {
+          "name": "list",
+          "type": "UseListControlsResult<string, \"paged\">",
+          "required": false,
+          "description": "The list's state from useListControls, which adds the toolbar"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "A visible title in the toolbar"
+        },
+        {
+          "name": "headingLevel",
+          "type": "CardGridHeadingLevel",
+          "required": false,
+          "default": "2",
+          "description": "The level of the toolbar's title"
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the toolbar, or false drops it"
+        },
+        {
+          "name": "chips",
+          "type": "ReactNode | false",
+          "required": false,
+          "description": "Replaces the filter chips, or false drops them"
+        },
+        {
+          "name": "loadMore",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content under the grid in place of the page bar"
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false,
+          "description": "Items on one page"
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "number[]",
+          "required": false,
+          "default": "[], so no control shows",
+          "description": "Shows a control for the items per page, with these choices"
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": "1, kept by the component",
+          "description": "The current page, for a list your server pages; CardGrid stops slicing"
+        },
+        {
+          "name": "totalCount",
+          "type": "number",
+          "required": false,
+          "description": "The number of items across every page, which page numbers need"
+        },
+        {
+          "name": "hasNextPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether another page exists, for an API that reports no total"
+        },
+        {
+          "name": "onPageChange",
+          "type": "(page: number) => void",
+          "required": false,
+          "description": "Called with the page the reader asked for"
+        },
+        {
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
+          "required": false,
+          "description": "Called with the new number of items per page"
+        },
+        {
+          "name": "paginationVariant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "numbers",
+            "worded"
+          ],
+          "required": false,
+          "default": "\"summary\"",
+          "description": "The shape of the page controls, as Pagination's variant takes it"
+        },
+        {
+          "name": "showPaginationEdges",
+          "type": "boolean",
+          "required": false,
+          "description": "Adds first-page and last-page controls to the page control"
+        },
+        {
+          "name": "pageHref",
+          "type": "(page: number) => string",
+          "required": false,
+          "description": "Returns each page's address, so the page controls are links"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for the page links"
+        },
+        {
+          "name": "hideRange",
+          "type": "boolean",
+          "required": false,
+          "description": "Leaves out the line saying which items show; the range is still announced after each move"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
+          "description": "The locale numbers are written in, such as de-DE"
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Marks the cards as being replaced: they stay, dimmed and inert"
+        },
+        {
+          "name": "spinner",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows a spinner over the dimmed content. Turn it off where something else already shows\nthe wait, such as a confirm button with its own spinner."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the blocked subtree, where its own layout has to survive being wrapped."
+        },
+        {
+          "name": "spinnerSize",
+          "type": "Size",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "Size of the spinner, for a host whose own size it should follow."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "setup": "import { useState } from \"react\";\nimport { CardGrid } from \"@/ui/composites/card-grid\";\nimport {\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/ui/composites/card\";\nimport { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { useListControls } from \"@/ui/composites/list-controls\";\nimport { Skeleton } from \"@/ui/base/skeleton\";\nimport { GAPS } from \"@/lib/utils/scales\";\nimport { PAGINATION_VARIANTS } from \"@/ui/composites/pagination\";\n\ninterface Pattern {\n  id: string;\n  name: string;\n  dyer: string;\n  orders: string;\n  status: \"published\" | \"draft\" | \"archived\";\n}\n\nconst PATTERNS: Pattern[] = [\n  {\n    id: \"1\",\n    name: \"Indigo Wax\",\n    dyer: \"Adeola Lawal\",\n    orders: \"24,000\",\n    status: \"published\",\n  },\n  {\n    id: \"2\",\n    name: \"Resist\",\n    dyer: \"Gbemi Haruna\",\n    orders: \"8,500\",\n    status: \"draft\",\n  },\n  {\n    id: \"3\",\n    name: \"Kampala\",\n    dyer: \"Kemi Jimoh\",\n    orders: \"15,200\",\n    status: \"published\",\n  },\n  {\n    id: \"4\",\n    name: \"Starch\",\n    dyer: \"Amaka Eze\",\n    orders: \"3,000\",\n    status: \"archived\",\n  },\n  {\n    id: \"5\",\n    name: \"Batik\",\n    dyer: \"Musa Jibril\",\n    orders: \"41,750\",\n    status: \"published\",\n  },\n];\n\nconst STATUS_TONE = {\n  published: \"success\",\n  draft: \"warning\",\n  archived: \"neutral\",\n} as const;\n\nconst PatternCard = (pattern: Pattern) => (\n  <Card as=\"article\" size=\"md\">\n    <CardHeader\n      action={\n        <Badge tone={STATUS_TONE[pattern.status]}>{pattern.status}</Badge>\n      }\n    >\n      <CardTitle headingLevel={3}>{pattern.name}</CardTitle>\n      <CardDescription>{pattern.dyer}</CardDescription>\n    </CardHeader>\n    <p className=\"font-semibold\">{pattern.orders}</p>\n  </Card>\n);",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Your own cards in a grid that fits as many to a row as there's room for.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n/>"
+    },
+    {
+      "name": "Gaps",
+      "kind": "example",
+      "description": "The space between cards.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {GAPS.map((gap) => (\n    <div key={gap} style={{ display: \"grid\", gap: \"0.5rem\" }}>\n      <p className=\"font-semibold text-muted\">{gap}</p>\n      <CardGrid\n        itemKey={(pattern: Pattern) => pattern.id}\n        renderItem={PatternCard}\n        gap={gap}\n        label={`Patterns at ${gap}`}\n        items={PATTERNS.slice(0, 2)}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomCardWidth",
+      "kind": "example",
+      "description": "`minItemWidth` sets how narrow a card may get, so a smaller one fits more in a row.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  minItemWidth=\"10rem\"\n/>"
+    },
+    {
+      "name": "WithPagination",
+      "kind": "example",
+      "description": "`defaultPageSize` splits the items into pages, with the controls under the grid.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  defaultPageSize={2}\n/>"
+    },
+    {
+      "name": "PaginationVariants",
+      "kind": "example",
+      "description": "`paginationVariant` sets the shape of the page controls: page numbers, words, or arrows alone, the default here.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {PAGINATION_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <CardGrid\n        itemKey={(pattern: Pattern) => pattern.id}\n        renderItem={PatternCard}\n        defaultPageSize={2}\n        paginationVariant={variant}\n        items={PATTERNS}\n        label={`Patterns, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithPaginationEdges",
+      "kind": "example",
+      "description": "`showPaginationEdges` adds buttons to the first and last pages.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  defaultPageSize={2}\n  showPaginationEdges\n/>"
+    },
+    {
+      "name": "WithoutPaging",
+      "kind": "example",
+      "description": "`paged={false}` shows every item, with no page controls.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  paged={false}\n  defaultPageSize={2}\n/>"
+    },
+    {
+      "name": "WithLoadMore",
+      "kind": "example",
+      "description": "`loadMore` puts your own button under a grid that isn't paged.",
+      "code": "function Example() {\n  const [count, setCount] = useState(3);\n  return (\n    <CardGrid\n      itemKey={(pattern: Pattern) => pattern.id}\n      renderItem={PatternCard}\n      label=\"Patterns\"\n      items={PATTERNS.slice(0, count)}\n      paged={false}\n      loadMore={\n        count < PATTERNS.length ? (\n          <Button variant=\"outline\" onClick={() => setCount(count + 3)}>\n            Load more patterns\n          </Button>\n        ) : undefined\n      }\n    />\n  );\n}"
+    },
+    {
+      "name": "WithToolbar",
+      "kind": "example",
+      "description": "`list` adds the search box and filters above the grid, and a way back when nothing matches.",
+      "code": "function Example() {\n  const list = useListControls({\n    search: { label: \"Search patterns\", mode: \"submit\" },\n    pageSize: 4,\n  });\n  const matched = PATTERNS.filter((pattern) =>\n    pattern.name.toLowerCase().includes(list.params.search.toLowerCase()),\n  );\n  const start = (list.params.page - 1) * list.params.pageSize;\n  return (\n    <CardGrid\n      itemKey={(pattern: Pattern) => pattern.id}\n      renderItem={PatternCard}\n      label=\"Patterns\"\n      list={list}\n      title=\"Patterns\"\n      items={matched.slice(start, start + list.params.pageSize)}\n      totalCount={matched.length}\n    />\n  );\n}"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "The first load: a spinner and a line of text.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  loading\n/>"
+    },
+    {
+      "name": "WithYourOwnSkeleton",
+      "kind": "example",
+      "description": "`renderSkeleton` draws placeholders in the shape of your own card.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  loading\n  loadingCount={3}\n  renderSkeleton={() => (\n    <Card size=\"md\">\n      <Skeleton className=\"h-5 w-24\" />\n      <Skeleton className=\"h-4 w-40\" />\n      <Skeleton className=\"h-5 w-20\" />\n    </Card>\n  )}\n/>"
+    },
+    {
+      "name": "Busy",
+      "kind": "example",
+      "description": "New items on their way: the cards stay in place, dimmed, until they arrive.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  busy\n  defaultPageSize={3}\n/>"
+    },
+    {
+      "name": "Empty",
+      "kind": "example",
+      "description": "Nothing to show.",
+      "code": "<CardGrid\n  items={[]}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n/>"
+    },
+    {
+      "name": "WithYourOwnEmptyState",
+      "kind": "example",
+      "description": "`empty` takes the place of the line that says there's nothing.",
+      "code": "<CardGrid\n  items={[]}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  empty={\n    <Card size=\"lg\">\n      <CardTitle headingLevel={3}>No patterns yet</CardTitle>\n      <CardDescription>\n        Patterns appear here once the first one is published.\n      </CardDescription>\n    </Card>\n  }\n/>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the grid, here as one gradient panel that holds the cards. The cards keep their own look.",
+      "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  className=\"rounded-3xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
+    },
+    {
+      "name": "NamesTheList",
+      "kind": "behavior",
+      "description": "A real list with a name, so a screen reader says \"list, 5 items\" and can jump between them. The cards inside are the app's, but the collection around them is a list either way."
+    },
+    {
+      "name": "NamesTheEmptyStateInYourOwnWords",
+      "kind": "behavior",
+      "description": "`labels` puts the empty state in your own words, for an app that translates its copy."
+    },
+    {
+      "name": "NamesEachCardInTheList",
+      "kind": "behavior",
+      "description": "Every card is an item in the named list, and each card's title is a heading a screen reader can jump to."
+    },
+    {
+      "name": "ActionsPageOnTheServer",
+      "kind": "behavior",
+      "description": "Given one page of items, the page and `totalCount`, the grid shows them as they are and asks your app for the next."
+    },
+    {
+      "name": "ActionsPageWithoutATotal",
+      "kind": "behavior",
+      "description": "With `hasNextPage` in place of a total, the line of numbers leaves the total out."
+    },
+    {
+      "name": "ActionsPageToTheLastItems",
+      "kind": "behavior",
+      "description": "Pressing Next page moves through the items, and the range line follows to the last page."
+    },
+    {
+      "name": "ActionsLoadMoreAddsCards",
+      "kind": "behavior",
+      "description": "Pressing the `loadMore` button adds the remaining cards to the grid. An unpaged grid shows no range line."
+    },
+    {
+      "name": "ActionsPageAndSearchTheList",
+      "kind": "behavior",
+      "description": "The last page shows only the item left over. A search that matches nothing offers a button to clear it and keeps the search box."
+    },
+    {
+      "name": "KeyboardReachesThePages",
+      "kind": "behavior",
+      "description": "The page bar is reachable and operable by keyboard, like the table's own."
+    },
+    {
+      "name": "AnnouncementsSayWhichItemsShow",
+      "kind": "behavior",
+      "description": "Moving to another page or page size says which items show now, through a region that was there, silent, before the move: the cards change with no other word."
+    },
+    {
+      "name": "AnnouncementsSayItemsAreLoading",
+      "kind": "behavior",
+      "description": "The first load says \"Loading items…\" in a status region, with no list for a screen reader to find."
+    },
+    {
+      "name": "StatesSkeletonMarksTheListBusy",
+      "kind": "behavior",
+      "description": "While your own placeholders show, the list is marked busy and holds as many as `loadingCount` asks for."
+    },
+    {
+      "name": "StatesBusyKeepsTheCards",
+      "kind": "behavior",
+      "description": "While new items load, the cards stay on screen and can't be used, and \"Updating…\" says why."
+    },
+    {
+      "name": "StatesEmptyLeavesNoList",
+      "kind": "behavior",
+      "description": "With no items, a line says so and no empty list is left behind."
+    },
+    {
+      "name": "StatesYourOwnEmptyStateLeavesNoList",
+      "kind": "behavior",
+      "description": "Your own `empty` content takes the list's place, with no empty list left behind for a screen reader."
+    },
+    {
+      "name": "LayoutUnpagedShowsEveryItem",
+      "kind": "behavior",
+      "description": "With `paged={false}`, every item shows even when a page size is set, and there are no page controls."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right-to-left the first card sits at the right, and the pages at the left end of the bar."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "name": "action-bar",
+  "components": [
+    {
+      "name": "ActionBar",
+      "description": "A bar of actions for what the reader has selected, such as cards in a grid, with the count and a way to clear it. It shows while `count` is above 0, and a status line reads the count as it changes. For a DataTable, use its own `selectionActions`.",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": "How many things are selected"
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "How many there are in all"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The actions for the selection"
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "required": false,
+          "description": "Shows a clear button that calls this"
+        },
+        {
+          "name": "placement",
+          "type": "ActionBarPlacement",
+          "values": [
+            "floating",
+            "inline"
+          ],
+          "required": false,
+          "default": "\"floating\"",
+          "description": "At the bottom of the window, or in the page's flow"
+        },
+        {
+          "name": "size",
+          "type": "ActionBarSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The bar's padding and text"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ActionBarLabels>",
+          "required": false,
+          "description": "The words the bar shows and reads"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport { ActionBar } from \"@/ui/composites/action-bar\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Two of four patterns selected, with their actions and a clear button.",
+      "code": "<ActionBar count={2}>\n  <Button>Move to collection</Button>\n</ActionBar>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the bar's padding and its text.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <ActionBar\n        count={2}\n        size={size}\n        placement=\"inline\"\n        labels={{ region: `Actions, ${size}` }}\n      >\n        <Button>Move to collection</Button>\n      </ActionBar>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Inline",
+      "kind": "example",
+      "description": "In the page's flow, such as above the list it acts on.",
+      "code": "<ActionBar count={2} placement=\"inline\">\n  <Button>Move to collection</Button>\n</ActionBar>"
+    },
+    {
+      "name": "WithATotalAndClear",
+      "kind": "example",
+      "description": "The total beside the count, a button that clears the selection, and more than one action.",
+      "code": "<ActionBar count={2} placement=\"inline\" total={4} onClear={() => {}}>\n  <Button size=\"sm\" variant=\"outline\" tone=\"neutral\">\n    Move to collection\n  </Button>\n  <Button size=\"sm\" variant=\"soft\" tone=\"danger\">\n    Delete\n  </Button>\n</ActionBar>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the bar, here as a gradient pill.",
+      "code": "<ActionBar\n  count={2}\n  placement=\"inline\"\n  className=\"max-w-md rounded-full border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 ps-6 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n>\n  <Button>Move to collection</Button>\n</ActionBar>"
+    },
+    {
+      "name": "ActionsClearNeedsOnClear",
+      "kind": "behavior",
+      "description": "Without `onClear`, there's no clear button."
+    },
+    {
+      "name": "AnnouncementsSayTheCountAsItChanges",
+      "kind": "behavior",
+      "description": "The bar shows only while something is selected, and the status says the count as it changes."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the count sits at the right and the actions at the left."
+    }
+  ]
+}

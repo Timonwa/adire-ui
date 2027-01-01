@@ -1,0 +1,397 @@
+---
+title: "Table"
+description: "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell and caption parts."
+---
+
+```tsx preview
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+
+export default function PriceList() {
+  return (
+    <Table>
+      <TableCaption>Price list, night market</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead>Dyer</TableHead>
+          <TableHead>Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Indigo wax</TableCell>
+          <TableCell>Adeola Lawal</TableCell>
+          <TableCell>$40</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Kola nut</TableCell>
+          <TableCell>Gbemi Haruna</TableCell>
+          <TableCell>$35</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+## Install
+
+<Install item="table" />
+
+## Usage
+
+Import Table and its parts from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+```
+
+Build the table from its parts, as you would with HTML's own table elements:
+
+```tsx
+<Table>
+  <TableCaption>Price list</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Cloth</TableHead>
+      <TableHead>Price</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {cloths.map((cloth) => (
+      <TableRow key={cloth.id}>
+        <TableCell>{cloth.name}</TableCell>
+        <TableCell>{cloth.price}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+```
+
+Each part renders its HTML element: `<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` and `<caption>`. Table also wraps the `<table>` in a box that scrolls sideways when the table is wider than its container.
+
+## When to use it
+
+Use Table to show data as it is, such as a price list, a comparison or a small report. These do nearby jobs:
+
+- **[DataTable](/docs/composites/data-table)** adds sorting, searching, paging and row selection, for data the reader works through.
+- **[DescriptionList](/docs/base/description-list)** shows one record's labeled values, such as an order's details.
+
+## Examples
+
+### Add a total
+
+`TableFooter` holds rows under the body, such as a total. A `TableHead` with `scope="row"` labels the row, so screen readers read "Total" with its value:
+
+```tsx preview
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+
+export default function WithTotal() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead className="text-end">Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Indigo wax</TableCell>
+          <TableCell className="text-end">$40</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell>Kola nut</TableCell>
+          <TableCell className="text-end">$35</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableHead scope="row">Total</TableHead>
+          <TableCell className="text-end">$75</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  );
+}
+```
+
+`TableHead` sets `scope="col"` unless you pass another, so a header in `TableHeader` labels its column.
+
+### Shade every other row
+
+`striped` shades every other body row, which helps the eye follow a wide row across:
+
+```tsx preview
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+
+const rows = [
+  ["Indigo wax", "Adeola Lawal", "4 yards"],
+  ["Kola nut", "Gbemi Haruna", "2 yards"],
+  ["Cassava starch", "Kemi Jimoh", "6 yards"],
+  ["Camwood", "Musa Jibril", "3 yards"],
+];
+
+export default function Striped() {
+  return (
+    <Table striped>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead>Dyer</TableHead>
+          <TableHead>Length</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map(([cloth, dyer, length]) => (
+          <TableRow key={cloth}>
+            <TableCell>{cloth}</TableCell>
+            <TableCell>{dyer}</TableCell>
+            <TableCell>{length}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+### Set the cell size
+
+`size` sets the padding in every cell: `sm`, `md`, the default, or `lg`. Use `sm` for a dense report and `lg` for a short table with room around it:
+
+```tsx preview
+import { Table, TableBody, TableCell, TableRow } from "@/ui/base/table";
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-6">
+      <Table size="sm">
+        <TableBody>
+          <TableRow>
+            <TableCell>Indigo wax</TableCell>
+            <TableCell>$40</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <Table size="lg">
+        <TableBody>
+          <TableRow>
+            <TableCell>Indigo wax</TableCell>
+            <TableCell>$40</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+```
+
+### Let a wide table scroll
+
+A table wider than its container scrolls sideways inside its box. `regionLabel` names that box, such as "Price list", and puts it in the Tab order, so a keyboard user can scroll it with the arrow keys. Pass it whenever the table can be wider than the screen:
+
+```tsx preview
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+
+export default function WideTable() {
+  return (
+    <Table regionLabel="Price list" wrapperClassName="max-w-64">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead>Dyer</TableHead>
+          <TableHead>Market</TableHead>
+          <TableHead>Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Indigo wax</TableCell>
+          <TableCell>Adeola Lawal</TableCell>
+          <TableCell>Night market</TableCell>
+          <TableCell>$40</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+`wrapperClassName` adds classes to the scrolling box, such as `max-w-64` here.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first column sits at the right, and text starts at each cell's right edge.
+
+This example's Arabic headers say "Cloth" and "Price", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>القماش</TableHead>
+            <TableHead>السعر</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>شمع نيلي</TableCell>
+            <TableCell>$40</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Cloth</TableHead>
+          <TableHead>Price</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Indigo wax</TableCell>
+          <TableCell>$40</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+## Accessibility
+
+Table handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Every part is the native table element, so screen readers read rows, columns and their headers, and move by cell.
+- `TableCaption` names the table, which a screen reader reads when it reaches it.
+- `TableHead` sets `scope="col"` by default, so each header labels its column.
+- With `regionLabel`, the scrolling box is a named region in the Tab order, so keyboard users can scroll a wide table.
+
+Your part:
+
+- Give every table a `TableCaption`, or name it another way, such as `aria-labelledby` pointing at a heading.
+- Use `TableHead` for every header cell, with `scope="row"` for a header at the start of a row.
+- Pass `regionLabel` when the table can be wider than the screen.
+
+### Keyboard
+
+The table takes no keys of its own. With `regionLabel`:
+
+| Key                                           | What it does                                        |
+| --------------------------------------------- | --------------------------------------------------- |
+| <kbd>Tab</kbd>                                | Moves focus to the scrolling box.                   |
+| <kbd>Left arrow</kbd>, <kbd>Right arrow</kbd> | Scrolls the table sideways while the box has focus. |
+
+## Styling
+
+`className` adds your classes to the `<table>`, merged with [`cn`](/docs/utilities/cn), and every part takes its own `className`. `wrapperClassName` styles the scrolling box. Here a cell's text aligns to the end, for numbers:
+
+```tsx
+<TableCell className="text-end tabular-nums">$40</TableCell>
+```
+
+To change every table, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every header in the text color:
+
+```css
+[data-slot="table-head"] {
+  color: var(--color-text);
+}
+```
+
+Table is your own file in `ui/base/table.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="table" />
+
+### Slots
+
+<SlotsTable item="table" />
+
+### Tokens
+
+Table reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                       |
+| ----------------------------- | ---------------------------------------------- |
+| `--text`                      | The cells                                      |
+| `--muted`                     | The header cells and the caption               |
+| `--border`                    | The lines between rows                         |
+| `--border-strong`             | The lines under the header and over the footer |
+| `--bg-subtle`                 | The shaded rows, with `striped`                |
+| `--type-root`, `--type-ratio` | The text size                                  |
+| `--density`                   | The cell padding at each `size`                |
+
+### Types and exports
+
+<TypesAndExports item="table" />
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    A table with sorting, searching, paging and row selection.
+  </Card>
+  <Card title="DescriptionList" href="/docs/base/description-list">
+    One record's labeled values, such as an order's details.
+  </Card>
+</Cards>

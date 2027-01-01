@@ -2,7 +2,11 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkContrast, findThemeProblems } from "./check.js";
+import {
+  type ThemeVariables,
+  checkContrast,
+  findThemeProblems,
+} from "./check.js";
 import {
   type ColorInput,
   GRAY_PRESETS,
@@ -22,7 +26,7 @@ const template = readFileSync(
 );
 const required = JSON.parse(
   readFileSync(join(root, "src", "css", "theme-variables.json"), "utf8"),
-) as string[];
+) as ThemeVariables;
 
 type BlockName =
   | "theme"
@@ -130,7 +134,7 @@ function combine(colors: string): string {
 }
 
 function writeTheme(colors: string): string {
-  const dir = mkdtempSync(join(tmpdir(), "adire-colors-"));
+  const dir = mkdtempSync(join(tmpdir(), "adire-ui-colors-"));
   mkdirSync(join(dir, "themes"));
   const path = join(dir, "themes", "generated.css");
   writeFileSync(path, combine(colors));
@@ -248,7 +252,7 @@ describe("generateColors", () => {
     expect(css).not.toMatch(/--elevation|calc\(/);
   });
 
-  it("starts every preset ramp from Tailwind 4.3.3's values", () => {
+  it("starts every preset ramp from Tailwind CSS 4.3.3's values", () => {
     const tailwind = readFileSync(
       join(repo, "node_modules", "tailwindcss", "theme.css"),
       "utf8",

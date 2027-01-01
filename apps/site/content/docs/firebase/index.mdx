@@ -1,8 +1,92 @@
 ---
-title: "Firebase"
-sidebarTitle: "Overview"
-description: "Coming soon."
-full: true
+title: "Overview"
+description: "DataTable, CardGrid and Pagination for lists read from Firestore by cursor, with Previous and Next in place of page numbers, from Adire UI's Firebase registry."
 ---
 
-<PageGrid folder="firebase" />
+The Firebase registry, `@adire-ui-firebase`, holds versions of DataTable, CardGrid and Pagination for lists read from Firestore by cursor. A Firestore query returns a page and the cursors around it, not a total. So these versions move by direction, with Previous and Next, and show no page numbers. In every other way they match Adire UI's own components.
+
+They come from one way of reading Firestore, and Firebase apps are built in many ways, so they may not fit yours as they are. They install as source you own, so change them to suit your backend. They sit outside Adire UI's main library: the main registry, its docs and its support don't cover them.
+
+## Install a component
+
+The Firebase components take shared pieces, such as `cn`, `scales` and `checkbox`, from Adire UI's own registry. Set Adire UI up first with [`init`](/docs/cli/init):
+
+```bash
+npx adire-ui init
+```
+
+Then add a component by its full name. The `@adire-ui-firebase/` prefix tells the CLI which registry to read:
+
+```bash
+npx adire-ui add @adire-ui-firebase/data-table
+```
+
+The CLI installs the component, the cursor paging it runs on and the items it needs from Adire UI's own registry. [adire-ui.json](/docs/cli/adire-ui-json) records each Firebase item by its full name, such as `@adire-ui-firebase/data-table`, and [`remove`](/docs/cli/remove) and [`diff`](/docs/cli/diff) take the same name.
+
+Each file keeps its `-firebase` name when it installs, beside Adire UI's components in your `ui/composites/` folder. The files import each other by those names, so import them the same way:
+
+```tsx
+import { DataTable } from "@/ui/composites/data-table-firebase";
+```
+
+## What's in the registry
+
+The registry has these items. Each one depends only on other Firebase items and on items from Adire UI's own registry. None depends on Adire UI's own DataTable, CardGrid or Pagination, so an app never gets two tables or two pagers:
+
+| Item                            | Installs                  | What it is                                                                                                                 | What it brings                                                                                                                                                                                           |
+| ------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@adire-ui-firebase/pagination` | `pagination-firebase.tsx` | [Pagination](/docs/firebase/pagination) that reports a direction instead of a page number.                                 | `link`, `cn` and `scales` from Adire UI's registry                                                                                                                                                       |
+| `@adire-ui-firebase/paging`     | `paging-firebase.tsx`     | The cursor paging DataTable and CardGrid run on. It installs with them; you don't use it directly.                         | The Firebase `pagination`, and `select`, `number` and `cn` from Adire UI's registry                                                                                                                      |
+| `@adire-ui-firebase/card-grid`  | `card-grid-firebase.tsx`  | [CardGrid](/docs/firebase/card-grid), paged by cursor.                                                                     | The Firebase `paging`, and `empty-state`, `loading-state`, `busy-shared`, `cn` and `scales`                                                                                                              |
+| `@adire-ui-firebase/data-table` | `data-table-firebase.tsx` | [DataTable](/docs/firebase/data-table), paged by cursor. It also re-exports the toolbar parts, such as `DataTableToolbar`. | The Firebase `paging` and `pagination`, and Adire UI's `data-table-shared`, `list-controls`, `checkbox`, `tooltip`, `skeleton`, `link`, `empty-state`, `loading-state`, `busy-shared`, `cn` and `scales` |
+
+Each component also has a story item, `@adire-ui-firebase/<name>-story`, which installs its Storybook story with its interaction tests. The story imports Storybook's packages, so set up Storybook in your app before you add one.
+
+## How they differ from Adire UI's own
+
+Only the paging differs. Each Firebase component reports which way the reader asked to move, and your app fetches the page with the cursor it holds for that direction. This table lists each difference:
+
+| Prop or behavior      | Adire UI's own                             | Firebase version                                                       |
+| --------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| Pagination's input    | `page` and `pageCount`                     | `hasPreviousPage` and `hasNextPage`                                    |
+| Pagination reports    | `onPageChange(page)`                       | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
+| Pagination links      | `href(page)`                               | `href(direction)`                                                      |
+| Pagination shapes     | `worded`, `summary`, `numbers` and `edges` | `worded`, `summary` and `edges`, with no page numbers                  |
+| Table and grid input  | `page`, `totalCount` and `hasNextPage`     | `hasPreviousPage` and `hasNextPage`                                    |
+| Table and grid report | `onPageChange(page)`                       | `onNavigate(direction)`                                                |
+| Table and grid links  | `pageHref(page)`                           | `pageHref(direction)`                                                  |
+| DataTable's `list`    | `useListControls` with page numbers        | `useListControls` with `paging: "cursor"`                              |
+
+DataTable and CardGrid still take `page` and `totalCount` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `range`, such as "Page 3", to show the reader where they are. The slot names match Adire UI's own, so one rule in `overrides.css` styles both.
+
+## The components
+
+Each page covers one component, with live examples driven by local data shaped like a cursor query's answer:
+
+<Cards>
+  <Card title="DataTable" href="/docs/firebase/data-table">
+    Shows records read from Firestore in a real `<table>`, paged by cursor with Previous and Next, with sorting, selection and an optional toolbar.
+  </Card>
+  <Card title="CardGrid" href="/docs/firebase/card-grid">
+    Shows records read from Firestore as a grid of your own cards, paged by cursor with Previous and Next, with loading, busy and empty states.
+  </Card>
+  <Card title="Pagination" href="/docs/firebase/pagination">
+    Previous and next controls for a list paged by Firestore cursor: it takes whether a page exists each way and reports the direction the reader asked for.
+  </Card>
+</Cards>
+
+## Related
+
+<Cards>
+  <Card title="add" href="/docs/cli/add">
+    Install components into your app, by name or by full name from another
+    registry.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filter, sort and cursor state behind DataTable's toolbar.
+  </Card>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    Adire UI's own DataTable, paged by page number, for a list that knows its
+    total.
+  </Card>
+</Cards>

@@ -3,10 +3,10 @@ import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
-import * as stories from "@/ui/components/accordion.stories";
+import * as stories from "@/ui/composites/accordion.stories";
 import { cleanup, render } from "./render";
 
-const { Default, HeadingSemantics } = composeStories(stories);
+const { Default, NamesEachPanelWithAHeading } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -35,24 +35,22 @@ it("reads each panel as a group with its title as a real heading", async () => {
   const phrases = await readStory(<Default />);
   await expect(phrases.slice(0, 4)).toEqual([
     "group",
-    "How does installing work?",
-    "heading, How does installing work?, level 3",
-    "end, How does installing work?",
+    "How is the cloth dyed?",
+    "heading, How is the cloth dyed?, level 3",
+    "end, How is the cloth dyed?",
   ]);
   await expect(
     phrases.filter((phrase) => phrase.startsWith("heading, ")),
   ).toEqual([
-    "heading, How does installing work?, level 3",
-    "heading, Can I edit the files?, level 3",
-    "heading, How do I change the look?, level 3",
+    "heading, How is the cloth dyed?, level 3",
+    "heading, Can I order my own pattern?, level 3",
+    "heading, How do I wash it?, level 3",
   ]);
 });
 
 it("reads the heading level the app asks for", async () => {
-  const phrases = await readStory(<HeadingSemantics />);
-  await expect(phrases).toContain(
-    "heading, How do I change the look?, level 4",
-  );
+  const phrases = await readStory(<NamesEachPanelWithAHeading />);
+  await expect(phrases).toContain("heading, How do I wash it?, level 4");
 });
 
 /* Real key presses: a story's synthetic Enter and Space don't run summary's native toggle. */

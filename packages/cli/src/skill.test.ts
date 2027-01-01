@@ -18,7 +18,7 @@ import { detectSkillFolders, runSkill } from "./skill.js";
 const REGISTRY = fileURLToPath(new URL("../../registry/r", import.meta.url));
 
 function project(...markers: string[]): string {
-  const dir = mkdtempSync(join(tmpdir(), "adire-skill-"));
+  const dir = mkdtempSync(join(tmpdir(), "adire-ui-skill-"));
   writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "app" }));
   for (const marker of markers) {
     /* A name with an extension is a file (CLAUDE.md); the rest are folders (.cursor). */
@@ -34,6 +34,7 @@ function answering(confirm: boolean, select = 0, interactive = true) {
   const io: Io = {
     interactive,
     log: (message) => logs.push(message),
+    pickMany: async () => null,
     select: async (question, choices) => {
       questions.push(question);
       return choices[select]!.value;
@@ -56,8 +57,8 @@ const options = (
   dryRun: more.dryRun ?? false,
 });
 
-const SKILL = ".claude/skills/adire/SKILL.md";
-const AGENTS_SKILL = ".agents/skills/adire/SKILL.md";
+const SKILL = ".claude/skills/adire-ui/SKILL.md";
+const AGENTS_SKILL = ".agents/skills/adire-ui/SKILL.md";
 
 describe("detectSkillFolders", () => {
   it("offers the folder each tool the project uses reads, and .claude/skills when none shows", () => {
@@ -77,14 +78,14 @@ describe("runSkill", () => {
     const { io, questions } = answering(true);
     expect(await runSkill(options(dir), io)).toBe(0);
     expect(questions).toEqual([
-      "Where should Adire's agent skill go?",
-      "Install Adire's agent skill?",
+      "Where should Adire UI's agent skill go?",
+      "Install Adire UI's agent skill?",
     ]);
     expect(readFileSync(join(dir, SKILL), "utf8")).toMatch(
-      /^---\nname: adire\n/,
+      /^---\nname: adire-ui\n/,
     );
     expect(
-      existsSync(join(dir, ".claude/skills/adire/references/components.md")),
+      existsSync(join(dir, ".claude/skills/adire-ui/references/components.md")),
     ).toBe(true);
   });
 
@@ -123,7 +124,7 @@ describe("runSkill", () => {
     writeConfig(dir, {
       theme: "default",
       stylesheet: "src/app.css",
-      css: "src/adire",
+      css: "src/adire-ui",
       ui: { dir: "src/components/ui", import: "~/components/ui" },
       lib: { dir: "src/lib", import: "~/lib" },
       installed: {},
@@ -140,7 +141,7 @@ describe("runSkill", () => {
     const again = answering(true);
     expect(await runSkill(options(dir, { yes: true }), again.io)).toBe(0);
     expect(again.logs).toEqual([
-      "Adire's agent skill is already installed and up to date.",
+      "Adire UI's agent skill is already installed and up to date.",
     ]);
 
     writeFileSync(join(dir, SKILL), "old\n");
@@ -151,8 +152,8 @@ describe("runSkill", () => {
   });
 });
 
-describe("adire add skill", () => {
-  it("points to adire skill, which asks where the files go", async () => {
+describe("adire-ui add skill", () => {
+  it("points to adire-ui skill, which asks where the files go", async () => {
     const dir = project();
     const { io, logs } = answering(true);
     await expect(
@@ -163,12 +164,13 @@ describe("adire add skill", () => {
           registry: REGISTRY,
           yes: true,
           dryRun: false,
-          overwrite: false,
         },
         io,
       ),
     ).resolves.toBe(1);
-    expect(logs).toEqual(["Install Adire's agent skill with: npx adire skill"]);
+    expect(logs).toEqual([
+      "Install Adire UI's agent skill: npx adire-ui skill",
+    ]);
     expect(existsSync(join(dir, ".claude"))).toBe(false);
   });
 });

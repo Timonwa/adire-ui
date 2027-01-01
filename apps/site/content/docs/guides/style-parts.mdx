@@ -1,4 +1,103 @@
 ---
 title: "Style a component's parts"
-description: "Coming soon."
+description: "Change one part of a component, such as a card's title or the selected tab, from your own stylesheet, using the name every part carries."
 ---
+
+`className` reaches a component's outer element. To style something inside it, such as a card's title or a dialog's buttons, use the part's name. Every part of every component carries one in a `data-slot` attribute:
+
+```html
+<div data-slot="card">
+  <div data-slot="card-header">
+    <h3 data-slot="card-title">Olokun</h3>
+  </div>
+</div>
+```
+
+The rules in this guide go in `overrides.css`. [Customize with overrides.css](/docs/theming/overrides) covers creating it.
+
+## Find a part's name
+
+Each component's page lists its parts in a **Slots** table, with what each one is. You can also inspect the element in your browser and read its `data-slot`.
+
+The names follow a pattern: `card` is the component's outer element, and `card-title` is a part of it.
+
+## Style the part everywhere
+
+Select the name:
+
+```css title="overrides.css"
+[data-slot="card-title"] {
+  font-weight: 700;
+}
+```
+
+Every card title in your app changes. Your rule wins over the component's own classes, so you don't need `!important`.
+
+For colors, use your theme's variables, such as `var(--muted)`, so the rule works in dark mode too. [Token reference](/docs/theming/tokens) lists them.
+
+## Style the part in one place
+
+Give the component a class of your own, and select the part inside it:
+
+```tsx
+<Card className="featured">{/* the card's parts */}</Card>
+```
+
+```css title="overrides.css"
+.featured [data-slot="card-header"] {
+  border-bottom: 1px solid var(--border);
+}
+```
+
+Some parts also take a class directly, through a prop such as Image's `wrapperClassName`. The component's **Props** table lists any it has.
+
+## Style a state
+
+A part shows its state in an attribute, usually the one a screen reader reads. Add it to the selector:
+
+```css title="overrides.css"
+[data-slot="tabs-trigger"][aria-selected="true"] {
+  font-weight: 700;
+}
+
+[data-slot="accordion-item"][open] {
+  background: var(--bg-subtle);
+}
+```
+
+These are the attributes to look for:
+
+| Attribute              | The part is                                | Such as in              |
+| ---------------------- | ------------------------------------------ | ----------------------- |
+| `aria-selected="true"` | Chosen, in a set where one or more can be  | Tabs, Select, Tree      |
+| `aria-current`         | The page, step or section the reader is on | Breadcrumbs, Pagination |
+| `aria-pressed="true"`  | A toggle that's on                         | Chip, ToggleGroup       |
+| `aria-checked="true"`  | A ticked item in a menu                    | Menu                    |
+| `aria-expanded="true"` | A button whose panel is open               | Menu, Popover, Select   |
+| `open`                 | An open section                            | Accordion, Collapsible  |
+| `aria-invalid="true"`  | A field with an error                      | Input, Select           |
+| `aria-busy="true"`     | Loading                                    | Button, CardGrid        |
+| `aria-disabled="true"` | Turned off, but still there to find        | Pagination, Menu        |
+| `:disabled`            | Turned off, on a native control            | Input, Checkbox         |
+
+## Style a component inside another
+
+A component used inside another keeps its own name. The buttons in an AlertDialog are Buttons, so they're still `button`. Select them through the part they sit in:
+
+```css title="overrides.css"
+[data-slot="alert-dialog-footer"] [data-slot="button"] {
+  min-width: 8rem;
+}
+```
+
+## Edit the component instead
+
+The component's file is in your app, so you can change its classes there. Choose by how you want to handle updates:
+
+- **`overrides.css`** leaves Adire UI's file as it was installed, so an update replaces it with nothing to resolve.
+- **Editing the file** keeps the change beside the markup, and lets you change the markup too. An update then [merges with your edits](/docs/get-started/install-and-update).
+
+## Next steps
+
+- [Customize with overrides.css](/docs/theming/overrides): change a component's variables, and what to do when a rule doesn't apply.
+- [Token reference](/docs/theming/tokens): the variables to use in your rules.

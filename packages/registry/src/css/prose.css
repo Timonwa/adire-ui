@@ -1,7 +1,7 @@
 /* --- Prose ---
    Long-form HTML nobody writes element by element — markdown, CMS output, a
    rich-text editor's value. Opt in with class="prose" on the wrapper. It is an
-   @utility, so Tailwind emits it only where a page uses the class: shipping it
+   @utility, so Tailwind CSS emits it only where a page uses the class: shipping it
    costs a project nothing until it does. Headings, paragraphs, inline code, kbd,
    mark and hr already come from typography.css; this adds the rest. */
 
@@ -31,6 +31,15 @@
     margin-top: 0;
   }
 
+  /* Several blocks inside a quote, a list item or a description keep a tighter rhythm. */
+  &
+    :where(blockquote, li, dd, details, figure):not(
+      :where(.not-prose, .not-prose *)
+    )
+    > :where(p, pre, blockquote, table, ul, ol, dl):where(* + *) {
+    margin-top: 0.75em;
+  }
+
   & :where(ul):not(:where(.not-prose, .not-prose *)) {
     list-style: disc;
     padding-inline-start: 1.5em;
@@ -44,6 +53,29 @@
   }
   & :where(li):not(:where(.not-prose, .not-prose *))::marker {
     color: var(--color-subtle);
+  }
+
+  /* Markdown's task list: the checkbox stands where the bullet would. */
+  &
+    :where(li:has(> input[type="checkbox"])):not(
+      :where(.not-prose, .not-prose *)
+    ) {
+    list-style: none;
+    margin-inline-start: -1.5em;
+  }
+  & :where(li > input[type="checkbox"]):not(:where(.not-prose, .not-prose *)) {
+    margin-inline-end: 0.5em;
+  }
+
+  & :where(dt):not(:where(.not-prose, .not-prose *)) {
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--color-heading);
+  }
+  & :where(dd + dt):not(:where(.not-prose, .not-prose *)) {
+    margin-top: 0.75em;
+  }
+  & :where(dd):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-start: 1.5em;
   }
 
   /* Link's `primary` look, since prose is exactly where that variant is meant to be used. */
@@ -102,7 +134,23 @@
     text-align: start;
   }
   & :where(th):not(:where(.not-prose, .not-prose *)) {
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--color-heading);
+  }
+  /* The header's own line only: a row's heading cell keeps the same line as its row. */
+  & :where(thead th):not(:where(.not-prose, .not-prose *)) {
     border-bottom-color: var(--color-border-strong);
+  }
+
+  & :where(caption):not(:where(.not-prose, .not-prose *)) {
+    caption-side: bottom;
+    margin-top: 0.5em;
+    text-align: start;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  & :where(summary):not(:where(.not-prose, .not-prose *)) {
     font-weight: var(--font-weight-semibold, 600);
     color: var(--color-heading);
   }

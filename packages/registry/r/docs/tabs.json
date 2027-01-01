@@ -3,35 +3,38 @@
   "components": [
     {
       "name": "Tabs",
-      "description": "Tabbed panels following the ARIA tabs pattern: arrow keys move between tabs, Home/End jump to the ends, and every panel stays in the DOM so form state and `aria-controls` survive a switch. When a tab navigates to a route instead of revealing a panel, use tabs-nav — role=\"tab\" would promise a panel that never appears. For choosing a value, use segmented-control.",
+      "description": "A row of tabs that each show a panel on the same page, following the ARIA tabs pattern. The arrow keys move between tabs, and every panel stays in the DOM, so what the reader typed in one survives a switch. For tabs that go to other pages, use `TabsNav`.",
       "props": [
         {
           "name": "items",
           "type": "TabsItem[]",
-          "required": true
+          "required": true,
+          "description": "The tabs, in order, each with a `value`, a `label` and its panel's `content`"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name for the tab list"
+          "description": "The tab list's accessible name, saying what the tabs switch between"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "Uncontrolled starting tab"
+          "default": "The first tab that isn't disabled",
+          "description": "The `value` of the tab selected first, when you don't control the selection"
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "Controlled — pair with onValueChange"
+          "description": "The selected tab's `value`, to control the selection. Pair it with `onValueChange`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
-          "required": false
+          "required": false,
+          "description": "Called with a tab's `value` when the reader selects a different tab, whether or not you pass `value`."
         },
         {
           "name": "activation",
@@ -42,35 +45,26 @@
           ],
           "required": false,
           "default": "\"automatic\"",
-          "description": "Whether arrow keys select, or only move focus"
+          "description": "Whether the arrow keys select the tab they reach, or only move focus"
         },
         {
           "name": "listClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the tab list — pin it, or space it from the panels"
+          "description": "Classes for the tab list, such as `sticky top-0` to keep it in view"
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Controls at the end of the tab row (horizontal only)"
+          "description": "Controls at the end of the tab row, outside the tab list. Horizontal tabs only"
         },
         {
-          "name": "tone",
-          "type": "TabsTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
+          "name": "lazy",
+          "type": "boolean",
           "required": false,
-          "default": "\"primary\"",
-          "description": "Color of the selected tab and its indicator"
+          "default": "false",
+          "description": "Renders a panel's content only once its tab is first selected, then keeps it"
         },
         {
           "name": "size",
@@ -86,25 +80,36 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Tab padding and text size"
+          "description": "Each tab's padding, text size and icon size together"
         },
         {
           "name": "orientation",
           "type": "TabsOrientation",
           "values": [
-            "vertical",
-            "horizontal"
+            "horizontal",
+            "vertical"
           ],
           "required": false,
           "default": "\"horizontal\"",
-          "description": "Which edge carries the indicator, and which arrows move"
+          "description": "Lays the tabs out in a row, or in a column, which also sets the arrow keys that move between them"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Tabs share the full width evenly instead of hugging their labels."
+          "description": "Spreads horizontal tabs evenly across the full width"
+        },
+        {
+          "name": "variant",
+          "type": "TabsVariant",
+          "values": [
+            "line",
+            "pills"
+          ],
+          "required": false,
+          "default": "\"line\"",
+          "description": "How the tabs are drawn: `line` underlines the selected one, `pills` raises it in a tinted tray"
         }
       ],
       "passesThrough": [
@@ -112,103 +117,181 @@
       ]
     }
   ],
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport { Button } from \"@/ui/base/button\";\nimport { TABS_VARIANTS, Tabs, type TabsItem } from \"@/ui/composites/tabs\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsItem[] = [\n  {\n    value: \"overview\",\n    label: \"Overview\",\n    content: \"The stall's patterns and prices at a glance.\",\n  },\n  {\n    value: \"activity\",\n    label: \"Activity\",\n    content: \"Who ordered which cloth, and when.\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    content: \"Rename the stall, manage the dyers or close it.\",\n  },\n];\n\nconst ICON_PATHS: Record<string, string> = {\n  overview: \"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\",\n  activity: \"M3 12h4l3-8 4 16 3-8h4\",\n  settings: \"M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4\",\n};\n\nconst ICON_ITEMS: TabsItem[] = ITEMS.map((item) => ({\n  ...item,\n  icon: (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d={ICON_PATHS[item.value]} />\n    </svg>\n  ),\n}));\n\nconst BADGED_ITEMS: TabsItem[] = ITEMS.map((item) =>\n  item.value === \"activity\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            3\n          </Badge>\n        ),\n      }\n    : item,\n);\n\nconst ACTIONS = (\n  <Button size=\"sm\" variant=\"outline\">\n    New pattern\n  </Button>\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Panels in one place, with a roving tabindex so the list is one tab stop and the arrows move within it.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"tablist\", { name: \"Palette sections\" });\n    await expect(list).toBeVisible();\n    await expect(canvas.getAllByRole(\"tab\")).toHaveLength(3);\n    await expect(canvas.getByRole(\"tab\", { name: \"Overview\" })).toHaveAttribute(\n      \"aria-selected\",\n      \"true\",\n    );\n    await expect(canvas.getByRole(\"tabpanel\")).toHaveTextContent(\n      \"installs and contrast at a glance\",\n    );\n\n    await userEvent.click(canvas.getByRole(\"tab\", { name: \"Settings\" }));\n    await expect(canvas.getByRole(\"tabpanel\")).toHaveTextContent(\n      \"Rename the palette\",\n    );\n  },\n}"
+      "description": "Panels that share one place, with a tab to show each.",
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" />"
     },
     {
-      "name": "ManualActivation",
+      "name": "Variants",
       "kind": "example",
-      "description": "\"manual\" moves focus without selecting — for panels too costly to render on a keystroke.",
-      "code": "{\n  args: { activation: \"manual\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const [first, second, third] = canvas.getAllByRole(\"tab\");\n    first?.focus();\n    await userEvent.keyboard(towardEnd(first!));\n    await expect(second).toHaveFocus();\n    await expect(second).toHaveAttribute(\"aria-selected\", \"false\");\n    /* A second press moves on from the focused tab, not back to the selected one's neighbor. */\n    await userEvent.keyboard(towardEnd(first!));\n    await expect(third).toHaveFocus();\n    await expect(first).toHaveAttribute(\"aria-selected\", \"true\");\n    await userEvent.keyboard(\"{Enter}\");\n    await expect(third).toHaveAttribute(\"aria-selected\", \"true\");\n  },\n}"
-    },
-    {
-      "name": "Controlled",
-      "kind": "example",
-      "description": "The caller owns the selected tab, for a choice that has to live in the URL or in state above.",
-      "code": "{\n  args: { onValueChange: fn() },\n  render: function Render(args) {\n    const [value, setValue] = useState(\"activity\");\n    return (\n      <Tabs\n        {...args}\n        value={value}\n        onValueChange={(next) => {\n          setValue(next);\n          args.onValueChange?.(next);\n        }}\n      />\n    );\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"tab\", { name: \"Settings\" }));\n    await expect(args.onValueChange).toHaveBeenCalledWith(\"settings\");\n  },\n}"
-    },
-    {
-      "name": "Vertical",
-      "kind": "example",
-      "description": "A column of tabs, for a long list that would wrap horizontally.",
-      "code": "{\n  args: { orientation: \"vertical\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const list = canvas.getByRole(\"tablist\");\n    await expect(list).toHaveAttribute(\"aria-orientation\", \"vertical\");\n    const [first, second] = canvas.getAllByRole(\"tab\");\n    first?.focus();\n    await userEvent.keyboard(\"{ArrowDown}\");\n    await expect(second).toHaveFocus();\n  },\n}"
-    },
-    {
-      "name": "WithDisabledTab",
-      "kind": "example",
-      "description": "A tab that cannot be opened stays visible and is skipped by the arrow keys.",
-      "code": "{\n  args: {\n    items: ITEMS.slice(0, 3).map((item, index) =>\n      index === 1 ? { ...item, disabled: true } : item,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"tab\", { name: \"Activity\" })).toBeDisabled();\n    /* Arrows skip it rather than landing on a dead stop. */\n    const overview = canvas.getByRole(\"tab\", { name: \"Overview\" });\n    overview.focus();\n    await userEvent.keyboard(towardEnd(overview));\n    await expect(canvas.getByRole(\"tab\", { name: \"Settings\" })).toHaveFocus();\n\n    /* No hover fill, which would make it look clickable. Checked on the classes:\n\t\t   a synthetic hover never matches :hover, so the painted color proves nothing. */\n    await expect(\n      canvas.getByRole(\"tab\", { name: \"Activity\" }).className,\n    ).not.toMatch(/(^|\\s)hover:(?!not-disabled:not-aria-disabled:)/);\n  },\n}"
-    },
-    {
-      "name": "FullWidth",
-      "kind": "example",
-      "description": "The tabs share the container's width evenly.",
-      "code": "{\n  args: { fullWidth: true },\n}"
-    },
-    {
-      "name": "ManyTabs",
-      "kind": "example",
-      "description": "A long list scrolls rather than wrapping, so the row stays one line.",
-      "code": "{\n  args: {\n    label: \"Palette report\",\n    items: [\n      \"Swatches\",\n      \"Contrast\",\n      \"Dark mode\",\n      \"Installs\",\n      \"Versions\",\n      \"Reviews\",\n      \"Exports\",\n    ].map((name) => ({\n      value: name.toLowerCase(),\n      label: name,\n      content: `${name} panel.`,\n    })),\n  },\n  render: (args) => (\n    <div style={{ maxWidth: \"26rem\" }}>\n      <Tabs {...args} />\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "StickyList",
-      "kind": "example",
-      "description": "The list stays pinned while long panels scroll under it.",
-      "code": "{\n  args: {\n    listClassName: \"sticky top-0 z-10 bg-bg\",\n    items: ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    })),\n  },\n  render: (args) => (\n    <div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n      <Tabs {...args} />\n    </div>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"tablist\")).toHaveClass(\"sticky\");\n  },\n}"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The color family of the selected tab and its indicator.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {TONES.map((tone) => (\n        <Tabs {...args} key={tone} tone={tone} label={`${tone} tabs`} />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each look: a line under the open tab, or the open tab raised in a tinted tray.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <Tabs\n        items={ITEMS}\n        variant={variant}\n        label={`Pattern sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Tab padding and text together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Tabs {...args} key={size} size={size} label={`${size} tabs`} />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each size sets the tabs' padding and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Tabs items={ITEMS} size={size} label={`Pattern sections, ${size}`} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "Tabs in a column beside the panel, for a list too long for one row.",
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" orientation=\"vertical\" />"
+    },
+    {
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "`fullWidth` shares the row evenly between the tabs.",
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" fullWidth />"
+    },
+    {
+      "name": "WithIcons",
+      "kind": "example",
+      "description": "An icon before each tab's label, sized with the tab.",
+      "code": "<Tabs items={ICON_ITEMS} label=\"Pattern sections\" />"
     },
     {
       "name": "WithBadges",
       "kind": "example",
-      "description": "A count or status after a tab's label, read as part of the tab's name.",
-      "code": "{\n  args: { items: BADGED_ITEMS },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"tab\", { name: \"Activity 3\" })).toBeVisible();\n  },\n}"
+      "description": "A count or a status after a tab's label.",
+      "code": "<Tabs items={BADGED_ITEMS} label=\"Pattern sections\" />"
     },
     {
       "name": "WithActions",
       "kind": "example",
-      "description": "Controls at the end of the tab row, sharing its rule behind a divider. Vertical tabs ignore them.",
-      "code": "{\n  args: { actions: ACTIONS },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"button\", { name: \"New swatch\" }),\n    ).toBeVisible();\n  },\n}"
+      "description": "`actions` puts your own controls at the end of the row.",
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" actions={ACTIONS} />"
     },
     {
-      "name": "PanelsStayMounted",
-      "kind": "behavior",
-      "description": "Every panel stays mounted, so `aria-controls` resolves and typing survives a switch."
+      "name": "ManyTabs",
+      "kind": "example",
+      "description": "More tabs than fit scroll sideways and stay on one line.",
+      "code": "<div style={{ maxWidth: \"26rem\" }}>\n  <Tabs\n    items={[\n      \"Patterns\",\n      \"Cloths\",\n      \"Dyers\",\n      \"Orders\",\n      \"Prices\",\n      \"Reviews\",\n      \"Deliveries\",\n    ].map((name) => ({\n      value: name.toLowerCase(),\n      label: name,\n      content: `${name} panel.`,\n    }))}\n    label=\"Stall report\"\n  />\n</div>"
     },
     {
-      "name": "KeyboardNavigation",
-      "kind": "behavior",
-      "description": "One tab stop for the list; arrows move within it and wrap at the ends."
+      "name": "StickyList",
+      "kind": "example",
+      "description": "The row of tabs stays in view while a long panel scrolls under it.",
+      "code": "<div style={{ maxHeight: \"16rem\", overflowY: \"auto\" }}>\n  <Tabs\n    items={ITEMS.map((item) => ({\n      ...item,\n      content: (\n        <div style={{ display: \"grid\", gap: \"1rem\", paddingTop: \"1rem\" }}>\n          {Array.from({ length: 12 }, (_, i) => (\n            <p key={i}>{item.content}</p>\n          ))}\n        </div>\n      ),\n    }))}\n    label=\"Pattern sections\"\n    listClassName=\"sticky top-0 z-10 bg-bg\"\n  />\n</div>"
     },
     {
-      "name": "ActionsSitOutsideTheTablist",
+      "name": "ManualActivation",
+      "kind": "example",
+      "description": "With `activation=\"manual\"`, the arrow keys only move between tabs, and Enter shows the panel. Use it for panels that are slow to load.",
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" activation=\"manual\" />"
+    },
+    {
+      "name": "Lazy",
+      "kind": "example",
+      "description": "`lazy` builds a panel only once its tab is first opened.",
+      "code": "<Tabs items={ITEMS} label=\"Pattern sections\" lazy />"
+    },
+    {
+      "name": "WithADisabledTab",
+      "kind": "example",
+      "description": "A tab that can't be opened now stays in the row, and the arrow keys skip it.",
+      "code": "<Tabs\n  items={ITEMS.slice(0, 3).map((item, index) =>\n    index === 1 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Pattern sections\"\n/>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the tabs and their panels, here as pills with a panel to match, and `listClassName` the tray the tabs sit in.",
+      "code": "<Tabs\n  items={ITEMS}\n  label=\"Pattern sections\"\n  variant=\"pills\"\n  listClassName=\"rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5\"\n  className={\n    \"**:[[role=tab]]:rounded-full **:[[role=tab]]:px-5 [&_[aria-selected=true]]:bg-linear-to-r [&_[aria-selected=true]]:from-violet-700 [&_[aria-selected=true]]:to-fuchsia-700 [&_[aria-selected=true]]:text-white *:data-[slot=tabs-panel]:mt-4 *:data-[slot=tabs-panel]:rounded-3xl *:data-[slot=tabs-panel]:bg-linear-to-r *:data-[slot=tabs-panel]:from-violet-500/10 *:data-[slot=tabs-panel]:to-fuchsia-500/10 *:data-[slot=tabs-panel]:p-6\"\n  }\n/>"
+    },
+    {
+      "name": "NamesOnlyTheTabsAsTabs",
       "kind": "behavior",
       "description": "A tablist may only own tabs, so the actions sit beside it, not inside it."
     },
     {
-      "name": "ArrowsSkipTheActions",
+      "name": "NamesReadTheBadge",
+      "kind": "behavior",
+      "description": "The badge joins the tab's name with a space, so a screen reader says \"Activity 3\"."
+    },
+    {
+      "name": "NamesLinkAPanelWhoseValueHasASpace",
+      "kind": "behavior",
+      "description": "A value with a space still makes valid ids, so each tab and its panel stay linked."
+    },
+    {
+      "name": "NamesReadACount",
+      "kind": "behavior",
+      "description": "A count is read after the tab's label."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the open tab, with `value` and `onValueChange`, such as to put it in the address."
+    },
+    {
+      "name": "ActionsPressingATabShowsItsPanel",
+      "kind": "behavior",
+      "description": "The first tab starts out selected. Pressing another one shows its panel."
+    },
+    {
+      "name": "KeyboardMovesBetweenTabs",
+      "kind": "behavior",
+      "description": "One tab stop for the list; arrows move within it and wrap at the ends."
+    },
+    {
+      "name": "KeyboardArrowsSkipTheActions",
       "kind": "behavior",
       "description": "Arrows wrap within the tabs and never land on an action; Tab reaches it next."
     },
     {
-      "name": "BadgeIsReadWithTheName",
+      "name": "KeyboardReachesTheTabsWhenNoneMatches",
       "kind": "behavior",
-      "description": "The badge joins the tab's name with a space, so a screen reader says \"Activity 3\"."
+      "description": "A `value` that matches no tab still leaves one Tab stop, on the first enabled tab, so the list can be reached."
+    },
+    {
+      "name": "KeyboardDownMovesInAColumn",
+      "kind": "behavior",
+      "description": "The list is announced as vertical, and the down arrow moves to the next tab."
+    },
+    {
+      "name": "KeyboardEnterShowsThePanel",
+      "kind": "behavior",
+      "description": "With manual activation, the arrow keys move focus and leave the selected tab alone. Enter selects the focused one."
+    },
+    {
+      "name": "KeyboardSkipsADisabledTab",
+      "kind": "behavior",
+      "description": "The arrow keys pass over a disabled tab, which has no hover fill."
+    },
+    {
+      "name": "StatesHoverFillsATabYouCanPick",
+      "kind": "behavior",
+      "description": "In every variant, a tab you can pick has a hover fill, and the selected one has none."
+    },
+    {
+      "name": "StatesPanelsStayMounted",
+      "kind": "behavior",
+      "description": "Every panel stays mounted, so `aria-controls` resolves and typing survives a switch."
+    },
+    {
+      "name": "StatesLazyPanelAppearsOnItsFirstVisit",
+      "kind": "behavior",
+      "description": "A lazy panel's content renders on its first visit and stays after; one never visited isn't rendered."
+    },
+    {
+      "name": "LayoutShowsYourActions",
+      "kind": "behavior",
+      "description": "Your own button shows in the row of tabs."
+    },
+    {
+      "name": "LayoutListSticks",
+      "kind": "behavior",
+      "description": "The class you pass makes the row of tabs sticky."
+    },
+    {
+      "name": "LayoutFadesWhereTabsRunPast",
+      "kind": "behavior",
+      "description": "A row that scrolls fades only at the end with more tabs past it, never on a tab in full view."
     },
     {
       "name": "RightToLeft",

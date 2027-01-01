@@ -1,29 +1,26 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Button } from "@/ui/base/button";
+import { NavigationMenu } from "@/ui/composites/navigation-menu";
 import { MAIN_NAV } from "@/lib/constants";
 import { getNavSection } from "@/lib/utils";
 
-/** Docs, Components, CLI and Create, with the section the reader is in marked current. */
+const ITEMS = MAIN_NAV.map((link) => ({
+  id: link.section,
+  label: link.title,
+  href: link.href,
+}));
+
+/** The main links, with the section the reader is in marked current. */
 export function NavbarLinks() {
   const section = getNavSection(usePathname());
   return (
-    <ul className="ms-2 hidden items-center gap-1 text-sm lg:flex">
-      {MAIN_NAV.map((link) => (
-        <li key={link.href}>
-          <Button
-            href={link.href}
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            aria-current={link.section === section ? "page" : undefined}
-            className="font-normal aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent-text"
-          >
-            {link.title}
-          </Button>
-        </li>
-      ))}
-    </ul>
+    <NavigationMenu
+      items={ITEMS}
+      size="sm"
+      /* Any page of a section marks its link, not only the page the link opens. */
+      currentHref={MAIN_NAV.find((link) => link.section === section)?.href}
+      className="ms-2 hidden shrink-0 lg:block"
+    />
   );
 }

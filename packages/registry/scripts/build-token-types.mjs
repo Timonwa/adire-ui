@@ -17,7 +17,7 @@ const source = readFileSync(join(THEMES, themes[0]), "utf8").replace(
   "",
 );
 
-/** Names exposed to Tailwind, which is what a utility can be spelled from. */
+/** Names exposed to Tailwind CSS, which is what a utility can be spelled from. */
 const inline = source.slice(source.lastIndexOf("@theme inline"));
 const exposed = [...inline.matchAll(/--([a-z0-9-]+):/g)].map(
   ([, name]) => name,

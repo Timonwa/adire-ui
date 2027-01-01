@@ -1,4 +1,179 @@
 ---
-title: "Build forms"
-description: "Coming soon."
+title: "Build a form"
+description: "Label fields, submit their values, check them, and help a reader fix what's wrong, using Adire UI's form controls with any form library or none."
 ---
+
+Adire UI's form controls work in a plain `<form>`: each one submits its value under its `name`, as an `<input>` would. That means they fit however your app sends a form, such as a React form action, your router's actions or a form library.
+
+This guide builds an order form a piece at a time.
+
+## Label and name each field
+
+Give every field a `label` for the reader and a `name` for the form:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { Select } from "@/ui/composites/select";
+
+const CLOTHS = [
+  { value: "cotton", label: "Cotton" },
+  { value: "silk", label: "Silk" },
+  { value: "linen", label: "Linen" },
+];
+
+export default function OrderCloth() {
+  const [order, setOrder] = useState("");
+
+  return (
+    <form
+      className="grid w-full max-w-sm gap-4"
+      action={(formData) => {
+        setOrder(`${formData.get("length")} m of ${formData.get("cloth")}`);
+      }}
+    >
+      <Input
+        label="Length in meters"
+        name="length"
+        type="number"
+        min={1}
+        defaultValue={2}
+      />
+      <Select
+        label="Cloth"
+        name="cloth"
+        options={CLOTHS}
+        defaultValue="cotton"
+      />
+      <Button type="submit">Order cloth</Button>
+      <p role="status">{order && `Ordered ${order}.`}</p>
+    </form>
+  );
+}
+```
+
+The label is what a screen reader calls the field, and clicking it moves focus there. Where there's no room for a visible one, such as a search box in a toolbar, pass `aria-label` instead.
+
+A control that holds several values, such as [CheckboxGroup](/docs/base/checkbox-group) or a [Combobox](/docs/composites/combobox) with `multiple`, submits each one under the same name. Read them with `formData.getAll(name)`.
+
+## Say what a field needs
+
+Two props set expectations before the reader types:
+
+```tsx
+<Input
+  label="Pattern code"
+  name="code"
+  description="Four letters, such as OLKN."
+  required
+/>
+```
+
+- **`description`** shows a hint under the field, and a screen reader reads it with the field.
+- **`required`** adds an asterisk to the label. The browser then stops the form from submitting while the field is empty, and says why.
+
+## Show what's wrong
+
+Pass the message as `error`. The field's border turns to your theme's danger color, and a screen reader hears that the field is invalid and why when focus reaches it.
+
+The message isn't announced when it appears, because announcing several at once is hard to follow. Move focus to the first field with an error instead, so every reader lands on what to fix:
+
+```tsx preview
+import { useRef, useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+
+export default function CheckTheCode() {
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+  const codeRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <form
+      className="grid w-full max-w-sm gap-4"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const code = String(new FormData(event.currentTarget).get("code"));
+        const isValid = /^[A-Z]{4}$/.test(code);
+        setError(isValid ? "" : "Enter four capital letters, such as OLKN.");
+        setSaved(isValid ? code : "");
+        if (!isValid) codeRef.current?.focus();
+      }}
+    >
+      <Input
+        ref={codeRef}
+        label="Pattern code"
+        name="code"
+        defaultValue="olk"
+        description="Four letters, such as OLKN."
+        error={error}
+      />
+      <Button type="submit">Save the code</Button>
+      <p role="status">{saved && `Saved ${saved}.`}</p>
+    </form>
+  );
+}
+```
+
+`noValidate` turns off the browser's own messages, so only yours show. Leave it out to let the browser check `required`, `type="email"` and the rest for you.
+
+Write errors that say what to do: "Enter four capital letters", not "Invalid code".
+
+## Show that it's sending
+
+Set `loading` on the submit button while the request runs. The button keeps its place and its focus, and ignores more clicks, so the form can't be sent twice:
+
+```tsx
+<Button type="submit" loading={isPending}>
+  Order cloth
+</Button>
+```
+
+`isPending` comes from whatever sends the form, such as React's `useActionState` or your form library.
+
+Afterwards, say what happened. Put it in a `role="status"` line, as in the examples, or in a [Toast](/docs/composites/toast).
+
+## Group related fields
+
+Wrap fields that belong together in a [Fieldset](/docs/composites/fieldset). A screen reader says the legend as the reader enters the group, so "Street" is heard as part of the delivery address:
+
+```tsx
+<Fieldset legend="Delivery address" layout="columns">
+  <Input label="Street" name="street" autoComplete="address-line1" />
+  <Input label="City" name="city" autoComplete="address-level2" />
+</Fieldset>
+```
+
+For one question with several choices, use [RadioGroup](/docs/base/radio) or [CheckboxGroup](/docs/base/checkbox-group), which have a legend of their own.
+
+## Add a control Adire UI doesn't have
+
+Put a control from another package, or one you built, inside a [Field](/docs/composites/field). It gives the control the same label, hint and error as the rest of the form:
+
+```tsx
+<Field label="Dye day" description="The day the cloth goes in." error={error}>
+  <DatePicker name="dyeDay" />
+</Field>
+```
+
+The control has to pass `id`, `disabled` and the `aria-*` props it receives to the element that takes focus. [Wrap a control you built](/docs/composites/field#wrap-a-control-you-built) shows one that does.
+
+## Use a form library
+
+Most libraries give you a value and a change handler for each field. Text fields, checkboxes and switches take `value` or `checked` with `onChange`, which receives the browser's event. Every other control takes `value` with `onValueChange`, which receives the value itself:
+
+```tsx
+<Input
+  label="Dyer"
+  value={dyer}
+  onChange={(event) => setDyer(event.target.value)}
+/>
+<Select label="Cloth" options={CLOTHS} value={cloth} onValueChange={setCloth} />
+```
+
+## Next steps
+
+- [Accessibility](/docs/guides/accessibility): what the controls handle, and what to test yourself.
+- [Change default text](/docs/guides/default-text): translate the words controls show on their own.

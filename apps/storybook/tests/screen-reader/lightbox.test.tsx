@@ -2,10 +2,10 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/lightbox.stories";
+import * as stories from "@/ui/composites/lightbox.stories";
 import { cleanup, render } from "./render";
 
-const { Default } = composeStories(stories);
+const { WithThumbnails } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,10 +27,10 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 /* The viewer itself loads on first open, so the story first renders the grid that opens
-   it; the viewer's names are checked in the stories (CustomWording, RightToLeft). */
+   it; the viewer's names are checked in the stories (WithYourOwnWords, RightToLeft). */
 it("reads each photo that opens the viewer, by its description", async () => {
-  const phrases = await readStory(<Default />);
+  const phrases = await readStory(<WithThumbnails />);
   await expect(phrases.filter((phrase) => phrase.startsWith("button"))).toEqual(
-    ["button, Indigo vat", "button, Cloth drying", "button, Folded wrapper"],
+    ["button, Indigo cloth", "button, Cloth drying", "button, Folded wrapper"],
   );
 });

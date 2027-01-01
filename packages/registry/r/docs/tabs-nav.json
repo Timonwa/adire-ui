@@ -3,46 +3,32 @@
   "components": [
     {
       "name": "TabsNav",
-      "description": "Tabs that navigate: same strip as tabs, but a nav landmark of links with `aria-current=\"page\"` instead of the ARIA tabs pattern. A link that changes the route is navigation, and role=\"tab\" would promise a panel that never appears. Needs no client boundary, so it can sit in a server layout.",
+      "description": "A row of links that looks like Tabs, for sections that are separate pages. It renders a `<nav>` landmark with the current page's link marked `aria-current=\"page\"`, not the ARIA tabs pattern, since there's no panel to show. It needs no `\"use client\"`, so it can sit in a server-rendered layout.",
       "props": [
         {
           "name": "items",
           "type": "TabsNavItem[]",
-          "required": true
+          "required": true,
+          "description": "The links, in order, each with a `value`, a `label` and an `href`"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name for the landmark"
+          "description": "The navigation landmark's accessible name"
         },
         {
           "name": "current",
           "type": "string",
           "required": true,
-          "description": "value of the open route"
+          "description": "The `value` of the item for the page the reader is on"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Router link component"
-        },
-        {
-          "name": "tone",
-          "type": "TabsTone",
-          "values": [
-            "primary",
-            "secondary",
-            "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
-          ],
-          "required": false,
-          "default": "\"primary\"",
-          "description": "Color of the current tab and its indicator"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for every link in the row"
         },
         {
           "name": "size",
@@ -57,24 +43,37 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "Each link's padding, text size and icon size together"
         },
         {
           "name": "orientation",
           "type": "TabsOrientation",
           "values": [
-            "vertical",
-            "horizontal"
+            "horizontal",
+            "vertical"
           ],
           "required": false,
-          "default": "\"horizontal\""
+          "default": "\"horizontal\"",
+          "description": "Lays the links out in a row, or in a column for a sidebar"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Tabs share the full width evenly instead of hugging their labels."
+          "description": "Spreads horizontal links evenly across the full width"
+        },
+        {
+          "name": "variant",
+          "type": "TabsVariant",
+          "values": [
+            "line",
+            "pills"
+          ],
+          "required": false,
+          "default": "\"line\"",
+          "description": "How the links are drawn: `line` underlines the current one, `pills` raises it in a tinted tray"
         }
       ],
       "passesThrough": [
@@ -82,63 +81,86 @@
       ]
     }
   ],
+  "setup": "import { Badge } from \"@/ui/base/badge\";\nimport {\n  TABS_VARIANTS,\n  TabsNav,\n  type TabsNavItem,\n} from \"@/ui/composites/tabs-nav\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TabsNavItem[] = [\n  { value: \"overview\", label: \"Overview\", href: \"/patterns/indigo-wax\" },\n  {\n    value: \"colors\",\n    label: \"Colors\",\n    href: \"/patterns/indigo-wax/colors\",\n  },\n  {\n    value: \"dyers\",\n    label: \"Dyers\",\n    href: \"/patterns/indigo-wax/dyers\",\n  },\n  {\n    value: \"settings\",\n    label: \"Settings\",\n    href: \"/patterns/indigo-wax/settings\",\n  },\n];\n\nconst ICON_PATHS: Record<string, string> = {\n  overview: \"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\",\n  colors: \"M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z\",\n  dyers: \"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0\",\n  settings: \"M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4\",\n};\n\nconst ICON_ITEMS: TabsNavItem[] = ITEMS.map((item) => ({\n  ...item,\n  icon: (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d={ICON_PATHS[item.value]} />\n    </svg>\n  ),\n}));\n\nconst BADGED_ITEMS: TabsNavItem[] = ITEMS.map((item) =>\n  item.value === \"dyers\"\n    ? {\n        ...item,\n        badge: (\n          <Badge size=\"xs\" tone=\"primary\">\n            2\n          </Badge>\n        ),\n      }\n    : item,\n);",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Links in a nav landmark, not the ARIA tabs pattern — selecting one changes the route, so there is no panel for role=\"tab\" to promise.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const nav = canvas.getByRole(\"navigation\", { name: \"Palette sections\" });\n    await expect(within(nav).getAllByRole(\"link\")).toHaveLength(4);\n    await expect(canvas.queryByRole(\"tablist\")).toBeNull();\n    await expect(canvas.queryAllByRole(\"tab\")).toHaveLength(0);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Swatches\" }),\n    ).toHaveAttribute(\"aria-current\", \"page\");\n  },\n}"
+      "description": "Links to a set of pages, drawn as tabs. For panels on one page, use Tabs.",
+      "code": "<TabsNav items={ITEMS} label=\"Pattern sections\" current=\"colors\" />"
     },
     {
-      "name": "WithDisabledItem",
+      "name": "Variants",
       "kind": "example",
-      "description": "A disabled entry is read as a disabled link, so a screen reader still learns it exists, but it has no address, takes no tab stop and does nothing when pressed.",
-      "code": "{\n  args: {\n    items: ITEMS.slice(0, 4).map((item, index) =>\n      index === 3 ? { ...item, disabled: true } : item,\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getAllByRole(\"link\")).toHaveLength(4);\n    const disabled = canvas.getByRole(\"link\", { name: \"Settings\" });\n    await expect(disabled).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(disabled).not.toHaveAttribute(\"href\");\n    await expect(disabled).not.toHaveAttribute(\"tabindex\");\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Reviewers\" }),\n    ).not.toHaveAttribute(\"aria-disabled\");\n\n    /* No hover fill, which would make it look clickable. Checked on the classes:\n\t\t   a synthetic hover never matches :hover, so the painted color proves nothing. */\n    await expect(disabled?.className).not.toMatch(\n      /(^|\\s)hover:(?!not-disabled:not-aria-disabled:)/,\n    );\n  },\n}"
-    },
-    {
-      "name": "Vertical",
-      "kind": "example",
-      "description": "A column of links, for a settings sidebar.",
-      "code": "{\n  args: { orientation: \"vertical\" },\n}"
-    },
-    {
-      "name": "FullWidth",
-      "kind": "example",
-      "description": "The links share the container's width evenly.",
-      "code": "{\n  args: { fullWidth: true },\n}"
-    },
-    {
-      "name": "Tones",
-      "kind": "example",
-      "description": "The color family of the current link and its indicator.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {TONES.map((tone) => (\n        <TabsNav {...args} key={tone} tone={tone} label={`${tone} nav`} />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each look: a line under the current page, or the current page raised in a tinted tray.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {TABS_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <TabsNav\n        items={ITEMS}\n        current=\"colors\"\n        variant={variant}\n        label={`Pattern sections, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Link padding and text together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"1rem\" }}>\n      {SIZES.map((size) => (\n        <TabsNav {...args} key={size} size={size} label={`${size} nav`} />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each size sets the links' padding and text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <TabsNav\n        items={ITEMS}\n        current=\"colors\"\n        size={size}\n        label={`Pattern sections, ${size}`}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Vertical",
+      "kind": "example",
+      "description": "Links in a column, for a settings sidebar.",
+      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Pattern sections\"\n  current=\"colors\"\n  orientation=\"vertical\"\n/>"
+    },
+    {
+      "name": "FullWidth",
+      "kind": "example",
+      "description": "`fullWidth` shares the row evenly between the links.",
+      "code": "<TabsNav items={ITEMS} label=\"Pattern sections\" current=\"colors\" fullWidth />"
+    },
+    {
+      "name": "WithIcons",
+      "kind": "example",
+      "description": "An icon before each link's label, sized with the link.",
+      "code": "<TabsNav items={ICON_ITEMS} label=\"Pattern sections\" current=\"colors\" />"
     },
     {
       "name": "WithBadges",
       "kind": "example",
-      "description": "A count or status after a link's label, read as part of the link's name.",
-      "code": "{\n  args: { items: BADGED_ITEMS },\n}"
+      "description": "A count or a status after a link's label.",
+      "code": "<TabsNav items={BADGED_ITEMS} label=\"Pattern sections\" current=\"colors\" />"
     },
     {
-      "name": "CurrentIsMarkedOnce",
+      "name": "WithADisabledLink",
+      "kind": "example",
+      "description": "A page that can't be opened now stays in the row, with no address to follow.",
+      "code": "<TabsNav\n  items={ITEMS.slice(0, 4).map((item, index) =>\n    index === 3 ? { ...item, disabled: true } : item,\n  )}\n  label=\"Pattern sections\"\n  current=\"colors\"\n/>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the nav and the links inside it, here as pills in a tinted tray.",
+      "code": "<TabsNav\n  items={ITEMS}\n  label=\"Pattern sections\"\n  current=\"colors\"\n  variant=\"pills\"\n  className={\n    \"*:data-[slot=tabs-nav-list]:rounded-full *:data-[slot=tabs-nav-list]:bg-linear-to-r *:data-[slot=tabs-nav-list]:from-violet-500/20 *:data-[slot=tabs-nav-list]:to-fuchsia-500/20 *:data-[slot=tabs-nav-list]:p-1.5 **:data-[slot=tabs-nav-item]:rounded-full **:data-[slot=tabs-nav-item]:px-5 [&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-white\"\n  }\n/>"
+    },
+    {
+      "name": "NamesOnlyTheCurrentPage",
       "kind": "behavior",
       "description": "Only the open route is marked; every other tab is an ordinary link."
     },
     {
-      "name": "KeyboardWalksTheLinks",
+      "name": "NamesReadTheBadge",
       "kind": "behavior",
-      "description": "Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do nothing, since they belong to a tablist — use `tabs` for panels on one page, and this for navigation between routes."
+      "description": "The badge joins the link's name with a space, so a screen reader says \"Dyers 2\"."
     },
     {
-      "name": "BadgeIsReadWithTheName",
+      "name": "NamesLinksAndNotTabs",
       "kind": "behavior",
-      "description": "The badge joins the link's name with a space, so a screen reader says \"Reviewers 2\"."
+      "description": "The links sit in a named navigation landmark, with the current page marked. None is announced as a tab."
+    },
+    {
+      "name": "KeyboardWalksTheLinks",
+      "kind": "behavior",
+      "description": "Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do nothing, since they belong to a tablist. Use `tabs` for panels on one page, and this for navigation between routes."
+    },
+    {
+      "name": "StatesDisabledLinkHasNoAddress",
+      "kind": "behavior",
+      "description": "The link is announced as disabled, with no address and no hover fill. The others stay as they were."
     },
     {
       "name": "RightToLeft",

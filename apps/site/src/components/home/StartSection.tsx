@@ -1,4 +1,5 @@
-import { Link } from "@/ui/base/link";
+import { Button } from "@/ui/base/button";
+import { Card } from "@/ui/composites/card";
 import { CopyCommand } from "./CopyCommand";
 import { SectionHeading } from "./SectionHeading";
 import { ROUTES } from "@/lib/config";
@@ -7,7 +8,7 @@ import { ROUTES } from "@/lib/config";
 export function StartSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-36">
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-surface-raised px-6 py-20 text-center shadow-2">
+      <Card variant="raised" className="relative py-20 text-center">
         <div
           aria-hidden="true"
           className="dot-field pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
@@ -16,17 +17,17 @@ export function StartSection() {
           <SectionHeading accent="one command" className="max-w-2xl">
             Start with
           </SectionHeading>
+          <p className="text-lg text-muted">
+            It shows you every change before it makes one.
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <CopyCommand command="npx adire init" className="bg-bg" />
-            <Link
-              href={ROUTES.docs.installation}
-              className="inline-flex h-11 items-center rounded-lg bg-heading px-5 text-sm font-medium text-bg transition-opacity hover:opacity-90"
-            >
-              Read the guide
-            </Link>
+            <CopyCommand command="npx adire-ui init" />
+            <Button href={ROUTES.docs.installation} size="lg">
+              Read the setup guide
+            </Button>
           </div>
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

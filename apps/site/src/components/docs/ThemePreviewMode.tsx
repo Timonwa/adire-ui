@@ -2,7 +2,7 @@
 
 import { createContext, use, useState, type ReactNode } from "react";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 import type { PreviewMode } from "@/lib/constants";
 import { getThemePreviewUrl } from "@/lib/utils";
@@ -19,19 +19,19 @@ export function ThemePreviewModeScope({ children }: { children: ReactNode }) {
     <ChosenModeContext value={chosenMode}>
       {/* Pinned under the navbar (65px) and, below xl, the phone's PageBar (44px more), so the switch
           stays in reach down the list; it lets go when the list ends. Under PageBar's z-10 list. */}
-      <div className="sticky top-[6.8125rem] z-[5] flex justify-end border-b border-border bg-bg py-2.5 xl:top-[4.0625rem]">
-        <ThemeToggle
+      <div className="sticky top-[6.8125rem] z-[5] flex items-center justify-end gap-3 border-b border-border bg-bg py-2.5 xl:top-[4.0625rem]">
+        {/* The switch names itself "Previews" for screen readers; this shows it beside the switch. */}
+        <span aria-hidden="true" className="text-sm font-medium text-text">
+          Previews
+        </span>
+        <ThemeModeToggle
           modes={["light", "dark"]}
           mode={chosenMode ?? pageMode}
           onModeChange={(next) => {
             if (next === "light" || next === "dark") setChosenMode(next);
           }}
           label="Previews"
-          showGroupLabel
           size="xs"
-          tone="neutral"
-          /* A floated legend lays out as a box, so "Previews" sits beside the switch and keeps the bar short. */
-          className="[&>legend]:float-start [&>legend]:me-3 [&>legend]:mb-0 [&>legend]:leading-8"
         />
       </div>
       {children}

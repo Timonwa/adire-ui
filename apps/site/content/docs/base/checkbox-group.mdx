@@ -1,0 +1,279 @@
+---
+title: "CheckboxGroup"
+description: "A set of checkboxes that answer one question together, in a fieldset with a legend, hint and error, reporting the ticked values as one list, with an optional box that ticks them all."
+---
+
+```tsx preview
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "camwood", label: "Camwood" },
+  { value: "kola", label: "Kola nut" },
+];
+
+export default function ChooseDyes() {
+  return <CheckboxGroup label="Dyes" options={DYES} />;
+}
+```
+
+## Install
+
+<Install item="checkbox-group" />
+
+## Usage
+
+Import CheckboxGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+```
+
+Pass the question as `label` and the checkboxes as `options`, each with a `value` and a `label`:
+
+```tsx
+<CheckboxGroup label="Dyes" options={dyes} />
+```
+
+CheckboxGroup renders a `<fieldset>` with `label` as its `<legend>`, and a [Checkbox](/docs/base/checkbox) for each option. `defaultValue` lists the values ticked at first, none unless you set it. `onValueChange` reports the whole list of ticked values each time, in the options' order. To keep the list in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use CheckboxGroup for a question the reader answers with any number of choices, such as the dyes a cloth goes into. These do nearby jobs:
+
+- **[Checkbox](/docs/base/checkbox)** is one yes-or-no choice on its own, such as agreeing to terms.
+- **[RadioGroup](/docs/base/radio)** is a question with exactly one answer.
+- **[ChipGroup](/docs/base/chip-group)** picks one or several choices shown as chips, such as filters over a list.
+
+## Examples
+
+### Tick them all at once
+
+`selectAllLabel` adds a box above the options that ticks or clears every one. While only some are ticked, it shows a mixed state:
+
+```tsx preview
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "camwood", label: "Camwood" },
+  { value: "kola", label: "Kola nut" },
+  { value: "henna", label: "Henna (sold out)", disabled: true },
+];
+
+export default function SelectAll() {
+  return (
+    <CheckboxGroup
+      label="Dyes"
+      options={DYES}
+      defaultValue={["indigo"]}
+      selectAllLabel="All dyes"
+    />
+  );
+}
+```
+
+An option with `disabled` stays in the group, and the select-all box leaves its state alone.
+
+### Add a hint and an error
+
+`description` adds a hint under the legend, and `error` a message under it, which marks the group invalid. Both reach the group through `aria-describedby`, so a screen reader reads them on entering it. An option's own `description` adds a second line under its label:
+
+```tsx preview
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+
+const DYES = [
+  { value: "indigo", label: "Indigo", description: "Deep blue, from leaves" },
+  { value: "camwood", label: "Camwood", description: "Red, from heartwood" },
+];
+
+export default function HintAndError() {
+  return (
+    <CheckboxGroup
+      label="Dyes"
+      options={DYES}
+      description="The dyes the cloth goes into, in any order."
+      error="Choose at least one dye."
+    />
+  );
+}
+```
+
+`error={true}` marks the group invalid with no message of its own.
+
+### Submit it with a form
+
+`name` gives every checkbox the same name, and each ticked one submits its value under it, so `FormData.getAll(name)` reads them as a list:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+
+const DYES = [
+  { value: "indigo", label: "Indigo" },
+  { value: "camwood", label: "Camwood" },
+  { value: "kola", label: "Kola nut" },
+];
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState<string[]>([]);
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(new FormData(event.currentTarget).getAll("dyes").map(String));
+      }}
+    >
+      <CheckboxGroup
+        label="Dyes"
+        name="dyes"
+        options={DYES}
+        defaultValue={["indigo"]}
+      />
+      <Button type="submit">Start the batch</Button>
+      {sent.length > 0 && <p>The form sent {sent.join(", ")}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay them out, size and color them
+
+`orientation="horizontal"` lays the checkboxes in a row that wraps, for short options. `size` sets the boxes and the text together, from `xs` to `3xl`, and `tone` the color of a ticked box:
+
+```tsx preview
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+
+const MARKETS = [
+  { value: "oje", label: "Oje" },
+  { value: "itoku", label: "Itoku" },
+  { value: "bodija", label: "Bodija" },
+];
+
+export default function Looks() {
+  return (
+    <CheckboxGroup
+      label="Markets"
+      options={MARKETS}
+      defaultValue={["oje"]}
+      orientation="horizontal"
+      size="lg"
+      tone="secondary"
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the legend starts at the right and each box sits at the right of its label.
+
+This example's Arabic text says "Dyes", "Indigo", "Camwood" and "Kola nut", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <CheckboxGroup
+        label="الأصباغ"
+        options={[
+          { value: "indigo", label: "النيلة" },
+          { value: "camwood", label: "خشب الكام" },
+          { value: "kola", label: "جوز الكولا" },
+        ]}
+        defaultValue={["indigo"]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <CheckboxGroup
+      label="Dyes"
+      options={[
+        { value: "indigo", label: "Indigo" },
+        { value: "camwood", label: "Camwood" },
+        { value: "kola", label: "Kola nut" },
+      ]}
+      defaultValue={["indigo"]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+CheckboxGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<fieldset>` and `<legend>`, so a screen reader reads the question as the group's name when focus enters it, then each checkbox's own label.
+- Each option is a native checkbox, so the keys, form submission and what a screen reader says come from the browser.
+- The hint and the error reach the group through `aria-describedby`, and the error sets `aria-invalid`. The error is described, not announced as it appears.
+- The select-all box sets the native mixed state while only some options are ticked, which screen readers read as "mixed".
+- `disabled` on the group turns off every checkbox in it.
+
+Your part:
+
+- Write a `label` that says what the checkboxes choose, such as "Dyes".
+- Write an `error` that says what to do, such as "Choose at least one dye".
+
+### Keyboard
+
+| Key              | What it does                             |
+| ---------------- | ---------------------------------------- |
+| <kbd>Tab</kbd>   | Moves to the next checkbox in the group. |
+| <kbd>Space</kbd> | Ticks or clears the focused checkbox.    |
+
+## Styling
+
+`className` adds your classes to the `<fieldset>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the legends in small capitals:
+
+```css
+[data-slot="checkbox-group-label"] {
+  font-variant-caps: all-small-caps;
+}
+```
+
+CheckboxGroup is your own file in `ui/base/checkbox-group.tsx`, so you can also edit it directly. The boxes are [Checkbox](/docs/base/checkbox)es and read its tokens. To change the group for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="checkbox-group" />
+
+### Slots
+
+<SlotsTable item="checkbox-group" />
+
+### Tokens
+
+CheckboxGroup reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                       |
+| ----------------------------- | ---------------------------------------------- |
+| `--text`                      | The legend                                     |
+| `--muted`                     | The hint                                       |
+| `--danger-text`               | The error                                      |
+| `--border`                    | The rule under the select-all box              |
+| `--type-root`, `--type-ratio` | The legend and helper text size at each `size` |
+
+### Types and exports
+
+<TypesAndExports item="checkbox-group" />
+
+## Related
+
+<Cards>
+  <Card title="Checkbox" href="/docs/base/checkbox">
+    One yes-or-no choice, the box each option is.
+  </Card>
+  <Card title="RadioGroup" href="/docs/base/radio">
+    A question with exactly one answer.
+  </Card>
+</Cards>

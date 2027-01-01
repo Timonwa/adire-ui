@@ -41,6 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# written by scripts/build-story-code.mjs
+# written by scripts/fetch-release.mjs and scripts/build-examples.mjs
 /src/generated/
-/.story-code/
+
+# sample releases for previewing the changelog on the dev server
+/content/examples/changelog.sample.json

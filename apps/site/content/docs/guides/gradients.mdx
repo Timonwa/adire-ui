@@ -1,0 +1,75 @@
+---
+title: "Gradients"
+description: "Draw gradients from your theme's color ramps with Tailwind CSS's gradient classes, so a theme change restyles every one."
+---
+
+Your theme's color ramps are Tailwind CSS colors, so its gradient classes draw from them directly: `from-primary-300`, `via-secondary-400`, `to-base-900`. A gradient built this way follows your theme, its dark mode and its high-contrast modes, with no component to install.
+
+## Draw a linear gradient
+
+`bg-linear-to-<side>` sets the direction, and `from-`, `via-` and `to-` set the stops, each a step on one of your theme's ramps:
+
+```tsx preview
+export default function LinearGradient() {
+  return (
+    <div className="h-32 w-full rounded-xl bg-linear-to-r from-primary-300 via-primary-400 to-primary-500" />
+  );
+}
+```
+
+Take a bold version from the dark end of a ramp, such as `from-primary-600 to-primary-900`, or cross two ramps, such as `from-primary-500 to-secondary-500`.
+
+## Draw a radial or conic gradient
+
+`bg-radial` spreads the stops from the center outward, and `bg-conic` sweeps them around it. Both take the same stop classes:
+
+```tsx preview
+export default function RoundGradients() {
+  return (
+    <div className="grid w-full grid-cols-2 gap-4">
+      <div className="h-32 rounded-xl bg-radial from-secondary-300 to-secondary-600" />
+      <div className="h-32 rounded-xl bg-conic from-primary-400 via-secondary-400 to-primary-400" />
+    </div>
+  );
+}
+```
+
+## Use the theme's ambient gradient
+
+`bg-ambient` paints your theme's `--gradient-ambient`, the soft wash behind a featured section. Change it in your theme file and every `bg-ambient` follows:
+
+```tsx preview
+export default function Ambient() {
+  return (
+    <section className="w-full rounded-xl bg-ambient p-8 text-text">
+      New patterns at the night market
+    </section>
+  );
+}
+```
+
+## Paint text with a gradient
+
+`text-gradient` fills text with the gradient set on it, so add it beside the gradient classes. Forced colors mode drops background images, so the utility gives the text the system text color there instead of leaving it invisible:
+
+```tsx preview
+export default function GradientText() {
+  return (
+    <p className="text-gradient bg-linear-to-r from-primary-500 to-secondary-500 text-3xl font-semibold">
+      Indigo and kola
+    </p>
+  );
+}
+```
+
+Keep gradient text to headings and short phrases. Check that both ends of the gradient keep the text's contrast against the page, since the text takes the color of whatever stop sits under it.
+
+## Keep gradients decorative
+
+A gradient is drawn by CSS, so a screen reader announces nothing for it. Don't use a gradient's colors or direction to carry meaning, such as a status. In a right-to-left (RTL) layout, `bg-linear-to-r` still runs left to right, because Tailwind CSS's gradient directions are physical; [Right-to-left layouts](/docs/guides/right-to-left) covers what mirrors.
+
+## Next steps
+
+- [Token reference](/docs/theming/tokens) lists your theme's color ramps and the steps on each.
+- [Themes](/docs/theming/themes) covers changing a theme's colors, which every gradient then follows.
+- [Image](/docs/base/image) shows a picture in a sized frame, for a backdrop that is a photo.

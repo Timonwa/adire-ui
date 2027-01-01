@@ -1,4 +1,393 @@
 ---
 title: "Avatar"
-description: "Coming soon."
+description: "Shows a person's photo, or their initials in a color picked from their name, or a silhouette, and falls back on its own when the photo fails to load."
 ---
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function AdaAvatar() {
+  return <Avatar name="Adeola Lawal" />;
+}
+```
+
+## Install
+
+<Install item="avatar" />
+
+## Usage
+
+Import Avatar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Avatar } from "@/ui/base/avatar";
+```
+
+Pass the person's `name`:
+
+```tsx
+<Avatar name="Adeola Lawal" />
+```
+
+Avatar renders a `<span>`. What it shows depends on what you pass:
+
+- With a photo's URL as `src`, it shows the photo.
+- With no `src`, or when the photo fails to load, it shows the initials of `name`: the first letters of the first and last words, such as "AL".
+- With no `name` either, it shows a silhouette.
+
+Screen readers read the avatar by its `alt`, which defaults to `name`.
+
+## When to use it
+
+Use Avatar to show who a person is, such as the author of a comment or the dyer who made a pattern. These do nearby jobs:
+
+- **[AvatarGroup](/docs/base/avatar-group)** shows several people in an overlapping row, with a count of the rest.
+- **[Image](/docs/base/image)** shows any other picture, such as a photo of a cloth, at an aspect ratio you choose.
+- **[IconTile](/docs/base/icon-tile)** shows an icon in a tinted tile, for something that isn't a person.
+
+## Examples
+
+### Show a photo
+
+`src` takes the photo's URL, and the photo fills the avatar. Its `alt` defaults to `name`, so pass your own `alt` only when the photo needs different words:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Photo() {
+  return (
+    <Avatar
+      name="Adeola Lawal"
+      src="https://randomuser.me/api/portraits/women/44.jpg"
+    />
+  );
+}
+```
+
+When the photo fails to load, Avatar shows the initials in its place, never a broken image. Here the URL points at bytes that aren't an image:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function BrokenPhoto() {
+  return <Avatar name="Gbemi Haruna" src="data:image/png;base64,AAAA" />;
+}
+```
+
+### Link it to a profile
+
+`href` turns the avatar into a link, such as to the person's profile page. It renders through your router's link, the one [LinkProvider](/docs/base/link) sets, or an `<a>` when there's none. `linkAs` sets the link component for one avatar.
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function ProfileLink() {
+  return <Avatar name="Adeola Lawal" href="#" />;
+}
+```
+
+The link is named by `alt`, or else `name`, so a screen reader reads "Adeola Lawal, link". A linked avatar always keeps that name, even with `alt=""`, because a link without a name can't be understood.
+
+### Let the name pick the color
+
+`tone` defaults to `auto`, which picks a color from `name`. The same name always gets the same color, so a person keeps one color on every page without you storing it. Different names get different colors, and with no `name`, `auto` uses `neutral`:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function AutoTones() {
+  return (
+    <>
+      <Avatar name="Adeola Lawal" />
+      <Avatar name="Gbemi Haruna" />
+      <Avatar name="Kemi Jimoh" />
+      <Avatar name="Maryam Hamisu" />
+    </>
+  );
+}
+```
+
+The color sits behind a photo too, so a photo with transparent parts shows it.
+
+### Choose a tone
+
+`tone` also takes one tone, from `primary` to `info`, for an avatar that should always have that color:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Tones() {
+  return (
+    <>
+      <Avatar tone="primary" name="Adeola Lawal" />
+      <Avatar tone="secondary" name="Adeola Lawal" />
+      <Avatar tone="neutral" name="Adeola Lawal" />
+    </>
+  );
+}
+```
+
+### Paint the tone as a fill or an outline
+
+`variant` sets how the tone is painted: `soft`, a tint and the default, `solid` or `outline`:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Variants() {
+  return (
+    <>
+      <Avatar variant="solid" tone="primary" name="Adeola Lawal" />
+      <Avatar variant="soft" tone="primary" name="Adeola Lawal" />
+      <Avatar variant="outline" tone="primary" name="Adeola Lawal" />
+    </>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the diameter and the initials' text size together, from `xs` to `3xl`. It defaults to `md`:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Sizes() {
+  return (
+    <>
+      <Avatar size="xs" name="Adeola Lawal" />
+      <Avatar size="md" name="Adeola Lawal" />
+      <Avatar size="xl" name="Adeola Lawal" />
+      <Avatar size="3xl" name="Adeola Lawal" />
+    </>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`. It defaults to `full`, a circle. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Radii() {
+  return (
+    <>
+      <Avatar radius="none" size="xl" name="Adeola Lawal" />
+      <Avatar radius="md" size="xl" name="Adeola Lawal" />
+      <Avatar radius="2xl" size="xl" name="Adeola Lawal" />
+      <Avatar radius="full" size="xl" name="Adeola Lawal" />
+    </>
+  );
+}
+```
+
+### Show a silhouette when there's no name
+
+With neither `src` nor `name`, Avatar shows a silhouette. Screen readers read it by `fallbackLabel`, which defaults to `"Avatar"`. Pass your own words, such as a translation:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Silhouette() {
+  return (
+    <>
+      <Avatar />
+      <Avatar fallbackLabel="Guest dyer" />
+    </>
+  );
+}
+```
+
+### Show your own fallback
+
+`fallback` replaces the initials and the silhouette when there's no photo or it fails, such as with an icon for a business:
+
+```tsx preview
+import { Palette } from "lucide-react";
+import { Avatar } from "@/ui/base/avatar";
+
+export default function Fallback() {
+  return (
+    <Avatar
+      name="Adeola's dye works"
+      fallback={<Palette className="size-1/2" />}
+    />
+  );
+}
+```
+
+### Hide an avatar beside the person's name
+
+When the person's name is written next to the avatar, a screen reader would read it twice. `alt=""` hides the avatar from screen readers, so only the written name is read:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function BesideTheName() {
+  return (
+    <p className="flex items-center gap-2">
+      <Avatar name="Gbemi Haruna" alt="" size="sm" />
+      Gbemi Haruna dyed this pattern.
+    </p>
+  );
+}
+```
+
+### Render the photo through your image component
+
+Avatar renders its photo through the image component an `ImageProvider` sets for your app, or an `<img>` when there's none. [Use your image component](/docs/guides/images) covers setting it once. `imageAs` sets the component for one avatar. It receives an `<img>`'s props: `src`, `alt`, `className`, `ref`, `onLoad` and `onError`.
+
+```tsx preview
+import type { ComponentProps } from "react";
+import { Avatar } from "@/ui/base/avatar";
+
+function LazyImage(props: ComponentProps<"img">) {
+  return <img {...props} loading="lazy" decoding="async" />;
+}
+
+export default function ImageAs() {
+  return (
+    <Avatar
+      name="Gbemi Haruna"
+      src="https://randomuser.me/api/portraits/women/68.jpg"
+      imageAs={LazyImage}
+    />
+  );
+}
+```
+
+Pass `onLoad`, `onError` and `ref` through to the element, as `LazyImage` does with its spread. Avatar needs them to know when the photo fails, so it can show the initials.
+
+### Match the initials and color elsewhere
+
+`getInitialsFromName` returns the initials Avatar shows for a name, and `getAvatarColorFromName` returns the color `auto` picks. Use them to match a person's avatar in your own component, such as a row in a list. `getAvatarColorFromName` returns a CSS color:
+
+```tsx preview
+import { getAvatarColorFromName, getInitialsFromName } from "@/ui/base/avatar";
+
+export default function Helpers() {
+  return (
+    <ul>
+      <li>
+        {getInitialsFromName("Adeola Bisi Lawal")},{" "}
+        {getAvatarColorFromName("Adeola Bisi Lawal")}
+      </li>
+      <li>
+        {getInitialsFromName("Gbemi Haruna")},{" "}
+        {getAvatarColorFromName("Gbemi Haruna")}
+      </li>
+    </ul>
+  );
+}
+```
+
+[getInitialsFromName](/docs/utilities/get-initials-from-name) covers both helpers, including names in other scripts and a language's casing rules.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, a row of avatars starts at the right. Nothing inside an avatar mirrors: the initials keep their order, and the photo isn't flipped. Arabic letters have no capitals, so the initials show as written.
+
+This example uses two Arabic names, Laila Hassan and Amina Yusuf, with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Avatar } from "@/ui/base/avatar";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="flex gap-2">
+      <Avatar name="ليلى حسن" />
+      <Avatar name="أمينة يوسف" />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="flex gap-2">
+      <Avatar name="Laila Hassan" />
+      <Avatar name="Amina Yusuf" />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Avatar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- With a photo, the photo's `alt` names it, and `alt` defaults to `name`.
+- With initials or the silhouette, the avatar has `role="img"` and an `aria-label`: `alt`, or else `name`, or else `fallbackLabel`. A screen reader reads the person's name, not the letters alone.
+- With `alt=""`, the avatar is hidden from screen readers, never left as an image with no name.
+- With `href`, the avatar is a native link named by `alt`, `name` or `fallbackLabel`, and the keyboard reaches it with <kbd>Tab</kbd> and follows it with <kbd>Enter</kbd>.
+- A photo that fails to load shows the initials, and the avatar keeps its name.
+- [`adire-ui theme check`](/docs/cli/theme#check-your-themes) checks each tone's initials against their background, in light and dark.
+
+Your part:
+
+- Pass `name`, or `alt`, so the avatar has a name that says who the person is.
+- Set `alt=""` when the person's name is written next to an avatar without `href`, so it isn't read twice.
+- Write `fallbackLabel` in your app's language when the avatar shows the silhouette.
+- When your image component replaces `<img>`, pass `alt`, `onLoad` and `onError` through to it.
+
+## Styling
+
+`className` adds your classes to the avatar, after its own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here a ring marks the person who's signed in:
+
+```tsx
+<Avatar name="Adeola Lawal" className="ring-2 ring-accent" />
+```
+
+To change every avatar, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw a ring in the page color around every avatar:
+
+```css
+[data-slot="avatar"] {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+```
+
+Avatar is your own file in `ui/base/avatar.tsx`, so you can also edit it directly. To change Avatar for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="avatar" />
+
+### Slots
+
+<SlotsTable item="avatar" />
+
+### Tokens
+
+Avatar reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone in the default `soft` variant. The other tones read their own roles, such as `--success-soft` and `--success-text`, and the `neutral` tone sets the initials in `--text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                         |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `--accent-soft`               | The background behind the initials, the silhouette and the photo |
+| `--accent-text`               | The initials and the silhouette                                  |
+| `--border-focus`              | The focus ring of a linked avatar                                |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`            |
+| `--type-root`, `--type-ratio` | The initials' text size at each `size`                           |
+| `--type-floor`                | The initials' text size at `xs`                                  |
+| `--density`                   | The diameter at each `size`                                      |
+
+### Types and exports
+
+<TypesAndExports item="avatar" />
+
+## Related
+
+<Cards>
+  <Card title="AvatarGroup" href="/docs/base/avatar-group">
+    Several avatars in an overlapping row, with a count of the people not shown.
+  </Card>
+  <Card title="Image" href="/docs/base/image">
+    Any other picture, with an aspect ratio, a fit and a fallback when it fails.
+  </Card>
+  <Card title="Use your image component" href="/docs/guides/images">
+    Set your framework's image component once, so Avatar and Image render
+    through it.
+  </Card>
+</Cards>

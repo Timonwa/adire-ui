@@ -3,28 +3,26 @@
   "components": [
     {
       "name": "DataTableToolbar",
-      "description": "The row above a list: its title, then its controls — by default a search form and one menu for filters and sort, or whichever parts are passed as children. It sits outside the scrolling table and outside the busy layer, and stays while the list is loading or empty, so a search box never vanishes mid-typing. Controls wrap when space runs out.",
+      "description": "The row above a list: its title, then its controls. By default that's a search form and one menu for filters and sort; pass parts as children to choose your own. It stays while the list is loading or empty, so a search box never vanishes mid-typing.",
       "props": [
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "title",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "A visible title at the toolbar's start, as a heading at `headingLevel`."
         },
         {
-          "name": "titleAs",
-          "type": "DataTableTitleLevel",
-          "values": [
-            "h2",
-            "h3",
-            "h4"
-          ],
+          "name": "headingLevel",
+          "type": "DataTableHeadingLevel",
           "required": false,
-          "default": "\"h2\""
+          "default": "2",
+          "description": "The heading level of `title`, to fit your page's outline."
         },
         {
           "name": "children",
@@ -35,10 +33,13 @@
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the toolbar's row, merged with its own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableSearch",
@@ -47,15 +48,19 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the search form, merged with its own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "form"
+      ]
     },
     {
       "name": "DataTableFilterMenu",
@@ -64,12 +69,20 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the panel the button opens, merged with its own."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "A ref to the button that opens the panel."
         }
       ],
       "passesThrough": []
@@ -87,12 +100,20 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the panel the button opens, merged with its own."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
+          "required": false,
+          "description": "A ref to the button that opens the panel."
         }
       ],
       "passesThrough": []
@@ -102,20 +123,29 @@
       "description": "The sort alone, behind a \"Sort\" button. Nothing when the list has one fixed order.",
       "props": [
         {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Sort\"",
+          "description": "The button's text and the panel's name."
+        },
+        {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the panel the button opens, merged with its own."
         },
         {
-          "name": "label",
-          "type": "string",
+          "name": "ref",
+          "type": "Ref<HTMLButtonElement>",
           "required": false,
-          "default": "\"Sort\""
+          "description": "A ref to the button that opens the panel."
         }
       ],
       "passesThrough": []
@@ -127,20 +157,25 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "description": "The chips' words, to replace any of the English defaults."
         },
         {
           "name": "className",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Classes for the row of chips, merged with its own."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableNoMatches",
@@ -149,15 +184,96 @@
         {
           "name": "onClear",
           "type": "() => void",
-          "required": true
+          "required": true,
+          "description": "Called when the reader presses the button that clears the search and filters."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "description": "The state's words, to replace any of the English defaults."
+        },
+        {
+          "name": "radius",
+          "type": "StateRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The box's corners, for the `outline` and `dashed` variants."
+        },
+        {
+          "name": "media",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon, spinner or illustration above the title, in place of the component's own. Size it to match `size`."
+        },
+        {
+          "name": "size",
+          "type": "StateSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding, gaps and text size together."
+        },
+        {
+          "name": "variant",
+          "type": "StateVariant",
+          "values": [
+            "plain",
+            "outline",
+            "dashed"
+          ],
+          "required": false,
+          "default": "\"plain\"",
+          "description": "Whether the panel draws a box around itself."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode | false",
+          "required": false,
+          "default": "An inbox icon",
+          "description": "The icon inside the badge above the title, or `false` for no badge. Pass `media`\ninstead for an illustration that shouldn't sit in a badge."
+        },
+        {
+          "name": "headingLevel",
+          "type": "StateHeadingLevel",
+          "required": false,
+          "description": "Renders the title as a heading at this level, so it joins the outline screen reader\nusers move through. Set it only when nothing else heads the region the panel fills."
+        },
+        {
+          "name": "live",
+          "type": "StateLive",
+          "values": [
+            "off",
+            "polite",
+            "assertive"
+          ],
+          "required": false,
+          "default": "\"off\"",
+          "description": "How a screen reader announces the title and description when the panel appears. Keep\n`off` for a panel on the page at load, use `polite` when it replaces content, and\n`assertive` only when it interrupts a task."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "div"
+      ]
     },
     {
       "name": "DataTableAnnouncer",
@@ -166,15 +282,19 @@
         {
           "name": "list",
           "type": "DataTableListControls",
-          "required": true
+          "required": true,
+          "description": "The list's state from `useListControls`, with the page's data handed over."
         },
         {
           "name": "labels",
           "type": "Partial<DataTableListLabels>",
-          "required": false
+          "required": false,
+          "description": "The announcement's words, such as `results`, to replace the English default."
         }
       ],
-      "passesThrough": []
+      "passesThrough": [
+        "p"
+      ]
     }
   ]
 }

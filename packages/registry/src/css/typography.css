@@ -73,14 +73,12 @@
   }
 
   :not(pre) > code {
-    background: var(--color-bg-subtle);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 0.125em 0.375em;
+    @apply code-soft;
   }
 
-  /* A keycap: inline-flex and vertical-align keep it on the line in prose. */
-  kbd {
+  /* A keycap: inline-flex and vertical-align keep it on the line in prose. A <kbd> that
+     holds others is a key combination, so only the keys inside are drawn. */
+  kbd:not(:has(kbd)) {
     display: inline-flex;
     align-items: center;
     justify-content: center;

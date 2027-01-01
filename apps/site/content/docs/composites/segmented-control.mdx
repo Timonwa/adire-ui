@@ -1,0 +1,312 @@
+---
+title: "SegmentedControl"
+description: "A row of options where the reader picks one, such as a sort order or a view, built on native radios so the arrow keys and forms work as they do in HTML."
+---
+
+```tsx preview
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function SortBy() {
+  return (
+    <SegmentedControl
+      label="Sort by"
+      options={[
+        { value: "newest", label: "Newest" },
+        { value: "popular", label: "Popular" },
+        { value: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="segmented-control" />
+
+## Usage
+
+Import SegmentedControl from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+```
+
+Pass a `label` that says what the reader is choosing, and the `options`, each with a `value` and a `label`:
+
+```tsx
+<SegmentedControl
+  label="Sort by"
+  options={[
+    { value: "newest", label: "Newest" },
+    { value: "price", label: "Price" },
+  ]}
+/>
+```
+
+SegmentedControl renders a `<fieldset>` with the label as its `<legend>`, around one native radio per option, drawn as a track with the chosen option raised. One option is always chosen, and it starts on the first that isn't disabled. Uncontrolled, it needs no client JavaScript, so a server component can render it.
+
+## When to use it
+
+Use SegmentedControl to pick one of two to five short options that change what's shown, such as a sort order or a list or grid view. These do nearby jobs:
+
+- **[RadioGroup](/docs/base/radio)** lists options down the page, with room for longer labels and descriptions.
+- **[Tabs](/docs/composites/tabs)** switch between panels of content.
+- **[Select](/docs/composites/select)** picks from a longer list in less room.
+- **[ToggleGroup](/docs/composites/toggle-group)** holds toolbar settings that stay on until pressed again, with one, several or none on.
+
+## Examples
+
+### Start on another option
+
+`defaultValue` takes the `value` of the option chosen at first, in place of the first one:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function StartOnPopular() {
+  return (
+    <SegmentedControl
+      label="Sort by"
+      defaultValue="popular"
+      options={[
+        { value: "newest", label: "Newest" },
+        { value: "popular", label: "Popular" },
+        { value: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
+
+### Keep the value yourself
+
+`value` and `onValueChange` let your component hold the choice, such as to sort a list as it changes:
+
+```tsx preview
+import { useState } from "react";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function Controlled() {
+  const [view, setView] = useState("grid");
+  return (
+    <div className="grid gap-2">
+      <SegmentedControl
+        label="View"
+        value={view}
+        onValueChange={setView}
+        options={[
+          { value: "grid", label: "Grid" },
+          { value: "list", label: "List" },
+        ]}
+      />
+      <p className="text-sm">Showing the {view} view.</p>
+    </div>
+  );
+}
+```
+
+### Submit the choice with a form
+
+The radios are native, so a form submits the chosen value under `name`. Without `name`, the control makes one of its own, so pass it when a form reads the value:
+
+```tsx
+<form action={applyFilters}>
+  <SegmentedControl name="sort" label="Sort by" options={sorts} />
+</form>
+```
+
+### Lock the choice
+
+`readOnly` shows the choice but stops it changing, such as on a page the reader can view but not edit. The chosen option stays focusable and a form still submits it:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function Locked() {
+  return (
+    <SegmentedControl
+      label="Plan"
+      readOnly
+      options={[
+        { value: "stall", label: "Stall" },
+        { value: "shop", label: "Shop" },
+      ]}
+    />
+  );
+}
+```
+
+`disabled` turns off every option instead, and a disabled control submits nothing. An option's own `disabled` turns off just that one.
+
+### Show icons, or icons alone
+
+An option's `icon` shows before its label. `hideOptionLabels` shows each option as its icon alone; the label stays its accessible name and its tooltip:
+
+```tsx preview
+import { LayoutGrid, List } from "lucide-react";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function Icons() {
+  return (
+    <SegmentedControl
+      label="View"
+      hideOptionLabels
+      options={[
+        { value: "grid", label: "Grid", icon: <LayoutGrid aria-hidden /> },
+        { value: "list", label: "List", icon: <List aria-hidden /> },
+      ]}
+    />
+  );
+}
+```
+
+`hideLabel` hides the legend from view, and screen readers still read it as the group's name.
+
+### Stack the options, or fill the width
+
+`orientation="vertical"` stacks the options in a column, such as in a narrow sidebar. `fullWidth` stretches a row to fill its container:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+const options = [
+  { value: "day", label: "Day" },
+  { value: "week", label: "Week" },
+  { value: "month", label: "Month" },
+];
+
+export default function Layouts() {
+  return (
+    <div className="grid w-full gap-4">
+      <SegmentedControl
+        label="Column"
+        orientation="vertical"
+        options={options}
+      />
+      <SegmentedControl label="Full width" fullWidth options={options} />
+    </div>
+  );
+}
+```
+
+### Choose a tone, size and corners
+
+`tone` sets the chosen option's text color, from `primary`, the default, to `info`. `size` sets each option's height, padding and text, from `xs` to `3xl`, and defaults to `md`. `radius` sets the track's corners, and the chosen option's sit one step tighter so the curves nest:
+
+```tsx
+<SegmentedControl
+  label="Sort by"
+  tone="secondary"
+  size="sm"
+  radius="full"
+  options={sorts}
+/>
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first option sits at the right, and the arrow keys follow the reading direction.
+
+This example's Arabic options say "Newest" and "Price", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <SegmentedControl
+        label="الترتيب"
+        options={[
+          { value: "newest", label: "الأحدث" },
+          { value: "price", label: "السعر" },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <SegmentedControl
+      label="Sort by"
+      options={[
+        { value: "newest", label: "Newest" },
+        { value: "price", label: "Price" },
+      ]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+SegmentedControl handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a `<fieldset>` named by its `<legend>`, around native radios, so a screen reader hears the group's name and each option's place in it.
+- The radios are one Tab stop, and the arrow keys move and choose, as native radios do.
+- With `readOnly`, the group is a `radiogroup` with `aria-readonly`, and only the chosen option is focusable.
+- Ids come from a generated id and each option's place, so any `value` works, spaces included.
+- In forced colors mode, the chosen option takes the system's highlight colors.
+
+Your part:
+
+- Write a `label` that says what the reader is choosing, even when you hide it.
+- Keep option labels short, since they share one row.
+
+### Keyboard
+
+| Key              | What it does                                    |
+| ---------------- | ----------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the chosen option, then out.     |
+| Arrow keys       | Move to and choose the previous or next option. |
+| <kbd>Space</kbd> | Chooses the focused option.                     |
+
+## Styling
+
+`className` adds your classes to the `<fieldset>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every segmented control, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+SegmentedControl is your own file in `ui/composites/segmented-control.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="segmented-control" />
+
+### Slots
+
+<SlotsTable item="segmented-control" />
+
+### Tokens
+
+SegmentedControl reads these tokens from your [theme](/docs/theming/themes). The chosen option's text row shows the `primary` tone. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                               | Used for                                                         |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `--neutral-soft`                    | The track                                                        |
+| `--neutral-soft-hover`              | An option's hover                                                |
+| `--nav-item`, `--nav-item-hover`    | An option's text, and its text on hover                          |
+| `--surface-raised`, `--elevation-1` | The chosen option's fill and the shadow under it                 |
+| `--accent-text`                     | The chosen option's text                                         |
+| `--text`                            | The legend                                                       |
+| `--border-focus`                    | The focus ring                                                   |
+| `--radius`                          | The corners of the track and the options, at every `radius` step |
+| `--type-root`, `--type-ratio`       | The text size at each `size`                                     |
+| `--density`                         | The options' height and padding, and the track's padding         |
+
+### Types and exports
+
+<TypesAndExports item="segmented-control" />
+
+## Related
+
+<Cards>
+  <Card title="RadioGroup" href="/docs/base/radio">
+    Options listed down the page, with room for descriptions.
+  </Card>
+  <Card title="Tabs" href="/docs/composites/tabs">
+    Panels of content, switched from a row of tabs.
+  </Card>
+</Cards>

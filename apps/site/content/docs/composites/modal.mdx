@@ -1,0 +1,572 @@
+---
+title: "Modal"
+description: "A modal panel for your own content, such as a form or a photo, with a title, a close button and an optional header and footer that stay put while the body scrolls."
+---
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function PatternNotes() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Read the notes</Button>
+      <Modal open={open} onOpenChange={setOpen} title="Notes on Olokun">
+        <p>
+          Adeola draws the pattern in cassava paste, then dips the cloth in the
+          indigo four times.
+        </p>
+      </Modal>
+    </>
+  );
+}
+```
+
+## Install
+
+<Install item="modal" />
+
+## Usage
+
+Import Modal from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Modal } from "@/ui/composites/modal";
+```
+
+Keep whether it's open in your own state, and pass it as `open` with your setter as `onOpenChange`. Pass a `title` and your content as `children`:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<Modal open={open} onOpenChange={setOpen} title="Notes on Olokun">
+  <p>Adeola draws the pattern in cassava paste before dyeing.</p>
+</Modal>;
+```
+
+Modal renders a native `<dialog>` and opens it with `showModal()`. The title sits at the top as an `<h2>` beside the close button, and names the modal. The close button, a click on the backdrop and <kbd>Escape</kbd> each call `onOpenChange(false)`. Modal adds no buttons of its own, so put your actions in `children` or `footer`.
+
+## When to use it
+
+Use Modal for content the reader works with before going back to the page, such as a long form or a photo. These do nearby jobs:
+
+- **[AlertDialog](/docs/composites/alert-dialog)** asks one question, with a cancel and a confirm button laid out for you.
+- **[Drawer](/docs/composites/drawer)** slides in from an edge of the screen, beside the list the reader came from.
+- **[Lightbox](/docs/composites/lightbox)** shows a set of photos one at a time over the whole screen.
+- **[Popover](/docs/composites/popover)** opens a panel beside its trigger without blocking the page.
+
+## Examples
+
+### Name it without a title
+
+A modal needs a name, and the type refuses one without `title`, `label` or `labelledBy`. `label` names it in words screen readers hear but nobody sees, for content that shows no heading. `labelledBy` takes the id of a heading in your content, so the name and the heading can't differ:
+
+```tsx preview
+import { useId, useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function NamedByHeading() {
+  const [open, setOpen] = useState(false);
+  const headingId = useId();
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Meet the dyer</Button>
+      <Modal open={open} onOpenChange={setOpen} labelledBy={headingId}>
+        <h2 id={headingId} className="text-lg font-semibold text-heading">
+          Adeola Lawal
+        </h2>
+        <p className="mt-2">Dyes Olokun and Ibadandun at the Oje market.</p>
+      </Modal>
+    </>
+  );
+}
+```
+
+With `title`, `headingLevel` sets the heading's level, from `1` to `6`. It defaults to `2`.
+
+### Set the width, size and corners
+
+`width` sets the panel's maximum width, from `xs` to `3xl`, and defaults to `lg`. `size` sets the padding and the close button's size, from `xs` to `3xl`, and defaults to `md`. `radius` sets the corners, from `none` to `2xl`, and defaults to `lg`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal, type ModalBaseProps } from "@/ui/composites/modal";
+
+type Look = Pick<ModalBaseProps, "width" | "size" | "radius">;
+
+const LOOKS: Record<string, Look> = {
+  "Narrow and small": { width: "sm", size: "sm", radius: "sm" },
+  "Wide and large": { width: "2xl", size: "lg", radius: "2xl" },
+};
+
+export default function Looks() {
+  const [open, setOpen] = useState(false);
+  const [look, setLook] = useState<Look>({});
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {Object.entries(LOOKS).map(([name, each]) => (
+        <Button
+          key={name}
+          variant="outline"
+          tone="neutral"
+          onClick={() => {
+            setLook(each);
+            setOpen(true);
+          }}
+        >
+          {name}
+        </Button>
+      ))}
+      <Modal
+        {...look}
+        open={open}
+        onOpenChange={setOpen}
+        title="Notes on Olokun"
+      >
+        <p>Adeola draws the pattern in cassava paste before dyeing.</p>
+      </Modal>
+    </div>
+  );
+}
+```
+
+### Fill the whole screen
+
+`fullScreen` fills the window, with no corners or border, such as for a long form on a phone. `width` and `radius` don't apply:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function FullScreen() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Write the order</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="New cloth order"
+        fullScreen
+        footer={
+          <div className="flex justify-end">
+            <Button onClick={() => setOpen(false)}>Send the order</Button>
+          </div>
+        }
+      >
+        <p>12 yards of Olokun for the Oje market stall.</p>
+      </Modal>
+    </>
+  );
+}
+```
+
+To fill the screen only on small screens, set `fullScreen` from your own check of the window's width, such as `window.matchMedia`.
+
+### Pin a header and a footer
+
+`header` adds content at the top, under the title and the close button at full width, and `footer` adds a row at the bottom for your actions. With either one, or a `title`, the content between them scrolls on its own, so the title and the actions stay in view:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+const BATCHES = Array.from({ length: 16 }, (_, index) => index + 1);
+
+export default function HeaderAndFooter() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open the dye log</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Dye log"
+        header={<p className="text-sm text-muted">16 batches this week</p>}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              tone="neutral"
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Save the log</Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {BATCHES.map((batch) => (
+            <p key={batch}>
+              Batch {batch}: the cloth went into the indigo at dawn and came out
+              a shade darker than the last.
+            </p>
+          ))}
+        </div>
+      </Modal>
+    </>
+  );
+}
+```
+
+### Fill the panel to its edges
+
+`padded={false}` drops the panel's padding, for content that meets its edges, such as a photo or a map. The close button stays in the top corner, over the content, on the panel's background:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+import { clothPhoto } from "./cloth-photo";
+
+export default function Unpadded() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>See the cloth</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        label="Olokun cloth"
+        padded={false}
+        width="xl"
+      >
+        <img
+          src={clothPhoto}
+          alt="Indigo cloth printed with white circles"
+          className="block h-auto w-full"
+        />
+        <p className="p-4 text-sm">Olokun, dipped four times.</p>
+      </Modal>
+    </>
+  );
+}
+```
+
+### Choose where focus starts and ends
+
+Modal focuses the control marked `data-initial-focus` when it opens, or else the first control inside, which is the close button. `initialFocus` takes a ref to the control to start on instead. React's `autoFocus` does nothing here, because the control is already mounted when the modal opens:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function InitialFocus() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Review the order</Button>
+      <Modal open={open} onOpenChange={setOpen} title="Review the order">
+        <p>12 yards of Olokun for Kemi Jimoh.</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button
+            variant="outline"
+            tone="neutral"
+            onClick={() => setOpen(false)}
+          >
+            Not yet
+          </Button>
+          <Button data-initial-focus="" onClick={() => setOpen(false)}>
+            Send the order
+          </Button>
+        </div>
+      </Modal>
+    </>
+  );
+}
+```
+
+When the modal closes, focus goes back to the control that opened it. `finalFocus` takes a ref to another control, for when the opener is gone, such as a row the modal deleted.
+
+### Show that work is running
+
+`busy` dims the content, blocks it and shows a [Spinner](/docs/base/spinner) over it, and screen readers hear `busyLabel`, "Working…" by default. Nothing closes the modal while it's busy, and the `footer` is blocked too, so an action can't run twice:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function Busy() {
+  const [open, setOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function saveNotes() {
+    setIsSaving(true);
+    // Stands in for your own action, such as a request to your server.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsSaving(false);
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit the notes</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Notes on Olokun"
+        busy={isSaving}
+        busyLabel="Saving the notes…"
+        footer={
+          <div className="flex justify-end">
+            <Button onClick={saveNotes}>Save the notes</Button>
+          </div>
+        }
+      >
+        <p>Adeola draws the pattern in cassava paste before dyeing.</p>
+      </Modal>
+    </>
+  );
+}
+```
+
+### Make the reader finish
+
+`dismissible={false}` removes the close button, and neither a backdrop click nor <kbd>Escape</kbd> closes the modal. Your content then holds the only way out, so give it a button that closes the modal:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function MustFinish() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Start the stall setup</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Set up your stall"
+        dismissible={false}
+      >
+        <p>Choose the market your stall sells in before you add patterns.</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button onClick={() => setOpen(false)}>Oje market</Button>
+          <Button onClick={() => setOpen(false)}>Itoku market</Button>
+        </div>
+      </Modal>
+    </>
+  );
+}
+```
+
+`closeOnBackdrop={false}` turns off only the backdrop click, such as for a form a stray click would lose. `hideClose` removes only the close button.
+
+### Find out how it closed
+
+`onOpenChange` gets a second argument, the reason it closed: `"close-button"`, `"backdrop"` or `"escape"`. Use it to keep a draft when the reader steps away, and drop it when they close on purpose:
+
+```tsx
+<Modal
+  open={open}
+  onOpenChange={(next, reason) => {
+    setOpen(next);
+    if (reason === "backdrop") saveDraft();
+  }}
+  title="New cloth order"
+>
+  <OrderForm />
+</Modal>
+```
+
+`ModalCloseReason` is the reason's type.
+
+### Step through records
+
+`bodyKey` is a key for the body. Change it, and the body's state clears and it scrolls back to the top, so a modal can step through records without closing:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+const DYERS = ["Adeola Lawal", "Gbemi Haruna", "Kemi Jimoh"];
+
+export default function StepThroughRecords() {
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rate the dyers</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Rate the dyers"
+        bodyKey={index}
+        footer={
+          <div className="flex justify-end">
+            <Button onClick={() => setIndex((index + 1) % DYERS.length)}>
+              Next dyer
+            </Button>
+          </div>
+        }
+      >
+        <label className="flex flex-col gap-1">
+          Notes on {DYERS[index]}
+          <textarea className="rounded-md border border-border p-2" />
+        </label>
+      </Modal>
+    </>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the title sits at the right and the close button at the left, and your content follows the direction. The modal renders in the browser's top layer, but it keeps the `dir` and `lang` it's rendered inside.
+
+This example's Arabic text says "Pattern notes", "The dyer draws the pattern in paste before dyeing." and "Close", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function RightToLeft() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div dir="rtl" lang="ar">
+      <Button onClick={() => setOpen(true)}>ملاحظات النقش</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="ملاحظات النقش"
+        closeLabel="إغلاق"
+      >
+        <p>يرسم الصبّاغ النقش بالعجين قبل الصباغة.</p>
+      </Modal>
+    </div>
+  );
+}
+
+export function English() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>Pattern notes</Button>
+      <Modal open={open} onOpenChange={setOpen} title="Pattern notes">
+        <p>The dyer draws the pattern in paste before dyeing.</p>
+      </Modal>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Modal handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside it and makes the page behind inert. The page behind stops scrolling while it's open.
+- The `title` names it through `aria-labelledby`. `label` names it through `aria-label`, and `labelledBy` points `aria-labelledby` at your own heading.
+- Focus starts on `initialFocus`, the control marked `data-initial-focus`, or else the first control inside. When the modal closes, focus goes to `finalFocus`, or back to the control that opened it.
+- With a `title`, `header` or `footer`, the body is a region named like the modal. It takes focus, so a keyboard user can scroll a body with no controls in it.
+- While `busy`, the close button sets `aria-disabled` and stays focusable, and the content is inert. `busyLabel` is announced through a polite live region. A footer button that had focus gets it back when the wait ends, through [useFocusHeldWhileInert](/docs/utilities/use-focus-held-while-inert).
+- While `busy` or with `dismissible={false}`, the modal sets `closedby="none"`, so <kbd>Escape</kbd> can't close it in any browser.
+- The close button takes a press anywhere in a 24 by 24 pixel square, at every size and density.
+
+Your part:
+
+- Give every modal a `title`, or a `label` or `labelledBy`, that says what it's for.
+- With `dismissible={false}`, put a button in your content that closes the modal.
+- Translate `closeLabel` and `busyLabel` with the rest of your interface.
+
+### Keyboard
+
+These keys work while the modal is open:
+
+| Key                                | What it does                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the next control in the modal. The page behind is skipped.                                       |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the previous control in the modal.                                                               |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the focused button, including the close button.                                                     |
+| <kbd>Escape</kbd>                  | Closes the modal, with the reason `"escape"`. It does nothing while `busy` or with `dismissible={false}`. |
+| Arrow keys                         | Scroll the body when it has focus.                                                                        |
+
+## Styling
+
+`className` adds your classes to the `<dialog>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `border-accent` replaces the panel's border color:
+
+```tsx
+<Modal
+  className="border-accent"
+  open={open}
+  onOpenChange={setOpen}
+  title="Notes on Olokun"
+>
+  <p>Adeola draws the pattern in cassava paste before dyeing.</p>
+</Modal>
+```
+
+To change every modal, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to fill the footer row:
+
+```css
+[data-slot="modal-footer"] {
+  background: var(--bg-subtle);
+}
+```
+
+Modal is your own file in `ui/composites/modal.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="modal" />
+
+### Slots
+
+<SlotsTable item="modal" />
+
+### Tokens
+
+Modal reads these tokens from your [theme](/docs/theming/themes). Its close button reads [CloseButton's tokens](/docs/base/close-button#tokens). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token              | Used for                                                             |
+| ------------------ | -------------------------------------------------------------------- |
+| `--surface-raised` | The panel's background, and behind the close button                  |
+| `--overlay`        | The backdrop that dims the page                                      |
+| `--border`         | The panel's border, and the rules under the header and over `footer` |
+| `--elevation-4`    | The panel's shadow                                                   |
+| `--heading`        | The title                                                            |
+| `--text`           | The panel's text                                                     |
+| `--border-focus`   | The focus ring on the scrolling body                                 |
+| `--radius`         | The corners at every `radius` step                                   |
+| `--density`        | The padding at each `size`                                           |
+| `--duration-base`  | How long the panel and backdrop take to fade in and out              |
+| `--duration-fast`  | How long the content and footer take to dim with `busy`              |
+
+### Types and exports
+
+<TypesAndExports item="modal" />
+
+## Related
+
+<Cards>
+  <Card title="AlertDialog" href="/docs/composites/alert-dialog">
+    The same modal panel, laid out as a question with two answers.
+  </Card>
+  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
+    The hook that opens and closes a native dialog from React state.
+  </Card>
+</Cards>

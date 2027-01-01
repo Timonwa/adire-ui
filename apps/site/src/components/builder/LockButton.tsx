@@ -2,7 +2,7 @@
 
 import { Lock, LockOpen } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
-import { Tooltip } from "@/ui/components/tooltip";
+import { Tooltip } from "@/ui/composites/tooltip";
 
 /** Keeps one input as it is when Shuffle runs. */
 export function LockButton({
@@ -15,15 +15,15 @@ export function LockButton({
   onToggle: () => void;
 }) {
   return (
-    <Tooltip content={isLocked ? "Unlock" : "Lock"}>
+    <Tooltip
+      content={isLocked ? "Let Shuffle change it" : "Keep when shuffling"}
+    >
       <IconButton
         label={`Lock ${name}`}
-        aria-pressed={isLocked}
-        variant="ghost"
+        pressed={isLocked}
         tone={isLocked ? "primary" : "neutral"}
         size="xs"
         onClick={onToggle}
-        className={isLocked ? "bg-accent-soft" : "text-subtle"}
       >
         {isLocked ? <Lock /> : <LockOpen />}
       </IconButton>

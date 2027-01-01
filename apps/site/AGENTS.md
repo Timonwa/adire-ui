@@ -18,39 +18,62 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # AGENTS.md: the website
 
-This app, `@adire/site`, is Adire's website: Next.js with `output: "export"`, so `next build` writes static files to `out/`. The rules are in the root [AGENTS.md](../../AGENTS.md), and the site's plan is in `_private/WEBSITE-PLAN.md`.
+This app, `@adire-ui/site`, is Adire UI's website and docs: Next.js, exported as static files. The rules for the whole repo are in the root [AGENTS.md](../../AGENTS.md).
 
 Run these from the repo root:
 
 ```bash
-pnpm dev:site                              # the site at localhost:3000
-pnpm turbo run build --filter=@adire/site  # fetch the release, then the static export in out/ and the Pagefind index
-pnpm --filter @adire/site fetch-release    # install the latest release and its story code into src/generated/
-pnpm --filter @adire/site preview          # fetch, build, then serve out/ at localhost:3001 (search works here)
-pnpm --filter @adire/site lint             # ESLint, with the config create-next-app set up
-pnpm --filter @adire/site typecheck        # next typegen, then tsc, on the last fetched release
-pnpm --filter @adire/site test             # Vitest
-pnpm --filter @adire/site check:theme      # adire check theme, from adire.json
-pnpm --filter @adire/site check:contrast   # adire check contrast, from adire.json
+pnpm dev:site                                 # the site at localhost:3000
+pnpm turbo run build --filter=@adire-ui/site  # what it depends on, then the export in out/
+pnpm --filter @adire-ui/site preview          # build, then serve out/ at localhost:3001
+pnpm --filter @adire-ui/site typecheck        # the docs examples, the routes, then tsc
+pnpm --filter @adire-ui/site test             # Vitest
 ```
 
-- **Adire is installed here by its own CLI**, the way any app installs it, so the site tests the library and the CLI. `adire.json` records the install; components and their stories are in `src/ui/base/` and `src/ui/components/`, helpers in `src/lib/utils/`, and Adire's CSS and the themes in `src/styles/adire/`. Install against the local registry: run `pnpm serve:registry`, then `node ../../packages/cli/dist/index.js add <item>` from this folder.
-- **A change to a component goes into Adire first** (`packages/registry`, with the `adire-*` skills), then into the site with `adire add <item> --overwrite`. The site's copies in `src/ui/` are the site's own UI (navbar, sidebar, docs shell, buttons); `adire list` shows any copy that differs, and each one carries a `Site edit` comment naming its open issue.
-- **Everything that demonstrates Adire renders its latest release.** `scripts/fetch-release.mjs` resolves the `release` branch to a commit and installs every item with the CLI's own code into `src/generated/release/` (gitignored), imported as `@adire/release/…`, with `release.json` and `manifest.json`; before the first release it falls back to the workspace's `packages/registry/r` as "unreleased", and after it any failure fails the build. `ADIRE_DEMO_REGISTRY` (a URL or folder) overrides the source. `src/lib/server/data/release.data.ts` is its one reader. The site's `fetch-release` script runs it, then `scripts/build-story-code.mjs`; Turborepo runs that once as `@adire/site#fetch-release` before the site's `build` and `typecheck`, which never fetch themselves, so the two can't race over the folder. `dev` fetches on its own with `--dev`, which reuses the last install when GitHub can't be reached. The script installs into a staging folder and renames it into place, so a reader never sees half a release.
-- **Demos render only in frames under `app/(preview)/`**, which never load `globals.css`, since two copies of Adire's CSS can't share a page. Its two groups set the theme in CSS, so the first paint has it: `(site-theme)` (stories and the landing page's demos) loads `src/styles/demo-site.css`, the release's CSS with the site's own `themes/site.css`, and `(default-theme)` (the theme builder's frame and the Themes page's) loads `src/styles/demo.css`, the release's CSS in its default theme. The Themes page (`<ThemeList />`) lists every theme item in the release from `themes.data.ts`, reading each file's header for its style, colors, fonts, what it suits and preset, and each frame puts its theme in the server HTML as a `<style>`, so a newly shipped theme needs no site change. One switch above the list sets every preview's mode; the switch stays pinned while the list scrolls, and the frames stay out of the Tab order, each with a link to open it on its own tab, where a switch of its own (`FullPreviewModeSwitch`, shown only outside an iframe) sets the mode. A docs block that renders its own headings lists them in `BLOCK_HEADINGS` (`docs.data.ts`), so On this page shows them. The root layout's `ThemeScript` gives every frame the reader's saved mode (`adire-mode`) before paint; the page sends later changes, args, seeds and a theme by `postMessage`, and a frame reports state back with `useReportToPage`. Never hide a frame until it's ready. Story previews, Indigo House and the landing demos live in `src/components/demo/` and import only `@adire/release/…`; ESLint keeps `@/ui/base` and `@/ui/components` out of demo code and `@adire/release` out of the site's own. A documented component the release lacks shows "Not released yet" instead of a demo.
-- **Every preview sits on one stage, white with dots**: `PreviewStage` (`src/ui/blocks/`) on the page, used by the Playground, MDX `<Preview>` and every landing preview, and `Stage` (`src/components/demo/`) inside the frame, which paints it; the iframe wears the same background, so nothing else shows before its page paints. Only the live component goes in the frame; controls, captions and side panels stay on the page, and an overlay or toast stays inside its frame.
-- **The site's own code follows the owner's engineering skills**: thin route files, page sections in `src/components/<area>/`, the site's blocks and layouts in `src/ui/`, and kind-first `src/lib/`.
-- `src/styles/globals.css` imports Tailwind, then `./adire/index.css` (the line `adire init` added), then the site's own rules; the `(site)` layout loads it with `SiteProviders`, once for every page, and `not-found` loads its own, not the root layout. Inside `(site)`, `(pages)/layout.tsx` frames the landing page, docs and changelog with `SiteLayout`, and `builder/layout.tsx` with `SiteLayout fill`: full screen under the navbar, no footer. Never edit Adire's CSS for the site.
-- The site's theme is `src/styles/adire/themes/site.css`, lilac's colors on the Soft style, active through `adire theme site`.
-- Stories render on the site without Storybook: `next.config.ts` aliases `storybook/test` to `src/lib/utils/story/storybook-test.utils.ts`, and `scripts/build-story-code.mjs` writes each story's code from the release at build time, for every component.
-- Fonts load through `next/font` into `--font-family` and `--font-family-mono`. `ThemeScript` sets the mode before paint; `ThemeModeProvider`, `LinkProvider` with `next/link`, and search sit in `src/ui/providers/SiteProviders.tsx`. The accent serif in the landing page's headings loads as `--font-accent`, read by `font-serif`.
-- Static export can't run Cache Components, partial prefetching, route handlers that read the request, or Next's image optimization, so `next.config.ts` leaves them off and sets `images.unoptimized`.
-- `@tailwindcss/turbopack` pins the Tailwind it was released with, so its catalog version matches `tailwindcss`'s.
-- **The docs are built like Fumadocs, with the site's own UI.** Every docs page, component pages included, is one MDX file under `content/docs/` with `title`, `description`, and optional `sidebarTitle` and `full` in its frontmatter, and no imports. Each folder is a sidebar group, ordered by its `meta.json` as in Fumadocs: `title` names the group, and `pages` lists files and folders by name, `"..."` for the rest, `"[Text](url)"` for a link and `"external:[Text](url)"` for one that leaves the site; the root `meta.json` orders the groups. A page missing from its folder's list still renders but isn't in the sidebar. `"unlisted": true` in a folder's `meta.json` makes its pages reachable by link only: out of the sidebar, search, the sitemap and `llms.txt`, with a `noindex` tag, and leading only to each other, so its index lists them with `<PageGrid folder="…" />`, the block every overview uses (the Firebase pages use it); the root `meta.json` can't list such a folder. The changelog is the one page outside the docs, in `content/pages/`. `src/lib/server/utils/mdx.utils.ts` compiles each file at build time (not the bundler), so code fences take `title="file"` and `{2,10}` highlights.
-- **Examples are stories.** `<Preview story="Sizes" />` shows the page component's story; `of="base/button"` names another component's. `<Preview>` with children is an error, and `getMDXComponents` holds no Adire component.
-- **One renderer, Fumadocs' names.** `app/(site)/(pages)/docs/[[...slug]]` renders every docs page through `DocsPageView`, inside the `DocsPage` shell (`src/ui/layouts/`), built from `DocsTitle`, `DocsDescription` and `DocsBody` (`src/ui/base/docs/`) and the `DocsPageActions` and `DocsPageFooter` blocks inside `DocsLayout`, the sidebar. The MDX map is `getMDXComponents` in `src/ui/mdx/mdx-components.ts`: each part (code, `Callout`, `Steps`, `Preview`, `Tabs`, `Cards`) is built once, and pages need no imports. A component page's data blocks (`Playground`, `Install`, `PropsTable`, `TypesAndExports`) come from `src/components/docs/docs-blocks.tsx`, bound to its component.
-- **`src/ui/` keeps the design-system tiers** (`assets`, `base`, `components`, `blocks`, `layouts`, `providers`, `mdx`). Adire's installed files share `base/` and `components/` with the site's own, which sit in `base/docs/` and `components/docs/` behind their own barrels; the CLI only checks the files it installed, so the site's own never show in `adire list` or `adire diff`.
-- **Each `src/lib/` kind has a barrel** (`@/lib/config`, `constants`, `data`, `hooks`, `types`, `utils`; the server's is `@/lib/server`, which exports reads only, never its utils), one export line per file; site code imports the barrel, files inside a kind import their siblings by path, and Adire's installed files keep the paths the CLI writes. Browser-only code (`lib/utils/story/load.utils.ts`, marked `client-only`) stays out of the barrels and is imported by path.
-- **Fixed pages' addresses are in `src/lib/config/routes.ts`**, checked by `typedRoutes`; docs pages take theirs from their files.
-- **The theme builder runs the CLI's own code** (`src/lib/utils/adire-cli.utils.ts`): the preset codec and `composeTheme` from `packages/cli/dist`, through the workspace `adire` dev dependency, typed from `packages/cli/src` in `src/types/adire-cli.d.ts`. Turbopack can't follow the source's `.js` imports, so build the CLI first (Turborepo's `^build` does). Its contrast warnings wait on a text-based check from the CLI; `src/lib/utils/contrast.utils.ts` holds the TODO. Never write a second contrast check.
-- `SITE_URL` in `src/lib/config/site.ts` is the site's address for the sitemap, `robots.txt` and share links: a constant, not an env var, since it's public and never changes per environment.
+Search works only in `preview`, because the build writes its index.
+
+## Adire UI's components
+
+- The site runs on Adire UI's source in `packages/registry/src`, through the `paths` in `tsconfig.json`. Fix a component there, and never copy one into the site.
+- `@/ui/base/*` and `@/ui/composites/*` are Adire UI's. The site's own versions of those tiers live only in `src/ui/base/docs/` and `src/ui/composites/docs/`.
+- A new `@/lib/utils/<file>` from the registry needs an entry in both `tsconfig.json` and `vitest.config.ts`.
+- Use Adire UI's components with their default settings before writing markup of your own. `bg-surface-raised` on outline buttons and fields that sit on the page is deliberate.
+- The theme is Adire UI's lilac, imported as it ships. Never edit Adire UI's CSS or keep a second theme for the site.
+- `@tailwindcss/turbopack` and `tailwindcss` stay on the same version in the catalog.
+
+## Where code goes
+
+- Route files in `src/app/` stay thin. A page's sections go in `src/components/<area>/`, and UI that several pages share goes in `src/ui/`.
+- Each folder in `src/lib/` has a barrel. Import from the barrel outside the folder and by path inside it. `@/lib/server` exports only its data readers.
+- Link to fixed pages through `ROUTES` in `src/lib/config/routes.ts`.
+
+## Static export
+
+- Nothing runs on a server after the build: no `revalidate`, no route handler that reads the request, and no image optimization. `refresh-site.yml` rebuilds the site daily and after each release.
+- A dynamic route needs at least one page, so the blog's routes export a placeholder when there are no posts.
+- Share images are written by `src/app/og/[...image]/route.tsx`. Don't add `opengraph-image.tsx` files, because the export saves them without the `.png` ending.
+
+## Docs pages
+
+- Each page is one MDX file in `content/docs/`, and each folder's `meta.json` orders the sidebar. The `adire-ui-docs` skill covers the frontmatter, the components a page can use, and how to write one.
+- A ` ```tsx preview ` block is a whole file that the build compiles and the page renders. It imports only what a reader's app would have; any other `@/` import fails the build.
+- A block such as `<PropsTable item="button" />` takes the name `npx adire-ui add` uses, and a wrong name fails the build.
+- Every page also ships as Markdown for AI tools. A new MDX block needs its Markdown in `docs-markdown.data.ts`, or that copy leaves it out.
+- A block that renders headings of its own lists them in `BLOCK_HEADINGS` in `docs.data.ts`, so On this page shows them.
+
+## Previews
+
+- A demo renders in the page. It gets a frame, under `src/app/(preview)/`, only when it needs another theme or a viewport of its own.
+- Every preview sits on `bg-surface-raised`, inside the frame and around it, so nothing flashes while a frame loads. Never hide a frame until it's ready.
+- Only the live component goes in a frame. Controls and captions stay on the page and talk to it by `postMessage`.
+
+## The theme builder
+
+- It runs the CLI's own code, from `packages/cli/dist`, so build the CLI first. Never write a second preset reader or contrast check.
+
+## Publishing
+
+- Every page's metadata goes through `pageMetadata`, and its structured data through `JsonLd`, the site's one use of `dangerouslySetInnerHTML`. Mark up only what the page shows.
+- `/showcase` is built but left out of the links and the sitemap until it lists more than Adire UI's own site.
+- Vercel skips a build when a commit touches none of the paths in `ignoreCommand` in `vercel.json`. When the site starts reading another folder, add it there.
+- A docs page's "last updated" date comes from git, so the Vercel project sets `VERCEL_DEEP_CLONE=true`. A shallow clone shows no date.

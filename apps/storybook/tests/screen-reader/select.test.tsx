@@ -2,18 +2,19 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/select.stories";
+import * as stories from "@/ui/composites/select.stories";
 import { cleanup, render } from "./render";
 
 const {
-  Default,
-  Placeholder,
+  Preselected,
+  WithPlaceholder,
   WithDescription,
   WithError,
   Required,
   Loading,
   Disabled,
-  NamedByAriaLabel,
+  WithoutAVisibleLabel,
+  WithHint,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -36,7 +37,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the label, then a collapsed combobox showing the chosen value", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
+  await expect(readStory(<Preselected />)).resolves.toEqual([
     "Dye",
     "combobox, Dye, has popup listbox, not expanded, 1 control",
     "Indigo",
@@ -45,7 +46,9 @@ it("reads the label, then a collapsed combobox showing the chosen value", async 
 });
 
 it("reads the placeholder where the value would be", async () => {
-  await expect(readStory(<Placeholder />)).resolves.toContain("Choose a dye…");
+  await expect(readStory(<WithPlaceholder />)).resolves.toContain(
+    "Choose a dye…",
+  );
 });
 
 it("reads the description after the name", async () => {
@@ -54,12 +57,13 @@ it("reads the description after the name", async () => {
   );
 });
 
-it("reads the error with the field, marks it invalid, and reads it as an alert", async () => {
+it("reads the error with the field and marks it invalid, never as an alert", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases[1]).toBe(
     "combobox, Dye, Choose the dye before you start the batch., has popup listbox, not expanded, 1 control, invalid",
   );
-  await expect(phrases).toContain("alert");
+  /* The error is part of the description, never a live alert of its own (#142). */
+  await expect(phrases).not.toContain("alert");
 });
 
 it("reads required, busy and disabled from the field", async () => {
@@ -79,9 +83,15 @@ it("reads required, busy and disabled from the field", async () => {
 });
 
 it("reads an aria-label as the name of a field with no visible label", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
     "combobox, Rows per page, has popup listbox, not expanded, 1 control",
-    "Indigo",
+    "Select…",
     "end of combobox, Rows per page, has popup listbox, not expanded, 1 control",
   ]);
+});
+
+it("reads the hint after the name", async () => {
+  await expect(readStory(<WithHint />)).resolves.toContain(
+    "combobox, Dye, Optional, has popup listbox, not expanded, 1 control",
+  );
 });

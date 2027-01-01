@@ -1,138 +1,177 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useState } from "react";
 import { Link2 } from "lucide-react";
 import { Button } from "@/ui/base/button";
-import { Checkbox } from "@/ui/base/checkbox";
-import { Modal } from "@/ui/components/modal";
-import { SegmentedControl } from "@/ui/components/segmented-control";
-import { THEME_PARTS, type ThemePart } from "@/lib/utils";
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+import { Code } from "@/ui/base/code";
+import { List, ListItem } from "@/ui/base/list";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
+import { Modal } from "@/ui/composites/modal";
+import { SegmentedControl } from "@/ui/composites/segmented-control";
+import { ROUTES } from "@/lib/config";
+import {
+  PACKAGE_MANAGERS,
+  PACKAGE_RUNNERS,
+  isPackageManager,
+  type PackageManager,
+} from "@/lib/constants";
+import { useCopyToClipboard } from "@/lib/hooks";
+import {
+  THEME_PARTS,
+  TOKEN_MODES,
+  figmaTokenFiles,
+  joinList,
+  themeTokenSets,
+  zipFiles,
+  type ThemePart,
+} from "@/lib/utils";
 
-const RUNNERS = {
-  pnpm: "pnpm dlx",
-  npm: "npx",
-  yarn: "yarn dlx",
-  bun: "bunx",
-} as const;
-type Runner = keyof typeof RUNNERS;
-
-const PART_LABELS: Record<ThemePart, { title: string }> = {
-  style: { title: "Style" },
-  colors: { title: "Colors" },
-  fonts: { title: "Fonts" },
+const PART_LABELS: Record<ThemePart, string> = {
+  style: "Style",
+  colors: "Colors",
+  fonts: "Fonts",
 };
+const PART_OPTIONS = THEME_PARTS.map((part) => ({
+  value: part,
+  label: PART_LABELS[part],
+}));
 
-type Output = "command" | "prompt" | "css";
-type Project = "existing" | "new";
+type Output = "command" | "prompt" | "css" | "figma";
+type Project = "setUp" | "existing" | "new";
+
+/* An app with Adire UI switches its theme; any other is set up with this one. */
+const PROJECTS: { value: Project; label: string }[] = [
+  { value: "existing", label: "Not set up yet" },
+  { value: "setUp", label: "Already uses Adire UI" },
+];
+const NEW_PROJECT = { value: "new", label: "New app" } as const;
 
 const OUTPUTS: { value: Output; label: string }[] = [
   { value: "command", label: "Command" },
-  { value: "prompt", label: "Prompt" },
-  { value: "css", label: "Theme CSS" },
+  { value: "prompt", label: "AI prompt" },
+  { value: "css", label: "Theme file" },
+  { value: "figma", label: "Figma variables" },
 ];
 
 const COPY_LABELS: Record<Output, string> = {
   command: "Copy command",
   prompt: "Copy prompt",
-  css: "Copy theme",
+  css: "Copy theme file",
+  figma: "Download for Figma",
 };
 
-const isRunner = (value: string): value is Runner => value in RUNNERS;
 const isOutput = (value: string): value is Output =>
   OUTPUTS.some((output) => output.value === value);
 
-/* A name init's --name takes: lowercase letters, digits and hyphens, starting with a letter. */
-const toFileName = (name: string) =>
-  name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^[^a-z]+|-$/g, "") || "custom";
-
-/** The preset as an init command, a prompt for an AI tool, or the theme file itself, ready to copy. */
+/** The preset as a command, a prompt for an AI tool, or the theme file itself, ready to copy. */
 export function GetCodeDialog({
   open,
-  onClose,
+  onOpenChange,
   code,
   css,
-  name,
+  file,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   code: string;
   /** The theme file the preset makes, for pasting in by hand. */
   css: string;
-  name: string;
+  /** The theme file's name, without its extension. */
+  file: string;
 }) {
   const [parts, setParts] = useState<ThemePart[]>([...THEME_PARTS]);
   const [output, setOutput] = useState<Output>("command");
   const [project, setProject] = useState<Project>("existing");
-  const [runner, setRunner] = useState<Runner>("pnpm");
-  const [copied, setCopied] = useState<"text" | "link" | null>(null);
+  const [runner, setRunner] = useState<PackageManager>("npm");
+  const textCopy = useCopyToClipboard();
+  const linkCopy = useCopyToClipboard();
+  const [taken, setTaken] = useState("");
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(null), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  const file = toFileName(name);
-  /* A new app and the theme file always take the whole preset; only an existing app can take
-     some parts, which init lays onto the theme the app already has. */
-  const isWholePreset = output === "css" || project === "new";
+  const isAddressed = output === "command" || output === "prompt";
+  /* Only a prompt can ask for a new app. */
+  const app = output === "command" && project === "new" ? "existing" : project;
+  /* Only an app that has a theme can take some parts of a preset onto it. */
+  const isWholePreset = !isAddressed || app !== "setUp";
   const chosen = isWholePreset ? [...THEME_PARTS] : parts;
   const isPartial = chosen.length < THEME_PARTS.length;
-  const run = RUNNERS[runner];
-  const init = isPartial
-    ? `${run} adire init --preset ${code} --only ${chosen.join(",")}`
-    : `${run} adire init --preset ${code} --name ${file}`;
-  const check = `${run} adire check`;
+  const run = PACKAGE_RUNNERS[runner].run;
+  const apply =
+    app !== "setUp"
+      ? `${run} adire-ui init --preset ${code} --name ${file}`
+      : isPartial
+        ? `${run} adire-ui theme --preset ${code} --only ${chosen.join(",")}`
+        : `${run} adire-ui theme ${file} --preset ${code}`;
+  const check = `${run} adire-ui theme check`;
 
   const prompts: Record<Project, string> = {
-    existing: isPartial
-      ? `In this React app, apply the ${joinParts(chosen)} of an Adire UI theme preset to the app's active Adire theme by running \`${init}\`. Then run \`${check}\` and fix anything it reports.`
-      : `In this React app, set up Adire UI with my theme by running \`${init}\`. If Adire isn't set up yet, this installs its stylesheets and writes the theme to adire/themes/${file}.css; if it is, it adds the theme and makes it active. Then run \`${check}\` and fix anything it reports.`,
-    new: `Create a new React app with Tailwind CSS v4, using the framework I ask for (such as Next.js, Vite or React Router). Then, in the new app, set up Adire UI with my theme by running \`${init}\`, and run \`${check}\` and fix anything it reports.`,
+    setUp: isPartial
+      ? `In this React app, apply the ${joinList(chosen.map((part) => PART_LABELS[part].toLowerCase()))} of an Adire UI theme preset to the app's active Adire UI theme by running \`${apply}\`. Then run \`${check}\` and fix anything it reports.`
+      : `In this React app, which already uses Adire UI, add my theme and switch to it by running \`${apply}\`. Then run \`${check}\` and fix anything it reports.`,
+    existing: `In this React app, set up Adire UI with my theme by running \`${apply}\`. It adds Adire UI's stylesheets and writes the theme to adire-ui/themes/${file}.css. Then run \`${check}\` and fix anything it reports.`,
+    new: `Create a new React app with Tailwind CSS v4, using the framework I ask for (such as Next.js, Vite, or React Router). Then, in the new app, set up Adire UI with my theme by running \`${apply}\`, and run \`${check}\` and fix anything it reports.`,
   };
   /* The box shows only the tokens, so the file reads at a glance; Copy takes the whole file,
-     comments included, as init would write it. */
+     comments included, as the CLI would write it. */
   const tokens = css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .replace(/\{\n\n+/g, "{\n")
     .trim();
+  const titles: Record<Output, string> = {
+    command: "Terminal",
+    prompt: "AI prompt",
+    css: `adire-ui/themes/${file}.css`,
+    figma: `${file}-figma-tokens.zip`,
+  };
   const text =
-    output === "command" ? init : output === "prompt" ? prompts[project] : css;
+    output === "command" ? apply : output === "prompt" ? prompts[project] : css;
+  /* Changing the tab or an option drops the confirmation, which was for the text before it. */
+  const current = `${output}: ${text}`;
+  const confirmation =
+    textCopy.isCopied && taken === current
+      ? output === "figma"
+        ? "Downloaded"
+        : "Copied"
+      : "";
 
-  const titleId = useId();
-  const copy = (value: string, what: "text" | "link") =>
-    void navigator.clipboard.writeText(value).then(() => setCopied(what));
+  /* The same conversion as `npx adire-ui theme tokens`, run on this theme file: one file per mode,
+     zipped, because a browser asks before a page saves several files at once. */
+  const download = () => {
+    const files = figmaTokenFiles(themeTokenSets(css));
+    const zip = zipFiles(
+      TOKEN_MODES.map((mode) => ({
+        path: `${file}/${mode}.tokens.json`,
+        content: `${JSON.stringify(files[mode], null, 2)}\n`,
+      })),
+    );
+    const url = URL.createObjectURL(zip);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${file}-figma-tokens.zip`;
+    link.click();
+    URL.revokeObjectURL(url);
+    textCopy.showCopied();
+  };
 
   return (
     <Modal
       open={open}
-      onClose={onClose}
-      width="lg"
-      labelledBy={titleId}
+      onOpenChange={onOpenChange}
+      title="Get code"
       /* One height for every output, so switching between them never resizes the dialog;
          the header and footer stay put and only the body scrolls. */
       className="h-[min(38rem,calc(100dvh-2rem))]"
       header={
-        <div className="flex flex-col gap-4">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold text-heading">
-              Get code
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Apply this theme with Adire&apos;s CLI, hand it to an AI tool, or
-              copy the theme file.
-            </p>
-          </div>
+        <div className="mt-1 flex flex-col gap-4">
+          <p className="text-sm text-muted">
+            Take this theme into your app with a command, an AI tool, or the
+            file itself, or take it into Figma.
+          </p>
           <SegmentedControl
             label="Output"
             hideLabel
-            name="get-code-output"
             size="sm"
             value={output}
             onValueChange={(value) => isOutput(value) && setOutput(value)}
@@ -142,116 +181,122 @@ export function GetCodeDialog({
       }
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" tone="neutral" onClick={onClose}>
-            Cancel
+          <Button
+            variant="ghost"
+            tone="neutral"
+            onClick={() => onOpenChange(false)}
+          >
+            Close
           </Button>
           <Button
             disabled={chosen.length === 0}
-            onClick={() => copy(text, "text")}
+            onClick={() => {
+              setTaken(current);
+              if (output === "figma") download();
+              else void textCopy.copy(text);
+            }}
           >
-            {copied === "text" ? "Copied" : COPY_LABELS[output]}
+            {confirmation || COPY_LABELS[output]}
           </Button>
+          <VisuallyHidden role="status">{confirmation}</VisuallyHidden>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-subtle px-3 py-2">
-          <span className="text-xs font-medium text-muted">Preset</span>
-          <code className="truncate font-mono text-sm text-heading">
-            {code}
-          </code>
+        <div className="flex items-center gap-3 rounded-md border border-border bg-bg-inset px-3 py-2">
+          <span className="shrink-0 text-xs font-medium text-muted">
+            Preset code
+          </span>
+          <Code className="min-w-0 flex-1 truncate">{code}</Code>
           <Button
             variant="ghost"
             size="xs"
             start={<Link2 />}
-            className="ms-auto shrink-0"
+            className="shrink-0"
             onClick={() =>
-              copy(`${window.location.origin}/builder?preset=${code}`, "link")
+              void linkCopy.copy(
+                `${window.location.origin}${ROUTES.site.builder}?preset=${code}`,
+              )
             }
           >
-            {copied === "link" ? "Copied" : "Copy link"}
+            {linkCopy.isCopied ? "Copied" : "Copy link"}
           </Button>
+          <VisuallyHidden role="status">
+            {linkCopy.isCopied ? "Link copied" : ""}
+          </VisuallyHidden>
         </div>
-        {output === "prompt" && (
+        {isAddressed && (
           <SegmentedControl
-            label="Project"
-            name="get-code-project"
+            label="Your app"
             size="xs"
-            value={project}
-            onValueChange={(value) =>
-              setProject(value === "new" ? "new" : "existing")
+            value={app}
+            onValueChange={(value) => setProject(value as Project)}
+            options={
+              output === "prompt" ? [...PROJECTS, NEW_PROJECT] : PROJECTS
             }
-            options={[
-              { value: "existing", label: "Existing app" },
-              { value: "new", label: "New app" },
-            ]}
           />
         )}
         {!isWholePreset && (
-          <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <legend className="float-start me-1 text-sm font-medium text-text">
-              Apply
-            </legend>
-            {THEME_PARTS.map((part) => (
-              <Checkbox
-                key={part}
-                label={PART_LABELS[part].title}
-                checked={parts.includes(part)}
-                onChange={(event) => {
-                  const on = event.currentTarget.checked;
-                  setParts((current) =>
-                    THEME_PARTS.filter((other) =>
-                      other === part ? on : current.includes(other),
-                    ),
-                  );
-                }}
-              />
-            ))}
-          </fieldset>
+          <CheckboxGroup
+            label="Take"
+            orientation="horizontal"
+            options={PART_OPTIONS}
+            value={parts}
+            onValueChange={(value) =>
+              setParts(THEME_PARTS.filter((part) => value.includes(part)))
+            }
+            error={parts.length === 0 && "Choose at least one part."}
+          />
         )}
         <div className="overflow-hidden rounded-md border border-border">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle px-3 py-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-bg-inset px-3 py-1.5">
             <span className="font-mono text-xs text-muted">
-              {output === "css"
-                ? `adire/themes/${file}.css`
-                : output === "prompt"
-                  ? "Prompt"
-                  : "Terminal"}
+              {titles[output]}
             </span>
-            {output !== "css" && (
-              <div className="ms-auto">
-                <SegmentedControl
-                  label="Package manager"
-                  hideLabel
-                  name="get-code-runner"
-                  size="xs"
-                  value={runner}
-                  onValueChange={(value) => isRunner(value) && setRunner(value)}
-                  options={Object.keys(RUNNERS).map((value) => ({
-                    value,
-                    label: value,
-                  }))}
-                />
-              </div>
+            {isAddressed && (
+              <SegmentedControl
+                label="Package manager"
+                hideLabel
+                size="xs"
+                value={runner}
+                onValueChange={(value) =>
+                  isPackageManager(value) && setRunner(value)
+                }
+                options={PACKAGE_MANAGERS.map((manager) => ({
+                  value: manager,
+                  label: PACKAGE_RUNNERS[manager].label,
+                }))}
+              />
             )}
           </div>
-          <pre className="px-3 py-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-heading">
-            {output === "css" ? tokens : text}
-          </pre>
+          {output === "figma" ? (
+            <div className="flex flex-col gap-3 p-3">
+              <List marker="none" size="sm" className="font-mono text-heading">
+                {TOKEN_MODES.map((mode) => (
+                  <ListItem key={mode}>
+                    {file}/{mode}.tokens.json
+                  </ListItem>
+                ))}
+              </List>
+              <List marker="decimal" size="sm" className="text-muted">
+                <ListItem>Unzip the download.</ListItem>
+                <ListItem>
+                  In Figma, open the Variables view and create a new, empty
+                  collection.
+                </ListItem>
+                <ListItem>
+                  Drag all four files into it together. Each becomes a mode:
+                  light, dark, and each in high contrast.
+                </ListItem>
+              </List>
+            </div>
+          ) : (
+            <pre className="p-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-heading">
+              {output === "css" ? tokens : text}
+            </pre>
+          )}
         </div>
-        {chosen.length === 0 && (
-          <p className="text-sm text-danger-text">
-            Choose at least one part to apply.
-          </p>
-        )}
       </div>
     </Modal>
   );
-}
-
-function joinParts(parts: ThemePart[]): string {
-  const names = parts.map((part) => PART_LABELS[part].title.toLowerCase());
-  return names.length < 2
-    ? (names[0] ?? "")
-    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }

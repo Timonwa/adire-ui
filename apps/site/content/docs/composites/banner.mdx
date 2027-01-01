@@ -1,0 +1,320 @@
+---
+title: "Banner"
+description: "Shows news about your whole site, such as a launch or a holiday closing, in a bar at the top of the page with one action or as one link."
+---
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function WorkshopNotice() {
+  return (
+    <div className="w-full">
+      <Banner>
+        Dyeing workshops now run every other Saturday in Abeokuta.
+      </Banner>
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="banner" />
+
+## Usage
+
+Import Banner from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Banner } from "@/ui/composites/banner";
+```
+
+Pass the message as children. Render the bar first on the page, above your header, so it pushes the page down rather than covering it:
+
+```tsx
+<>
+  <Banner>Dyeing workshops now run every other Saturday in Abeokuta.</Banner>
+  <header>{/* your header */}</header>
+</>
+```
+
+Banner renders an `<aside>` named "Announcement", holding the message, up to one action and a close button. With `href`, it renders one link instead. It's built on [Card](/docs/composites/card), in the `soft` variant and the `primary` tone, with square corners so it meets the edges of the screen.
+
+## When to use it
+
+Use Banner for news about the whole site that the reader can act on or close, such as a launch, a sale or planned downtime. These do nearby jobs:
+
+- **[Alert](/docs/composites/alert)** shows a message about the content beside it, such as a form that didn't save.
+- **[Toast](/docs/composites/toast)** reports the result of an action and leaves on its own.
+- **[Card](/docs/composites/card)** holds a promotion inside the page's content.
+
+## Examples
+
+### Add an icon and an action
+
+`icon` puts an icon before the message, and `action` puts one link or button after it. Banner sizes the icon to match `size` and hides it from screen readers. Links in the bar take its text color, so give them a class that marks them as links, such as `underline`:
+
+```tsx preview
+import { Sparkles } from "lucide-react";
+import { Banner } from "@/ui/composites/banner";
+
+export default function WithAction() {
+  return (
+    <div className="w-full">
+      <Banner
+        icon={<Sparkles />}
+        action={
+          <a href="#" className="font-medium underline">
+            See dates
+          </a>
+        }
+      >
+        Two dates left for the December workshop.
+      </Banner>
+    </div>
+  );
+}
+```
+
+The message renders in a `<div>`, so it can hold more than a sentence, such as a short list.
+
+### Make the whole bar a link
+
+`href` turns the whole bar into one link, through your router's link, such as to a launch page. `linkAs` sets the link component for one bar. A linking bar takes no `action` and no close button, since a control inside a link is invalid HTML:
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function LinkBar() {
+  return (
+    <div className="w-full">
+      <Banner href="#">Adire UI 1.0 is out: read the notes</Banner>
+    </div>
+  );
+}
+```
+
+The link is named by the bar's words, so a reader using speech input can say what they see.
+
+### Let the reader close it
+
+`dismissible` shows a close button, and the bar hides itself when it's pressed. `onOpenChange` is called with `false` at the same time, such as to remember the choice:
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function ClosesItself() {
+  return (
+    <div className="w-full">
+      <Banner dismissible>The market closes early on Friday.</Banner>
+    </div>
+  );
+}
+```
+
+`closeLabel` is the close button's accessible name. It defaults to "Close announcement". When the bar closes with focus on its button, focus moves to the next control after it, so it doesn't fall to the top of the page.
+
+### Keep it closed across visits
+
+To keep the bar closed on the reader's next visit, store the choice where your server can read it, such as a cookie, and pass it as `open`. Deciding before render means a closed bar never flashes on load. With `open`, the bar is yours to show and hide, and passing `onOpenChange` shows the close button:
+
+```tsx
+export function SiteBanner({ isClosed }: { isClosed: boolean }) {
+  const [open, setOpen] = useState(!isClosed);
+  return (
+    <Banner
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        document.cookie = "banner-closed=1; path=/; max-age=31536000";
+      }}
+    >
+      The market closes early on Friday.
+    </Banner>
+  );
+}
+```
+
+`defaultOpen` sets whether the bar shows at first when you don't pass `open`. It defaults to `true`.
+
+### Choose a tone and a variant
+
+`tone` sets the color family, from `primary`, the default, to `info`. `variant` sets how it's painted: `soft`, the default tint, `solid`, `outline` or Card's other variants:
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function TonesAndVariants() {
+  return (
+    <div className="grid w-full gap-3">
+      <Banner tone="primary" variant="soft">
+        The market opens at nine.
+      </Banner>
+      <Banner tone="warning" variant="solid">
+        The site is down for repairs at noon.
+      </Banner>
+      <Banner tone="neutral" variant="outline">
+        Prices include delivery.
+      </Banner>
+    </div>
+  );
+}
+```
+
+Pair a status tone such as `warning` with words that say the status.
+
+### Set the size and corners
+
+`size` sets the padding and text size together, from `xs` to `3xl`. It defaults to `md`. `radius` defaults to `none`, so the bar meets the screen's edges. Give it corners, with `elevation` for a shadow, to set the bar inside the page:
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function InsideThePage() {
+  return (
+    <div className="w-full p-4">
+      <Banner size="sm" radius="lg" elevation="1">
+        New patterns arrive every Monday.
+      </Banner>
+    </div>
+  );
+}
+```
+
+### Set your own background
+
+`className` takes any background, such as a gradient or a photo, since Banner draws only its tone. Keep the text readable on it, and check its contrast:
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function OwnBackground() {
+  return (
+    <div className="w-full">
+      <Banner
+        variant="solid"
+        className="bg-linear-to-r from-primary-700 to-primary-900"
+      >
+        The December workshop is open for sign-up.
+      </Banner>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the icon sits at the right of the message, and the close button at the bar's left edge.
+
+This example's Arabic message says "The market closes early on Friday", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Banner } from "@/ui/composites/banner";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full">
+      <Banner dismissible label="إعلان" closeLabel="إغلاق الإعلان">
+        يغلق السوق مبكرًا يوم الجمعة.
+      </Banner>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full">
+      <Banner dismissible>The market closes early on Friday.</Banner>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Banner handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Without `href`, it's an `<aside>` named by `label`, "Announcement" by default, so screen readers list it as a complementary region.
+- With `href`, the whole bar is one link, named by its words, with no control nested inside it.
+- The close button is a native button named by `closeLabel`. When the bar closes, focus moves to the next control after it.
+- The icon is hidden from screen readers, so the words carry the message.
+- Links in the bar take its text color, so they meet its contrast.
+
+Your part:
+
+- Give links in `action` a mark that isn't color, such as `underline`.
+- Decide whether the bar shows before render, so a closed bar never flashes.
+- Translate `label` and `closeLabel` with the rest of your interface.
+
+### Keyboard
+
+| Key              | What it does                                                            |
+| ---------------- | ----------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the action, then the close button, or to the bar's link. |
+| <kbd>Enter</kbd> | Follows the link, or presses the focused button.                        |
+| <kbd>Space</kbd> | Presses the focused button.                                             |
+
+## Styling
+
+`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `sticky top-0` keeps the bar on screen as the page scrolls:
+
+```tsx
+<Banner className="sticky top-0 z-10">The market opens at nine.</Banner>
+```
+
+To change every banner, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every message in bold:
+
+```css
+[data-slot="banner-content"] {
+  font-weight: 600;
+}
+```
+
+Banner is your own file in `ui/composites/banner.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="banner" />
+
+### Slots
+
+<SlotsTable item="banner" />
+
+### Tokens
+
+Banner reads these tokens from your [theme](/docs/theming/themes), through [Card](/docs/composites/card). The color rows show the `primary` tone. The other tones read their own roles, such as `--info`, `--on-info`, `--info-soft` and `--info-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                          | Used for                                              |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| `--accent-soft`                                | The `soft` fill                                       |
+| `--accent`                                     | The `solid` fill and the `outline` border             |
+| `--on-accent`                                  | The text on the `solid` fill                          |
+| `--surface`                                    | The `outline` fill                                    |
+| `--text`                                       | The text of the `soft` and `outline` variants         |
+| `--card-bg`, `--card-border`, `--shadow-glass` | The fill, border and shadow of a `soft` `neutral` bar |
+| `--elevation-1` to `--elevation-4`             | The shadow at each `elevation` step                   |
+| `--hover-shadow`                               | The shadow on hover, for a bar with `href`            |
+| `--border-focus`                               | The focus ring on a bar with `href`                   |
+| `--radius`                                     | The corners at every `radius` step from `xs` to `3xl` |
+| `--type-root`, `--type-ratio`                  | The text size at each `size`                          |
+| `--density`                                    | The padding at each `size`                            |
+
+### Types and exports
+
+<TypesAndExports item="banner" />
+
+## Related
+
+<Cards>
+  <Card title="Alert" href="/docs/composites/alert">
+    A message about the content beside it.
+  </Card>
+  <Card title="Card" href="/docs/composites/card">
+    The surface Banner is built on.
+  </Card>
+  <Card title="CloseButton" href="/docs/base/close-button">
+    The close control Banner uses, for your own panels.
+  </Card>
+</Cards>

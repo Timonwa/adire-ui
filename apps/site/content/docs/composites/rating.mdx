@@ -1,0 +1,216 @@
+---
+title: "Rating"
+description: "Stars the reader chooses a rating with, each a native radio, with a read-only mode that shows a rating, fractions included, named in words."
+---
+
+```tsx preview
+import { Rating } from "@/ui/composites/rating";
+
+export default function RateTheCloth() {
+  return <Rating label="Rate the cloth" />;
+}
+```
+
+## Install
+
+<Install item="rating" />
+
+## Usage
+
+Import Rating from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Rating } from "@/ui/composites/rating";
+```
+
+Pass what's rated as `label`:
+
+```tsx
+<Rating label="Rate the cloth" />
+```
+
+Rating renders a `<fieldset>` with `label` as its legend, hidden unless you pass `showLabel`, and one native radio per star, `max` of them, five unless you set it. `defaultValue` sets the stars chosen at first, and `onValueChange` reports the number of stars, and 0 when the reader clears the rating. To keep the rating in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use Rating for a score on a short scale, such as a buyer's review of a cloth, or to show an average. These do nearby jobs:
+
+- **[Radio](/docs/base/radio)** chooses one of a few options with words, where the options aren't a scale.
+- **[Slider](/docs/composites/slider)** picks a number on a longer scale.
+- **[Meter](/docs/composites/meter)** shows a measurement within a range, such as stock left.
+
+## Examples
+
+### Show a rating
+
+`readOnly` shows the rating as one picture named by its value in words, such as "4.5 out of 5 stars", with nothing to choose. It fills a star to a fraction, so it suits an average:
+
+```tsx preview
+import { Rating } from "@/ui/composites/rating";
+
+export default function Average() {
+  return <Rating label="Average rating" readOnly value={4.5} showLabel />;
+}
+```
+
+### Let the reader clear it
+
+`clearable` clears the rating when the reader chooses the chosen star again, so a rating can go back to none:
+
+```tsx preview
+import { Rating } from "@/ui/composites/rating";
+
+export default function Clearable() {
+  return <Rating label="Rate the cloth" defaultValue={4} clearable />;
+}
+```
+
+### Change the scale and the look
+
+`max` sets how many stars. `tone` sets the color of a filled star, `warning` unless you set it, and `size` the stars' size from `xs` to `3xl`:
+
+```tsx preview
+import { Rating } from "@/ui/composites/rating";
+
+export default function Looks() {
+  return (
+    <div className="grid gap-4">
+      <Rating label="Rate the dye" max={10} defaultValue={7} size="sm" />
+      <Rating label="Rate the delivery" defaultValue={4} size="xl" />
+    </div>
+  );
+}
+```
+
+### Submit it with a form
+
+`name` gives the radios a name, so the chosen star's number submits with the form. No rating submits nothing:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Rating } from "@/ui/composites/rating";
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(
+          String(new FormData(event.currentTarget).get("rating") ?? "none"),
+        );
+      }}
+    >
+      <Rating label="Rate the cloth" name="rating" showLabel />
+      <Button type="submit">Send the review</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first star sits rightmost, and a half star fills from the right.
+
+This example's Arabic text says "Rate the cloth" and names each star and the value, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Rating } from "@/ui/composites/rating";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Rating
+        label="قيّم القماش"
+        showLabel
+        defaultValue={3}
+        labels={{
+          star: (value) => `${value} نجوم`,
+          value: (value, max) => `${value} من ${max} نجوم`,
+        }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return <Rating label="Rate the cloth" showLabel defaultValue={3} />;
+}
+```
+
+## Accessibility
+
+Rating handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The stars are native radios in a `<fieldset>` named by `label`, so a screen reader reads the question, then each star as "3 stars, checked, 3 of 5".
+- The arrow keys move the rating and <kbd>Tab</kbd> enters the set on the chosen star, because they're radios. In a right-to-left layout, browsers differ on whether the left and right arrows swap; up and down work the same everywhere.
+- A filled star is solid and an empty one is an outline, so the rating never rests on color alone. The filled color is a role your theme keeps at 3:1 against the page.
+- Read-only, the stars are one `role="img"` named by the value in words, so a screen reader reads "4.5 out of 5 stars" instead of radios that can't change.
+
+Your part:
+
+- Write a `label` that says what's rated, such as "Rate the cloth", even when it's hidden.
+- Pass `labels` in your app's language, as the right-to-left example does.
+
+### Keyboard
+
+These keys come from the browser, as on any radios:
+
+| Key                                           | What it does                                               |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| <kbd>Tab</kbd>                                | Moves into the stars, on the chosen one, then out of them. |
+| <kbd>Down arrow</kbd>, <kbd>Right arrow</kbd> | Moves the rating up one star.                              |
+| <kbd>Up arrow</kbd>, <kbd>Left arrow</kbd>    | Moves the rating down one star.                            |
+| <kbd>Space</kbd>                              | Chooses the focused star, or clears it with `clearable`.   |
+
+## Styling
+
+`className` adds your classes to the `<fieldset>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every rating, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to space the stars apart:
+
+```css
+[data-slot="rating-stars"] {
+  gap: 0.25rem;
+}
+```
+
+Rating is your own file in `ui/composites/rating.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="rating" />
+
+### Slots
+
+<SlotsTable item="rating" />
+
+### Tokens
+
+Rating reads these tokens from your [theme](/docs/theming/themes). The filled row shows the `warning` tone. The other tones read their own roles, such as `--accent` for `primary`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token             | Used for              |
+| ----------------- | --------------------- |
+| `--warning-text`  | A filled star         |
+| `--border-strong` | An empty star         |
+| `--text`          | The label, when shown |
+| `--border-focus`  | The focus ring        |
+
+### Types and exports
+
+<TypesAndExports item="rating" />
+
+## Related
+
+<Cards>
+  <Card title="Radio" href="/docs/base/radio">
+    One of a few options with words.
+  </Card>
+  <Card title="Meter" href="/docs/composites/meter">
+    A measurement within a range.
+  </Card>
+</Cards>

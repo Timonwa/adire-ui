@@ -3,9 +3,9 @@
   "pages": [
     "[Changelog](/changelog)",
     "figma-tokens",
-    "external:[Storybook](https://adire-ui-storybook.vercel.app/)",
-    "external:[llms.txt](/llms.txt)",
+    "external:[Storybook](https://storybook.adire-ui.com/)",
     "external:[Contributing](https://github.com/Timonwa/adire-ui/blob/main/CONTRIBUTING.md)",
     "faq"
-  ]
+  ],
+  "flat": true
 }

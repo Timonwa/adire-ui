@@ -1,19 +1,19 @@
 export type ReleasePackage = "cli" | "ui";
 
 export interface ReleaseGroup {
-  /** "Major changes", "Minor changes" or "Patch changes". */
+  /** The heading over the changes, such as "Minor changes", or "" for text above the first one. */
   title: string;
-  /** Each change as one line of Markdown text, with its `code` marks kept. */
+  /** Each change as Markdown text, with its `code` marks kept and each point under it on a line of its own, after "- ". */
   items: string[];
 }
 
 export interface Release {
   id: string;
   pkg: ReleasePackage;
-  /** "adire 0.3.1" or "adire-ui 0.4.1". */
+  /** "adire-ui 0.3.1" or "adire-ui-registry 0.4.1". */
   name: string;
   version: string;
-  /** The day the version landed, as YYYY-MM-DD, when git can tell. */
+  /** The day the release was published, as YYYY-MM-DD, when GitHub gives it. */
   date: string | null;
   groups: ReleaseGroup[];
 }

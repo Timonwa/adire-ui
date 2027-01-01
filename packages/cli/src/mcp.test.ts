@@ -1,10 +1,12 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { writeConfig, type AdireConfig } from "./config.js";
+import { writeConfig, type AdireUiConfig } from "./config.js";
 import { handleMessage, PROTOCOL_VERSIONS, runMcp } from "./mcp.js";
 
 /* The registry's own build, so these answer from the real components. */
@@ -13,14 +15,14 @@ const DEFAULT_THEME = fileURLToPath(
   new URL("../../registry/src/css/themes/default.css", import.meta.url),
 );
 
-const empty = () => mkdtempSync(join(tmpdir(), "adire-mcp-"));
+const empty = () => mkdtempSync(join(tmpdir(), "adire-ui-mcp-"));
 
-function app(overrides: Partial<AdireConfig> = {}): string {
+function app(overrides: Partial<AdireUiConfig> = {}): string {
   const dir = empty();
   writeConfig(dir, {
     theme: "default",
     stylesheet: "src/app.css",
-    css: "src/adire",
+    css: "src/adire-ui",
     ui: { dir: "src/components/ui", import: "~/components/ui" },
     lib: { dir: "src/lib", import: "~/lib" },
     installed: { button: { version: "0.1.0", files: {} } },
@@ -34,6 +36,7 @@ async function call(
   cwd: string,
   name: string,
   args: Record<string, unknown> = {},
+  registry = REGISTRY,
 ) {
   const response = await handleMessage(
     {
@@ -42,7 +45,7 @@ async function call(
       method: "tools/call",
       params: { name, arguments: args },
     },
-    { cwd, registry: REGISTRY },
+    { cwd, registry },
   );
   const result = response?.result as {
     content: { type: string; text: string }[];
@@ -81,7 +84,7 @@ describe("the protocol", () => {
     expect(asked?.result).toMatchObject({
       protocolVersion: "2025-06-18",
       capabilities: { tools: {} },
-      serverInfo: { name: "adire" },
+      serverInfo: { name: "adire-ui" },
     });
     const unknown = await handleMessage(
       {
@@ -97,14 +100,14 @@ describe("the protocol", () => {
     });
   });
 
-  it("tells the model to build from Adire's components and tokens", async () => {
+  it("tells the model to build from Adire UI's components and tokens", async () => {
     const response = await handleMessage(
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
       options,
     );
     const { instructions } = response?.result as { instructions: string };
     expect(instructions).toContain("list_components");
-    expect(instructions).toContain("npx adire add");
+    expect(instructions).toContain("npx adire-ui add");
   });
 
   it("answers no notification, and says when a method doesn't exist", async () => {
@@ -192,7 +195,7 @@ describe("list_components", () => {
       expect.objectContaining({ name: "button", tier: "base" }),
     );
     expect(items).toContainEqual(
-      expect.objectContaining({ name: "data-table", tier: "components" }),
+      expect.objectContaining({ name: "data-table", tier: "composites" }),
     );
     expect(items.some((item) => item.name.endsWith("-story"))).toBe(false);
   });
@@ -204,7 +207,7 @@ describe("list_components", () => {
       name: string;
     }[];
     expect(items.map((item) => item.name)).toContain(
-      "@adire-firebase/data-table",
+      "@adire-ui-firebase/data-table",
     );
   });
 
@@ -222,7 +225,7 @@ describe("list_components", () => {
       name: string;
     }[];
     expect(themes.map((item) => item.name)).toContain("theme-default");
-    expect(themes.map((item) => item.name)).not.toContain("theme-toggle");
+    expect(themes.map((item) => item.name)).not.toContain("theme-mode-toggle");
   });
 
   it("says what this app has installed", async () => {
@@ -253,7 +256,7 @@ describe("get_component", () => {
     expect(tone).toMatchObject({
       type: "ButtonTone",
       required: false,
-      description: "Which color family it speaks",
+      description: "The color family, such as `primary` or `danger`",
     });
     expect(tone?.values).toContain("danger");
     expect(component?.props.find((prop) => prop.name === "size")?.default).toBe(
@@ -273,7 +276,7 @@ describe("get_component", () => {
       await call(app(), "get_component", { name: "button" })
     ).json();
     expect(button).toMatchObject({
-      install: "npx adire add button",
+      install: "npx adire-ui add button",
       import: "~/components/ui/base/button",
       installed: true,
     });
@@ -281,7 +284,7 @@ describe("get_component", () => {
       await call(empty(), "get_component", { name: "button" })
     ).json();
     expect(outside.import).toBe("@/ui/base/button");
-    expect(outside.note).toContain("npx adire init");
+    expect(outside.note).toContain("npx adire-ui init");
   });
 
   it("lists the examples and the tested behavior, with code and source only on request", async () => {
@@ -297,7 +300,7 @@ describe("get_component", () => {
     expect(examples.every((example) => example.code === undefined)).toBe(true);
     expect(plain.files).toBeUndefined();
     expect(plain.guarantees).toContainEqual(
-      expect.objectContaining({ name: "KeyboardActivates" }),
+      expect.objectContaining({ name: "KeyboardPresses" }),
     );
 
     const full = (
@@ -307,27 +310,59 @@ describe("get_component", () => {
         source: true,
       })
     ).json();
-    expect((full.examples as { code: string }[])[0]?.code).toContain("args");
+    /* JSX an app can paste, with the imports beside it under this app's aliases. */
+    expect((full.examples as { code: string }[])[0]?.code).toBe(
+      "<Button>Dye the cloth</Button>",
+    );
+    expect(full.exampleSetup).toContain('from "~/components/ui/base/button"');
+    expect(full.exampleSetup).not.toContain('from "@/');
+    expect(plain.exampleSetup).toBeUndefined();
     const [file] = full.files as { path: string; content: string }[];
     expect(file?.path).toBe("src/base/button.tsx");
-    expect(file?.content).toContain('from "~/lib/utils/cn"');
-    expect(file?.content).not.toContain('from "@/lib/utils/cn"');
+    expect(file?.content).toContain('from "~/lib/utils/scales"');
+    expect(file?.content).not.toContain('from "@/');
   });
 
   it("reads a Firebase twin by its full name", async () => {
     const twin = (
       await call(empty(), "get_component", {
-        name: "@adire-firebase/pagination",
+        name: "@adire-ui-firebase/pagination",
       })
     ).json();
-    expect(twin.install).toBe("npx adire add @adire-firebase/pagination");
-    expect(twin.import).toBe("@/ui/components/pagination-firebase");
+    expect(twin.install).toBe("npx adire-ui add @adire-ui-firebase/pagination");
+    expect(twin.import).toBe("@/ui/composites/pagination-firebase");
   });
 
   it("tells the model when a name doesn't exist", async () => {
-    const result = await call(empty(), "get_component", { name: "carousel" });
+    /* A name no component will ever take: "carousel" served here until Carousel shipped. */
+    const result = await call(empty(), "get_component", {
+      name: "no-such-component",
+    });
     expect(result.isError).toBe(true);
     expect(result.text).toContain("list_components");
+  });
+
+  it("reports a registry it can't read as that, not as a missing item or theme", async () => {
+    const server = createServer((_, response) => {
+      response.statusCode = 500;
+      response.end();
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+    const registry = `http://127.0.0.1:${port}/r`;
+    try {
+      for (const [tool, args] of [
+        ["get_component", { name: "button" }],
+        ["get_tokens", { theme: "sand" }],
+      ] as const) {
+        const result = await call(empty(), tool, args, registry);
+        expect(result.isError).toBe(true);
+        expect(result.text).toContain("answered 500");
+        expect(result.text).not.toContain("list_components");
+      }
+    } finally {
+      server.close();
+    }
   });
 });
 
@@ -364,16 +399,16 @@ describe("get_tokens", () => {
 
   it("reads the app's own theme file, so an edited or custom theme shows as it is", async () => {
     const dir = app({ theme: "harvest" });
-    mkdirSync(join(dir, "src/adire/themes"), { recursive: true });
+    mkdirSync(join(dir, "src/adire-ui/themes"), { recursive: true });
     const css = readFileSync(DEFAULT_THEME, "utf8").replace(
       /--accent:[^;]+;/,
       "--accent: #7a3e1d;",
     );
-    writeFileSync(join(dir, "src/adire/themes/harvest.css"), css);
+    writeFileSync(join(dir, "src/adire-ui/themes/harvest.css"), css);
     const tokens = (await call(dir, "get_tokens", { group: "accent" })).json();
     expect(tokens).toMatchObject({
       theme: "harvest",
-      from: "src/adire/themes/harvest.css",
+      from: "src/adire-ui/themes/harvest.css",
     });
     expect((tokens.tokens as Record<string, string>)["--accent"]).toBe(
       "#7a3e1d",

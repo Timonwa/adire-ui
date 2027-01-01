@@ -1,0 +1,212 @@
+---
+title: "TimeInput"
+description: "A field for one time of day on the browser's own time input, with a label, hint and error. The value is always 24-hour HH:mm, whatever clock the reader sees."
+---
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function RinseTime() {
+  return <TimeInput label="Rinse time" />;
+}
+```
+
+## Install
+
+<Install item="time-input" />
+
+## Usage
+
+Import TimeInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { TimeInput } from "@/ui/base/time-input";
+```
+
+Pass a `label`:
+
+```tsx
+<TimeInput label="Rinse time" />
+```
+
+TimeInput renders an [Input](/docs/base/input) with `type="time"`, so it takes Input's `label`, `description`, `error`, `size` and every `<input>` attribute. The browser shows the time on the reader's own clock, such as 2:05 PM or 14:05. `onValueChange` reports it as 24-hour `HH:mm` either way, and an empty string when the reader clears it. To keep the time in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use TimeInput for a time of day, such as a pickup time. These do nearby jobs:
+
+- **[DateInput](/docs/base/date-input)** takes a date.
+- **[Input](/docs/base/input)** takes any other text, and TimeInput is Input with the time type set.
+
+## Examples
+
+### Keep the time in a range
+
+`min` and `max` set the earliest and latest times, as `HH:mm`. A time outside them fails the form's own check:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function PickupTime() {
+  return (
+    <TimeInput
+      label="Pickup time"
+      defaultValue="09:30"
+      min="08:00"
+      max="18:00"
+      description="Between 8 in the morning and 6 in the evening."
+    />
+  );
+}
+```
+
+### Take seconds, or whole quarter hours
+
+`step` sets the step between times, in seconds. A step under 60 adds a seconds part, and the value becomes `HH:mm:ss`. A step of 900 allows only quarter hours:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function Steps() {
+  return (
+    <div className="grid gap-4">
+      <TimeInput label="Rinse time" step={1} defaultValue="09:30:15" />
+      <TimeInput label="Pickup time" step={900} defaultValue="09:30" />
+    </div>
+  );
+}
+```
+
+### Add a hint and an error
+
+`description` adds a hint under the field, and `error` a message under it, which marks the field invalid. Both reach the input through `aria-describedby`:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function HintAndError() {
+  return (
+    <TimeInput
+      label="Rinse time"
+      description="Rinse once the dye has set for an hour."
+      error="Choose a time after the dye has set."
+    />
+  );
+}
+```
+
+### Submit it with a form
+
+`name` submits the time as 24-hour `HH:mm`, the same format `onValueChange` reports:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(String(new FormData(event.currentTarget).get("time")));
+      }}
+    >
+      <TimeInput
+        label="Pickup time"
+        name="time"
+        defaultValue="09:30"
+        required
+      />
+      <Button type="submit">Book the pickup</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label starts at the right. The browser lays out the hours and minutes as the reader's language writes them.
+
+This example's Arabic text says "Rinse time", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <TimeInput label="وقت الشطف" defaultValue="09:30" />
+    </div>
+  );
+}
+
+export function English() {
+  return <TimeInput label="Rinse time" defaultValue="09:30" />;
+}
+```
+
+## Accessibility
+
+TimeInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Input](/docs/base/input#accessibility) covers for its field:
+
+- It's the browser's own time input, so each part of the time is reachable from the keyboard, and screen readers read it on the reader's own clock.
+- The type requires a `label` or an `aria-label`, so the field always has a name.
+- `min`, `max`, `step` and `required` use the browser's own validation, which a form checks on submit.
+
+Your part:
+
+- Write a `label` that says which time, such as "Pickup time", not "Time".
+- Say the range in `description` when you set `min` or `max`, since the field doesn't show it.
+
+### Keyboard
+
+These keys come from the browser, and vary a little between browsers:
+
+| Key                                           | What it does                                                |
+| --------------------------------------------- | ----------------------------------------------------------- |
+| <kbd>Tab</kbd>                                | Moves to the field, and between its parts in some browsers. |
+| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Moves between the hours, minutes and AM or PM.              |
+| <kbd>ArrowUp</kbd> or <kbd>ArrowDown</kbd>    | Changes the focused part by one `step`.                     |
+| Digits                                        | Type the focused part.                                      |
+
+## Styling
+
+`className` adds your classes to the `<input>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `wrapperClassName` to the box around the label, the input and the hints. To change every time field, target its slot in your `overrides.css`. The input's slot is `time-input`, and the label and hints keep Input's slots. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+
+```css
+[data-slot="time-input"] {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+TimeInput is your own file in `ui/base/time-input.tsx`, so you can also edit it directly. It reads [Input's tokens](/docs/base/input#tokens).
+
+## API reference
+
+### Props
+
+<PropsTable item="time-input" />
+
+### Slots
+
+<SlotsTable item="time-input" />
+
+### Types and exports
+
+<TypesAndExports item="time-input" />
+
+## Related
+
+<Cards>
+  <Card title="DateInput" href="/docs/base/date-input">
+    A field for one date.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    The field TimeInput is built on.
+  </Card>
+</Cards>

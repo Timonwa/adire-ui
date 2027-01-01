@@ -1,0 +1,120 @@
+{
+  "name": "timeline",
+  "components": [
+    {
+      "name": "Timeline",
+      "description": "Items in order, each with a marker joined to the next by a rule, beside content of your own: the steps of a how-to, or events by date. No item is done or current; use Stepper for a flow's progress. Each item numbers itself, so the list works from MDX.",
+      "props": [
+        {
+          "name": "marker",
+          "type": "TimelineMarker",
+          "values": [
+            "number",
+            "dot"
+          ],
+          "required": false,
+          "default": "\"number\"",
+          "description": "What marks each item: `number` for the steps of a how-to, `dot` for dated events"
+        }
+      ],
+      "passesThrough": [
+        "ol"
+      ]
+    },
+    {
+      "name": "TimelineItem",
+      "description": "One item of a `Timeline`: its marker, joined to the next by a rule, beside your content.",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon in the marker's circle for this item, in place of its number or dot, such as a tick."
+        },
+        {
+          "name": "tone",
+          "type": "TimelineTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "description": "Colors the item's marker, such as `success` for a delivered order. A status tone\nneeds words or an icon that say the same, since color alone says nothing to some readers."
+        }
+      ],
+      "passesThrough": [
+        "li"
+      ]
+    }
+  ],
+  "setup": "import {\n  TIMELINE_MARKERS,\n  Timeline,\n  TimelineItem,\n  TIMELINE_TONES,\n} from \"@/ui/composites/timeline\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The steps of a how-to, numbered, each with a heading and text of its own.",
+      "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Draw the pattern\n    </h3>\n    <p className=\"text-muted\">\n      Paint the design onto the cloth with cassava paste and let it dry.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Dip in indigo\n    </h3>\n    <p className=\"text-muted\">\n      Lower the cloth into the dye, lift it into the air, and dip again until\n      the blue is as deep as you want.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Wash out the paste\n    </h3>\n    <p className=\"text-muted\">\n      Scrape and rinse the paste away, and the pattern shows pale against the\n      blue.\n    </p>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "name": "Markers",
+      "kind": "example",
+      "description": "What marks each item: its number for steps in order, or a dot for events by date.",
+      "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {TIMELINE_MARKERS.map((marker) => (\n    <div key={marker} style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      <p className=\"font-semibold text-muted\">{marker}</p>\n      <Timeline marker={marker} aria-label={marker}>\n        <TimelineItem>\n          <p className=\"font-semibold text-heading\">Draw the pattern</p>\n        </TimelineItem>\n        <TimelineItem>\n          <p className=\"font-semibold text-heading\">Dip in indigo</p>\n        </TimelineItem>\n        <TimelineItem>\n          <p className=\"font-semibold text-heading\">Wash out the paste</p>\n        </TimelineItem>\n      </Timeline>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone an item's marker can take.",
+      "code": "<Timeline aria-label=\"Tones\">\n  {TIMELINE_TONES.map((tone) => (\n    <TimelineItem key={tone} tone={tone}>\n      <p className=\"font-semibold text-heading\">{tone}</p>\n    </TimelineItem>\n  ))}\n</Timeline>"
+    },
+    {
+      "name": "CustomMarkerColor",
+      "kind": "example",
+      "description": "A color of your own on one item's marker, through the item's `className`.",
+      "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Draw the pattern</p>\n  </TimelineItem>\n  <TimelineItem className=\"**:data-[slot=timeline-marker]:border-violet-700 **:data-[slot=timeline-marker]:bg-violet-700 **:data-[slot=timeline-marker]:text-white\">\n    <p className=\"font-semibold text-heading\">Dip in indigo</p>\n  </TimelineItem>\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Wash out the paste</p>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "name": "WithIcons",
+      "kind": "example",
+      "description": "An item's own icon in place of its number, such as a tick on a step already done.",
+      "code": "<Timeline aria-label=\"Dye a cloth\">\n  <TimelineItem icon={<CheckIcon />}>\n    <p className=\"font-semibold text-heading\">Draw the pattern</p>\n  </TimelineItem>\n  <TimelineItem>\n    <p className=\"font-semibold text-heading\">Dip in indigo</p>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "name": "WithDates",
+      "kind": "example",
+      "description": "Events by date, each with its day in a `<time>` and a dot in place of a number.",
+      "code": "<Timeline aria-label=\"Order 1042\" marker=\"dot\">\n  <TimelineItem>\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03-02\">\n      2 March\n    </time>\n    <p className=\"font-semibold text-heading\">Ordered</p>\n  </TimelineItem>\n  <TimelineItem tone=\"warning\">\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03-04\">\n      4 March\n    </time>\n    <p className=\"font-semibold text-heading\">Delayed at the dye works</p>\n  </TimelineItem>\n  <TimelineItem tone=\"success\">\n    <time className=\"text-sm text-muted\" dateTime=\"2026-03-09\">\n      9 March\n    </time>\n    <p className=\"font-semibold text-heading\">Delivered</p>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the markers inside it, here for a gradient.",
+      "code": "<Timeline\n  aria-label=\"Dye a cloth\"\n  className=\"**:data-[slot=timeline-marker]:border-0 **:data-[slot=timeline-marker]:bg-linear-to-r **:data-[slot=timeline-marker]:from-violet-700 **:data-[slot=timeline-marker]:to-fuchsia-700 **:data-[slot=timeline-marker]:text-white\"\n>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Draw the pattern\n    </h3>\n    <p className=\"text-muted\">\n      Paint the design onto the cloth with cassava paste and let it dry.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Dip in indigo\n    </h3>\n    <p className=\"text-muted\">\n      Lower the cloth into the dye, lift it into the air, and dip again until\n      the blue is as deep as you want.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Wash out the paste\n    </h3>\n    <p className=\"text-muted\">\n      Scrape and rinse the paste away, and the pattern shows pale against the\n      blue.\n    </p>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "name": "NamesAPlainList",
+      "kind": "behavior",
+      "description": "A plain list of three with real headings inside. The markers are hidden, since the list gives the count, a number marker counts its item, and the rule stops at the last."
+    },
+    {
+      "name": "StatesDotsHaveNoNumber",
+      "kind": "behavior",
+      "description": "With dots, the marker shows no number and shrinks to a dot."
+    },
+    {
+      "name": "LayoutToneColorsTheMarker",
+      "kind": "behavior",
+      "description": "A marker with a tone has a different color from a plain one."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left each marker sits at the right of its content."
+    }
+  ]
+}

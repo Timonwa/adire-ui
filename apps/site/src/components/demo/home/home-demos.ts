@@ -1,25 +1,13 @@
 import type { ComponentType } from "react";
-import { DialogDemo } from "./DialogDemo";
-import { HeroButtonDemo } from "./HeroButtonDemo";
+import { CommandMenuDemo } from "./CommandMenuDemo";
 import { OrdersTableDemo } from "./OrdersTableDemo";
-import { PhoneFieldDemo } from "./PhoneFieldDemo";
-import {
-  PlatformAccordionDemo,
-  PlatformDialogDemo,
-  PlatformPopoverDemo,
-} from "./PlatformDemos";
-import { StyleCardDemo } from "./StyleCardDemo";
-import { ToastDemo } from "./ToastDemo";
+import { PatternsComboboxDemo } from "./PatternsComboboxDemo";
+import { PhotoUploadDemo } from "./PhotoUploadDemo";
 
-/** The landing page's demos, by the name in their frame's address (`getDemoUrl`). */
+/** The landing page's framed demos, by the name in their frame's address (`getDemoUrl`). */
 export const HOME_DEMOS: Record<string, ComponentType> = {
-  "hero-button": HeroButtonDemo,
-  "style-card": StyleCardDemo,
   "components-table": OrdersTableDemo,
-  "components-field": PhoneFieldDemo,
-  "components-toast": ToastDemo,
-  "components-dialog": DialogDemo,
-  "platform-dialog": PlatformDialogDemo,
-  "platform-popover": PlatformPopoverDemo,
-  "platform-accordion": PlatformAccordionDemo,
+  "components-combobox": PatternsComboboxDemo,
+  "components-command-menu": CommandMenuDemo,
+  "components-file-upload": PhotoUploadDemo,
 };

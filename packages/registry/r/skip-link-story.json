@@ -1,0 +1,21 @@
+{
+  "name": "skip-link-story",
+  "type": "registry:item",
+  "title": "Skip link — Storybook story",
+  "description": "Optional: the SkipLink story with interaction tests, for projects that run Storybook.",
+  "devDependencies": [
+    "@storybook/react-vite",
+    "storybook"
+  ],
+  "registryDependencies": [
+    "@adire-ui/link",
+    "@adire-ui/skip-link"
+  ],
+  "files": [
+    {
+      "path": "src/base/skip-link.stories.tsx",
+      "type": "registry:file",
+      "content": "import type { Meta, StoryObj } from \"@storybook/react-vite\";\nimport { expect, userEvent, within } from \"storybook/test\";\nimport { Link } from \"@/ui/base/link\";\nimport { SkipLink } from \"@/ui/base/skip-link\";\n\nconst meta = {\n  title: \"Base/Navigation/SkipLink\",\n  component: SkipLink,\n  argTypes: {\n    href: {\n      control: \"text\",\n      description:\n        \"The `id` of the element to skip to, with its `#`, usually your `<main>`\",\n    },\n    children: {\n      control: \"text\",\n      description:\n        \"The link's text, such as a translation of `Skip to main content`\",\n    },\n  },\n  render: (args) => (\n    <>\n      <SkipLink {...args} />\n      <nav aria-label=\"Market\">\n        <Link href=\"#dyers\">Dyers</Link> <Link href=\"#cloths\">Cloths</Link>\n      </nav>\n      <main id=\"main\" tabIndex={-1} style={{ marginTop: \"1rem\" }}>\n        Price list\n      </main>\n    </>\n  ),\n} satisfies Meta<typeof SkipLink>;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\n/** Hidden until it has keyboard focus. Press Tab to see it. */\nexport const Default: Story = {};\n\n/** Your own words for the link, such as a translation. */\nexport const WithYourOwnText: Story = {\n  args: { children: \"Skip to the price list\" },\n};\n\n/** `className` styles the link, here with a gradient pill. Press Tab to see it. */\nexport const CustomClasses: Story = {\n  args: {\n    className:\n      \"focus:rounded-full focus:px-6 focus:bg-linear-to-r focus:from-violet-700 focus:to-fuchsia-700 focus:text-white\",\n  },\n};\n\n/**\n * It points at the main content and comes before the navigation in the Tab order.\n * Following it navigates the page, which would end the test run, so Enter moving focus to\n * `<main>` is checked by hand in a browser.\n */\nexport const KeyboardReachesItBeforeTheMenu: Story = {\n  tags: [\"behavior\", \"!autodocs\"],\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Skip to main content\" });\n    const main = canvas.getByRole(\"main\");\n    await expect(link.getAttribute(\"href\")).toBe(`#${main.id}`);\n    await userEvent.tab();\n    await expect(link).toHaveFocus();\n    await expect(canvas.getByRole(\"link\", { name: \"Dyers\" })).not.toHaveFocus();\n  },\n};\n\n/** Hidden at first, it's the first Tab stop and shows while it has focus. */\nexport const FocusShowsTheLink: Story = {\n  tags: [\"behavior\", \"!autodocs\"],\n  play: async ({ canvasElement }) => {\n    const link = within(canvasElement).getByRole(\"link\", {\n      name: \"Skip to main content\",\n    });\n    await expect(link.getBoundingClientRect().width).toBeLessThanOrEqual(1);\n    await userEvent.tab();\n    await expect(link).toHaveFocus();\n    await expect(link.getBoundingClientRect().width).toBeGreaterThan(1);\n    /* Moving on hides it again. */\n    await userEvent.tab();\n    await expect(link.getBoundingClientRect().width).toBeLessThanOrEqual(1);\n  },\n};\n\n/** In right to left, the focused link shows at the top right, where the page starts. */\nexport const RightToLeft: Story = {\n  tags: [\"behavior\", \"!autodocs\"],\n  globals: { dir: \"rtl\" },\n  play: async ({ canvasElement }) => {\n    await expect(document.documentElement.dir).toBe(\"rtl\");\n    await userEvent.tab();\n    const link = within(canvasElement).getByRole(\"link\", {\n      name: \"Skip to main content\",\n    });\n    await expect(link.getBoundingClientRect().right).toBeGreaterThan(\n      window.innerWidth / 2,\n    );\n  },\n};\n"
+    }
+  ]
+}

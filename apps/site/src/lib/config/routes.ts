@@ -12,16 +12,20 @@ export const ROUTES = {
     home: route("/"),
     builder: route("/builder"),
     changelog: route("/changelog"),
+    blog: route("/blog"),
+    showcase: route("/showcase"),
   },
-  /* Frames, never pages: each renders a demo from the latest release on its own stylesheet. */
+  /* Frames, never pages: each renders a demo on its own stylesheet. */
   preview: {
     builder: route("/preview/builder"),
   },
   docs: {
     root: route("/docs/"),
     installation: route("/docs/get-started/installation"),
+    composites: route("/docs/composites"),
+    /* Every component and utility on one page, the Components sidebar's overview. */
     components: route("/docs/components"),
-    /* Every base part and component on one page, outside the sidebar. */
-    allComponents: route("/docs/all-components"),
+    cli: route("/docs/cli"),
+    guides: route("/docs/guides"),
   },
 } as const;

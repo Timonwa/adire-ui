@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
-import { ThemeToggle } from "@/ui/components/theme-toggle";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 import { fetchStarCount } from "@/lib/server";
 import { formatStarCount } from "@/lib/utils";
 import { GitHubMark } from "@/ui/assets/GitHubMark";
@@ -15,23 +15,19 @@ export async function Navbar() {
   const stars = await fetchStarCount();
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-bg/80 backdrop-blur-lg">
-      <nav
-        aria-label="Main"
-        className="flex h-16 items-center gap-3 px-4 md:gap-6 md:px-6"
-      >
+      <div className="flex h-16 items-center gap-3 px-4 md:gap-6 md:px-6">
         <Link
           href={ROUTES.site.home}
-          className="flex items-center gap-2 rounded-md"
+          className="flex shrink-0 items-center rounded-md"
         >
           <SiteLogo />
         </Link>
         <NavbarLinks />
         <div className="ms-auto flex items-center gap-1.5">
           <SearchButton />
-          <ThemeToggle
+          <ThemeModeToggle
             variant="button"
             modes={["light", "dark"]}
-            size="sm"
             className="hidden sm:inline-flex"
           />
           <Button
@@ -41,7 +37,7 @@ export async function Navbar() {
             tone="neutral"
             size="sm"
             start={<GitHubMark />}
-            className="border-border bg-surface-raised px-2.5 font-normal text-text hover:border-border-strong"
+            className="bg-surface-raised"
             aria-label={
               stars === null
                 ? "Star Adire UI on GitHub (opens in a new tab)"
@@ -59,13 +55,13 @@ export async function Navbar() {
             href={ROUTES.site.builder}
             size="sm"
             start={<Plus />}
-            className="hidden shadow-cta md:inline-flex"
+            className="hidden md:inline-flex"
           >
             New<span className="sr-only"> theme</span>
           </Button>
           <SiteMenu />
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

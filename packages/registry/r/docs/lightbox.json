@@ -3,51 +3,92 @@
   "components": [
     {
       "name": "Lightbox",
-      "description": "One photo at a time, full screen, with the set to arrow through. Wraps `yet-another-react-lightbox`, which supplies zoom, pinch, swipe, preloading and the focus trap. Adds the library's tokens, so the chrome matches the app, and an index-driven API: pass the index to open on and `undefined` to close, which is what `photo-grid`'s `onPhotoClick` hands over. Arrow keys move, in reading order (Left is next in right-to-left), Escape closes, and focus returns to whatever opened it.",
+      "description": "Shows one photo at a time over the whole screen, with buttons and Arrow keys to move through the set. It wraps `yet-another-react-lightbox`, which supplies zoom, swipe and the focus trap, and colors it from your theme. Set `open` and the `index` of the photo to show, such as the one PhotoGrid's `onPhotoClick` reports. The viewer's code loads the first time it opens.",
       "props": [
         {
           "name": "photos",
           "type": "LightboxPhoto[]",
-          "required": true
+          "required": true,
+          "description": "The photos to step through"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the viewer is open, set from your own state"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "description": "Called with `false` when the reader closes the viewer"
         },
         {
           "name": "index",
           "type": "number",
           "required": false,
-          "description": "Undefined when closed"
+          "default": "0",
+          "description": "The index of the photo on screen, such as the one clicked in a grid"
         },
         {
           "name": "onIndexChange",
           "type": "(index: number) => void",
-          "required": false
-        },
-        {
-          "name": "onClose",
-          "type": "() => void",
-          "required": true
+          "required": false,
+          "description": "Called with the new index when the reader moves"
         },
         {
           "name": "thumbnails",
           "type": "boolean",
           "required": false,
-          "description": "A strip of thumbnails along the foot, for a set worth browsing."
+          "default": "false",
+          "description": "Shows a strip of thumbnails along the bottom"
         },
         {
           "name": "zoom",
           "type": "boolean",
           "required": false,
-          "description": "Pinch, scroll and double-click to zoom."
+          "default": "true",
+          "description": "Lets the reader zoom with a pinch, the wheel or a double-click"
         },
         {
           "name": "counter",
           "type": "boolean",
           "required": false,
-          "description": "\"3 of 12\" in the corner."
+          "default": "true",
+          "description": "Shows the photo's position, such as 3 of 12"
+        },
+        {
+          "name": "fullscreen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that fills the whole screen with the viewer"
+        },
+        {
+          "name": "download",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that saves the photo on screen"
         },
         {
           "name": "labels",
           "type": "LightboxLabels",
-          "required": false
+          "required": false,
+          "default": "English labels",
+          "description": "The viewer's words, to replace its English defaults"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the viewer's root element"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Reaches the viewer's root element while it's open"
         }
       ],
       "passesThrough": []
@@ -59,101 +100,176 @@
         {
           "name": "photos",
           "type": "LightboxPhoto[]",
-          "required": true
+          "required": true,
+          "description": "The photos to step through, in order."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the viewer is open. Set it from your own state, such as when a photo in a grid is clicked."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "description": "Called with `false` when the reader closes the viewer. Pass your state's setter."
         },
         {
           "name": "index",
           "type": "number",
           "required": false,
-          "description": "Index of the photo being viewed, or undefined when closed. Driving it by index\nrather than a boolean is what lets a grid open straight onto a chosen photo."
+          "default": "0",
+          "description": "The index of the photo on screen, such as the one clicked in a grid."
         },
         {
           "name": "onIndexChange",
           "type": "(index: number) => void",
-          "required": false
-        },
-        {
-          "name": "onClose",
-          "type": "() => void",
-          "required": true
+          "required": false,
+          "description": "Called with the new index when the reader moves to another photo."
         },
         {
           "name": "thumbnails",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "A strip of thumbnails along the foot, for a set worth browsing."
+          "description": "Shows a strip of thumbnails along the bottom, for a set worth browsing."
         },
         {
           "name": "zoom",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Pinch, scroll and double-click to zoom."
+          "description": "Lets the reader zoom in with a pinch, the scroll wheel or a double-click."
         },
         {
           "name": "counter",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "\"3 of 12\" in the corner."
+          "description": "Shows the photo's position in the set, such as \"3 of 12\", in the corner."
+        },
+        {
+          "name": "fullscreen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that fills the whole screen with the viewer, where the browser allows it."
+        },
+        {
+          "name": "download",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that saves the photo on screen, from its `downloadSrc` or `src`."
         },
         {
           "name": "labels",
           "type": "LightboxLabels",
           "required": false,
-          "default": "{}"
+          "default": "English labels",
+          "description": "The viewer's words, to replace any of its English defaults."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the viewer's root element, which covers the screen while it's open."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Reaches the viewer's root element while it's open, and `null` once it closes."
         }
       ],
       "passesThrough": []
     }
   ],
+  "setup": "import { useState } from \"react\";\nimport { Lightbox, type LightboxPhoto } from \"@/ui/composites/lightbox\";\nimport { Button } from \"@/ui/base/button\";\nimport { PhotoGrid } from \"@/ui/composites/photo-grid\";\n\nconst swatch = (w: number, h: number, hue: number) =>\n  `data:image/svg+xml;utf8,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(${hue} 45% 62%)\"/></svg>`,\n  )}`;\n\nconst PHOTOS: LightboxPhoto[] = [\n  {\n    src: swatch(1600, 1000, 20),\n    alt: \"Indigo cloth\",\n    width: 1600,\n    height: 1000,\n  },\n  {\n    src: swatch(900, 1200, 200),\n    alt: \"Cloth drying\",\n    width: 900,\n    height: 1200,\n  },\n  {\n    src: swatch(1200, 1200, 140),\n    alt: \"Folded wrapper\",\n    width: 1200,\n    height: 1200,\n  },\n];",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Driven by index, not a boolean, which is what lets a grid open straight onto the photo that was clicked rather than always onto the first.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Cloth drying\" }));\n    await waitFor(\n      () =>\n        expect(document.querySelector(\".yarl__container\")).toBeInTheDocument(),\n      FIRST_OPEN,\n    );\n  },\n}"
+      "description": "A button that opens the photos at full size, starting with the first.",
+      "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>View the photos</Button>\n      <Lightbox photos={PHOTOS} open={open} onOpenChange={setOpen} />\n    </>\n  );\n}"
     },
     {
       "name": "WithThumbnails",
       "kind": "example",
-      "description": "A strip of thumbnails, for a set worth browsing rather than stepping through.",
-      "code": "{\n  args: { thumbnails: true },\n}"
-    },
-    {
-      "name": "WithoutZoom",
-      "kind": "example",
-      "description": "Zoom off, for photos that carry no detail worth magnifying.",
-      "code": "{\n  args: { zoom: false },\n}"
-    },
-    {
-      "name": "WithoutCounter",
-      "kind": "example",
-      "description": "Without the counter, for a set small enough that position is obvious.",
-      "code": "{\n  args: { counter: false },\n}"
+      "description": "A strip of small photos, for a set to browse.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        thumbnails\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
       "name": "WithCaptions",
       "kind": "example",
       "description": "Captions ride under the picture.",
-      "code": "{\n  args: {\n    photos: PHOTOS.map((photo, index) => ({\n      ...photo,\n      caption: `Plate ${index + 1} — ${photo.alt}`,\n    })),\n  },\n}"
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS.map((photo, index) => ({\n          ...photo,\n          caption: `Plate ${index + 1}: ${photo.alt}`,\n        }))}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
-      "name": "CustomWording",
+      "name": "WithFullscreenAndDownload",
       "kind": "example",
-      "description": "Every word the viewer says can be replaced, for a UI that isn't in English.",
-      "code": "{\n  args: {\n    labels: {\n      previous: \"Précédente\",\n      next: \"Suivante\",\n      close: \"Fermer\",\n      lightbox: \"Visionneuse\",\n    },\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Cloth drying\" }));\n    const viewer = await waitFor(() => {\n      const element = document.querySelector<HTMLElement>(\".yarl__root\");\n      expect(element).not.toBeNull();\n      return element as HTMLElement;\n    }, FIRST_OPEN);\n    const inViewer = within(viewer);\n    await expect(\n      inViewer.getByRole(\"button\", { name: \"Précédente\" }),\n    ).toBeInTheDocument();\n    await expect(\n      inViewer.getByRole(\"button\", { name: \"Suivante\" }),\n    ).toBeInTheDocument();\n    await expect(\n      inViewer.getByRole(\"button\", { name: \"Fermer\" }),\n    ).toBeInTheDocument();\n    await expect(inViewer.queryByRole(\"button\", { name: \"Next\" })).toBeNull();\n  },\n}"
+      "description": "Adds the full screen and download buttons to the toolbar, for a set worth keeping.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        fullscreen\n        download\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
     },
     {
-      "name": "OpensOnThePhotoThatWasClicked",
+      "name": "WithoutZoom",
+      "kind": "example",
+      "description": "`zoom={false}`, for photos with no detail worth a closer look.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        zoom={false}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithoutCounter",
+      "kind": "example",
+      "description": "`counter={false}`, for a small set.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        counter={false}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "WithYourOwnWords",
+      "kind": "example",
+      "description": "`labels` replaces every word the viewer says, here in French.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        labels={{\n          previous: \"Précédente\",\n          next: \"Suivante\",\n          close: \"Fermer\",\n          lightbox: \"Visionneuse\",\n        }}\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the viewer, here with your brand's gradient behind the photo. Press a photo to see it.",
+      "code": "function Example() {\n  const [index, setIndex] = useState<number>();\n  return (\n    <div\n      style={{\n        display: \"grid\",\n        gap: \"0.75rem\",\n\n        width: \"34rem\",\n        maxWidth: \"100%\",\n      }}\n    >\n      <PhotoGrid\n        photos={PHOTOS.map((photo) => ({\n          src: photo.src,\n          alt: photo.alt,\n          width: photo.width ?? 1,\n          height: photo.height ?? 1,\n        }))}\n        label=\"Adire workshop\"\n        rowHeight={120}\n        onPhotoClick={setIndex}\n      />\n      <Lightbox\n        photos={PHOTOS}\n        className=\"bg-linear-to-br from-violet-950 to-fuchsia-900\"\n        open={index !== undefined}\n        index={index}\n        onIndexChange={setIndex}\n        onOpenChange={() => setIndex(undefined)}\n      />\n    </div>\n  );\n}"
+    },
+    {
+      "name": "NamesTheButtonsInYourOwnWords",
+      "kind": "behavior",
+      "description": "`labels` renames the viewer's previous, next and close buttons, with no English name left on Next."
+    },
+    {
+      "name": "ActionsOpenOnThePressedPhoto",
       "kind": "behavior",
       "description": "Opening reports the index it opened on, so the caller stays the source of truth."
+    },
+    {
+      "name": "ActionsDownloadFetchesNothing",
+      "kind": "behavior",
+      "description": "Download saves through a plain link, so the component itself fetches nothing."
+    },
+    {
+      "name": "ActionsRefReachesTheViewer",
+      "kind": "behavior",
+      "description": "`ref` reaches the viewer's root while it's open, with `className` on it, and clears on close."
+    },
+    {
+      "name": "ActionsOpenShowsTheViewer",
+      "kind": "behavior",
+      "description": "Pressing the button opens the viewer."
     },
     {
       "name": "KeyboardMovesThroughTheSet",
       "kind": "behavior",
       "description": "Arrow keys move through the set, in reading order."
+    },
+    {
+      "name": "LayoutDownloadJoinsTheToolbar",
+      "kind": "behavior",
+      "description": "With `download`, the open viewer has a Download button."
     },
     {
       "name": "RightToLeft",

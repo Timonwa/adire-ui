@@ -1,19 +1,22 @@
 import { Badge } from "@/ui/base/badge";
 import { Button } from "@/ui/base/button";
-import { ExternalLink } from "@/ui/base/external-link";
+import { Code } from "@/ui/base/code";
+import {
+  DescriptionList,
+  DescriptionListItem,
+} from "@/ui/base/description-list";
+import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
 import { CodePanel } from "@/ui/blocks/CodePanel";
-import { CopyButton } from "@/ui/components/docs";
 import { ROUTES } from "@/lib/config";
-import type { ReleaseTheme } from "@/lib/types";
+import type { ThemeSummary } from "@/lib/types";
 import { getThemePreviewUrl } from "@/lib/utils";
+import { PresetField } from "./PresetField";
 import { ThemePreviewFrame } from "./ThemePreviewMode";
 
-const TERM = "text-sm font-medium text-muted";
-const DETAIL = "text-sm text-text";
-
-/** One of the release's themes: its name and what it suits, Indigo House wearing it, what it's made of, and the ways to use it. */
-export function ThemeEntry({ theme }: { theme: ReleaseTheme }) {
-  const command = `npx adire theme ${theme.name}`;
+/** One of Adire UI's themes: its name and what it suits, Indigo House wearing it, what it's made of, and the ways to use it. */
+export function ThemeEntry({ theme }: { theme: ThemeSummary }) {
+  const command = `npx adire-ui theme ${theme.name}`;
 
   return (
     <section
@@ -29,8 +32,8 @@ export function ThemeEntry({ theme }: { theme: ReleaseTheme }) {
           {theme.title}
         </h2>
         {theme.isDefault && (
-          <Badge tone="neutral" variant="soft" size="sm">
-            Installed by <code className="font-mono">npx adire init</code>
+          <Badge>
+            Installed by <Code variant="plain">npx adire-ui init</Code>
           </Badge>
         )}
       </div>
@@ -40,87 +43,78 @@ export function ThemeEntry({ theme }: { theme: ReleaseTheme }) {
         <ThemePreviewFrame
           name={theme.name}
           title={`Indigo House in the ${theme.title} theme`}
-          className="aspect-3/4 overflow-hidden rounded-xl border border-border sm:aspect-16/10"
+          className="aspect-3/4 overflow-hidden rounded-lg border border-border sm:aspect-16/10"
         />
         <p className="mt-2 text-sm">
-          <ExternalLink href={getThemePreviewUrl(theme.name)}>
+          <Link
+            external
+            variant="underline"
+            href={getThemePreviewUrl(theme.name)}
+          >
             Open full preview
-          </ExternalLink>
+          </Link>
         </p>
       </div>
 
-      <dl className="mt-6 grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3">
-        {theme.style && (
-          <>
-            <dt className={TERM}>Style</dt>
-            <dd className={DETAIL}>
+      <div className="mt-6 text-sm">
+        <DescriptionList orientation="horizontal">
+          {theme.style && (
+            <DescriptionListItem term="Style">
               {theme.style}
               {theme.styleNote && (
                 <span className="text-muted">: {theme.styleNote}</span>
               )}
-            </dd>
-          </>
-        )}
-        {theme.colors.length > 0 && (
-          <>
-            <dt className={TERM}>Colors</dt>
-            <dd>
-              <ul role="list" className="flex flex-wrap gap-x-5 gap-y-1.5">
+            </DescriptionListItem>
+          )}
+          {theme.colors.length > 0 && (
+            <DescriptionListItem term="Colors">
+              <List
+                marker="none"
+                size="sm"
+                className="flex-row flex-wrap gap-x-5"
+              >
                 {theme.colors.map((color) => (
-                  <li
-                    key={color.hex}
-                    className={`flex items-center gap-2 ${DETAIL}`}
-                  >
+                  <ListItem key={color.hex} className="flex items-center">
                     <span
                       aria-hidden="true"
                       className="size-3.5 shrink-0 rounded-full ring-1 ring-border-strong ring-inset"
                       style={{ backgroundColor: color.hex }}
                     />
                     <span>
-                      <code className="font-mono text-xs">{color.hex}</code>{" "}
+                      <Code variant="plain">{color.hex}</Code>{" "}
                       <span className="text-muted">({color.name})</span>
                     </span>
-                  </li>
+                  </ListItem>
                 ))}
-              </ul>
-            </dd>
-          </>
-        )}
-        {theme.fonts && (
-          <>
-            <dt className={TERM}>Fonts</dt>
-            <dd className={`flex flex-col gap-1 ${DETAIL}`}>
+              </List>
+            </DescriptionListItem>
+          )}
+          {theme.fonts && (
+            <DescriptionListItem term="Fonts">
               {theme.fonts.headings === theme.fonts.body ? (
-                <span>{theme.fonts.headings} throughout</span>
+                `${theme.fonts.headings} throughout`
               ) : (
                 <>
-                  <span>
+                  <p>
                     <span className="text-muted">Headings:</span>{" "}
                     {theme.fonts.headings}
-                  </span>
-                  <span>
+                  </p>
+                  <p className="mt-1">
                     <span className="text-muted">Body text:</span>{" "}
                     {theme.fonts.body}
-                  </span>
+                  </p>
                 </>
               )}
-            </dd>
-          </>
-        )}
-      </dl>
+            </DescriptionListItem>
+          )}
+        </DescriptionList>
+      </div>
 
       <div className="mt-6 flex flex-col gap-3" data-pagefind-ignore>
         <CodePanel code={command} lang="bash" prompt="$" tone="dark" />
         {theme.preset && (
           <>
-            {/* One field, drawn like the command above it: the code truncates and Copy takes all of it. */}
-            <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface-raised ps-5 pe-2.5">
-              <span className="shrink-0 text-sm text-muted">Preset</span>
-              <code className="min-w-0 flex-1 truncate py-4 font-mono text-[0.8125rem] leading-6 text-text">
-                {theme.preset}
-              </code>
-              <CopyButton text={theme.preset} className="shrink-0" />
-            </div>
+            <PresetField preset={theme.preset} />
             <Button
               href={`${ROUTES.site.builder}?preset=${theme.preset}`}
               variant="outline"

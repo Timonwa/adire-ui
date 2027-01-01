@@ -1,4 +1,87 @@
 ---
 title: "Set up modes"
-description: "Coming soon."
+description: "Check that light and dark mode work after `init`, let the reader choose between them, and clear the starter styles that get in the way."
 ---
+
+`npx adire-ui init` sets up light and dark mode. Your app opens in the mode the reader's device is set to, with no flash of the other one first. You add the control that lets the reader choose, and remove any color rules your app starter came with.
+
+## Check that modes work
+
+1. Run your app and open it in a browser.
+2. Switch your operating system between light and dark, or emulate `prefers-color-scheme` in your browser's developer tools.
+3. Reload the page. The background and text change, and `<html>` has `data-mode="dark"` or `data-mode="light"`.
+
+If the attribute changes and the colors don't, your stylesheet still has [a starter's color rules](#remove-a-starters-color-rules).
+
+The reload matters. The script `init` adds runs once per page load, so a page that's already open keeps its mode. It follows the device as it changes once [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) is in your app, which the next section adds.
+
+## Let the reader choose
+
+1. In your app's folder, install the control. The command also installs the provider it works through:
+
+   ```bash
+   npx adire-ui add theme-mode-toggle
+   ```
+
+2. Wrap your app in ThemeModeProvider and render ThemeModeToggle inside it:
+
+   ```tsx
+   import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+   import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
+
+   export function App() {
+     return (
+       <ThemeModeProvider>
+         <ThemeModeToggle />
+         {/* the rest of your app */}
+       </ThemeModeProvider>
+     );
+   }
+   ```
+
+3. Pick a mode, then reload the page. It opens in the mode you picked.
+
+The reader has three choices. `light` and `dark` hold that mode, and `system` follows the device, including when it changes while the page is open. The browser saves the choice, and [Keep the reader's choice](/docs/theme-modes/keep-the-choice) covers keeping it on your server instead.
+
+## Remove a starter's color rules
+
+An app starter's stylesheet often sets its own colors, and those rules win over Adire UI's because they sit outside a cascade layer. Look for these two in your stylesheet and delete them:
+
+- **A `body` rule with a background or a text color.** It holds the page to the starter's colors, often with values of its own under `@media (prefers-color-scheme: dark)`. The page then follows the device and ignores the reader's choice.
+- **A `:root` rule that sets a variable your theme also declares**, such as `--bg`, `--text`, `--border` or `--accent`. It replaces the theme's value, in dark mode too for some readers and not for others, because the theme's dark colors win only when the device itself is dark.
+
+Your theme sets the page's background and text color in every mode, so nothing has to take their place.
+
+## Style your own elements
+
+Classes built on your theme's roles, such as `bg-surface` and `text-muted`, change with the mode on their own. For a change only dark mode needs, use Tailwind CSS's `dark:` variant:
+
+```tsx
+<img src="/indigo.jpg" alt="Indigo cloth" className="dark:brightness-90" />
+```
+
+`adire-ui/index.css` points `dark:` at `data-mode`, so it follows the reader's choice, not only the device's setting. To read the mode in code, use the provider's [`useThemeMode`](/docs/theme-modes/theme-mode-provider#read-the-mode-in-your-own-component).
+
+## How it works
+
+The mode on screen is the `data-mode` attribute on `<html>`. It's always `light` or `dark`: a choice of `system` is worked out before it's written. Three parts share the job:
+
+- **A script in `<head>`** reads the saved choice and sets the attribute before the browser draws anything. It also sets `color-scheme`, so native scrollbars, form controls and pickers match.
+- **Your theme file** gives each role its light value in `:root` and its dark value under `[data-mode="dark"]`. It repeats the dark values under `@media (prefers-color-scheme: dark)`, so a page whose script didn't run still follows the device.
+- **ThemeModeProvider** changes the attribute while the page is open, saves the choice and picks up one made in another tab.
+
+`init` chooses the script by how your app renders:
+
+| Your app                                                                      | The script                                                                                                             |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Rendered on a server or at build time, such as Next.js, React Router or Astro | [ThemeModeScript](/docs/theme-modes/theme-mode-script), first in the root layout's `<head>`                            |
+| Rendered only in the browser, such as Vite                                    | `adire-ui-mode.js` in your public folder, loaded first in `index.html`'s `<head>`                                      |
+| A setup `init` doesn't recognize                                              | `adire-ui-mode.js` too. When there's no `index.html` to load it from, `init` prints the tag for you to add to `<head>` |
+
+A page rendered only in the browser is painted once before React runs, so a component would set the mode too late there.
+
+## Next steps
+
+- [Keep the reader's choice](/docs/theme-modes/keep-the-choice): change where the choice is saved, or have your server remember it.
+- [High contrast](/docs/theme-modes/high-contrast): what your theme does when the device asks for more contrast.
+- [How theming works](/docs/theming): change the colors each mode uses.

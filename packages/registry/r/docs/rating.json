@@ -1,0 +1,193 @@
+{
+  "name": "rating",
+  "components": [
+    {
+      "name": "Rating",
+      "description": "Stars the reader chooses a rating with, from one to `max`. Each star is a native radio in a fieldset, so the arrow keys, a form and what a screen reader says come from the browser. With `readOnly`, it shows a rating, fractions included, with its value in words.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What's rated"
+        },
+        {
+          "name": "showLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the label above the stars"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "description": "How many stars"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "The rating, to control it"
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The rating at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: number) => void",
+          "required": false,
+          "description": "Called with the new rating, or 0 when cleared"
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Lets the chosen star clear the rating"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the rating as a picture with its value in words"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the rating submits under"
+        },
+        {
+          "name": "size",
+          "type": "RatingSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Each star's size"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<RatingLabels>",
+          "required": false,
+          "description": "The words for the stars and the value"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns every star off"
+        }
+      ],
+      "passesThrough": [
+        "fieldset"
+      ]
+    }
+  ],
+  "setup": "import { Rating } from \"@/ui/composites/rating\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Five stars to choose from.",
+      "code": "<Rating label=\"Rate the cloth\" />"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size of the stars.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Rating key={size} label={size} showLabel size={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Preselected",
+      "kind": "example",
+      "description": "`defaultValue` fills the first stars.",
+      "code": "<Rating label=\"Rate the cloth\" defaultValue={3} />"
+    },
+    {
+      "name": "WithLabel",
+      "kind": "example",
+      "description": "The label shown above the stars.",
+      "code": "<Rating label=\"Rate the cloth\" showLabel />"
+    },
+    {
+      "name": "CustomStarCount",
+      "kind": "example",
+      "description": "`max` sets how many stars there are.",
+      "code": "<Rating label=\"Rate the cloth\" max={10} />"
+    },
+    {
+      "name": "Clearable",
+      "kind": "example",
+      "description": "`clearable` lets the reader take the rating back by pressing the chosen star again.",
+      "code": "<Rating label=\"Rate the cloth\" clearable defaultValue={3} />"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A review's average, read-only, filled to a fraction and named in words.",
+      "code": "<Rating label=\"Average rating\" readOnly defaultValue={4.5} />"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Stars the reader can't change.",
+      "code": "<Rating label=\"Rate the cloth\" disabled />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the filled stars inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page.",
+      "code": "<>\n  <svg className=\"absolute size-0\" aria-hidden=\"true\">\n    <linearGradient id=\"star-gradient\">\n      <stop offset=\"0\" className=\"[stop-color:var(--color-violet-500)]\" />\n      <stop offset=\"1\" className=\"[stop-color:var(--color-fuchsia-500)]\" />\n    </linearGradient>\n  </svg>\n  <Rating\n    label=\"Rate the cloth\"\n    defaultValue={4}\n    className={\n      \"[&_svg]:stroke-[url(#star-gradient)] [&_svg[fill=currentColor]]:fill-[url(#star-gradient)]\"\n    }\n  />\n</>"
+    },
+    {
+      "name": "NamesReadOnlyStarsAsOnePicture",
+      "kind": "behavior",
+      "description": "Read-only, the stars are one picture named by the value, with no radios to change."
+    },
+    {
+      "name": "ActionsPressingAStarRates",
+      "kind": "behavior",
+      "description": "Each star is a radio named by its count in a group named by the label, and a click chooses it."
+    },
+    {
+      "name": "ActionsChoosingAgainClears",
+      "kind": "behavior",
+      "description": "With `clearable`, choosing the chosen star clears the rating; without it, nothing changes."
+    },
+    {
+      "name": "KeyboardMovesTheRating",
+      "kind": "behavior",
+      "description": "The arrow keys move the rating, as with any radios: Down to the next star, Up to the one before."
+    },
+    {
+      "name": "FormsSendTheRating",
+      "kind": "behavior",
+      "description": "The chosen rating submits under `name` from its radio."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the first star sits rightmost, and a half star fills from the right."
+    }
+  ]
+}

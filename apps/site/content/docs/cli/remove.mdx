@@ -1,4 +1,90 @@
 ---
 title: "remove"
-description: "Coming soon."
+description: "Uninstall components from your app, keeping the files other items still use and naming your files that still import them."
 ---
+
+`remove` deletes an installed item's files and takes it out of [adire-ui.json](/docs/cli/adire-ui-json).
+
+## Usage
+
+Run `remove` in your app's folder with the items to uninstall. [`list`](/docs/cli/list) shows the ones you have:
+
+```bash
+npx adire-ui remove <items...> [options]
+```
+
+`remove` lists the files, then asks `Delete these files?` before it deletes anything.
+
+## What it leaves for you
+
+- **Your imports:** when your code still imports a file it's about to delete, `remove` lists the files that do under `Still imported, so remove these imports too`. Your app doesn't build until you remove those imports.
+- **Items the component needed:** the helpers and components installed with it stay, as items of their own. Remove them by name when nothing uses them.
+- **npm packages:** other code in your app may use them. Uninstall them with your package manager.
+
+## What it won't remove
+
+- **An item another one uses:** `remove` stops and names the items that use it. Remove those first, or name them in the same command.
+- **Adire UI's setup:** every component reads the stylesheets and your themes. The dark mode script stays while your layout uses it.
+
+## Files you've edited
+
+`remove` marks a file you've edited with `(edited by you)`, and its question defaults to no: press <kbd>Enter</kbd> to keep everything, or answer `y` to delete.
+
+With `--yes`, there's no question to answer. `remove` stops before deleting anything when a file has your edits, unless you also pass `--delete-edited`.
+
+## Options
+
+| Option                  | What it does                                                                |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `-y`, `--yes`           | Deletes the files without asking. Stops when one has your edits.            |
+| `--delete-edited`       | With `--yes`, deletes the files you've edited too.                          |
+| `--dry-run`             | Shows the files and deletes nothing.                                        |
+| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry) for this run. |
+
+## Examples
+
+### Remove a component
+
+Name the item:
+
+```bash
+npx adire-ui remove badge
+```
+
+### Remove a component with the items that use it
+
+Name them together. Here Button goes with AlertDialog, the only installed item that uses it:
+
+```bash
+npx adire-ui remove button alert-dialog
+```
+
+### Remove components in a script
+
+`--yes` skips the question, and `--delete-edited` includes the files you've edited:
+
+```bash
+npx adire-ui remove data-table --yes --delete-edited
+```
+
+## Errors and fixes
+
+| Message                                                                                                      | Fix                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `<name> isn't installed.`                                                                                    | Check the name with [`list`](/docs/cli/list).                             |
+| `<name> is still used by <items>. Remove them first, or together.`                                           | Name those items in the same command.                                     |
+| `<name> can't be removed: it's part of Adire UI's setup.`                                                    | Leave it installed. To change your theme, run [`theme`](/docs/cli/theme). |
+| `Nothing was deleted, because some of these files have your edits. To delete them too, add --delete-edited.` | Copy anything you want to keep, then add `--delete-edited`.               |
+
+[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+
+## Related
+
+<Cards>
+  <Card title="add" href="/docs/cli/add">
+    Install components, with everything they need.
+  </Card>
+  <Card title="list" href="/docs/cli/list">
+    See every item you have installed.
+  </Card>
+</Cards>

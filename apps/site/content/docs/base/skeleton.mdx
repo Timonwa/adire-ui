@@ -1,4 +1,262 @@
 ---
 title: "Skeleton"
-description: "Coming soon."
+description: "Shows a shimmering placeholder in the shape of content that's still loading, as a line of text, a circle, a rectangle or the content's own shape."
 ---
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function Placeholder() {
+  return <Skeleton className="h-24 w-64" />;
+}
+```
+
+## Install
+
+<Install item="skeleton" />
+
+## Usage
+
+Import Skeleton from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Skeleton } from "@/ui/base/skeleton";
+```
+
+Size it with `className` to match the content it stands in for, and mark the region it fills with `aria-busy`:
+
+```tsx
+<div aria-busy="true">
+  <Skeleton className="h-24 w-64" />
+</div>
+```
+
+Skeleton renders a `<div>` hidden from screen readers. It has no size of its own except in the `text` shape, so give a `circle` or a `rect` a width and a height, or wrap the content it stands in for, as [Take the content's shape](#take-the-contents-shape) shows.
+
+## When to use it
+
+Use Skeleton while content loads, when you know its shape, so the layout doesn't move when the content arrives. These do nearby jobs:
+
+- **[LoadingState](/docs/composites/loading-state)** stands in for a whole region while it loads, and announces the wait to screen readers.
+- **[Spinner](/docs/base/spinner)** shows that something is loading, in a small space such as a button.
+- **[ProgressBar](/docs/base/progress-bar)** shows how far along a task is.
+
+[DataTable](/docs/composites/data-table) and [PhotoGrid](/docs/composites/photo-grid) export skeletons of their own, built on their own layout.
+
+## Examples
+
+### Choose a shape
+
+`shape` sets the placeholder's shape:
+
+- `rect`, the default, has medium corners.
+- `circle` is fully round, for an avatar or an icon.
+- `text` is a line as tall as the font around it, filling the width.
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function Shapes() {
+  return (
+    <div className="flex items-center gap-4">
+      <Skeleton shape="circle" className="size-12" />
+      <Skeleton shape="rect" className="h-16 w-28" />
+      <Skeleton shape="text" className="w-40" />
+    </div>
+  );
+}
+```
+
+### Take the content's shape
+
+Wrap the content that's loading in Skeleton and set `loading` from your state. While `loading` is `true`, the content is in the page but invisible, and the placeholder takes its exact size. When `loading` turns `false`, the content shows and the placeholder is gone:
+
+```tsx preview
+import { useState } from "react";
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function OrderSummary() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div className="grid gap-3">
+      <button
+        type="button"
+        onClick={() => setLoading(!loading)}
+        className="justify-self-start rounded-md border border-border px-3 py-1.5"
+      >
+        {loading ? "Show the order" : "Load again"}
+      </button>
+      <Skeleton loading={loading} className="w-fit">
+        <p>Adeola Lawal, 4 yards of indigo cloth</p>
+      </Skeleton>
+    </div>
+  );
+}
+```
+
+The hidden content can't take focus, so a link or a button in it waits until it shows.
+
+### Stack lines of text
+
+`lines` stacks that many lines when `shape` is `text`, with the last one shorter, as a paragraph ends. `className` then goes on the stack, so set its width there:
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function Lines() {
+  return <Skeleton shape="text" lines={3} className="w-64" />;
+}
+```
+
+A `text` line is `1em` tall, so it takes the size of the text it stands in for. Set the text size on the placeholder or on its container, such as `text-2xl` for a heading.
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`, in place of the shape's own. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function Corners() {
+  return (
+    <div className="flex gap-4">
+      <Skeleton radius="none" className="h-16 w-24" />
+      <Skeleton radius="xl" className="h-16 w-24" />
+      <Skeleton radius="full" className="h-16 w-24" />
+    </div>
+  );
+}
+```
+
+### Hold the shimmer still
+
+`animated={false}` stops the shimmer, for a quieter placeholder, such as many placeholders on one screen. With reduced motion turned on, the shimmer holds still either way.
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function Still() {
+  return <Skeleton animated={false} className="h-24 w-64" />;
+}
+```
+
+### Build a placeholder for a card
+
+Put several placeholders together in the layout of the content that's coming, and mark the region with `aria-busy`. Here a circle stands in for an avatar, and lines of text for a name and a description:
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function CardPlaceholder() {
+  return (
+    <div aria-busy="true" className="flex w-80 items-start gap-3">
+      <Skeleton shape="circle" className="size-10 shrink-0" />
+      <div className="grid flex-1 gap-2">
+        <Skeleton shape="text" className="w-2/5" />
+        <Skeleton shape="text" lines={2} />
+      </div>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the shorter last line of a `lines` stack sits at the right, where lines of text start. Placeholders in a row lay out from the right, as the content they stand in for does.
+
+Skeleton shows no text, so this example has only `dir="rtl"` and `lang="ar"` on the wrapper. The `English` export is the same layout, left to right, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Skeleton } from "@/ui/base/skeleton";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="flex w-80 items-start gap-3">
+      <Skeleton shape="circle" className="size-10 shrink-0" />
+      <Skeleton shape="text" lines={3} className="flex-1" />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="flex w-80 items-start gap-3">
+      <Skeleton shape="circle" className="size-10 shrink-0" />
+      <Skeleton shape="text" lines={3} className="flex-1" />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Skeleton handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- Every placeholder has `aria-hidden="true"`, and a screen reader reads nothing for it.
+- Wrapped content is invisible while loading, so screen readers and the keyboard skip it until it shows.
+- With reduced motion turned on, the shimmer stops.
+
+Your part:
+
+- Set `aria-busy="true"` on the region the placeholders fill, and remove it when the content arrives.
+- Announce a long wait in words, for example with [LoadingState](/docs/composites/loading-state), since the placeholders say nothing to a screen reader.
+- Keep the placeholders the size of the content, so nothing moves when it arrives.
+
+Skeleton takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes after Skeleton's own, merged with [`cn`](/docs/utilities/cn). Set the size here:
+
+```tsx
+<Skeleton className="h-40 w-full" />
+```
+
+To change every placeholder, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to soften every placeholder:
+
+```css
+[data-slot="skeleton"] {
+  opacity: 0.8;
+}
+```
+
+Skeleton is your own file in `ui/base/skeleton.tsx`, so you can also edit its shapes directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="skeleton" />
+
+### Slots
+
+<SlotsTable item="skeleton" />
+
+### Tokens
+
+Skeleton reads these tokens from your [theme](/docs/theming/themes), through the `skeleton` utility in Adire UI's `utilities.css`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token           | Used for                                          |
+| --------------- | ------------------------------------------------- |
+| `--bg-subtle`   | The placeholder's base color                      |
+| `--accent-soft` | The light band that moves across it               |
+| `--radius`      | The corners of the shapes and every `radius` step |
+| `--density`     | The gap between stacked lines                     |
+
+### Types and exports
+
+<TypesAndExports item="skeleton" />
+
+## Related
+
+<Cards>
+  <Card title="LoadingState" href="/docs/composites/loading-state">
+    Stands in for a region while its content loads, and announces the wait.
+  </Card>
+  <Card title="Spinner" href="/docs/base/spinner">
+    Shows that something is loading, as a ring, dots or bars.
+  </Card>
+  <Card title="Image" href="/docs/base/image">
+    A picture that shows the same shimmer on its frame while the file loads.
+  </Card>
+</Cards>

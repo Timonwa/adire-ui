@@ -1,0 +1,191 @@
+---
+title: "SkipLink"
+description: "A link to the page's main content, hidden until it has keyboard focus, so a keyboard user can skip past the header and navigation."
+---
+
+```tsx preview
+import { SkipLink } from "@/ui/base/skip-link";
+
+export default function Skip() {
+  return (
+    <div>
+      <SkipLink href="#price-list" />
+      <p>Press Tab to see the skip link.</p>
+      <main id="price-list" tabIndex={-1}>
+        Price list
+      </main>
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="skip-link" />
+
+## Usage
+
+Import SkipLink from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { SkipLink } from "@/ui/base/skip-link";
+```
+
+Render it first in `<body>`, before your header, and give your main content the `id` it points at:
+
+```tsx
+<body>
+  <SkipLink />
+  <Header />
+  <main id="main" tabIndex={-1}>
+    {children}
+  </main>
+</body>
+```
+
+SkipLink renders an `<a href="#main">` with the text "Skip to main content". It's hidden until it has keyboard focus. Then it shows at the top of the page, at the start of the line, above everything else.
+
+## When to use it
+
+Use SkipLink once per page, in any app with a header or navigation a keyboard user would otherwise tab through on every page. These do nearby jobs:
+
+- **[VisuallyHidden](/docs/base/visually-hidden)** with `focusable` shows any focusable content while it has focus, such as a link past a long list inside the page.
+- **[Link](/docs/base/link)** goes to another page, through your router.
+
+## Examples
+
+### Point it at your main content
+
+`href` takes the `id` of the element to skip to, with its `#`. It defaults to `"#main"`. Give the target `tabIndex={-1}`, so the browser can move focus to it, and screen readers start reading there:
+
+```tsx
+<SkipLink href="#content" />
+<main id="content" tabIndex={-1}>
+  {children}
+</main>
+```
+
+SkipLink renders a plain `<a>`, not your router's link, since it moves within the page.
+
+### Change the text
+
+Its children are the link's text, in place of "Skip to main content", such as a translation:
+
+```tsx preview
+import { SkipLink } from "@/ui/base/skip-link";
+
+export default function OwnText() {
+  return (
+    <div>
+      <SkipLink href="#order">Skip to your order</SkipLink>
+      <p>Press Tab to see the skip link.</p>
+      <main id="order" tabIndex={-1}>
+        Your order
+      </main>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the focused link shows at the top right, where the page starts.
+
+This example's Arabic link says "Skip to main content", with `lang="ar"` so screen readers pronounce it in Arabic. Press <kbd>Tab</kbd> to see it. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { SkipLink } from "@/ui/base/skip-link";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <SkipLink href="#prices-ar">انتقل إلى المحتوى الرئيسي</SkipLink>
+      <main id="prices-ar" tabIndex={-1}>
+        قائمة الأسعار
+      </main>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div>
+      <SkipLink href="#prices-en">Skip to main content</SkipLink>
+      <main id="prices-en" tabIndex={-1}>
+        Price list
+      </main>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+SkipLink handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native link, so screen readers read it as "Skip to main content, link", and <kbd>Enter</kbd> follows it.
+- It's hidden until it has focus, and shows in full while it does, with the focus ring, so a keyboard user sees where focus is.
+- It shows above everything else on the page, so a sticky header can't cover it.
+
+Your part:
+
+- Render it first in `<body>`, so it's the first Tab stop on every page.
+- Give the target the `id` it points at and `tabIndex={-1}`.
+- Translate its text with the rest of your interface.
+
+### Keyboard
+
+| Key              | What it does                                  |
+| ---------------- | --------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the link and shows it.         |
+| <kbd>Enter</kbd> | Follows it, moving focus to the main content. |
+
+## Styling
+
+`className` adds your classes to the `<a>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Its look applies only while it has focus, so prefix your classes with `focus:`. Here the link takes the accent color:
+
+```tsx
+<SkipLink className="focus:bg-accent focus:text-on-accent" />
+```
+
+To change every skip link, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+SkipLink is your own file in `ui/base/skip-link.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="skip-link" />
+
+### Slots
+
+<SlotsTable item="skip-link" />
+
+### Tokens
+
+SkipLink reads these tokens from your [theme](/docs/theming/themes) while it has focus. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token              | Used for                         |
+| ------------------ | -------------------------------- |
+| `--surface-raised` | The link's background            |
+| `--text`           | The link's text                  |
+| `--shadow-2`       | The shadow under the link        |
+| `--radius`         | The link's corners               |
+| `--border-focus`   | The focus ring                   |
+| `--z-toast`        | The layer it shows on, above all |
+
+### Types and exports
+
+<TypesAndExports item="skip-link" />
+
+## Related
+
+<Cards>
+  <Card title="VisuallyHidden" href="/docs/base/visually-hidden">
+    Hides content from sight, and shows it while focused with `focusable`.
+  </Card>
+  <Card title="Link" href="/docs/base/link">
+    A link to another page, through your router.
+  </Card>
+</Cards>

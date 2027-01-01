@@ -1,4 +1,136 @@
 ---
 title: "Keep the reader's choice"
-description: "Coming soon."
+description: "The browser remembers the mode a reader picks. Change the key it's saved under, or keep it in a cookie or an account so it follows them between devices."
 ---
+
+When a reader picks light, dark or system mode, the browser saves it in `localStorage` and the next page opens in it. That needs no code. Each browser remembers its own choice, though, and your server never sees it.
+
+Keep the choice on your server instead when it should follow the reader to another device, or when the server's HTML depends on the mode.
+
+## What the browser saves
+
+[ThemeModeProvider](/docs/theme-modes/theme-mode-provider) saves one word, `light`, `dark` or `system`, under the key `adire-ui-mode`:
+
+- **Nothing is saved until the reader picks a mode.** A reader who never does gets your default, so a new default reaches them.
+- **`system` is saved as `system`**, not as the mode it was showing. The reader keeps following their device.
+- **A browser that blocks storage still works.** The choice lasts until the page is reloaded or closed, and then the default applies again.
+
+## Change the key or the default
+
+Change the key when two apps on one domain should each keep their own choice. Change the default to open in a mode other than the device's.
+
+The script in `<head>` and the provider both read these, so change them together. In a server-rendered app, pass the same props to each:
+
+```tsx
+<ThemeModeScript storageKey="pattern-book-mode" defaultMode="dark" />
+```
+
+```tsx
+<ThemeModeProvider storageKey="pattern-book-mode" defaultMode="dark">
+  {children}
+</ThemeModeProvider>
+```
+
+An app rendered only in the browser has `adire-ui-mode.js` in its public folder in place of ThemeModeScript. Open that file and change `"adire-ui-mode"` to your key and `d="system"` to your default.
+
+## Keep it in a cookie
+
+Your server reads the cookie and passes the choice to the script and the provider as `mode`. Your code writes the cookie when the choice changes. With `mode` set, neither one uses `localStorage`.
+
+These steps are for a Next.js app with [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) installed. In another framework, only the place you read the cookie differs.
+
+1. Create a client component that holds the choice and writes the cookie:
+
+   ```tsx title="src/app/mode-provider.tsx"
+   "use client";
+
+   import { useState, type ReactNode } from "react";
+   import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+   import type { ThemeMode } from "@/ui/base/theme-mode-script";
+
+   function saveCookie(mode: ThemeMode) {
+     document.cookie = `adire-ui-mode=${mode}; path=/; max-age=31536000; samesite=lax`;
+   }
+
+   export function ModeProvider({
+     initialMode,
+     children,
+   }: {
+     initialMode: ThemeMode;
+     children: ReactNode;
+   }) {
+     const [mode, setMode] = useState(initialMode);
+
+     return (
+       <ThemeModeProvider
+         mode={mode}
+         onModeChange={(next) => {
+           setMode(next);
+           saveCookie(next);
+         }}
+       >
+         {children}
+       </ThemeModeProvider>
+     );
+   }
+   ```
+
+2. In your root layout, read the cookie and pass the choice to both. A cookie can hold anything, so check the value first:
+
+   ```tsx title="src/app/layout.tsx"
+   import { cookies } from "next/headers";
+   import type { ReactNode } from "react";
+   import {
+     ThemeModeScript,
+     type ThemeMode,
+   } from "@/ui/base/theme-mode-script";
+   import { ModeProvider } from "./mode-provider";
+   import "./globals.css";
+
+   export default async function RootLayout({
+     children,
+   }: {
+     children: ReactNode;
+   }) {
+     const saved = (await cookies()).get("adire-ui-mode")?.value;
+     const mode: ThemeMode =
+       saved === "light" || saved === "dark" ? saved : "system";
+
+     return (
+       <html suppressHydrationWarning lang="en">
+         <head>
+           <ThemeModeScript mode={mode} />
+         </head>
+         <body>
+           <ModeProvider initialMode={mode}>{children}</ModeProvider>
+         </body>
+       </html>
+     );
+   }
+   ```
+
+   Reading a cookie makes Next.js render the page for each request, rather than once when you build.
+
+   If your `next.config.ts` sets `cacheComponents: true`, the build stops here, because the whole page now waits for the cookie. Add this line to the layout to allow it:
+
+   ```tsx
+   export const instant = false;
+   ```
+
+   In the root layout, it also turns off Next.js's check that each page has a static shell. If your app relies on static shells, leave the choice in `localStorage`.
+
+3. Render a ThemeModeToggle on a page, pick a mode and reload. The page opens in that mode. Your browser's developer tools show the choice in an `adire-ui-mode` cookie, and nothing in `localStorage`.
+
+The script still runs in the browser, because only the browser knows what `system` means on the reader's device.
+
+## Keep it in the reader's account
+
+Follow the cookie steps with two changes. In the layout, read the choice from the reader's account. In `onModeChange`, save it there.
+
+Keep writing the cookie as well if signed-out pages should open in the same mode.
+
+## Next steps
+
+- [ThemeModeProvider](/docs/theme-modes/theme-mode-provider): save to `sessionStorage` or a store of your own, or go back to the default from a button.
+- [ThemeModeScript](/docs/theme-modes/theme-mode-script#use-the-other-helpers): the functions that read and save the choice outside React.
+- [Set up modes](/docs/theme-modes): how the script, your theme and the provider work together.

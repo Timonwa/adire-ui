@@ -21,21 +21,29 @@ export interface InstallTarget {
 export function getInstallCommand(
   target: InstallTarget,
   packages: string[],
+  { dev = false }: { dev?: boolean } = {},
 ): InstallCommand {
   const { packageManager, dir, workspace } = target;
+  const flags = dev ? [packageManager === "bun" ? "-d" : "-D"] : [];
   if (packageManager === "npm") {
     return workspace
       ? {
           command: "npm",
-          args: ["install", "--workspace", workspace.packageName, ...packages],
+          args: [
+            "install",
+            ...flags,
+            "--workspace",
+            workspace.packageName,
+            ...packages,
+          ],
           cwd: workspace.root,
         }
-      : { command: "npm", args: ["install", ...packages], cwd: dir };
+      : { command: "npm", args: ["install", ...flags, ...packages], cwd: dir };
   }
   if (packageManager === "yarn" && workspace) {
     return {
       command: "yarn",
-      args: ["workspace", workspace.packageName, "add", ...packages],
+      args: ["workspace", workspace.packageName, "add", ...flags, ...packages],
       cwd: workspace.root,
     };
   }
@@ -44,9 +52,50 @@ export function getInstallCommand(
     command: packageManager,
     args: [
       "add",
+      ...flags,
       ...(packageManager === "pnpm" ? useCatalogs(dir, packages) : packages),
     ],
     cwd: dir,
+  };
+}
+
+/** The npm packages a folder's package.json lists, of every kind. */
+export function declaredDependencies(dir: string): Set<string> {
+  const path = join(dir, "package.json");
+  if (!existsSync(path)) return new Set();
+  const manifest = JSON.parse(readFileSync(path, "utf8")) as Record<
+    string,
+    unknown
+  >;
+  const names = new Set<string>();
+  for (const field of ["dependencies", "devDependencies", "peerDependencies"]) {
+    const entries = manifest[field];
+    if (entries && typeof entries === "object") {
+      for (const name of Object.keys(entries)) names.add(name);
+    }
+  }
+  return names;
+}
+
+/* "react@^19" and "@scope/pkg@1" name the packages "react" and "@scope/pkg". */
+export const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
+
+/**
+ * Adds packages with the project's package manager. An error code after package.json lists
+ * them isn't a failure: pnpm ends with one when it skips a package's build script, and says so.
+ */
+export function installPackages(
+  target: InstallTarget,
+  packages: string[],
+  dev: boolean,
+  install: (command: InstallCommand) => boolean = runInstall,
+): { isInstalled: boolean; command: InstallCommand } {
+  const command = getInstallCommand(target, packages, { dev });
+  if (install(command)) return { isInstalled: true, command };
+  const declared = declaredDependencies(target.dir);
+  return {
+    isInstalled: packages.every((spec) => declared.has(packageName(spec))),
+    command,
   };
 }
 

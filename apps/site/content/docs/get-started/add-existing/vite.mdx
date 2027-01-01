@@ -1,5 +1,114 @@
 ---
-title: "Add Adire to an existing Vite app"
+title: "Add Adire UI to an existing Vite app"
 sidebarTitle: "Vite"
-description: "Coming soon."
+description: "Run `init` in a Vite React app you already have, clear the CSS that would replace your theme, then add a light and dark toggle."
 ---
+
+Set Adire UI up in a Vite React app you already have. Check [what Adire UI needs](/docs/get-started/installation#what-your-app-needs) first, such as React 19.2 and Tailwind CSS v4.
+
+<Steps>
+<Step>
+
+### Run init
+
+In your app's folder, run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+
+```bash
+npx adire-ui init
+```
+
+Besides adding its own files, it changes only these parts of your app:
+
+- **Your main stylesheet:** adds Adire UI's import after Tailwind CSS's. When more than one file imports Tailwind CSS, it asks which is your main one, such as `src/index.css`.
+- **`index.html`:** loads `adire-ui-mode.js`, which it adds to `public/`, so the page has its mode before it paints.
+- **Tailwind CSS:** if your app doesn't have it, installs it, adds its plugin to your Vite config and imports it in the stylesheet your entry file loads.
+- **The `@/*` alias:** if your app has none, adds one to your `tsconfig` and your Vite config. Vite 8 reads it from `tsconfig`; on an earlier version, `init` writes `resolve.alias`.
+
+</Step>
+<Step>
+
+### Finish what init left
+
+`init` ends with `Left for you to do` when your app has something only you should change. It lists the CSS the first time only, so work through it now:
+
+- **A variable, color or font that replaces your theme's:** your stylesheet loads after Adire UI's, so its values win. An app made from Vite's template sets `--bg`, `--text`, `--border` and `--accent` on `:root`, and again for dark mode, so every component would show the template's colors. Delete them, or [put your values in the theme](/docs/theming/make-your-own) instead.
+- **A rule to move into `@layer base`:** a plain `a` or `h1` rule outside a layer beats every class, so a Button that's a link would take your link color. Inside `@layer base`, your rule still styles your own elements.
+- **Another dark mode script, or next-themes:** remove it, with its toggle. Two systems setting the mode undo each other.
+- **Your Vite config:** `init` edits a plain config, with or without `plugins`. When yours is built from a variable or a spread, it leaves the file alone and gives you the lines to add.
+- **No `index.html`:** load the mode script yourself, first in the `<head>` of whatever renders your page. The step gives you the tag.
+
+Then check your colors. If your stylesheet still sets one that makes text hard to read, this names the file and the variable:
+
+```bash
+npx adire-ui theme check
+```
+
+</Step>
+<Step>
+
+### Add components
+
+Add a button and a light and dark toggle:
+
+```bash
+npx adire-ui add button theme-mode-toggle
+```
+
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. It uses your package manager.
+
+</Step>
+<Step>
+
+### Add the provider
+
+`ThemeModeProvider` lets the toggle change the mode. Wrap your app where it renders:
+
+```tsx title="src/main.tsx"
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import "./index.css";
+import App from "./App.tsx";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <ThemeModeProvider>
+      <App />
+    </ThemeModeProvider>
+  </StrictMode>,
+);
+```
+
+If your app has a router, [connect it](/docs/guides/connect-your-router) so Adire UI's links don't reload the page.
+
+</Step>
+<Step>
+
+### Use a component
+
+Render the toggle and the button anywhere in your app:
+
+```tsx title="src/App.tsx"
+import { Button } from "@/ui/base/button";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
+
+export default function App() {
+  return (
+    <main className="flex flex-col items-start gap-4 p-8">
+      <ThemeModeToggle />
+      <Button href="/patterns">See the patterns</Button>
+    </main>
+  );
+}
+```
+
+Run your app and open the page. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+
+</Step>
+</Steps>
+
+## Next steps
+
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [init](/docs/cli/init): every option it takes and every message it can stop with.

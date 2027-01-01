@@ -1,8 +1,8 @@
 {
-  "name": "@adire/brand",
+  "name": "@adire-ui/brand",
   "version": "0.0.0",
   "private": true,
-  "description": "Adire UI's logo and icon: the authored SVGs, the rasters rendered from them, and the AdireLogo component.",
+  "description": "Adire UI's logo and icon: the authored SVGs, the rasters rendered from them, and the AdireUiLogo component.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -17,7 +17,7 @@
     "react": "catalog:"
   },
   "devDependencies": {
-    "@adire/typescript-config": "workspace:*",
+    "@adire-ui/typescript-config": "workspace:*",
     "sharp": "catalog:"
   }
 }

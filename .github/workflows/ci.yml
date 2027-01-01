@@ -28,6 +28,7 @@ jobs:
       everything: ${{ steps.affected.outputs.everything }}
       storybook: ${{ steps.affected.outputs.storybook }}
       cli: ${{ steps.affected.outputs.cli }}
+      samples: ${{ steps.affected.outputs.samples }}
     steps:
       # Checkout must precede the LOCAL composite action — the runner reads it
       # from the workspace, so it does not exist until this step has run.
@@ -76,9 +77,9 @@ jobs:
       # contrast, the build and every test once, with the canary story. The other passes
       # run side by side in the passes job.
       - run: pnpm check:format
-      - run: pnpm exec turbo run lint typecheck check:css check:theme check:contrast build test --concurrency=2 $AFFECTED
+      - run: pnpm exec turbo run lint typecheck check:css check:theme build test --concurrency=2 $AFFECTED
         env:
-          ADIRE_SKIP_PASSES: "1"
+          ADIRE_UI_SKIP_PASSES: "1"
           AFFECTED: ${{ needs.changes.outputs.everything != 'true' && '--affected' || '' }}
           TURBO_SCM_BASE: origin/${{ github.base_ref }}
       # Apps install from the committed r/, so a change that was not rebuilt ships stale files.
@@ -131,13 +132,13 @@ jobs:
         timeout-minutes: 5
         run: pnpm exec playwright install-deps ${{ matrix.browser }}
       # What pnpm test builds first: the CLI, then the registry it builds.
-      - run: pnpm exec turbo run build --filter=adire-ui
+      - run: pnpm exec turbo run build --filter=adire-ui-registry
       - run: node scripts/build-storybook-themes.mjs
         working-directory: apps/storybook
       - run: pnpm exec vitest run --project storybook
         working-directory: apps/storybook
         env:
-          ADIRE_PASS: ${{ matrix.pass }}
+          ADIRE_UI_PASS: ${{ matrix.pass }}
 
   # The CLI edits files and runs package managers in users' projects, so paths and
   # process spawning get checked on Windows too.
@@ -154,14 +155,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm --filter adire build
-      - run: pnpm --filter adire test
+      - run: pnpm --filter adire-ui build
+      - run: pnpm --filter adire-ui test
       - name: The CLI runs
         run: node packages/cli/dist/index.js --version
 
+  # The built CLI and registry in a real app of each kind (packages/cli/sample-apps), one job
+  # each: setup, every component, a theme, then the app's own type check and build.
+  samples:
+    needs: changes
+    if: needs.changes.outputs.samples == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [astro, monorepo, nextjs, react-router, tanstack-start, vite]
+    name: sample app (${{ matrix.app }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm exec turbo run build --filter=adire-ui-registry
+      - run: pnpm --filter adire-ui test:samples ${{ matrix.app }}
+
   # A reminder: a PR that changes what ships needs a release note.
   changeset:
-    # Off until launch: no changesets while Adire is being built. Restore the line below
+    # Off until launch: no changesets while Adire UI is being built. Restore the line below
     # when preparing the first version.
     # if: github.event_name == 'pull_request'
     if: false

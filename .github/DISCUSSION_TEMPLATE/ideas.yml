@@ -14,7 +14,7 @@ body:
     id: why
     attributes:
       label: What it would help you build
-      description: What you're building, and what Adire can't do for it today.
+      description: What you're building, and what Adire UI can't do for it today.
     validations:
       required: true
   - type: textarea

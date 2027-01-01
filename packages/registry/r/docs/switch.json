@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Switch",
-      "description": "Toggle switch over a real checkbox — role=\"switch\" semantics, keyboard and form behavior for free, with a drawn track and thumb that mirror in RTL.",
+      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, so the browser gives it its keys and form behavior, and draws a track and thumb that mirror in right to left.",
       "props": [
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "Muted helper line"
+          "description": "A muted line under the label, read as the switch's description. Shows only with a visible `label`."
         },
         {
           "name": "tone",
@@ -18,14 +18,11 @@
             "primary",
             "secondary",
             "neutral",
-            "success",
-            "warning",
-            "danger",
-            "info"
+            "success"
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "Checked track color"
+          "description": "The color the track fills with when the switch is on."
         },
         {
           "name": "size",
@@ -41,7 +38,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Track, thumb, and text size"
+          "description": "Sets the track, thumb, label and description sizes together."
         },
         {
           "name": "labelPlacement",
@@ -52,18 +49,50 @@
           ],
           "required": false,
           "default": "\"end\"",
-          "description": "Label before or after the control"
+          "description": "The side of the switch the label sits on"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description; marks the switch invalid"
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps the switch focusable and readable but stops the reader flipping it"
+        },
+        {
+          "name": "thumbIcon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon inside the thumb, such as a check when on"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Stops the switch from changing and takes it out of the Tab order."
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Visible label; omit + aria-label for bare switches"
+          "description": "The visible label, which also names the switch. Leave it out and pass `aria-label` for a switch with no visible label."
         },
         {
           "name": "aria-label",
           "type": "string",
-          "required": false
+          "required": false,
+          "description": "Names the switch when it has no visible `label`."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
         }
       ],
       "passesThrough": [
@@ -71,78 +100,142 @@
       ]
     }
   ],
+  "setup": "import { SWITCH_TONES, Switch } from \"@/ui/base/switch\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A setting that takes effect immediately, which is what makes it a switch rather than a checkbox.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* Real switch semantics — announced as a switch, toggled from the label. */\n    const toggle = canvas.getByRole(\"switch\", { name: \"New palette alerts\" });\n    await expect(toggle).not.toBeChecked();\n    await userEvent.click(canvas.getByText(\"New palette alerts\"));\n    await expect(toggle).toBeChecked();\n    await expect(args.onChange).toHaveBeenCalledOnce();\n  },\n}"
-    },
-    {
-      "name": "WithDescription",
-      "kind": "example",
-      "description": "A description says what turning it on will do, wired as a description rather than a name.",
-      "code": "{\n  args: {\n    label: \"Weekly digest\",\n    description: \"New palettes, every Monday morning.\",\n    defaultChecked: true,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"switch\", { name: \"Weekly digest\" }),\n    ).toHaveAccessibleDescription(\"New palettes, every Monday morning.\");\n  },\n}"
-    },
-    {
-      "name": "LabelStart",
-      "kind": "example",
-      "description": "Label first — sits snug against the control by default.",
-      "code": "{\n  args: {\n    labelPlacement: \"start\",\n    label: \"Two-factor authentication\",\n    description: \"Ask for a code on every sign-in.\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await userEvent.click(canvas.getByText(\"Two-factor authentication\"));\n    await expect(\n      canvas.getByRole(\"switch\", { name: \"Two-factor authentication\" }),\n    ).toBeChecked();\n  },\n}"
-    },
-    {
-      "name": "Required",
-      "kind": "example",
-      "description": "Rare on a switch, since a switch takes effect immediately rather than being submitted — but a consent toggle inside a form is the case that needs it.",
-      "code": "{\n  args: {\n    label: \"Accept the data policy\",\n    required: true,\n    defaultChecked: false,\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"switch\", { name: /Accept the data policy/ }),\n    ).toBeRequired();\n  },\n}"
+      "description": "A setting that takes effect at once. For a choice that's sent with a form, use a Checkbox.",
+      "code": "<Switch label=\"New pattern alerts\" />"
     },
     {
       "name": "Tones",
       "kind": "example",
-      "description": "Every tone (pre-checked to show the track color).",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {TONES.map((tone) => (\n        <Switch {...args} key={tone} tone={tone} label={tone} defaultChecked />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each tone a switch can take when it's on.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SWITCH_TONES.map((tone) => (\n    <Switch key={tone} tone={tone} label={tone} defaultChecked />\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Track, thumb and label scale together.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <Switch\n          {...args}\n          key={size}\n          size={size}\n          label={`Size ${size}`}\n          defaultChecked\n        />\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each size sets the switch and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Switch key={size} size={size} label={size} defaultChecked />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A line that says what turning it on does.",
+      "code": "<Switch\n  label=\"Weekly pattern list\"\n  description=\"New patterns, every Monday morning.\"\n  defaultChecked\n/>"
+    },
+    {
+      "name": "LabelAtStart",
+      "kind": "example",
+      "description": "Label first, for a settings row. It sits against the switch unless the row is given `w-full`.",
+      "code": "<Switch\n  label=\"Order updates\"\n  labelPlacement=\"start\"\n  description=\"Get a message when your cloth ships.\"\n/>"
+    },
+    {
+      "name": "WithThumbIcon",
+      "kind": "example",
+      "description": "A check inside the thumb, drawn while the switch is on.",
+      "code": "<Switch\n  label=\"New pattern alerts\"\n  defaultChecked\n  thumbIcon={\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"3\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  }\n/>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "A switch with no visible label, named through `aria-label`.",
+      "code": "<Switch aria-label=\"Dark mode\" />"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Rare on a switch, since it takes effect at once. A consent switch inside a form is the case that needs it.",
+      "code": "<Switch label=\"Accept the stall rules\" required defaultChecked={false} />"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the label, for a setting that has to be on before the reader goes on.",
+      "code": "<Switch\n  label=\"Share my dye works with buyers\"\n  error=\"Turn this on to list your cloth at the market.\"\n/>"
+    },
+    {
+      "name": "ReadOnly",
+      "kind": "example",
+      "description": "A setting the reader can see but not change, such as one their plan doesn't allow.",
+      "code": "<Switch label=\"New pattern alerts\" readOnly defaultChecked />"
     },
     {
       "name": "Disabled",
       "kind": "example",
       "description": "Cannot be flipped, with the current setting still readable.",
-      "code": "{\n  args: {\n    disabled: true,\n    defaultChecked: true,\n    label: \"Locked by the registry owner\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"switch\")).toBeDisabled();\n  },\n}"
+      "code": "<Switch label=\"Locked by the market owner\" disabled defaultChecked />"
     },
     {
-      "name": "NamedByAriaLabel",
+      "name": "CustomClasses",
       "kind": "example",
-      "description": "Bare switch — named via aria-label.",
-      "code": "{\n  args: { label: undefined, \"aria-label\": \"Dark mode\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"switch\", { name: \"Dark mode\" }),\n    ).toBeVisible();\n  },\n}"
+      "description": "`className` on the component reaches the track inside it, here for a gradient while it's on.",
+      "code": "<Switch\n  label=\"New pattern alerts\"\n  defaultChecked\n  className={\n    \"[&_:checked+span]:bg-linear-to-r [&_:checked+span]:from-violet-600 [&_:checked+span]:to-fuchsia-600\"\n  }\n/>"
     },
     {
-      "name": "DescriptionWithAriaLabel",
-      "kind": "example",
-      "description": "description without label: the id must not dangle (nothing renders it).",
-      "code": "{\n  args: {\n    label: undefined,\n    description: \"Ignored without a visible label.\",\n    \"aria-label\": \"Standalone\",\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const toggle = canvas.getByRole(\"switch\", { name: \"Standalone\" });\n    await expect(toggle).not.toHaveAttribute(\"aria-describedby\");\n  },\n}"
+      "name": "NamesLeaveOutAMissingDescription",
+      "kind": "behavior",
+      "description": "Without a visible label the description isn't shown, so the switch doesn't point at one."
     },
     {
-      "name": "KeyboardToggles",
+      "name": "NamesTheError",
+      "kind": "behavior",
+      "description": "The error reaches the switch as its description and marks it invalid, without a live alert."
+    },
+    {
+      "name": "NamesReadTheDescription",
+      "kind": "behavior",
+      "description": "A screen reader hears the line under the label as the switch's description."
+    },
+    {
+      "name": "NamesComeFromAriaLabel",
+      "kind": "behavior",
+      "description": "Without a visible label, a screen reader hears the switch's aria-label."
+    },
+    {
+      "name": "ActionsLabelTurnsItOn",
+      "kind": "behavior",
+      "description": "Clicking the label turns the switch on and tells the app once."
+    },
+    {
+      "name": "ActionsLabelAtStartTurnsItOn",
+      "kind": "behavior",
+      "description": "A label placed before the switch still turns it on when clicked."
+    },
+    {
+      "name": "KeyboardFlips",
       "kind": "behavior",
       "description": "Space toggles: the switch is a checkbox underneath, so the platform handles it."
     },
     {
-      "name": "OnAndOffReadApart",
+      "name": "StatesOnAndOffReadApart",
       "kind": "behavior",
       "description": "Off is a gray track and on is the tone's, and the thumb moves to the other side, so the state reads at a glance in any theme, not only by comparing hues."
     },
     {
-      "name": "ThumbStandsOutFromEveryTone",
+      "name": "StatesThumbStandsOutFromEveryTone",
       "kind": "behavior",
-      "description": "On, the thumb holds 3:1 against every tone's fill (1.4.11), in each mode the pass renders. Off is the thumb on the field, which `adire check contrast` measures."
+      "description": "On, the thumb holds 3:1 against every tone's fill (1.4.11), in each mode the pass renders. Off is the thumb on the field, which `adire-ui theme check` measures."
     },
     {
-      "name": "HitAreaIsAtLeast24Pixels",
+      "name": "StatesReadOnlyKeepsItsSetting",
+      "kind": "behavior",
+      "description": "A read-only switch stays focusable and keeps its state when clicked, its label clicked or Space pressed, reports no change, and screen readers hear it's read-only."
+    },
+    {
+      "name": "StatesDisabledTurnsTheSwitchOff",
+      "kind": "behavior",
+      "description": "The disabled prop disables the switch's own input."
+    },
+    {
+      "name": "FormsMarkTheSwitchRequired",
+      "kind": "behavior",
+      "description": "The switch itself is required, so the browser and a screen reader both know."
+    },
+    {
+      "name": "LayoutHitAreaIsAtLeast24Pixels",
       "kind": "behavior",
       "description": "A switch with no visible label is under 24px tall at the small sizes, so a label around the track grows the hit area: a press just above or below it still flips it."
     },

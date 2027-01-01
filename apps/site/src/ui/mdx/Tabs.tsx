@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Tabs as AdireTabs } from "@/ui/components/tabs";
+import { Tabs as AdireUiTabs } from "@/ui/composites/tabs";
 
 export interface TabProps {
   /** Matches an entry in Tabs' `items`; without one, the tab takes the `items` entry at its place. */
@@ -25,14 +25,20 @@ export interface TabsProps {
 export function Tabs({ items, label, defaultValue, children }: TabsProps) {
   const tabs = Children.toArray(children).filter(isValidElement<TabProps>);
   return (
-    <AdireTabs
+    <AdireUiTabs
       label={label ?? items.join(", ")}
       defaultValue={defaultValue}
       size="sm"
-      className="not-prose [&>[data-slot=tabs-panel]]:pt-4 [&>[data-slot=tabs-panel]>*+*]:mt-4"
+      className="not-prose"
       items={tabs.map((tab, index) => {
         const value = tab.props.value ?? items[index] ?? String(index);
-        return { value, label: value, content: tab.props.children };
+        return {
+          value,
+          label: value,
+          content: (
+            <div className="flex flex-col gap-4">{tab.props.children}</div>
+          ),
+        };
       })}
     />
   );

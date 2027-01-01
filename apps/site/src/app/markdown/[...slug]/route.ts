@@ -1,30 +1,22 @@
 import {
+  getDocsPageMarkdown,
   getDocsPageSource,
-  getReleasesMarkdown,
-  getRootPageSource,
   listDocsSlugs,
 } from "@/lib/server";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
-/** Each docs page as /markdown/<slug>.md (the introduction as index.md), and the changelog. */
+/** Each docs page as /markdown/<slug>.md (the introduction as index.md). */
 export function generateStaticParams() {
-  return [
-    ...listDocsSlugs().map((slug) => `${slug || "index"}.md`),
-    "changelog.md",
-  ].map((path) => ({ slug: path.split("/") }));
+  return listDocsSlugs().map((slug) => ({
+    slug: `${slug || "index"}.md`.split("/"),
+  }));
 }
 
 function readMarkdown(path: string): string | null {
-  /* The release list is data, so the changelog's copy takes the releases' own Markdown. */
-  const changelog = path === "changelog" ? getRootPageSource(path) : null;
-  const source = changelog
-    ? { ...changelog, markdown: getReleasesMarkdown() }
-    : getDocsPageSource(path === "index" ? "" : path);
-  return source
-    ? `# ${source.title}\n\n${source.description}\n\n${source.markdown}`
-    : null;
+  const source = getDocsPageSource(path === "index" ? "" : path);
+  return source ? getDocsPageMarkdown(source) : null;
 }
 
 export async function GET(

@@ -1,0 +1,164 @@
+{
+  "name": "menu-shared",
+  "components": [
+    {
+      "name": "MenuList",
+      "description": "One level of a menu and its submenus beside it: the panel, its items and their keys. Menu, ContextMenu and Menubar place it against their own trigger. Submenus render after the panel, not inside it, since a menu can only hold items, groups and separators.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "The panel's id, which the trigger's `aria-controls` points at."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether this level is open."
+        },
+        {
+          "name": "getAnchor",
+          "type": "() => HTMLElement | null",
+          "required": true,
+          "description": "Returns the element the panel is placed against: a trigger, a point, or the item a submenu opens from."
+        },
+        {
+          "name": "items",
+          "type": "MenuItem[]",
+          "required": true,
+          "description": "The items, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The panel's accessible name."
+        },
+        {
+          "name": "side",
+          "type": "AnchorSide",
+          "values": [
+            "start",
+            "end",
+            "top",
+            "bottom"
+          ],
+          "required": true,
+          "description": "The edge of the anchor the panel opens from."
+        },
+        {
+          "name": "align",
+          "type": "AnchorAlign",
+          "values": [
+            "center",
+            "start",
+            "end"
+          ],
+          "required": true,
+          "description": "Where the panel sits along that edge."
+        },
+        {
+          "name": "size",
+          "type": "MenuSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": true,
+          "description": "The items' padding, the text size and the panel's width."
+        },
+        {
+          "name": "radius",
+          "type": "MenuRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none"
+          ],
+          "required": true,
+          "description": "The panel's corners."
+        },
+        {
+          "name": "focusOnOpen",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether opening moves focus onto the first item: yes from the keyboard, no from the pointer."
+        },
+        {
+          "name": "closeOnSelect",
+          "type": "boolean",
+          "required": true,
+          "description": "Whether choosing an action closes the menu, unless an item says otherwise."
+        },
+        {
+          "name": "onSelect",
+          "type": "(item: MenuItem) => void",
+          "required": false,
+          "description": "Called with the item the reader chose, after its own `onSelect`."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "description": "Closes this level: the whole menu at the top, or just this submenu."
+        },
+        {
+          "name": "onCloseAll",
+          "type": "() => void",
+          "required": true,
+          "description": "Closes every level, after an item runs."
+        },
+        {
+          "name": "onTab",
+          "type": "(event: KeyboardEvent<HTMLElement>) => void",
+          "required": true,
+          "description": "Called when Tab leaves the menu, so the host can close it and place focus."
+        },
+        {
+          "name": "isSubmenu",
+          "type": "boolean",
+          "required": true,
+          "description": "Marks a submenu, where the arrow toward its parent closes it."
+        },
+        {
+          "name": "onUnhandledKey",
+          "type": "(event: KeyboardEvent<HTMLElement>) => void",
+          "required": false,
+          "description": "Called with the key a level doesn't use, such as the left and right arrows on a menubar's top level."
+        },
+        {
+          "name": "panelRef",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Reaches the panel."
+        },
+        {
+          "name": "panelProps",
+          "type": "Omit< ComponentProps<\"div\">, \"children\" | \"title\" | \"onSelect\" | \"onToggle\" >",
+          "required": false,
+          "description": "Attributes for the panel's `<div>`."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the panel."
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ]
+}

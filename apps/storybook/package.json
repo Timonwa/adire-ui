@@ -1,5 +1,5 @@
 {
-  "name": "@adire/storybook",
+  "name": "@adire-ui/storybook",
   "version": "0.0.0",
   "private": true,
   "description": "Adire UI's Storybook: every component, its stories and the Foundations pages.",
@@ -15,8 +15,8 @@
     "test:coverage": "node scripts/build-storybook-themes.mjs && vitest run --coverage"
   },
   "devDependencies": {
-    "@adire/brand": "workspace:*",
-    "adire-ui": "workspace:*",
-    "@adire/typescript-config": "workspace:*"
+    "@adire-ui/brand": "workspace:*",
+    "adire-ui-registry": "workspace:*",
+    "@adire-ui/typescript-config": "workspace:*"
   }
 }

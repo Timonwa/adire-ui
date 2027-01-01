@@ -4,15 +4,14 @@ import { join, relative } from "node:path";
 import GithubSlugger from "github-slugger";
 import { parse as parseYaml } from "yaml";
 import { compileMdx } from "@/lib/server/utils/mdx.utils";
-import { listReleaseThemes } from "@/lib/server/data/themes.data";
+import { listThemes } from "@/lib/server/data/themes.data";
 import type { DocsGroup, DocsLink, DocsNav, Heading } from "@/lib/types";
+import { getSidebar } from "@/lib/utils/nav.utils";
 
 export type { Heading };
 
-/* Read from the app's folder: next dev and next build both run there. Docs pages live under
-   /docs; a few pages of the same kind (the components index, the changelog) sit at the root. */
+/* Read from the app's folder: next dev and next build both run there. */
 const CONTENT_DIR = join(process.cwd(), "content/docs");
-const PAGES_DIR = join(process.cwd(), "content/pages");
 
 export interface DocsPageSource {
   /** The page's path under /docs, "" for the introduction. */
@@ -30,8 +29,6 @@ export interface DocsPageSource {
   unlisted: boolean;
   /** The MDX after its frontmatter, for the compiler. */
   body: string;
-  /** The page as plain Markdown, for Copy page and the /markdown copies. */
-  markdown: string;
   headings: Heading[];
 }
 
@@ -74,7 +71,7 @@ function stripCode(source: string): string {
    so On this page shows them where the block's tag sits. */
 const BLOCK_HEADINGS: Record<string, () => Heading[]> = {
   ThemeList: () =>
-    listReleaseThemes().map((theme) => ({
+    listThemes().map((theme) => ({
       id: theme.name,
       title: theme.title,
       level: 2,
@@ -136,53 +133,27 @@ function splitFrontmatter(source: string): {
   };
 }
 
-/* A line that is only a component's tag, such as <Steps> or <Callout type="note">. */
-const TAG_LINE = /^[ \t]*<\/?[A-Z][^\n]*?\/?>[ \t]*$/gm;
-
-/** The page as plain Markdown: the components' tags carry no meaning without the page. */
-export function toMarkdown(body: string): string {
-  return body
-    .replace(TAG_LINE, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .concat("\n");
-}
-
-function readPage(
-  dir: string,
-  folder: string,
-  slug: string,
-): DocsPageSource | null {
-  const file = findFile(dir, slug);
+/** A page under /docs by its slug, "" for the introduction. */
+export function getDocsPageSource(slug: string): DocsPageSource | null {
+  const file = findFile(CONTENT_DIR, slug);
   if (!file) return null;
   const { data, body } = splitFrontmatter(
-    readFileSync(join(dir, file), "utf8"),
+    readFileSync(join(CONTENT_DIR, file), "utf8"),
   );
   return {
     slug,
-    file: `${folder}/${file}`,
-    unlisted: dir === CONTENT_DIR && isUnlisted(slug),
+    file: `docs/${file}`,
+    unlisted: isUnlisted(slug),
     ...data,
     summary: data.description.replace(/`/g, ""),
     body,
-    markdown: toMarkdown(body),
     headings: getHeadings(body),
   };
-}
-
-/** A page under /docs by its slug, "" for the introduction. */
-export function getDocsPageSource(slug: string): DocsPageSource | null {
-  return readPage(CONTENT_DIR, "docs", slug);
 }
 
 /** A page's MDX, compiled into the component its renderer draws. */
 export function getDocsPageContent(source: DocsPageSource) {
   return compileMdx(source.body);
-}
-
-/** A page at the site's root, such as "components" or "changelog". */
-export function getRootPageSource(slug: string): DocsPageSource | null {
-  return readPage(PAGES_DIR, "pages", slug);
 }
 
 /** A docs page's address as the sidebar writes it, "/docs" for the introduction. */
@@ -191,11 +162,13 @@ export const toDocsHref = (slug: string) => (slug ? `/docs/${slug}` : "/docs");
 /* Each folder's meta.json orders its sidebar, as in Fumadocs: "title" names the group and
    "pages" lists files and folders by name, "..." for the rest, "[Text](url)" for a link,
    and "external:[Text](url)" for one that leaves the site. "unlisted": true keeps a folder's
-   pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only. */
+   pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only.
+   "flat": true lists a group's links under a divider, with no heading to open or close. */
 interface Meta {
   title?: string;
   pages?: string[];
   unlisted?: boolean;
+  flat?: boolean;
 }
 
 const LINK_ENTRY = /^(external:)?\[([^\]]+)\]\(([^)]+)\)$/;
@@ -326,6 +299,7 @@ export function getDocsNav(): DocsNav {
       groups.push({
         id: entry,
         title: readMeta(entry).title ?? entry,
+        flat: readMeta(entry).flat === true,
         links: getFolderLinks(entry),
       });
     } else {
@@ -355,11 +329,12 @@ export function getPagePlace(href: string): PagePlace {
           {
             id: unlisted,
             title: readMeta(unlisted).title ?? unlisted,
+            flat: false,
             links: getFolderLinks(unlisted),
           },
         ],
       }
-    : getDocsNav();
+    : getSidebar(getDocsNav(), href);
   const order: {
     link: DocsLink;
     group: DocsGroup | null;
@@ -373,7 +348,10 @@ export function getPagePlace(href: string): PagePlace {
       }
     }
   }
-  const pages = order.filter(({ link }) => !link.external);
+  /* The sidebar also links to pages outside the docs, such as the changelog. */
+  const pages = order.filter(
+    ({ link }) => !link.external && link.href.startsWith("/docs"),
+  );
   const index = pages.findIndex(({ link }) => link.href === href);
   const here = pages[index];
   return {

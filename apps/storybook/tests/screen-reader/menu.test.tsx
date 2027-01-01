@@ -3,8 +3,8 @@ import { composeStories } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
-import { Menu } from "@/ui/components/menu";
-import * as stories from "@/ui/components/menu.stories";
+import { Menu } from "@/ui/composites/menu";
+import * as stories from "@/ui/composites/menu.stories";
 import { cleanup, render } from "./render";
 
 const { Default } = composeStories(stories);
@@ -39,10 +39,10 @@ it("reads the open menu by name, each item with its place in the set", async () 
     <Menu
       open
       onOpenChange={() => {}}
-      label="Palette actions"
+      label="Pattern actions"
       trigger={<button type="button">Actions</button>}
-      actions={[
-        { id: "edit", label: "Edit palette" },
+      items={[
+        { id: "edit", label: "Edit pattern" },
         { id: "archive", label: "Archive", separatorBefore: true },
         { id: "unpublish", label: "Unpublish", disabled: true },
       ]}
@@ -51,9 +51,9 @@ it("reads the open menu by name, each item with its place in the set", async () 
   await expect(phrases[0]).toBe(
     "button, Actions, 1 control, expanded, has popup menu",
   );
-  await expect(phrases[1]).toBe("menu, Palette actions, orientated vertically");
+  await expect(phrases[1]).toBe("menu, Pattern actions, orientated vertically");
   await expect(phrases).toContain(
-    "menuitem, Edit palette, position 1, set size 3",
+    "menuitem, Edit pattern, position 1, set size 3",
   );
   await expect(phrases).toContain("menuitem, Archive, position 2, set size 3");
   await expect(phrases).toContain(
@@ -69,13 +69,13 @@ function MenuBetweenButtons() {
     <>
       <button type="button">Before</button>
       <Menu
-        label="Palette actions"
+        label="Pattern actions"
         open={open}
         onOpenChange={setOpen}
         trigger={<button type="button">Actions</button>}
-        actions={[
+        items={[
           { id: "rename", label: "Rename" },
-          { id: "docs", label: "View palette", href: "#view-palette" },
+          { id: "docs", label: "View pattern", href: "#view-pattern" },
         ]}
       />
       <button type="button">After</button>
@@ -108,8 +108,8 @@ it("Space follows a link item", async () => {
   await realKeys.keyboard("{ArrowDown}");
   await expect
     .poll(() => document.activeElement?.textContent)
-    .toBe("View palette");
+    .toBe("View pattern");
   await realKeys.keyboard(" ");
-  await expect.poll(() => location.hash).toBe("#view-palette");
+  await expect.poll(() => location.hash).toBe("#view-pattern");
   history.replaceState(null, "", location.pathname + location.search);
 });

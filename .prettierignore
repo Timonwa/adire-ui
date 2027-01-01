@@ -11,4 +11,3 @@ apps/site/out/
 apps/site/.next/
 apps/site/next-env.d.ts
 apps/site/src/generated/
-apps/site/.story-code/

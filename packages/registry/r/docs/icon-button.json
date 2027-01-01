@@ -3,27 +3,28 @@
   "components": [
     {
       "name": "IconButton",
-      "description": "Square button for a single icon — the label is the screen reader's text.",
+      "description": "A square button for one icon, with `label` as its accessible name, or a link when you pass `href`.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Accessible name — required; icon-only buttons are nameless without it"
+          "description": "The button's accessible name, set as aria-label. Required, because the icon gives a screen reader nothing to read"
         },
         {
           "name": "variant",
           "type": "IconButtonVariant",
           "values": [
-            "solid",
-            "soft",
             "outline",
-            "link",
-            "ghost"
+            "soft",
+            "solid",
+            "surface",
+            "ghost",
+            "link"
           ],
           "required": false,
           "default": "\"ghost\"",
-          "description": "How it's painted (shared with Button)"
+          "description": "How much the button stands out, the same steps Button takes"
         },
         {
           "name": "tone",
@@ -38,8 +39,8 @@
             "info"
           ],
           "required": false,
-          "default": "\"neutral\"",
-          "description": "Which color family it speaks"
+          "default": "The tone of a container that sets `ButtonToneContext`, such as Alert, or \"neutral\"",
+          "description": "The color family, such as neutral or danger"
         },
         {
           "name": "size",
@@ -55,7 +56,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Square box and icon size together"
+          "description": "The square's side and the icon's size together"
         },
         {
           "name": "radius",
@@ -73,26 +74,43 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Corner rounding"
+          "description": "The corners; full makes a round button"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Swaps the icon for a spinner"
+          "description": "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable"
+        },
+        {
+          "name": "edge",
+          "type": "IconButtonEdge",
+          "values": [
+            "start",
+            "end"
+          ],
+          "required": false,
+          "description": "Pulls the button out by the space around its icon on one side, to line the icon up with nearby text"
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "description": "Makes the button a toggle that stays pressed. The `link` variant ignores it"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Renders an anchor instead of a button"
+          "description": "Renders a link to this address instead of a button"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
-          "description": "Overrides the router component for this one link — see Base/Link"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this one button, such as \"a\""
         }
       ],
       "passesThrough": [
@@ -101,64 +119,124 @@
       ]
     }
   ],
+  "setup": "import { ButtonToneContext, INTERACTIVE_VARIANTS } from \"@/ui/base/button\";\nimport { IconButton } from \"@/ui/base/icon-button\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction Icon({ path }: { path: string }) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d={path} />\n    </svg>\n  );\n}\n\nconst MENU = \"M4 6h16M4 12h16M4 18h16\";\n\nconst SLIDERS = \"M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4\";\n\nconst BIN = \"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\";\n\nconst GRID = \"M4 4h16v16H4zM4 12h16M12 4v16\";\n\nconst RULER = \"M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
       "description": "An icon-only control. The label prop is the accessible name and is required, since there are no words to read.",
-      "code": "{\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    /* The label IS the accessible name. */\n    await userEvent.click(canvas.getByRole(\"button\", { name: \"Close\" }));\n    await expect(args.onClick).toHaveBeenCalledOnce();\n  },\n}"
+      "code": "<IconButton label=\"Open menu\">\n  <Icon path={MENU} />\n</IconButton>"
     },
     {
-      "name": "VariantsAndTones",
+      "name": "Variants",
       "kind": "example",
-      "description": "The full variant × tone matrix.",
-      "code": "{\n  parameters: { layout: \"padded\" },\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {INTERACTIVE_VARIANTS.map((variant) => (\n        <div key={variant} style={{ display: \"flex\", gap: \"0.75rem\" }}>\n          {TONES.map((tone) => (\n            <IconButton {...args} key={tone} variant={variant} tone={tone} />\n          ))}\n        </div>\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each look in one tone, loudest first.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {INTERACTIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <IconButton label=\"Open menu\" tone=\"primary\" variant={variant}>\n        <Icon path={MENU} />\n      </IconButton>\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. The color says what the action does.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <IconButton label=\"Open menu\" variant=\"soft\" tone={tone}>\n        <Icon path={MENU} />\n      </IconButton>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Sizes",
       "kind": "example",
       "description": "Square at every step, and matched to Button's heights so the two sit in one row.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n      {SIZES.map((size) => (\n        <IconButton {...args} key={size} size={size} />\n      ))}\n    </div>\n  ),\n}"
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", alignItems: \"center\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <IconButton label=\"Open menu\" variant=\"soft\" tone=\"primary\" size={size}>\n        <Icon path={MENU} />\n      </IconButton>\n    </div>\n  ))}\n</div>"
     },
     {
       "name": "Radii",
       "kind": "example",
-      "description": "Corner rounding; full makes the round icon button that toolbars and dialogs use.",
-      "code": "{\n  args: { variant: \"soft\", tone: \"primary\" },\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n      {RADIUS_STEPS.map((radius) => (\n        <IconButton {...args} key={radius} radius={radius} />\n      ))}\n    </div>\n  ),\n}"
+      "description": "The corners. `full` makes the round button that toolbars and dialogs use.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <div\n      key={radius}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{radius}</p>\n      <IconButton\n        label=\"Open menu\"\n        variant=\"soft\"\n        tone=\"primary\"\n        radius={radius}\n      >\n        <Icon path={MENU} />\n      </IconButton>\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "MatchesButtonHeights",
+      "name": "Edge",
       "kind": "example",
-      "description": "Flush beside Button at every size — the ladders match step for step.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n      {SIZES.map((size) => (\n        <div\n          key={size}\n          style={{ display: \"flex\", gap: \"0.5rem\", alignItems: \"center\" }}\n        >\n          <Button size={size}>Save changes</Button>\n          <IconButton\n            {...args}\n            size={size}\n            label=\"Delete\"\n            variant=\"soft\"\n            tone=\"danger\"\n          />\n        </div>\n      ))}\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "Loading",
-      "kind": "example",
-      "description": "The icon gives way to a spinner while the action runs, and the button stops responding to clicks.",
-      "code": "{\n  args: {\n    loading: true,\n    variant: \"soft\",\n  },\n  play: async ({ args, canvasElement }) => {\n    const canvas = within(canvasElement);\n    const button = canvas.getByRole(\"button\", { name: \"Close\" });\n    await expect(button).not.toBeDisabled();\n    await expect(button).toHaveAttribute(\"aria-disabled\", \"true\");\n    await expect(button).toHaveAttribute(\"aria-busy\", \"true\");\n    await userEvent.click(button);\n    await expect(args.onClick).not.toHaveBeenCalled();\n  },\n}"
-    },
-    {
-      "name": "Disabled",
-      "kind": "example",
-      "description": "Unavailable and skipped by Tab, while staying in the accessibility tree. Distinct from loading, which keeps focus so the busy state can be announced.",
-      "code": "{\n  args: { disabled: true },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(canvas.getByRole(\"button\", { name: \"Close\" })).toBeDisabled();\n  },\n}"
+      "description": "`edge=\"end\"` at the end of a heading row: the icon's edge lines up with the end of the text below, rather than sitting in from it.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.25rem\", maxWidth: \"20rem\" }}>\n  <div\n    style={{\n      display: \"flex\",\n      alignItems: \"center\",\n      justifyContent: \"space-between\",\n    }}\n  >\n    <strong>Pattern notes</strong>\n    <IconButton label=\"Open menu\" edge=\"end\">\n      <Icon path={MENU} />\n    </IconButton>\n  </div>\n  <p style={{ margin: 0 }}>Fold the cloth into squares and tie each one.</p>\n</div>"
     },
     {
       "name": "AsLink",
       "kind": "example",
       "description": "With href it renders an anchor, so an icon-only control can still be opened in a new tab.",
-      "code": "{\n  args: { href: \"https://example.com\", label: \"Open settings\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    await expect(\n      canvas.getByRole(\"link\", { name: \"Open settings\" }),\n    ).toHaveAttribute(\"href\", \"https://example.com\");\n  },\n}"
+      "code": "<IconButton label=\"Open settings\" href=\"https://example.com\">\n  <Icon path={SLIDERS} />\n</IconButton>"
     },
     {
-      "name": "KeyboardActivates",
+      "name": "TakesTheContainerTone",
+      "kind": "example",
+      "description": "Inside a container that sets `ButtonToneContext`, such as Alert, an IconButton takes the container's tone, as Button does, and its own `tone` still wins.",
+      "code": "<ButtonToneContext value=\"danger\">\n  <IconButton label=\"Delete the pattern\">\n    <Icon path={BIN} />\n  </IconButton>\n  <IconButton tone=\"neutral\" label=\"Delete as neutral\">\n    <Icon path={BIN} />\n  </IconButton>\n</ButtonToneContext>"
+    },
+    {
+      "name": "Loading",
+      "kind": "example",
+      "description": "The icon gives way to a spinner while the action runs, and the button stops responding to clicks.",
+      "code": "<IconButton label=\"Open menu\" loading variant=\"soft\">\n  <Icon path={MENU} />\n</IconButton>"
+    },
+    {
+      "name": "Pressed",
+      "kind": "example",
+      "description": "A toggle in a toolbar: `pressed` keeps it on, looking pushed in.",
+      "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  <IconButton label=\"Show the grid\" pressed>\n    <Icon path={GRID} />\n  </IconButton>\n  <IconButton label=\"Show the rulers\" pressed={false}>\n    <Icon path={RULER} />\n  </IconButton>\n</div>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Unavailable and skipped by Tab, while staying in the accessibility tree. Distinct from loading, which keeps focus so the busy state can be announced.",
+      "code": "<IconButton label=\"Open menu\" disabled>\n  <Icon path={MENU} />\n</IconButton>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the button, here with a round gradient button.",
+      "code": "<IconButton\n  label=\"Open menu\"\n  className=\"rounded-full border-0 bg-linear-to-br from-violet-700 to-fuchsia-700 text-white\"\n>\n  <Icon path={MENU} />\n</IconButton>"
+    },
+    {
+      "name": "ActionsReportAPress",
+      "kind": "behavior",
+      "description": "The button is named by its `label`, and pressing it tells the app once."
+    },
+    {
+      "name": "ActionsGoToTheAddress",
+      "kind": "behavior",
+      "description": "With `href` it's a link named by its `label` that points to the address."
+    },
+    {
+      "name": "KeyboardPresses",
       "kind": "behavior",
       "description": "An icon-only control is still a button: focusable, and fired by Enter and Space."
     },
     {
+      "name": "StatesPressedLooksPushedIn",
+      "kind": "behavior",
+      "description": "`pressed` sets `aria-pressed` and draws the edge of the hollow, which a button that isn't pressed keeps clear."
+    },
+    {
+      "name": "StatesLoadingIgnoresAPress",
+      "kind": "behavior",
+      "description": "A loading button keeps its name and is marked busy and unavailable without being natively disabled. A press doesn't reach the app."
+    },
+    {
+      "name": "StatesDisabledReachesTheButton",
+      "kind": "behavior",
+      "description": "`disabled` lands on the native button, which keeps its name."
+    },
+    {
+      "name": "LayoutMatchesButtonHeights",
+      "kind": "behavior",
+      "description": "It's as tall as Button at every size, so the two line up in a row."
+    },
+    {
+      "name": "LayoutToneComesFromTheContainer",
+      "kind": "behavior",
+      "description": "A button with no tone takes the container's, and one with its own tone keeps it."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the icon stays centered in its square and isn't mirrored: a close mark means the same either way, and a glyph that points is the caller's to flip."
+      "description": "In right to left `edge` pulls the button out on the other side: the end is the left, the start the right. The icon isn't flipped, since only the caller knows if it points."
     }
   ]
 }

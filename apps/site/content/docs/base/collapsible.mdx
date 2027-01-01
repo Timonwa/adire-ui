@@ -1,0 +1,214 @@
+---
+title: "Collapsible"
+description: "One section that shows and hides its content, such as a show-more under a summary, on a native details element that needs no JavaScript."
+---
+
+```tsx preview
+import { Collapsible } from "@/ui/base/collapsible";
+
+export default function DyeingSteps() {
+  return (
+    <Collapsible trigger="Show the dyeing steps">
+      <ol className="list-decimal space-y-1 ps-5">
+        <li>Draw the pattern in cassava paste.</li>
+        <li>Dip the cloth in indigo four times.</li>
+        <li>Wash the paste out and dry the cloth in the sun.</li>
+      </ol>
+    </Collapsible>
+  );
+}
+```
+
+## Install
+
+<Install item="collapsible" />
+
+## Usage
+
+Import Collapsible from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Collapsible } from "@/ui/base/collapsible";
+```
+
+Pass what the reader presses as `trigger`, and the content as `children`:
+
+```tsx
+<Collapsible trigger="Show the dyeing steps">
+  <p>Draw the pattern in cassava paste, then dip the cloth in indigo.</p>
+</Collapsible>
+```
+
+Collapsible renders a native `<details>` with the trigger as its `<summary>` and a chevron after it. It has no box of its own, so it sits in your text as it is, and the content slides open. It opens and closes with no JavaScript, so a server component can render it.
+
+## When to use it
+
+Use Collapsible for one section the reader can show or hide, such as the details under a summary or a long note. These do nearby jobs:
+
+- **[Accordion](/docs/composites/accordion)** stacks several panels, each in its own box, such as a list of questions.
+- **[Popover](/docs/composites/popover)** opens content over the page beside its trigger, without moving what's below it.
+- **[Tabs](/docs/composites/tabs)** switch between panels that share one space.
+
+## Examples
+
+### Open it at first
+
+`defaultOpen` shows the content at first, for content most readers want but some will hide:
+
+```tsx preview
+import { Collapsible } from "@/ui/base/collapsible";
+
+export default function OpenAtFirst() {
+  return (
+    <Collapsible trigger="Washing the cloth" defaultOpen>
+      <p>Wash it by hand in cold water, on its own for the first few washes.</p>
+    </Collapsible>
+  );
+}
+```
+
+### Drop the chevron
+
+`hideChevron` drops the chevron after the trigger, for a trigger whose words already say it opens, such as "Show more":
+
+```tsx preview
+import { Collapsible } from "@/ui/base/collapsible";
+
+export default function ShowMore() {
+  return (
+    <div className="grid gap-2">
+      <p>Olokun is dyed in Abeokuta, one of the oldest dyeing towns.</p>
+      <Collapsible trigger="Show more" hideChevron>
+        <p>
+          Each length is drawn by hand in cassava paste, dipped in indigo four
+          times and dried in the sun.
+        </p>
+      </Collapsible>
+    </div>
+  );
+}
+```
+
+### Keep it in your state
+
+`open` with `onOpenChange` keeps whether it shows in your state, such as to open it from a link elsewhere on the page. `onOpenChange` reports every open and close, so pass it alone to follow the reader without controlling it:
+
+```tsx preview
+import { useState } from "react";
+import { Collapsible } from "@/ui/base/collapsible";
+
+export default function Controlled() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="grid justify-items-start gap-3">
+      <button type="button" className="underline" onClick={() => setOpen(true)}>
+        Open the steps
+      </button>
+      <Collapsible
+        trigger="The dyeing steps"
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <p>Draw the pattern, dip the cloth, then dry it in the sun.</p>
+      </Collapsible>
+    </div>
+  );
+}
+```
+
+With `onOpenChange`, Collapsible attaches a toggle handler, so render it from a client component.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the trigger starts at the right and the chevron sits at its left, after its words. The chevron points down and turns up, so it needs no mirroring.
+
+This example's Arabic trigger says "Show the dyeing steps", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Collapsible } from "@/ui/base/collapsible";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Collapsible trigger="اعرض خطوات الصباغة">
+        <p>ارسم النقش بعجينة الكسافا، ثم اغمس القماش في النيلة.</p>
+      </Collapsible>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Collapsible trigger="Show the dyeing steps">
+      <p>Draw the pattern in cassava paste, then dip the cloth in indigo.</p>
+    </Collapsible>
+  );
+}
+```
+
+## Accessibility
+
+Collapsible handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It's a native `<details>` and `<summary>`, so the browser makes the trigger focusable, opens and closes it with <kbd>Enter</kbd> and <kbd>Space</kbd>, and tells screen readers whether it's open.
+- The chevron is hidden from screen readers, since the open state already says it.
+- The content slides open where the browser supports animating `<details>`, and simply appears where it doesn't. The slide follows the reader's reduced motion setting.
+- In browsers that support it, find-in-page opens a closed section when a match is inside it.
+
+Your part:
+
+- Write a `trigger` that says what opens, such as "Show the dyeing steps", not "More".
+- Keep the trigger short: it's the `<summary>`, and some screen readers read its whole content.
+
+### Keyboard
+
+| Key                                | What it does                |
+| ---------------------------------- | --------------------------- |
+| <kbd>Tab</kbd>                     | Moves focus to the trigger. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Shows or hides the content. |
+
+## Styling
+
+`className` adds your classes to the `<details>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every collapsible, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the trigger in the body text color:
+
+```css
+[data-slot="collapsible-trigger"] {
+  color: var(--text);
+}
+```
+
+Collapsible is your own file in `ui/base/collapsible.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="collapsible" />
+
+### Slots
+
+<SlotsTable item="collapsible" />
+
+### Tokens
+
+Collapsible reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token              | Used for                                      |
+| ------------------ | --------------------------------------------- |
+| `--nav-item`       | The trigger's text                            |
+| `--nav-item-hover` | The trigger's text on hover                   |
+| `--border-focus`   | The focus ring                                |
+| `--duration-base`  | How long the content and chevron take to move |
+
+### Types and exports
+
+<TypesAndExports item="collapsible" />
+
+## Related
+
+<Cards>
+  <Card title="Accordion" href="/docs/composites/accordion">
+    Several panels in boxes, such as a list of questions.
+  </Card>
+</Cards>

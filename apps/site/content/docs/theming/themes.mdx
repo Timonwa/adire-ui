@@ -1,18 +1,52 @@
 ---
 title: "Themes"
-description: "A theme is a style plus colors and fonts, and each one here is shown on the same sample app."
+description: "Every theme Adire UI ships, each shown on the same sample app, with the command that installs it and makes it active."
 ---
 
-Install any of them with one command, or make your own in the [theme builder](/builder).
+Each theme here is a [style](/docs/theming/styles) with its own colors and fonts, shown on Indigo House, a sample app. Use one as it is, or open it in the [theme builder](/builder) and start from there.
 
 <ThemeList />
 
-## Install a theme
+## Switch to a theme
+
+In your app's folder, run `theme` with the theme's name:
 
 ```bash
-npx adire theme <name>
+npx adire-ui theme ocean
 ```
 
-The command installs the theme's file if your app doesn't have it yet, then makes it active by rewriting the theme line in Adire's `index.css`. The file is then yours to edit, and the CLI never overwrites a file you've changed.
+The command lists the files it will change and asks before it writes them. It copies the theme's file into `adire-ui/themes/`, then points your app at it. If any of the theme's colors fall below WCAG AA, it lists them as a warning and installs the theme anyway.
 
-Themes load no fonts. Each theme's fonts are stacks of faces already on the reader's device, and your app can load its own through `--font-family`; see [Use your own fonts](/docs/theming/fonts).
+Your previous theme's file stays in the folder, so you can switch back by name. If the folder already has a file for the theme you name, the command uses that file and doesn't replace it. To install a theme without switching to it, add `--no-switch`.
+
+To see which themes your app has, which one is active and which others Adire UI ships, run the command with no name:
+
+```bash
+npx adire-ui theme
+```
+
+[`theme`](/docs/cli/theme) lists its options, including `--yes` for a script or CI, where it can't ask.
+
+## Change a theme's colors or style
+
+An installed theme is your app's file, so you can edit it directly. To keep the original beside your version, work on a copy:
+
+1. Copy the theme's file in `adire-ui/themes/` to a name of your own, such as `brand.css`.
+2. Make the copy active:
+
+   ```bash
+   npx adire-ui theme brand
+   ```
+
+3. Edit the copy. [Make your own theme](/docs/theming/make-your-own#edit-the-theme-by-hand) covers what to change first.
+4. Check that nothing is missing and that the colors are readable:
+
+   ```bash
+   npx adire-ui theme check
+   ```
+
+## Next steps
+
+- [Make your own theme](/docs/theming/make-your-own): start from one of these in the theme builder, or from scratch.
+- [Use your own fonts](/docs/theming/fonts): themes load no fonts, so bring yours.
+- [Design tokens for Figma](/docs/resources/figma-tokens): use a theme's colors and sizes in Figma.

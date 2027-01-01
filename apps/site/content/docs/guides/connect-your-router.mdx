@@ -1,4 +1,130 @@
 ---
 title: "Connect your router"
-description: "Coming soon."
+description: "Give Adire UI your router's link once, so every link its components render moves between pages without reloading the whole app."
 ---
+
+Buttons, cards, breadcrumbs, menus, page numbers: any Adire UI component with an `href` renders a link. Until you connect your router, that link is a plain `<a>`, and following it reloads the page. Set your router's link once with `LinkProvider`, and they all use it.
+
+Your app doesn't need this if it has no client-side router, such as an Astro site. Plain links are right there.
+
+`LinkProvider` comes with [Link](/docs/base/link), which any component that renders a link installs. If your app has none yet, add it:
+
+```bash
+npx adire-ui add link
+```
+
+## In Next.js
+
+1. Create a client file that passes Next.js's link to `LinkProvider`:
+
+   ```tsx title="src/app/providers.tsx"
+   "use client";
+
+   import type { ReactNode } from "react";
+   import NextLink from "next/link";
+   import { LinkProvider } from "@/ui/base/link";
+
+   export function Providers({ children }: { children: ReactNode }) {
+     return <LinkProvider component={NextLink}>{children}</LinkProvider>;
+   }
+   ```
+
+   It has to be a client file. A link is a function, and a server layout can't pass a function to a client component. If you try, the types pass and the build fails.
+
+2. Wrap the page in it, in your root layout:
+
+   ```tsx title="src/app/layout.tsx"
+   <body>
+     <Providers>{children}</Providers>
+   </body>
+   ```
+
+Your pages can stay server components.
+
+## In React Router
+
+React Router's link takes `to`, and Adire UI passes `href`, so a small wrapper turns one into the other. In framework mode, both go in `app/root.tsx`:
+
+1. Add the wrapper:
+
+   ```tsx title="app/root.tsx"
+   import type { ComponentProps } from "react";
+   import { Link as RouterLink } from "react-router";
+   import { LinkProvider } from "~/ui/base/link";
+
+   function AppLink({
+     href,
+     ...props
+   }: Omit<ComponentProps<typeof RouterLink>, "to"> & { href: string }) {
+     return <RouterLink to={href} {...props} />;
+   }
+   ```
+
+2. In `Layout`, wrap the children:
+
+   ```tsx title="app/root.tsx"
+   <body>
+     <LinkProvider component={AppLink}>{children}</LinkProvider>
+     <ScrollRestoration />
+     <Scripts />
+   </body>
+   ```
+
+`Layout` also wraps your error page, so its links use the router too. Without framework mode, put `LinkProvider` just inside your router, around your routes.
+
+## In TanStack Router
+
+TanStack Router's link takes `to` as well. In TanStack Start, both go in `src/routes/__root.tsx`:
+
+1. Add the wrapper:
+
+   ```tsx title="src/routes/__root.tsx"
+   import type { ComponentProps } from "react";
+   import { Link as RouterLink } from "@tanstack/react-router";
+   import { LinkProvider } from "@/ui/base/link";
+
+   function AppLink({
+     href,
+     ...props
+   }: Omit<ComponentProps<"a">, "href"> & { href: string }) {
+     return <RouterLink to={href} {...props} />;
+   }
+   ```
+
+2. In the component that renders `<body>`, wrap the children:
+
+   ```tsx title="src/routes/__root.tsx"
+   <body>
+     <LinkProvider component={AppLink}>{children}</LinkProvider>
+     <Scripts />
+   </body>
+   ```
+
+`href` is any string, so TypeScript doesn't check these links against your route tree. A misspelled path still compiles.
+
+## In another router
+
+Pass its link as `component`. If it takes `href`, it goes in as it is. If it takes another prop, wrap it as in the React Router steps.
+
+Keep `LinkProvider` in a file of your own, not in Adire UI's `link.tsx`, so an update never touches it.
+
+## Check that it works
+
+Open a page with an Adire UI link and your browser's network panel. Follow the link. If the whole document loads again, the link isn't inside `LinkProvider`.
+
+## Skip the router for one link
+
+Some addresses aren't pages your router knows, such as a file to download. On those, pass `linkAs="a"`:
+
+```tsx
+<Button href="/reports/olokun.pdf" linkAs="a">
+  Download the pattern sheet
+</Button>
+```
+
+On Link itself, the prop is `as`. For a link to another site, use Link's `external`, which never goes through your router and opens in a new tab.
+
+## Next steps
+
+- [Use your image component](/docs/guides/images): the same setup, for pictures.
+- [Link](/docs/base/link): style links in running text, and mark the current page.

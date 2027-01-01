@@ -1,0 +1,275 @@
+---
+title: "Tooltip"
+description: "A short phrase about the control under the pointer or keyboard focus, wired as its description, that shows on hover and focus but never on touch."
+---
+
+```tsx preview
+import { Tooltip } from "@/ui/composites/tooltip";
+
+export default function Pending() {
+  return (
+    <Tooltip content="Orders you haven't shipped yet">
+      <button
+        type="button"
+        className="rounded-md border border-border px-3 py-1.5"
+      >
+        Pending
+      </button>
+    </Tooltip>
+  );
+}
+```
+
+## Install
+
+<Install item="tooltip" />
+
+## Usage
+
+Import Tooltip from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Tooltip } from "@/ui/composites/tooltip";
+```
+
+Wrap one control, and pass the tip's text as `content`:
+
+```tsx
+<Tooltip content="Orders you haven't shipped yet">
+  <Button>Pending</Button>
+</Tooltip>
+```
+
+Tooltip wraps the control in a `<span>` and shows the tip above it in the browser's top layer. It shows after 400 milliseconds of hover, or at once on keyboard focus, and the control's `aria-describedby` points at the tip, so a screen reader reads the control's name and then the tip.
+
+## When to use it
+
+Use Tooltip for a short phrase that adds to a control, such as what an icon button does or what a status means. These do nearby jobs:
+
+- **[Popover](/docs/composites/popover)** holds content with links or controls in it, which a tip can't, since the pointer can't reach it.
+- **[IconButton](/docs/base/icon-button)** names an icon-only button through its `label`; add a tip for sighted readers who need the name too.
+
+Never put something the reader needs only in a tip: touch screens don't show it.
+
+## Examples
+
+### Choose the side and alignment
+
+`side` sets the edge of the control the tip opens from: `top`, the default, `bottom`, `start` or `end`. It flips to the opposite edge when there's no room. `align` sets where it sits along that edge: `start`, `center`, the default, or `end`:
+
+```tsx preview
+import { Tooltip } from "@/ui/composites/tooltip";
+
+export default function Sides() {
+  return (
+    <div className="flex gap-3">
+      <Tooltip content="Opens below" side="bottom" defaultOpen>
+        <button
+          type="button"
+          className="rounded-md border border-border px-3 py-1.5"
+        >
+          Below
+        </button>
+      </Tooltip>
+      <Tooltip content="Opens at the end" side="end">
+        <button
+          type="button"
+          className="rounded-md border border-border px-3 py-1.5"
+        >
+          End
+        </button>
+      </Tooltip>
+    </div>
+  );
+}
+```
+
+### Add an arrow and space
+
+`arrow` draws a small arrow on the tip's edge, pointing at the control. `offset` sets the space between them, in pixels, and defaults to `6`:
+
+```tsx preview
+import { Tooltip } from "@/ui/composites/tooltip";
+
+export default function Arrow() {
+  return (
+    <Tooltip
+      content="Orders you haven't shipped yet"
+      arrow
+      offset={10}
+      defaultOpen
+    >
+      <button
+        type="button"
+        className="rounded-md border border-border px-3 py-1.5"
+      >
+        Pending
+      </button>
+    </Tooltip>
+  );
+}
+```
+
+### Change the timing
+
+`delay` sets how long the pointer rests before the tip shows, in milliseconds, and `closeDelay` how long it stays after the pointer leaves, long enough to move onto the tip. They default to `400` and `150`. Once one tip has shown, the next opens at once if it's moments later, so moving along a toolbar doesn't wait at every button:
+
+```tsx
+<Tooltip content="Archive" delay={200} closeDelay={300}>
+  <IconButton label="Archive">{archiveIcon}</IconButton>
+</Tooltip>
+```
+
+### Name a control with no text
+
+`asLabel` makes the tip the control's name, through `aria-labelledby`, in place of its description. Use it for a control with no text of its own, where the tip is the only name it has:
+
+```tsx preview
+import { Tooltip } from "@/ui/composites/tooltip";
+
+export default function NameIt() {
+  return (
+    <Tooltip content="Archive" asLabel>
+      <button type="button" className="rounded-md border border-border p-2">
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <rect width="20" height="5" x="2" y="3" rx="1" />
+          <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4" />
+        </svg>
+      </button>
+    </Tooltip>
+  );
+}
+```
+
+### Control it, or turn it off
+
+`open` and `onOpenChange` let your component hold the tip's state, and `defaultOpen` shows it at first, such as to point out a new control once. `disabled` stops it showing, such as while the control's own text says enough:
+
+```tsx
+<Tooltip content="New: filter by dyer" defaultOpen>
+  <Button>Filter</Button>
+</Tooltip>
+```
+
+### Set the size
+
+`size` sets the tip's padding and text together, from `xs` to `3xl`. It defaults to `md`:
+
+```tsx
+<Tooltip content="Orders you haven't shipped yet" size="sm">
+  <Button>Pending</Button>
+</Tooltip>
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, `start` and `end` follow the reading direction, so `side="end"` opens the tip to the control's left.
+
+This example's Arabic control and tip say "Pending" and "Orders you haven't shipped yet", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Tooltip } from "@/ui/composites/tooltip";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Tooltip content="طلبات لم تشحنها بعد" side="end">
+        <button
+          type="button"
+          className="rounded-md border border-border px-3 py-1.5"
+        >
+          قيد الانتظار
+        </button>
+      </Tooltip>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Tooltip content="Orders you haven't shipped yet" side="end">
+      <button
+        type="button"
+        className="rounded-md border border-border px-3 py-1.5"
+      >
+        Pending
+      </button>
+    </Tooltip>
+  );
+}
+```
+
+## Accessibility
+
+Tooltip handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The tip has `role="tooltip"`, and the control's `aria-describedby` points at it, or `aria-labelledby` with `asLabel`, whether or not it's showing.
+- Keyboard focus shows it at once, since a reader who tabbed to the control has asked for it.
+- Escape hides it without moving the pointer, and the pointer can move onto the tip to read it (1.4.13).
+- Touch shows no tip: there's no hover to end it, and a tap already means press.
+
+Your part:
+
+- Wrap a control that takes focus, such as a button, or keyboard users never see the tip.
+- Keep `content` to a short phrase, never links or buttons, which the pointer can't reach.
+- Never put something the reader needs only in a tip.
+
+### Keyboard
+
+| Key               | What it does                              |
+| ----------------- | ----------------------------------------- |
+| <kbd>Tab</kbd>    | Shows the tip as the control takes focus. |
+| <kbd>Escape</kbd> | Hides the tip.                            |
+
+## Styling
+
+`className` adds your classes to the `<span>` around the control, not the tip. In a flex row the wrapper hugs the control, so a `w-full` control needs `className="w-full"` too. To change every tip, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+Tooltip is your own file in `ui/composites/tooltip.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="tooltip" />
+
+### Slots
+
+<SlotsTable item="tooltip" />
+
+### Tokens
+
+Tooltip reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                | Used for                                                |
+| ------------------------------------ | ------------------------------------------------------- |
+| `--neutral-strong`                   | The tip's fill, and its arrow                           |
+| `--on-neutral`                       | The tip's text                                          |
+| `--elevation-2`                      | The shadow under the tip                                |
+| `--radius`                           | The tip's corners                                       |
+| `--type-root`, `--type-ratio`        | The text size at each `size`                            |
+| `--density`                          | The tip's padding at each `size`, and its maximum width |
+| `--duration-fast`, `--ease-out-expo` | The fade and scale as the tip shows and hides           |
+
+### Types and exports
+
+<TypesAndExports item="tooltip" />
+
+## Related
+
+<Cards>
+  <Card title="Popover" href="/docs/composites/popover">
+    A panel with links or controls, anchored to its trigger.
+  </Card>
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A one-icon button, named by its label.
+  </Card>
+</Cards>

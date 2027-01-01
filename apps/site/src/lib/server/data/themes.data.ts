@@ -1,17 +1,14 @@
 import "server-only";
-import { readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename } from "node:path";
 import { STYLE_NOTES } from "@/lib/constants";
-import type { ReleaseTheme, ThemeColor, ThemeFonts } from "@/lib/types";
-import { getReleaseItems, RELEASE_DIR } from "@/lib/server/data/release.data";
+import type { ThemeColor, ThemeFonts, ThemeSummary } from "@/lib/types";
+import { readTheme } from "@/lib/server/data/registry.data";
+import { capitalize } from "@/lib/utils/text.utils";
+import registry from "../../../../../../packages/registry/registry.json";
 
-/* Where a theme item's one file sits in the registry, and where the CLI installed it. */
+/* Where a theme item's one file sits in the registry. */
 const REGISTRY_FOLDER = "src/css/themes/";
-const INSTALLED_FOLDER = join(RELEASE_DIR, "css/themes");
 const DEFAULT_THEME = "default";
-
-const capitalize = (word: string) =>
-  word.charAt(0).toUpperCase() + word.slice(1);
 
 /* "a rounded face" becomes "Rounded", "the system face" "System font", "Helvetica Neue" stays. */
 function toFaceName(phrase: string): string {
@@ -39,7 +36,7 @@ function parseFonts(header: string): ThemeFonts | null {
 }
 
 /** Reads the header every theme file opens with: "Theme: <name> — the <Style> style in #hex (name), …, with <fonts>. Its theme builder preset is <code>. Suits …." */
-function parseHeader(name: string, source: string): ReleaseTheme {
+function parseHeader(name: string, source: string): ThemeSummary {
   const header = (source.match(/^\/\*([\s\S]*?)\*\//)?.[1] ?? "").replace(
     /\s+/g,
     " ",
@@ -65,9 +62,9 @@ function parseHeader(name: string, source: string): ReleaseTheme {
   };
 }
 
-/** Every theme the release ships, the default first, then in the registry's order: a new theme item shows with no change here. */
-export function listReleaseThemes(): ReleaseTheme[] {
-  const names = getReleaseItems().flatMap((item) => {
+/** Every theme Adire UI ships, the default first, then in the registry's order: a new theme item shows with no change here. */
+export function listThemes(): ThemeSummary[] {
+  const names = registry.items.flatMap((item) => {
     const [file, ...rest] = item.files;
     return file &&
       rest.length === 0 &&
@@ -77,11 +74,6 @@ export function listReleaseThemes(): ReleaseTheme[] {
       : [];
   });
   return names
-    .map((name) => parseHeader(name, readReleaseTheme(name)))
+    .map((name) => parseHeader(name, readTheme(name)))
     .sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
-}
-
-/** A theme's file as the release installed it. */
-export function readReleaseTheme(name: string): string {
-  return readFileSync(join(INSTALLED_FOLDER, `${name}.css`), "utf8");
 }

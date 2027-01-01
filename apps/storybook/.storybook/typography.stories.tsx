@@ -26,7 +26,7 @@ const FONTS = [
   ["font-mono", "Codes, ids, amounts that must line up"],
 ] as const;
 
-const SAMPLE = "Indigo Wax, twelve swatches by Ada Lovelace";
+const SAMPLE = "Indigo Wax, twelve swatches by Adeola Lawal";
 
 function TypeStep({ step }: { step: (typeof TYPE_STEPS)[number] }) {
   const [ref, size] = useResolvedStyle<HTMLParagraphElement>("font-size");
@@ -122,7 +122,7 @@ export const FontsAndWeights: Story = {
       </Section>
       <Section
         title="Weights"
-        description="The four font weights the library uses. Tailwind's other weights still exist, but nothing here is designed with them."
+        description="The four font weights the library uses. Tailwind CSS's other weights still exist, but nothing here is designed with them."
       >
         <div className="flex flex-col gap-2">
           {WEIGHTS.map(([weight, value]) => (

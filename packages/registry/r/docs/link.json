@@ -3,6 +3,7 @@
   "components": [
     {
       "name": "LinkProvider",
+      "description": "Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs. Wrap your app in it once, at the root; in an app your server renders, put it in a client file your root layout imports. Without it, links are plain `<a>` elements.",
       "props": [
         {
           "name": "component",
@@ -13,35 +14,80 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "required": true
+          "required": true,
+          "description": "The part of your app whose links render through `component`, usually all of it."
         }
       ],
       "passesThrough": []
     },
     {
       "name": "Link",
+      "description": "A link to a page in your app, rendered through the router link `LinkProvider` sets, or a plain `<a>`. With `external`, a link to another site that opens in a new tab and says so.",
       "props": [
         {
           "name": "href",
           "type": "string",
-          "required": true
+          "required": true,
+          "description": "The address to go to, passed to your router's link"
         },
         {
           "name": "variant",
           "type": "LinkVariant",
           "values": [
-            "primary",
-            "secondary",
-            "none"
+            "plain",
+            "underline"
           ],
           "required": false,
-          "default": "\"none\""
+          "default": "\"plain\"",
+          "description": "How the link looks: plain takes the look of the text around it, underline colors and underlines it"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the link but stops it going anywhere, announced as a dimmed link"
         },
         {
           "name": "as",
           "type": "ElementType",
           "required": false,
-          "description": "Router link for this instance"
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for this one link, such as \"a\""
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Opens another site in a new tab, with a hardened `rel`, an arrow and a note for screen readers"
+        },
+        {
+          "name": "newTabLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"(opens in new tab)\"",
+          "description": "The note screen readers hear after an external link; `\"\"` only when the text already says it"
+        },
+        {
+          "name": "externalIcon",
+          "type": "ReactNode",
+          "required": false,
+          "default": "An arrow pointing up and out",
+          "description": "The mark after an external link's text, or `null` for none"
+        },
+        {
+          "name": "target",
+          "type": "HTMLAttributeAnchorTarget",
+          "required": false,
+          "default": "external ? \"_blank\" : undefined",
+          "description": "Where the link opens; an external link uses `_blank` until you set it"
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "description": "The link's relationship to the page; an external link uses `noopener noreferrer` until you set it"
         }
       ],
       "passesThrough": [
@@ -49,51 +95,138 @@
       ]
     }
   ],
+  "setup": "import { AnchorHTMLAttributes } from \"react\";\nimport { Link } from \"@/ui/base/link\";\nimport { LINK_VARIANTS } from \"@/lib/utils/scales\";\n\nfunction FakeRouterLink({\n  href,\n  children,\n  ...props\n}: AnchorHTMLAttributes<HTMLAnchorElement>) {\n  return (\n    <a href={href} data-router=\"true\" {...props}>\n      {children}\n    </a>\n  );\n}",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "Plain `<a>` out of the box — swap the default in link.tsx to use a router.",
-      "code": "{\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link.tagName).toBe(\"A\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
+      "description": "A plain `<a>` until LinkProvider sets your router's link.",
+      "code": "<Link href=\"/price-list\">Price list</Link>"
     },
     {
-      "name": "Primary",
+      "name": "Variants",
       "kind": "example",
-      "description": "How a link looks unless you say otherwise — for one written in prose. The default variant is unstyled because base resets anchors and the composing components pass their own className; a styled default would underline every link-shaped Button.",
-      "code": "{\n  args: { variant: \"primary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link\");\n  },\n}"
+      "description": "Each look in a sentence. `plain`, the default, takes the look of the text around it; `underline` adds your theme's link color and an underline, so it isn't told apart by color alone.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {LINK_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <p>\n        Market days are on the{\" \"}\n        <Link href=\"/price-list\" variant={variant}>\n          events page\n        </Link>\n        .\n      </p>\n    </div>\n  ))}\n</div>"
     },
     {
-      "name": "Secondary",
+      "name": "External",
       "kind": "example",
-      "description": "The alternative, for a link that is an action rather than prose.",
-      "code": "{\n  args: { variant: \"secondary\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveClass(\"underline\", \"text-link-secondary\");\n  },\n}"
+      "description": "A link to another site: it opens a new tab, says so to screen readers and ends in an arrow.",
+      "code": "<Link href=\"https://example.com/patterns\" external variant=\"underline\">\n  Pattern archive\n</Link>"
     },
     {
-      "name": "PrimaryAndSecondary",
+      "name": "ExternalInTheSameTab",
       "kind": "example",
-      "description": "The two side by side: the primary link in the primary color, the secondary in the secondary color.",
-      "code": "{\n  render: (args) => (\n    <p className=\"flex gap-4\">\n      <Link {...args} variant=\"primary\">\n        Pricing\n      </Link>\n      <Link {...args} variant=\"secondary\">\n        Contact the dyers\n      </Link>\n    </p>\n  ),\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const color = (name: string) =>\n      getComputedStyle(canvas.getByRole(\"link\", { name })).color;\n    /* Forced colors paints every link in the system's link color, so the variants\n       differ only outside it. */\n    if (window.matchMedia(\"(forced-colors: active)\").matches) return;\n    await expect(color(\"Pricing\")).not.toBe(color(\"Contact the dyers\"));\n  },\n}"
+      "description": "Your own `target` and `rel` replace the defaults. A link kept in the same tab drops the new-tab note, since it would no longer be true, and keeps the arrow.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  target=\"_self\"\n  rel=\"nofollow\"\n>\n  Pattern archive\n</Link>"
+    },
+    {
+      "name": "ExternalWithReferrer",
+      "kind": "example",
+      "description": "Your own `rel` replaces the default. `noopener` alone lets the other site see where the reader came from; the link still opens in a new tab and says so.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  rel=\"noopener\"\n>\n  Pattern archive\n</Link>"
+    },
+    {
+      "name": "ExternalWithoutIcon",
+      "kind": "example",
+      "description": "Without the arrow, for a row where every link is external and repeating it turns the mark into noise. The accessible name still says it opens a new tab.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  externalIcon={null}\n>\n  Pattern archive\n</Link>"
+    },
+    {
+      "name": "WithYourOwnNewTabNote",
+      "kind": "example",
+      "description": "The new-tab note in the reader's language, through `newTabLabel`.",
+      "code": "<Link\n  href=\"https://example.com/patterns\"\n  external\n  variant=\"underline\"\n  newTabLabel=\"(يفتح في علامة تبويب جديدة)\"\n>\n  Pattern archive\n</Link>"
     },
     {
       "name": "WithRouterComponent",
       "kind": "example",
-      "description": "One instance's `as` wins over the provider.",
-      "code": "{\n  args: { as: FakeRouterLink },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const link = canvas.getByRole(\"link\", { name: \"Pricing\" });\n    await expect(link).toHaveAttribute(\"data-router\", \"true\");\n    await expect(link).toHaveAttribute(\"href\", \"/pricing\");\n  },\n}"
+      "description": "`as` renders one link through your router, in place of the one LinkProvider sets.",
+      "code": "<Link href=\"/price-list\" as={FakeRouterLink}>\n  Price list\n</Link>"
     },
     {
-      "name": "KeyboardReaches",
+      "name": "CurrentPage",
+      "kind": "example",
+      "description": "The link to the page you're on, marked with `aria-current=\"page\"`, reads as where you are.",
+      "code": "<nav aria-label=\"Markets\" style={{ display: \"flex\", gap: \"1.5rem\" }}>\n  <Link variant=\"underline\" href=\"/markets/abeokuta\">\n    Abeokuta\n  </Link>\n  <Link variant=\"underline\" href=\"/markets/lagos\" aria-current=\"page\">\n    Lagos\n  </Link>\n</nav>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A link to a page that isn't ready: shown, dimmed, and going nowhere.",
+      "code": "<Link href=\"/price-list\" disabled variant=\"underline\">\n  Night market\n</Link>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the link, here with a thick underline.",
+      "code": "<Link\n  href=\"/price-list\"\n  className=\"font-semibold underline decoration-fuchsia-500 decoration-4 underline-offset-8\"\n>\n  Price list\n</Link>"
+    },
+    {
+      "name": "NamesTheNewTabInYourOwnWords",
       "kind": "behavior",
-      "description": "Tab reaches it and it announces as a link, because it is one — an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+      "description": "Your `newTabLabel` takes the place of the English note in the link's name."
     },
     {
-      "name": "WithLinkProvider",
+      "name": "ActionsFollowYourRouter",
       "kind": "behavior",
       "description": "Set once in the app's layout, and every Link inside renders through your router."
     },
     {
+      "name": "ActionsStayInTheSameTab",
+      "kind": "behavior",
+      "description": "A link inside the app is a plain anchor to its address, with no `target` and no arrow."
+    },
+    {
+      "name": "ActionsOpenAnotherSiteInANewTab",
+      "kind": "behavior",
+      "description": "An external link opens a new tab with a safe `rel`, says so in its name and shows the arrow."
+    },
+    {
+      "name": "ActionsUseYourTargetAndRel",
+      "kind": "behavior",
+      "description": "Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays."
+    },
+    {
+      "name": "ActionsUseYourRelAlone",
+      "kind": "behavior",
+      "description": "Your `rel` replaces the default, while the link still opens a new tab and says so."
+    },
+    {
+      "name": "ActionsUseARouterForOneLink",
+      "kind": "behavior",
+      "description": "The link renders through the component passed to `as`, which receives its address."
+    },
+    {
+      "name": "KeyboardReachesTheLink",
+      "kind": "behavior",
+      "description": "Tab reaches it and it announces as a link, because it is one: an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+    },
+    {
+      "name": "StatesDisabledGoesNowhere",
+      "kind": "behavior",
+      "description": "A disabled link has the link role and `aria-disabled`, keeps no address and ignores a click, so it neither navigates nor runs a handler."
+    },
+    {
+      "name": "StatesCurrentPageStandsApart",
+      "kind": "behavior",
+      "description": "The current page's link is set apart by weight as well as color, so it isn't marked by color alone, while its neighbor keeps the link look."
+    },
+    {
+      "name": "LayoutUnderlineStandsApart",
+      "kind": "behavior",
+      "description": "The plain link has no underline and takes the color of the text around it. The underline look has a line and, outside forced colors, a color of its own."
+    },
+    {
+      "name": "LayoutLeavesOutTheArrow",
+      "kind": "behavior",
+      "description": "With `externalIcon` set to `null` there's no arrow, and the name still says the link opens a new tab."
+    },
+    {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right-to-left the text starts at the right edge of its line."
+      "description": "In right-to-left the text starts at the right edge of its line, and an external link's arrow trails at the left of its text, flipped to point outward."
     }
   ]
 }

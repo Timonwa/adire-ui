@@ -1,0 +1,331 @@
+---
+title: "Combobox"
+description: "A text field that filters a list of options as the reader types, choosing one or several shown as tags, adding typed values of its own, and taking results from a server."
+---
+
+```tsx preview
+import { Combobox } from "@/ui/composites/combobox";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+  { value: "olokun", label: "Olokun" },
+];
+
+export default function ChoosePattern() {
+  return (
+    <div className="max-w-xs">
+      <Combobox label="Pattern" options={PATTERNS} />
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="combobox" />
+
+## Usage
+
+Import Combobox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Combobox } from "@/ui/composites/combobox";
+```
+
+Pass a `label` and the `options`, the same shape [Select](/docs/composites/select) takes:
+
+```tsx
+<Combobox label="Pattern" options={patterns} />
+```
+
+Typing opens the list and narrows it to the options whose text contains what's typed. <kbd>Enter</kbd> or a click chooses one, and the field then shows its text. `placeholder` hints at what to type while the field is empty. `onValueChange` reports the chosen option's `value`, and `""` when the reader empties the field and leaves it. To keep the value in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use Combobox for a list too long to scroll, where the reader knows what they want and would rather type, such as a pattern from a catalog or a town. These do nearby jobs:
+
+- **[Select](/docs/composites/select)** suits a shorter list the reader scans, with no typing.
+- **[Listbox](/docs/composites/listbox)** shows the list open on the page.
+- **[SearchInput](/docs/composites/search-input)** takes a search that runs over your own results, with no list of options.
+
+## Examples
+
+### Choose several as tags
+
+`multiple` lets the reader choose any number of options, each shown as a tag before the text with a button that removes it. The list stays open while the reader chooses, and <kbd>Backspace</kbd> in the empty field removes the last tag. The value is then a list of strings, in the order they were chosen:
+
+```tsx preview
+import { Combobox } from "@/ui/composites/combobox";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+  { value: "olokun", label: "Olokun" },
+];
+
+export default function Multiple() {
+  return (
+    <div className="max-w-xs">
+      <Combobox
+        label="Patterns"
+        options={PATTERNS}
+        multiple
+        defaultValue={["eleko", "oniko"]}
+      />
+    </div>
+  );
+}
+```
+
+### Add what the reader types
+
+`allowCustomValue` adds an option at the end of the list that adds what's typed as a value of its own, such as a keyword. It doesn't show when the text matches an option already. With `multiple`, this makes a field of free-typed tags:
+
+```tsx preview
+import { Combobox } from "@/ui/composites/combobox";
+
+const KEYWORDS = [
+  { value: "indigo", label: "indigo" },
+  { value: "wax", label: "wax" },
+  { value: "cassava", label: "cassava" },
+];
+
+export default function Keywords() {
+  return (
+    <div className="max-w-xs">
+      <Combobox
+        label="Keywords"
+        options={KEYWORDS}
+        multiple
+        allowCustomValue
+        placeholder="Add a keyword"
+      />
+    </div>
+  );
+}
+```
+
+### Take results from a server
+
+`filter={false}` turns off Combobox's own filtering, so the list shows `options` as you give them. Read the typed text from `onInputValueChange`, fetch matching results, and set `loading` while they arrive. The list shows "Loading…" and then "No matches" when the results are empty:
+
+```tsx
+const [text, setText] = useState("");
+// usePatternSearch is your own hook that fetches patterns matching the text.
+const { results, isPending } = usePatternSearch(text);
+
+<Combobox
+  label="Pattern"
+  options={results}
+  filter={false}
+  loading={isPending}
+  onInputValueChange={setText}
+/>;
+```
+
+To filter in your own way instead, pass `filter` a function of an option and the typed text, such as one that matches the start of the text only.
+
+### Group options and add a hint
+
+Put an option group, with a `label` and its own `options`, in the array to list options under a heading; a group with no matches is left out. `description` adds a hint under the field, and `error` a message under it, which marks the field invalid:
+
+```tsx preview
+import { Combobox } from "@/ui/composites/combobox";
+
+export default function Groups() {
+  return (
+    <div className="max-w-xs">
+      <Combobox
+        label="Pattern"
+        description="Start typing a pattern's name."
+        options={[
+          {
+            label: "Starch resist",
+            options: [
+              { value: "eleko", label: "Eleko" },
+              { value: "olokun", label: "Olokun" },
+            ],
+          },
+          {
+            label: "Tied and stitched",
+            options: [
+              { value: "oniko", label: "Oniko" },
+              { value: "alabere", label: "Alabere" },
+            ],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+### Submit it with a form
+
+`name` submits the chosen value through a hidden input, or each value with `multiple`, so `FormData.getAll(name)` reads them as a list:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Combobox } from "@/ui/composites/combobox";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+];
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState<string[]>([]);
+
+  return (
+    <form
+      className="grid max-w-xs gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(
+          new FormData(event.currentTarget).getAll("patterns").map(String),
+        );
+      }}
+    >
+      <Combobox
+        label="Patterns"
+        name="patterns"
+        options={PATTERNS}
+        multiple
+        defaultValue={["eleko"]}
+      />
+      <Button type="submit" className="justify-self-start">
+        Save the patterns
+      </Button>
+      {sent.length > 0 && <p>The form sent {sent.join(", ")}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the text and the tags start at the right, and the chevron sits at the left.
+
+This example's Arabic text says "Pattern" and names the patterns, with `lang="ar"` so screen readers pronounce it in Arabic. `labels` gives the list's messages in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Combobox } from "@/ui/composites/combobox";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="max-w-xs">
+      <Combobox
+        label="النقش"
+        options={[
+          { value: "eleko", label: "إليكو" },
+          { value: "oniko", label: "أونيكو" },
+        ]}
+        labels={{
+          empty: "لا نتائج",
+          loading: "جارٍ التحميل…",
+          remove: "إزالة",
+        }}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="max-w-xs">
+      <Combobox
+        label="Pattern"
+        options={[
+          { value: "eleko", label: "Eleko" },
+          { value: "oniko", label: "Oniko" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Combobox handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It follows the WAI-ARIA combobox pattern with list autocomplete: the field is a text input with the `combobox` role, `aria-autocomplete="list"`, `aria-expanded` and `aria-controls`, and the list is a `listbox` of `option`s.
+- Focus stays in the field. The active option is pointed at through `aria-activedescendant`, and shows a tint and an inset ring in your theme's focus color.
+- The list opens in the browser's top layer, so no container's overflow clips it.
+- Each tag's remove button is named by the tag's text, such as "Remove Eleko", and focus returns to the field after one is removed.
+- The loading and empty messages are a `status`, so a screen reader reads them as they appear.
+- The type requires a `label` or an `aria-label`, so the field always has a name.
+
+Your part:
+
+- Write a `label` that says what's chosen, and a `placeholder` that says what to type, not as the only name.
+- Pass `labels` in your app's language, as the right-to-left example does.
+
+### Keyboard
+
+| Key                                        | What it does                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| Typing                                     | Opens the list and narrows it.                                               |
+| <kbd>ArrowDown</kbd> or <kbd>ArrowUp</kbd> | Opens the list, or moves through the options, skipping disabled ones.        |
+| <kbd>Alt</kbd> + <kbd>ArrowDown</kbd>      | Opens the list without moving.                                               |
+| <kbd>Page Down</kbd> or <kbd>Page Up</kbd> | Moves ten options.                                                           |
+| <kbd>Enter</kbd>                           | Chooses the active option.                                                   |
+| <kbd>Escape</kbd>                          | Closes the list and puts the text back, and a second press clears the field. |
+| <kbd>Backspace</kbd>                       | With `multiple`, removes the last tag when the field is empty.               |
+
+## Styling
+
+`className` adds your classes to the text input, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `ref` reaches it. The frame around the tags and the text draws the border. To change every combobox, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to give the tags more room:
+
+```css
+[data-slot="combobox-frame"] {
+  gap: 0.375rem;
+}
+```
+
+Combobox is your own file in `ui/composites/combobox.tsx`, so you can also edit it directly. Its options draw from `listbox-shared.tsx`, which Select and Listbox share, and its tags are [Tag](/docs/base/tag)s. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="combobox" />
+
+### Slots
+
+<SlotsTable item="combobox" />
+
+### Tokens
+
+Combobox reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                             | Used for                                                           |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `--field`, `--border-strong`      | The frame's fill and border                                        |
+| `--border-focus`, `--accent-soft` | The frame's border and ring on focus, and the active option's ring |
+| `--surface-raised`, `--border`    | The list's fill and border                                         |
+| `--neutral-soft`                  | The active option's tint, and the tags                             |
+| `--accent-text`                   | A chosen option's text and check                                   |
+| `--muted`, `--subtle`             | The messages, the placeholder and the chevron                      |
+| `--danger`, `--danger-text`       | The border and message with an error                               |
+| `--type-root`, `--type-ratio`     | The text sizes at each `size`                                      |
+
+### Types and exports
+
+<TypesAndExports item="combobox" />
+
+## Related
+
+<Cards>
+  <Card title="Select" href="/docs/composites/select">
+    One value from a shorter list.
+  </Card>
+  <Card title="Listbox" href="/docs/composites/listbox">
+    A list shown open on the page.
+  </Card>
+</Cards>

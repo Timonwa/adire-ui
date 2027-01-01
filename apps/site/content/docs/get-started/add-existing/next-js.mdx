@@ -1,92 +1,144 @@
 ---
-title: "Add Adire to an existing Next.js app"
+title: "Add Adire UI to an existing Next.js app"
 sidebarTitle: "Next.js"
-description: "Set Adire up in a Next.js app you already have, connect it to Next's router, and render your first component. `init` changes only what's missing, and shows you every file before it writes."
+description: "Run `init` in a Next.js app you already have, clear the CSS that would replace your theme, then connect Next.js's Link."
 ---
 
-<Callout title="Before you start">
-
-- React 19.2 or later, with TypeScript
-- Node.js 22 or later
-- Tailwind CSS v4. If your app has none, `init` adds it; an app on v3 moves to v4 first.
-
-</Callout>
+Set Adire UI up in a Next.js app you already have, with the App Router or the Pages Router. Check [what Adire UI needs](/docs/get-started/installation#what-your-app-needs) first, such as React 19.2 and Tailwind CSS v4. If your app has no `src/` folder, leave `src/` out of the paths here.
 
 <Steps>
 <Step>
 
 ### Run init
 
-In your app's folder, run `init`. It installs the default theme, lists every file it will create or change, and asks once before writing anything. To start from your own theme instead, run `npx adire init --preset <code>` with the code from the theme builder.
+In your app's folder, run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
 
 ```bash
-npx adire init
+npx adire-ui init
+```
+
+Besides adding its own files, it changes only these parts of your app:
+
+- **Your main stylesheet:** adds Adire UI's import after Tailwind CSS's. When more than one file imports Tailwind CSS, it asks which is your main one, such as `src/app/globals.css`.
+- **Your layout:** renders [ThemeModeScript](/docs/theme-modes/theme-mode-script) in `<head>`, so the page has its mode before it paints. If several layouts render `<html>`, such as one per language or route group, it edits each. In the Pages Router, it edits `pages/_document`.
+- **Tailwind CSS and the `@/*` alias:** adds whichever your app doesn't have.
+
+</Step>
+<Step>
+
+### Finish what init left
+
+`init` ends with `Left for you to do` when your app has something only you should change. It lists the CSS the first time only, so work through it now:
+
+- **A variable, color or font that replaces your theme's:** your stylesheet loads after Adire UI's, so its values win. Delete them, or [put your values in the theme](/docs/theming/make-your-own) instead.
+- **A rule to move into `@layer base`:** a plain `a` or `h1` rule outside a layer beats every class, so a Button that's a link would take your link color. Inside `@layer base`, your rule still styles your own elements.
+- **Another dark mode script, or next-themes:** remove it, with its toggle. Two systems setting the mode undo each other.
+- **A PostCSS config you already have:** `init` doesn't edit it. Add the Tailwind CSS plugin it names, or nothing is styled.
+- **No `pages/_document`:** a Pages Router app needs one for the mode script. Create it:
+
+  ```tsx title="src/pages/_document.tsx"
+  import { Head, Html, Main, NextScript } from "next/document";
+  import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+
+  export default function Document() {
+    return (
+      <Html lang="en" suppressHydrationWarning>
+        <Head>
+          <ThemeModeScript />
+        </Head>
+        <body>
+          <Main />
+          <NextScript />
+        </body>
+      </Html>
+    );
+  }
+  ```
+
+Then check your colors. If your stylesheet still sets one that makes text hard to read, this names the file and the variable:
+
+```bash
+npx adire-ui theme check
 ```
 
 </Step>
 <Step>
 
-### Check what changed
+### Add components
 
-Your stylesheet gains one line, right after Tailwind's import. Nothing else in it changes, and your own CSS goes after Adire's, so yours wins.
+Add a button and a light and dark toggle:
 
-```css title="src/app/globals.css" {2}
-@import "tailwindcss";
-@import "./adire/index.css";
+```bash
+npx adire-ui add button theme-mode-toggle
 ```
 
-- `src/app/adire/` holds Adire's stylesheets and your theme.
-- `src/app/layout.tsx` renders `ThemeScript` in the head, so dark mode never flashes.
-- `adire.json` records your theme, folders and aliases for every later command.
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. It uses your package manager.
 
 </Step>
 <Step>
 
-### Connect Next's router
+### Add the providers
 
-Give Adire Next's `Link` once, in your root layout, and every component that links navigates without a reload.
+`ThemeModeProvider` lets the toggle change the mode. `LinkProvider` sends every Adire UI link through Next.js's `Link`, so following one doesn't reload the page. In the App Router, put both in a client file, because a Server Component can't pass `Link`, a function, to a provider:
 
-```bash
-npx adire add link
-```
+```tsx title="src/app/providers.tsx"
+"use client";
 
-```tsx title="src/app/layout.tsx" {2,10}
+import type { ReactNode } from "react";
 import NextLink from "next/link";
 import { LinkProvider } from "@/ui/base/link";
-import { ThemeScript } from "@/ui/base/theme-script";
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
 
-export default function RootLayout({ children }) {
+export function Providers({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <ThemeScript />
-      </head>
-      <body>
-        <LinkProvider component={NextLink}>{children}</LinkProvider>
-      </body>
-    </html>
+    <ThemeModeProvider>
+      <LinkProvider component={NextLink}>{children}</LinkProvider>
+    </ThemeModeProvider>
   );
 }
 ```
 
+Then wrap the page in each layout that renders `<body>`:
+
+```tsx title="src/app/layout.tsx"
+<body>
+  <Providers>{children}</Providers>
+</body>
+```
+
+In the Pages Router, `pages/_app` can hold the providers itself, around `<Component {...pageProps} />`.
+
+To send Adire UI's images through `next/image` too, add the wrapper in [Use your image component](/docs/guides/images#in-nextjs).
+
 </Step>
 <Step>
 
-### Add your first component
+### Use a component
 
-Add the button, then render it on any page. Because it has an `href`, it renders as a link.
+Render the toggle and the button on any page. Both work in a Server Component:
 
-```sh
-npx adire add button
+```tsx title="src/app/page.tsx"
+import { Button } from "@/ui/base/button";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
+
+export default function Home() {
+  return (
+    <main className="flex flex-col items-start gap-4 p-8">
+      <ThemeModeToggle />
+      <Button href="/patterns">See the patterns</Button>
+    </main>
+  );
+}
 ```
 
-<Preview story="AsLink" of="base/button" title="First component" />
+Run your app and open the page. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
 
 </Step>
 </Steps>
 
-<Callout type="warning" title={`If init lists "Left for you to do"`}>
+## Next steps
 
-A file that isn't shaped the way Next's starter makes it can't be changed safely, so init tells you what to add by hand. Make those changes, then run init again; it only changes what's still missing.
-
-</Callout>
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Server components](/docs/guides/server-components): which components need a client file of their own.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [Install in a monorepo](/docs/get-started/monorepo): set Adire UI up in a UI package your apps share.

@@ -2,10 +2,10 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/tabs-nav.stories";
+import * as stories from "@/ui/composites/tabs-nav.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDisabledItem } = composeStories(stories);
+const { Default, WithADisabledLink } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,15 +28,15 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads links in a named landmark, with the open route as the current page", async () => {
   const phrases = await readStory(<Default />);
-  await expect(phrases[0]).toBe("navigation, Palette sections");
+  await expect(phrases[0]).toBe("navigation, Pattern sections");
   await expect(phrases).toContain("link, Overview");
-  await expect(phrases).toContain("link, Swatches, current page");
+  await expect(phrases).toContain("link, Colors, current page");
   await expect(phrases).toContain("link, Settings");
   await expect(phrases.join(" ")).not.toMatch(/\btab\b/);
 });
 
 it("reads a disabled item as a disabled link", async () => {
-  const phrases = await readStory(<WithDisabledItem />);
+  const phrases = await readStory(<WithADisabledLink />);
   await expect(phrases).toContain("link, Settings, disabled");
-  await expect(phrases).toContain("link, Reviewers");
+  await expect(phrases).toContain("link, Dyers");
 });

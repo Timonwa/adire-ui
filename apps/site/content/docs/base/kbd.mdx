@@ -1,0 +1,192 @@
+---
+title: "Kbd"
+description: "Shows a key on the keyboard, such as Enter or ⌘, as a keycap, and reads a symbol's name to screen readers when you give it a label."
+---
+
+```tsx preview
+import { Kbd } from "@/ui/base/kbd";
+
+export default function SearchShortcut() {
+  return (
+    <p>
+      Press <Kbd>Enter</Kbd> to save the pattern.
+    </p>
+  );
+}
+```
+
+## Install
+
+<Install item="kbd" />
+
+## Usage
+
+Import Kbd from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Kbd } from "@/ui/base/kbd";
+```
+
+Pass the key's name as its children:
+
+```tsx
+<Kbd>Esc</Kbd>
+```
+
+Kbd renders a `<kbd>`, the HTML element for keyboard input. Its keycap look comes from the `kbd` rule in Adire UI's base stylesheet, so a plain `<kbd>` in your own text, or in Markdown, looks the same.
+
+## When to use it
+
+Use Kbd to show a key the reader presses, such as in a shortcut list or a hint beside a search field. These do nearby jobs:
+
+- **[Code](/docs/base/code)** shows something the reader types or reads as code, such as a command or a prop name.
+- **[Badge](/docs/base/badge)** shows a short status or count, not a key.
+
+## Examples
+
+### Show a shortcut
+
+A shortcut is several keys pressed together. Wrap the keycaps in an outer `<kbd>`, which is how HTML marks a key combination, and put the joining text between them:
+
+```tsx preview
+import { Kbd } from "@/ui/base/kbd";
+
+export default function Shortcut() {
+  return (
+    <p>
+      Press{" "}
+      <kbd>
+        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
+      </kbd>{" "}
+      to search the patterns.
+    </p>
+  );
+}
+```
+
+The outer `<kbd>` isn't drawn as a keycap, because the base stylesheet draws only a `<kbd>` that holds no other `<kbd>`.
+
+### Name a symbol
+
+A screen reader reads a symbol such as ⌘ or ⇧ poorly, or not at all. `label` takes the key's name, such as "Command". The symbol stays on screen, hidden from screen readers, and the label is read in its place:
+
+```tsx preview
+import { Kbd } from "@/ui/base/kbd";
+
+export default function CommandKey() {
+  return (
+    <p>
+      Press{" "}
+      <kbd>
+        <Kbd label="Command">⌘</Kbd> + <Kbd>S</Kbd>
+      </kbd>{" "}
+      to save.
+    </p>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the keycaps of a shortcut follow the line from the right, so `Ctrl` sits to the right of `K`. The key names stay in Latin letters, since they're printed that way on most keyboards.
+
+This example's Arabic text says "Press Ctrl + K to search", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Kbd } from "@/ui/base/kbd";
+
+export default function RightToLeft() {
+  return (
+    <p dir="rtl" lang="ar">
+      اضغط{" "}
+      <kbd>
+        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
+      </kbd>{" "}
+      للبحث
+    </p>
+  );
+}
+
+export function English() {
+  return (
+    <p>
+      Press{" "}
+      <kbd>
+        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
+      </kbd>{" "}
+      to search
+    </p>
+  );
+}
+```
+
+## Accessibility
+
+Kbd handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<kbd>`, so the key reads as part of the sentence around it.
+- With `label`, the symbol has `aria-hidden="true"` and the label sits beside it as text only screen readers read.
+
+Your part:
+
+- Give every symbol a `label`, such as "Command" for ⌘ or "Shift" for ⇧.
+- Write the key's name the way it's printed on the keyboard, such as `Esc` or `Enter`.
+
+Kbd takes no keyboard input, so it has no keys of its own.
+
+## Styling
+
+`className` adds your classes to the `<kbd>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-sm` sets a larger key:
+
+```tsx
+<Kbd className="text-sm">Enter</Kbd>
+```
+
+To change every keycap, plain `<kbd>` elements included, target the element in your `overrides.css`. [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to square the corners:
+
+```css
+kbd {
+  border-radius: 0;
+}
+```
+
+Kbd is your own file in `ui/base/kbd.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="kbd" />
+
+### Slots
+
+<SlotsTable item="kbd" />
+
+### Tokens
+
+Kbd reads these tokens from your [theme](/docs/theming/themes), through the `kbd` rule in Adire UI's base stylesheet. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                         |
+| ----------------------------- | -------------------------------- |
+| `--surface-raised`            | The keycap's background          |
+| `--border-strong`             | The keycap's edge, thicker below |
+| `--heading`                   | The key's text                   |
+| `--font-mono`                 | The key's font                   |
+| `--radius`                    | The keycap's corners             |
+| `--type-root`, `--type-ratio` | The key's text size              |
+| `--density`                   | The keycap's height and padding  |
+
+### Types and exports
+
+<TypesAndExports item="kbd" />
+
+## Related
+
+<Cards>
+  <Card title="Code" href="/docs/base/code">
+    A short piece of code inside a line of text.
+  </Card>
+  <Card title="VisuallyHidden" href="/docs/base/visually-hidden">
+    Words for screen readers that nobody sees.
+  </Card>
+</Cards>

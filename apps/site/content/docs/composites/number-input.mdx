@@ -1,0 +1,260 @@
+---
+title: "NumberInput"
+description: "A field for one number with buttons that step it down and up, shown and read in the reader's locale, kept between a minimum and a maximum, and submitted as the plain number."
+---
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function Yards() {
+  return <NumberInput label="Yards of cloth" />;
+}
+```
+
+## Install
+
+<Install item="number-input" />
+
+## Usage
+
+Import NumberInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { NumberInput } from "@/ui/composites/number-input";
+```
+
+Pass a `label`:
+
+```tsx
+<NumberInput label="Yards of cloth" />
+```
+
+`defaultValue` sets the first number, and `min` and `max` the bounds. `onValueChange` reports a number, or `null` when the reader empties the field. The step buttons and the arrow keys report at once. Typing reports when the reader leaves the field or presses <kbd>Enter</kbd>, and a typed number outside the bounds moves to the nearest bound then. To keep the number in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use NumberInput for a count or an amount the reader often nudges by small steps, such as yards of cloth or a price. These do nearby jobs:
+
+- **[Slider](/docs/composites/slider)** picks a number from a range by dragging, where the exact value matters less.
+- **[Input](/docs/base/input)** takes a number that isn't a quantity, such as a phone number or a code, as text.
+
+## Examples
+
+### Show a currency or decimals
+
+`formatOptions` shows the number through `Intl.NumberFormat`, such as a currency or a fixed number of decimals. The reader can type the number with or without the sign and the grouping, and `onValueChange` still reports the plain number:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function Price() {
+  return (
+    <NumberInput
+      label="Price per yard"
+      defaultValue={12500}
+      min={0}
+      step={500}
+      formatOptions={{ style: "currency", currency: "NGN" }}
+    />
+  );
+}
+```
+
+With `style: "percent"`, the field shows 0.5 as 50%, and reads a typed 50 back as 0.5.
+
+### Read another locale
+
+`locale` sets how the number shows and how typing is read. In German the comma is the decimal mark and the dot groups thousands, so a typed `1.500` is fifteen hundred:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function German() {
+  return (
+    <NumberInput
+      label="Länge in Metern"
+      locale="de-DE"
+      defaultValue={1500.5}
+      step={0.5}
+    />
+  );
+}
+```
+
+Without `locale`, the runtime's locale is used, which can differ between your server and the reader's browser. Set it when you render on the server.
+
+### Set the steps
+
+`step` sets how much the buttons and the up and down arrows change the number, and `largeStep` how much <kbd>Page Up</kbd> and <kbd>Page Down</kbd> do, ten steps unless you set it. `hideStepButtons` leaves the field alone, changed by typing and the keys:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function Steps() {
+  return (
+    <div className="grid gap-4">
+      <NumberInput
+        label="Dye strength"
+        defaultValue={2.5}
+        min={0}
+        max={10}
+        step={0.5}
+        largeStep={2}
+      />
+      <NumberInput
+        label="Batch number"
+        defaultValue={118}
+        min={1}
+        hideStepButtons
+      />
+    </div>
+  );
+}
+```
+
+### Add a hint and an error
+
+`description` adds a hint under the field, and `error` a message under it, which marks the field invalid:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function HintAndError() {
+  return (
+    <NumberInput
+      label="Yards of cloth"
+      min={1}
+      max={40}
+      description="Up to 40 yards per order."
+      error="Order at least one yard."
+    />
+  );
+}
+```
+
+### Submit it with a form
+
+`name` submits the plain number through a hidden input, such as `9000` for a field showing ₦9,000.00. It holds what the reader has typed so far, so a form that submits before the field commits still gets it:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(String(new FormData(event.currentTarget).get("price")));
+      }}
+    >
+      <NumberInput
+        label="Price per yard"
+        name="price"
+        defaultValue={12500}
+        min={0}
+        formatOptions={{ style: "currency", currency: "NGN" }}
+      />
+      <Button type="submit">Save the price</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label starts at the right, the decrease button sits at the right and the increase button at the left.
+
+This example's Arabic text says "Yards of cloth", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <NumberInput
+        label="ياردات القماش"
+        labels={{ increment: "زيادة", decrement: "إنقاص" }}
+        defaultValue={4}
+        min={1}
+        max={40}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <NumberInput label="Yards of cloth" defaultValue={4} min={1} max={40} />
+  );
+}
+```
+
+## Accessibility
+
+NumberInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The field has the `spinbutton` role, with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext`, so a screen reader reads its name, the number as shown and the range.
+- The arrow, Page, Home and End keys step the number, as the ARIA spinbutton pattern asks, so the field is one Tab stop.
+- The step buttons are for pointers: they leave the Tab order, and pressing one keeps focus in the field, so a screen reader stays on the number it changes. Each has a name from `labels`, and the one at a bound turns off.
+- The type requires a `label` or an `aria-label`, so the field always has a name.
+- On phones, the field opens the keyboard with digits and a decimal mark.
+
+Your part:
+
+- Write a `label` that says what's counted, such as "Yards of cloth".
+- Say the bounds in `description` when you set `min` or `max`.
+- Pass `labels` in your app's language, as the right-to-left example does.
+
+### Keyboard
+
+| Key                                        | What it does                                |
+| ------------------------------------------ | ------------------------------------------- |
+| <kbd>ArrowUp</kbd> or <kbd>ArrowDown</kbd> | Adds or takes away one `step`.              |
+| <kbd>Page Up</kbd> or <kbd>Page Down</kbd> | Adds or takes away one `largeStep`.         |
+| <kbd>Home</kbd> or <kbd>End</kbd>          | Moves to `min` or `max`, when set.          |
+| <kbd>Enter</kbd>                           | Commits what's typed, and submits the form. |
+
+## Styling
+
+`className` adds your classes to the `<input>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. The field is an [InputGroup](/docs/composites/input-group) with an [IconButton](/docs/base/icon-button) on each side, so it reads their tokens and keeps their slots. The input's own slot is `number-input`. To change every number field, target it in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to center the number between the buttons:
+
+```css
+[data-slot="number-input"] {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+```
+
+NumberInput is your own file in `ui/composites/number-input.tsx`, so you can also edit it directly.
+
+## API reference
+
+### Props
+
+<PropsTable item="number-input" />
+
+### Slots
+
+<SlotsTable item="number-input" />
+
+### Types and exports
+
+<TypesAndExports item="number-input" />
+
+## Related
+
+<Cards>
+  <Card title="Slider" href="/docs/composites/slider">
+    A number picked from a range by dragging.
+  </Card>
+  <Card title="InputGroup" href="/docs/composites/input-group">
+    The frame NumberInput is built on.
+  </Card>
+</Cards>

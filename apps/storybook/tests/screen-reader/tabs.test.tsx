@@ -2,10 +2,10 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/tabs.stories";
+import * as stories from "@/ui/composites/tabs.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDisabledTab, Vertical } = composeStories(stories);
+const { Default, WithADisabledTab, Vertical } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,19 +28,19 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads a named tablist, each tab's state and place, then the panel named by its tab", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "tablist, Palette sections, orientated horizontally",
+    "tablist, Pattern sections, orientated horizontally",
     "tab, Overview, selected, 1 control, position 1, set size 3",
     "tab, Activity, not selected, 1 control, position 2, set size 3",
     "tab, Settings, not selected, 1 control, position 3, set size 3",
-    "end of tablist, Palette sections, orientated horizontally",
+    "end of tablist, Pattern sections, orientated horizontally",
     "tabpanel, Overview",
-    "Swatches, installs and contrast at a glance.",
+    "The stall's patterns and prices at a glance.",
     "end of tabpanel, Overview",
   ]);
 });
 
 it("reads a disabled tab as disabled", async () => {
-  const phrases = await readStory(<WithDisabledTab />);
+  const phrases = await readStory(<WithADisabledTab />);
   await expect(phrases).toContain(
     "tab, Activity, not selected, 1 control, disabled, position 2, set size 3",
   );
@@ -49,6 +49,6 @@ it("reads a disabled tab as disabled", async () => {
 it("reads the orientation of a vertical list", async () => {
   const phrases = await readStory(<Vertical />);
   await expect(phrases[0]).toBe(
-    "tablist, Palette sections, orientated vertically",
+    "tablist, Pattern sections, orientated vertically",
   );
 });

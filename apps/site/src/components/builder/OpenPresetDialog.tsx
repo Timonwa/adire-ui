@@ -1,59 +1,76 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "@/ui/base/input";
-import { Dialog } from "@/ui/components/dialog";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
 import { decodePreset, type Preset } from "@/lib/utils";
 
 /** Loads a preset code into every input. */
 export function OpenPresetDialog({
   open,
-  onClose,
+  onOpenChange,
   onOpen,
 }: {
   open: boolean;
-  onClose: () => void;
-  onOpen: (preset: Preset, code: string) => void;
+  onOpenChange: (open: boolean) => void;
+  onOpen: (preset: Preset) => void;
 }) {
   const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string>();
+  const fieldRef = useRef<HTMLInputElement>(null);
+
+  function close() {
+    setCode("");
+    setError(undefined);
+    onOpenChange(false);
+  }
 
   function submit() {
     try {
-      const trimmed = code.trim();
-      onOpen(decodePreset(trimmed), trimmed);
-      setCode("");
-      setError(null);
-      onClose();
+      onOpen(decodePreset(code.trim()));
+      close();
     } catch {
       /* Why it failed is no use to the reader: a wrong code is wrong, whatever was changed. */
-      setError("That preset code isn't correct.");
+      setError(
+        "That code doesn't work. Copy the whole code again and paste it here.",
+      );
+      fieldRef.current?.focus();
     }
   }
 
   return (
-    <Dialog
+    <AlertDialog
       open={open}
-      onClose={onClose}
+      onOpenChange={close}
       title="Open a preset"
-      description="Paste a preset code from the theme builder or a shared link."
-      confirmLabel="Open"
-      cancelLabel="Cancel"
+      description="Paste the preset code of a theme you or someone else made here."
+      confirmLabel="Open preset"
       onConfirm={submit}
       confirmDisabled={code.trim() === ""}
     >
-      <Input
-        label="Preset code"
-        spellCheck={false}
-        autoComplete="off"
-        value={code}
-        error={error ?? undefined}
-        onChange={(event) => {
-          setCode(event.currentTarget.value);
-          setError(null);
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (code.trim()) submit();
         }}
-        className="font-mono"
-      />
-    </Dialog>
+      >
+        <Input
+          ref={fieldRef}
+          label="Preset code"
+          spellCheck={false}
+          autoComplete="off"
+          value={code}
+          error={error}
+          onChange={(event) => {
+            setCode(event.currentTarget.value);
+            setError(undefined);
+          }}
+          className="font-mono"
+        />
+      </form>
+      {/* After Enter the focus is already in the field, so its new error wouldn't be read. */}
+      <VisuallyHidden role="status">{error}</VisuallyHidden>
+    </AlertDialog>
   );
 }

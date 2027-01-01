@@ -1,0 +1,170 @@
+{
+  "name": "progress-circle",
+  "components": [
+    {
+      "name": "ProgressCircle",
+      "description": "Shows how far along a task is as a ring that fills clockwise, read by screen readers as progress. Use it where a bar doesn't fit, such as beside a file name or on a card.",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "How far along the work is, between `min` and `max`"
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The value that means nothing is done yet"
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "The value that means done"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the circle for screen readers; it isn't shown"
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the value as text in the middle"
+        },
+        {
+          "name": "valueLabel",
+          "type": "( percent: number, value: number, min: number, max: number, ) => string",
+          "required": false,
+          "default": "The percentage in `locale`, such as \"42%\"",
+          "description": "Returns the value as words, shown with `showValue` and read as `aria-valuetext`"
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE",
+          "description": "The locale numbers are written in, such as de-DE"
+        },
+        {
+          "name": "tone",
+          "type": "ProgressCircleTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color family of the ring and its track"
+        },
+        {
+          "name": "size",
+          "type": "ProgressCircleSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The circle's diameter, and the value's text size with it"
+        },
+        {
+          "name": "thickness",
+          "type": "ProgressCircleThickness",
+          "values": [
+            "medium",
+            "thin",
+            "thick"
+          ],
+          "required": false,
+          "default": "\"medium\"",
+          "description": "How heavy the ring is"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "setup": "import {\n  PROGRESS_CIRCLE_THICKNESSES,\n  PROGRESS_CIRCLE_TONES,\n  ProgressCircle,\n} from \"@/ui/base/progress-circle\";\nimport { SIZES } from \"@/lib/utils/scales\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A ring that's 62% full.",
+      "code": "<ProgressCircle value={62} label=\"Dyeing the cloths\" />"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {PROGRESS_CIRCLE_TONES.map((tone) => (\n    <div\n      key={tone}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{tone}</p>\n      <ProgressCircle value={62} tone={tone} label={tone} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <ProgressCircle value={62} size={size} label={size} />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "Thicknesses",
+      "kind": "example",
+      "description": "Each thickness of the ring.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  {PROGRESS_CIRCLE_THICKNESSES.map((thickness) => (\n    <div\n      key={thickness}\n      style={{\n        display: \"grid\",\n        gap: \"0.375rem\",\n        justifyItems: \"center\",\n        alignContent: \"end\",\n      }}\n    >\n      <p className=\"text-sm text-muted\">{thickness}</p>\n      <ProgressCircle\n        value={62}\n        size=\"xl\"\n        thickness={thickness}\n        label={thickness}\n      />\n    </div>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithValue",
+      "kind": "example",
+      "description": "The value in the middle, at a size with room for it.",
+      "code": "<ProgressCircle value={62} label=\"Dyeing the cloths\" showValue size=\"xl\" />"
+    },
+    {
+      "name": "FormattedValue",
+      "kind": "example",
+      "description": "`valueLabel` writes the value your way, in place of the percentage, such as a count or a unit. A screen reader hears the same text.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1rem\" }}>\n  <div\n    style={{\n      display: \"grid\",\n      gap: \"0.375rem\",\n      justifyItems: \"center\",\n    }}\n  >\n    <p className=\"text-sm text-muted\">Percent</p>\n    <ProgressCircle value={62} showValue size=\"2xl\" label=\"Percent\" />\n  </div>\n  <div\n    style={{\n      display: \"grid\",\n      gap: \"0.375rem\",\n      justifyItems: \"center\",\n    }}\n  >\n    <p className=\"text-sm text-muted\">Count</p>\n    <ProgressCircle\n      showValue\n      size=\"2xl\"\n      label=\"Count\"\n      value={3}\n      max={8}\n      valueLabel={(_percent, value, _min, max) => `${value} of ${max}`}\n    />\n  </div>\n  <div\n    style={{\n      display: \"grid\",\n      gap: \"0.375rem\",\n      justifyItems: \"center\",\n    }}\n  >\n    <p className=\"text-sm text-muted\">Unit</p>\n    <ProgressCircle\n      showValue\n      size=\"2xl\"\n      label=\"Unit\"\n      value={4.5}\n      max={6}\n      valueLabel={(_percent, value) => `${value} m`}\n    />\n  </div>\n</div>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the ring inside it, here for a gradient, which an SVG takes from a `<linearGradient>` on the page.",
+      "code": "<>\n  <svg className=\"absolute size-0\" aria-hidden=\"true\">\n    <linearGradient id=\"ring-gradient\">\n      <stop offset=\"0\" className=\"[stop-color:var(--color-violet-500)]\" />\n      <stop offset=\"1\" className=\"[stop-color:var(--color-fuchsia-500)]\" />\n    </linearGradient>\n  </svg>\n  <ProgressCircle\n    value={62}\n    label=\"Dyeing the cloths\"\n    className=\"**:data-[slot=progress-circle-fill]:stroke-[url(#ring-gradient)]\"\n    size=\"xl\"\n  />\n</>"
+    },
+    {
+      "name": "NamesReadTheProgress",
+      "kind": "behavior",
+      "description": "It's a progressbar with its value, range and value text, and the value is clamped."
+    },
+    {
+      "name": "NamesFollowTheLocale",
+      "kind": "behavior",
+      "description": "`locale` puts the percent sign where the language puts it, here Turkish, which writes \"%62\"."
+    },
+    {
+      "name": "StatesRingFollowsTheValue",
+      "kind": "behavior",
+      "description": "The ring's drawn length follows the value: 25 draws less than 75."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the ring is mirrored, so it fills counterclockwise, in the reading direction."
+    }
+  ]
+}

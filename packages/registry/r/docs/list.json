@@ -1,0 +1,207 @@
+{
+  "name": "list",
+  "components": [
+    {
+      "name": "List",
+      "description": "A bulleted, numbered or plain list, with markers in a tone's color. Put each point in a `ListItem`; nest a List inside one for sub-points.",
+      "props": [
+        {
+          "name": "marker",
+          "type": "ListMarker",
+          "values": [
+            "none",
+            "circle",
+            "disc",
+            "square",
+            "dot",
+            "decimal",
+            "lower-alpha",
+            "upper-alpha",
+            "lower-roman",
+            "upper-roman"
+          ],
+          "required": false,
+          "default": "\"disc\"",
+          "description": "What marks each item; a numbered or lettered marker renders an `<ol>`, so `start` and `reversed` apply"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon before every item, such as a check mark, in place of `marker`; a `ListItem` can set its own"
+        },
+        {
+          "name": "tone",
+          "type": "ListTone",
+          "values": [
+            "primary",
+            "neutral",
+            "success",
+            "danger"
+          ],
+          "required": false,
+          "default": "\"neutral\"",
+          "description": "The markers' color; a `ListItem` can set its own"
+        },
+        {
+          "name": "size",
+          "type": "ListSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The text size, the marker size and the space between items together"
+        },
+        {
+          "name": "markerAlign",
+          "type": "ListMarkerAlign",
+          "values": [
+            "center",
+            "start"
+          ],
+          "required": false,
+          "default": "\"start\"",
+          "description": "Where a dot or an icon sits against an item that wraps: beside its first line, or its middle"
+        },
+        {
+          "name": "reversed",
+          "type": "boolean",
+          "required": false,
+          "description": "Counts a numbered or lettered list down instead of up"
+        },
+        {
+          "name": "start",
+          "type": "number",
+          "required": false,
+          "description": "The first number of a numbered or lettered list"
+        }
+      ],
+      "passesThrough": [
+        "ol"
+      ]
+    },
+    {
+      "name": "ListItem",
+      "description": "One point in a `List`: an `<li>` sized by the list, with the list's marker or its own icon.",
+      "props": [
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": "The list's icon",
+          "description": "An icon before this item only, in place of the list's marker or icon."
+        },
+        {
+          "name": "tone",
+          "type": "ListTone",
+          "values": [
+            "primary",
+            "neutral",
+            "success",
+            "danger"
+          ],
+          "required": false,
+          "default": "The list's tone",
+          "description": "The marker's color for this item only."
+        }
+      ],
+      "passesThrough": [
+        "li"
+      ]
+    }
+  ],
+  "setup": "import { LIST_MARKERS, LIST_TONES, List, ListItem } from \"@/ui/base/list\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction CrossIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2.5\"\n      strokeLinecap=\"round\"\n    >\n      <path d=\"M18 6 6 18M6 6l12 12\" />\n    </svg>\n  );\n}",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The browser's own bullets, in a real list, so a screen reader counts the items.",
+      "code": "<List>\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone the markers can take.",
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-6\">\n  {LIST_TONES.map((tone) => (\n    <List marker=\"dot\" key={tone} tone={tone}>\n      <ListItem>First {tone} point</ListItem>\n      <ListItem>Second {tone} point</ListItem>\n    </List>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the text, the marker and the space between items together.",
+      "code": "<div className=\"grid gap-6\">\n  {SIZES.map((size) => (\n    <List marker=\"dot\" tone=\"primary\" key={size} size={size}>\n      <ListItem>Size {size}, first line</ListItem>\n      <ListItem>\n        Size {size}, a longer point that wraps onto a second line, with its dot\n        beside the first line\n      </ListItem>\n    </List>\n  ))}\n</div>"
+    },
+    {
+      "name": "Markers",
+      "kind": "example",
+      "description": "Every marker, from the browser's bullets and numbers to the tone dot and none.",
+      "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6\">\n  {LIST_MARKERS.map((marker) => (\n    <List key={marker} marker={marker}>\n      <ListItem>{marker}, first</ListItem>\n      <ListItem>{marker}, second</ListItem>\n    </List>\n  ))}\n</div>"
+    },
+    {
+      "name": "Numbered",
+      "kind": "example",
+      "description": "A numbered list that starts at 4 and counts down.",
+      "code": "<List marker=\"decimal\" start={4} reversed>\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
+    },
+    {
+      "name": "WithIcons",
+      "kind": "example",
+      "description": "An icon before every item, with one item setting its own icon and tone.",
+      "code": "<List icon={<CheckIcon />} tone=\"success\">\n  <ListItem>Dyed by hand in natural indigo</ListItem>\n  <ListItem>Cut to any length at the market</ListItem>\n  <ListItem icon={<CrossIcon />} tone=\"danger\">\n    Not for hot washes\n  </ListItem>\n</List>"
+    },
+    {
+      "name": "CenteredMarkers",
+      "kind": "example",
+      "description": "`markerAlign=\"center\"` sets the icon beside the middle of an item that wraps.",
+      "code": "<List\n  icon={<CheckIcon />}\n  tone=\"primary\"\n  markerAlign=\"center\"\n  className=\"max-w-64\"\n>\n  <ListItem>\n    Every cloth is washed cold and dried in the shade before it goes to market\n  </ListItem>\n</List>"
+    },
+    {
+      "name": "Nested",
+      "kind": "example",
+      "description": "A List inside a ListItem, for sub-points.",
+      "code": "<List marker=\"decimal\">\n  <ListItem>\n    Prepare the cloth\n    <List marker=\"lower-alpha\">\n      <ListItem>Wash it</ListItem>\n      <ListItem>Dry it flat</ListItem>\n    </List>\n  </ListItem>\n  <ListItem>Dye the cloth</ListItem>\n</List>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the list, here with check marks in place of the dots.",
+      "code": "<List className=\"list-['✓__'] space-y-4 font-medium marker:font-bold marker:text-green-600\">\n  <ListItem>Soak the cloth overnight</ListItem>\n  <ListItem>Tie the pattern with raffia</ListItem>\n  <ListItem>Dip it in the indigo three times</ListItem>\n</List>"
+    },
+    {
+      "name": "NamesKeepTheListRole",
+      "kind": "behavior",
+      "description": "A list styled `list-none` keeps `role=\"list\"`, which Safari drops otherwise; one with the browser's markers needs no role."
+    },
+    {
+      "name": "NamesLeaveOutTheMarkers",
+      "kind": "behavior",
+      "description": "A dot or an icon is drawn, not written: the list already tells a screen reader there are items and how many, so a read-aloud marker would be noise."
+    },
+    {
+      "name": "NamesListAndItsItems",
+      "kind": "behavior",
+      "description": "A screen reader hears a real bulleted list and counts its three items."
+    },
+    {
+      "name": "StatesDotsShowInForcedColors",
+      "kind": "behavior",
+      "description": "The dots are background colors, which forced colors drops, so they take the system text color there and the list still looks like a list."
+    },
+    {
+      "name": "StatesNumberedStartsAndReverses",
+      "kind": "behavior",
+      "description": "The decimal marker makes an ordered list that keeps the start number and the reversed order it's given."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left each marker sits at the right of its line, before the words."
+    }
+  ]
+}

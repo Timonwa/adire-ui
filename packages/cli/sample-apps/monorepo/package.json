@@ -1,0 +1,13 @@
+{
+  "name": "monorepo-sample",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "build": "npm run typecheck --workspaces --if-present && npm run build --workspace web"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

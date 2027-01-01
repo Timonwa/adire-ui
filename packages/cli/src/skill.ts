@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { findConfigRoot } from "./add.js";
-import { readConfig, type AdireConfig } from "./config.js";
+import { readConfig, type AdireUiConfig } from "./config.js";
 import { detectProject } from "./detect.js";
-import { applyWrites, toRegistryLocation } from "./init.js";
+import { applyWrites } from "./init.js";
 import { rewriteImports } from "./install.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
+  chooseRegistry,
   fetchItem,
   RegistryError,
   type FetchedItem,
@@ -15,13 +15,13 @@ import {
 import { PendingFiles } from "./setup.js";
 
 export const SKILL_ITEM = "skill";
-const SOURCE = "skills/adire/";
+const SOURCE = "skills/adire-ui/";
 
 /* Where AI tools read project skills: .claude/skills by Claude Code, Cursor and GitHub Copilot,
    .agents/skills by Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot. */
 export const SKILL_FOLDERS = {
   claude: {
-    dir: ".claude/skills/adire",
+    dir: ".claude/skills/adire-ui",
     tools: "Claude Code, Cursor and GitHub Copilot",
     markers: [
       ".claude",
@@ -33,7 +33,7 @@ export const SKILL_FOLDERS = {
     ],
   },
   agents: {
-    dir: ".agents/skills/adire",
+    dir: ".agents/skills/adire-ui",
     tools: "Codex, Gemini CLI, OpenCode, Cursor and GitHub Copilot",
     markers: [".agents", ".codex", ".gemini", ".opencode", "AGENTS.md"],
   },
@@ -54,7 +54,7 @@ export function planSkill(
   root: string,
   folders: SkillFolder[],
   item: FetchedItem,
-  config: AdireConfig | null,
+  config: AdireUiConfig | null,
   pending: PendingFiles,
 ): void {
   for (const folder of folders) {
@@ -91,7 +91,11 @@ export async function chooseSkillFolders(
     { label: "Both", value: ["claude", "agents"] },
   ];
   const preferred = detected.length > 1 ? 2 : detected[0] === "agents" ? 1 : 0;
-  return io.select("Where should Adire's agent skill go?", choices, preferred);
+  return io.select(
+    "Where should Adire UI's agent skill go?",
+    choices,
+    preferred,
+  );
 }
 
 /** Lists files to create and change, as the other commands list theirs. */
@@ -125,29 +129,28 @@ export interface SkillOptions {
   dryRun: boolean;
 }
 
-/** `adire skill`: installs or updates Adire's agent skill, after showing where and asking. */
+/** `adire-ui skill`: installs or updates Adire UI's agent skill, after showing where and asking. */
 export async function runSkill(options: SkillOptions, io: Io): Promise<number> {
   const root = skillRoot(options.cwd);
   let configRoot: string | null = null;
   try {
     configRoot = findConfigRoot(options.cwd);
   } catch {
-    /* Several packages with an adire.json: the samples keep Adire's own aliases. */
+    /* Several packages with an adire-ui.json: the samples keep Adire UI's own aliases. */
   }
   const config = configRoot ? readConfig(configRoot) : null;
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      config?.registry ??
-      DEFAULT_REGISTRY,
-    options.cwd,
-  );
   let item: FetchedItem;
   try {
+    const registry = await chooseRegistry(
+      options.registry,
+      options.cwd,
+      io.log,
+      configRoot ? { registry: config?.registry, root: configRoot } : undefined,
+    );
     item = await fetchItem(registry, SKILL_ITEM);
   } catch (error) {
     if (error instanceof RegistryError) {
-      io.log(`Couldn't read Adire's agent skill: ${error.message}`);
+      io.log(`Couldn't read Adire UI's agent skill: ${error.message}`);
       return 1;
     }
     throw error;
@@ -166,16 +169,16 @@ export async function runSkill(options: SkillOptions, io: Io): Promise<number> {
   const pending = new PendingFiles();
   planSkill(root, folders, item, config, pending);
   if (pending.changes().length === 0) {
-    io.log("Adire's agent skill is already installed and up to date.");
+    io.log("Adire UI's agent skill is already installed and up to date.");
     return 0;
   }
   describeFileChanges(pending, root, io);
   if (options.dryRun) return 0;
-  if (!options.yes && !(await io.confirm("Install Adire's agent skill?")))
+  if (!options.yes && !(await io.confirm("Install Adire UI's agent skill?")))
     return 1;
   applyWrites(pending.changes());
   io.log(
-    `Adire's agent skill is installed for ${folders.map((f) => SKILL_FOLDERS[f].tools).join(", and ")}. Run npx adire skill again to update it.`,
+    `Adire UI's agent skill is installed for ${folders.map((f) => SKILL_FOLDERS[f].tools).join(", and ")}. Run npx adire-ui skill again to update it.`,
   );
   return 0;
 }

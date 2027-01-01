@@ -1,0 +1,217 @@
+---
+title: "ActionBar"
+description: "A bar of actions for what the reader has selected, with the count and a clear button, shown while something is selected."
+---
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { ActionBar } from "@/ui/composites/action-bar";
+
+export default function Selection() {
+  return (
+    <ActionBar count={2} placement="inline">
+      <Button>Move to collection</Button>
+    </ActionBar>
+  );
+}
+```
+
+## Install
+
+<Install item="action-bar" />
+
+## Usage
+
+Import ActionBar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ActionBar } from "@/ui/composites/action-bar";
+```
+
+Pass how many things are selected as `count`, and the actions as children:
+
+```tsx
+<ActionBar count={selected.length}>
+  <Button onClick={moveSelected}>Move to collection</Button>
+</ActionBar>
+```
+
+The bar shows while `count` is above 0, and floats at the bottom of the window unless you pass `placement="inline"`, as the examples on this page do. `onClear` adds a button that drops the selection. A status line reads the count each time it changes, such as "2 selected", or "2 of 4 selected" once you pass `total`, so a screen reader hears the selection grow. Your app keeps the selection; ActionBar only shows it and the actions.
+
+## When to use it
+
+Use ActionBar for actions on several things the reader selected, such as patterns in a [CardGrid](/docs/composites/card-grid) or photos in a gallery. These do nearby jobs:
+
+- **[DataTable](/docs/composites/data-table)** has its own bar for selected rows, through `selectionActions`.
+- **[Toolbar](/docs/composites/toolbar)** holds controls that are always there, not only while something is selected.
+
+## Examples
+
+### Show it in the page's flow
+
+`placement="inline"` puts the bar in the page's flow, such as above a grid, instead of floating at the bottom of the window. Without `onClear`, there's no clear button:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { ActionBar } from "@/ui/composites/action-bar";
+
+export default function Inline() {
+  return (
+    <ActionBar count={3} placement="inline">
+      <Button size="sm" variant="outline" tone="neutral">
+        Download
+      </Button>
+    </ActionBar>
+  );
+}
+```
+
+### Tie it to a selection
+
+Keep the selection in your own state, and pass its length as `count`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
+import { ActionBar } from "@/ui/composites/action-bar";
+
+const PATTERNS = ["Eleko", "Oniko", "Alabere"];
+
+export default function WithSelection() {
+  const [picked, setPicked] = useState<string[]>([]);
+
+  return (
+    <div className="grid gap-3">
+      {PATTERNS.map((name) => (
+        <Checkbox
+          key={name}
+          label={name}
+          checked={picked.includes(name)}
+          onChange={(event) =>
+            setPicked(
+              event.target.checked
+                ? [...picked, name]
+                : picked.filter((p) => p !== name),
+            )
+          }
+        />
+      ))}
+      <ActionBar
+        count={picked.length}
+        total={PATTERNS.length}
+        placement="inline"
+        onClear={() => setPicked([])}
+      >
+        <Button size="sm" variant="soft" tone="danger">
+          Delete
+        </Button>
+      </ActionBar>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the count sits at the right and the actions at the left.
+
+This example's Arabic text says "Delete" and the count, with `lang="ar"` so screen readers pronounce it in Arabic. `labels` gives the count and the clear button in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { ActionBar } from "@/ui/composites/action-bar";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <ActionBar
+        count={2}
+        placement="inline"
+        onClear={() => {}}
+        labels={{
+          selected: (count) => `تم تحديد ${count}`,
+          clear: "إلغاء التحديد",
+          region: "التحديد",
+        }}
+      >
+        <Button size="sm" variant="soft" tone="danger">
+          حذف
+        </Button>
+      </ActionBar>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <ActionBar count={2} placement="inline" onClear={() => {}}>
+      <Button size="sm" variant="soft" tone="danger">
+        Delete
+      </Button>
+    </ActionBar>
+  );
+}
+```
+
+## Accessibility
+
+ActionBar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- A `status` line is always on the page, so a screen reader reads the count each time it changes. The count shown in the bar is hidden from screen readers, so it isn't read twice.
+- The bar is a `region` named by `labels.region`, "Selection" unless you set it, so readers can find it among the page's landmarks.
+- It doesn't move focus when it appears, so selecting stays where the reader is working.
+
+Your part:
+
+- Put the bar where a keyboard reader meets it after selecting, such as just after the list for `inline`. A floating bar is fixed on screen but sits at the end of the page's order.
+- Label each action with what it does to the selection, such as "Delete", not "OK".
+
+## Styling
+
+`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every bar, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to lift a floating bar above a bottom navigation:
+
+```css
+[data-slot="action-bar"] {
+  bottom: 5rem;
+}
+```
+
+ActionBar is your own file in `ui/composites/action-bar.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="action-bar" />
+
+### Slots
+
+<SlotsTable item="action-bar" />
+
+### Tokens
+
+ActionBar reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                                           | Used for                          |
+| ----------------------------------------------- | --------------------------------- |
+| `--surface-raised`, `--border`, `--elevation-3` | The bar's fill, border and shadow |
+| `--text`                                        | The count                         |
+| `--radius`                                      | The bar's corners                 |
+| `--type-root`, `--type-ratio`                   | The text size at each `size`      |
+| `--density`                                     | The padding and gaps              |
+
+### Types and exports
+
+<TypesAndExports item="action-bar" />
+
+## Related
+
+<Cards>
+  <Card title="CardGrid" href="/docs/composites/card-grid">
+    A grid of cards to select from.
+  </Card>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    A table with its own selection bar.
+  </Card>
+</Cards>

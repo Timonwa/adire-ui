@@ -1,0 +1,255 @@
+{
+  "name": "code-input",
+  "components": [
+    {
+      "name": "CodeInput",
+      "description": "A row of boxes for a one-time code, one character each. Typing moves to the next box, Backspace to the one before, and a pasted or autofilled code spreads across them all. The first box asks the browser for the code from a text message, and the whole code submits through a hidden input.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The group's name above the boxes"
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the label but keeps it as the group's name"
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "How many boxes"
+        },
+        {
+          "name": "type",
+          "type": "CodeInputType",
+          "values": [
+            "numeric",
+            "alphanumeric"
+          ],
+          "required": false,
+          "default": "\"numeric\"",
+          "description": "Which characters the boxes take"
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The code, to control the boxes"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "The code shown at first"
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the code so far"
+        },
+        {
+          "name": "onComplete",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with the whole code when the last box fills"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "The name the code submits under"
+        },
+        {
+          "name": "mask",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows each character as a dot"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A description under the boxes"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description"
+        },
+        {
+          "name": "size",
+          "type": "CodeInputSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "Each box's size and text"
+        },
+        {
+          "name": "variant",
+          "type": "CodeInputVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turns off every box"
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Focuses the first box on first render"
+        },
+        {
+          "name": "labels",
+          "type": "Partial<CodeInputLabels>",
+          "required": false,
+          "description": "The boxes' names"
+        }
+      ],
+      "passesThrough": [
+        "div"
+      ]
+    }
+  ],
+  "setup": "import { CodeInput } from \"@/ui/composites/code-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Six boxes for a code sent by text message.",
+      "code": "<CodeInput label=\"Verification code\" />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <CodeInput key={variant} variant={variant} label={variant} length={4} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the boxes and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <CodeInput key={size} label={size} size={size} length={4} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Alphanumeric",
+      "kind": "example",
+      "description": "Letters and digits, for a code such as a pickup reference.",
+      "code": "<CodeInput label=\"Pickup reference\" type=\"alphanumeric\" length={5} />"
+    },
+    {
+      "name": "MaskedPin",
+      "kind": "example",
+      "description": "A four-digit PIN, each digit shown as a dot.",
+      "code": "<CodeInput label=\"Stall PIN\" length={4} mask defaultValue=\"73\" />"
+    },
+    {
+      "name": "HiddenLabel",
+      "kind": "example",
+      "description": "The label hidden on screen and still read, for a page whose heading already asks for the code.",
+      "code": "<CodeInput label=\"Verification code\" hideLabel />"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A description under the boxes, such as where the code was sent.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  description=\"We sent a code to the number ending in 4821.\"\n/>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "An error under the boxes, which marks every box invalid.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  defaultValue=\"482193\"\n  error=\"That code has expired. Ask for a new one.\"\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Boxes the reader can't change.",
+      "code": "<CodeInput label=\"Verification code\" disabled defaultValue=\"4821\" />"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the boxes inside it, here for round ones with a gradient.",
+      "code": "<CodeInput\n  label=\"Verification code\"\n  className=\"**:data-[slot=code-input-box]:rounded-full **:data-[slot=code-input-box]:border-violet-500 **:data-[slot=code-input-box]:bg-linear-to-r **:data-[slot=code-input-box]:from-violet-500/20 **:data-[slot=code-input-box]:to-fuchsia-500/20\"\n/>"
+    },
+    {
+      "name": "ActionsTypingAdvancesAndReportsTheCode",
+      "kind": "behavior",
+      "description": "Typing moves to the next box, drops letters in a numeric code, and the last box reports the whole code once."
+    },
+    {
+      "name": "ActionsPasteFillsEveryBox",
+      "kind": "behavior",
+      "description": "A pasted code spreads across the boxes, dropping spaces and dashes."
+    },
+    {
+      "name": "ActionsTypingReplacesACharacter",
+      "kind": "behavior",
+      "description": "Typing in a filled box replaces its character, and a paste with nothing usable changes nothing."
+    },
+    {
+      "name": "KeyboardBackspaceWalksBack",
+      "kind": "behavior",
+      "description": "Backspace in an empty box clears the one before and moves back to it."
+    },
+    {
+      "name": "KeyboardMovesBetweenBoxes",
+      "kind": "behavior",
+      "description": "The arrows step between boxes, Home goes to the first and End to the first empty one."
+    },
+    {
+      "name": "KeyboardDeleteClosesTheGap",
+      "kind": "behavior",
+      "description": "Delete takes out the box's character and the rest move up; Backspace at the very start does nothing."
+    },
+    {
+      "name": "FocusGoesToTheFirstEmptyBox",
+      "kind": "behavior",
+      "description": "A click on a later empty box lands on the first empty one, so the code has no gaps."
+    },
+    {
+      "name": "FormsSendTheCode",
+      "kind": "behavior",
+      "description": "The whole code submits under `name`."
+    },
+    {
+      "name": "FormsResetToTheStart",
+      "kind": "behavior",
+      "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the label starts at the right, but the boxes still read left to right, as codes do."
+    }
+  ]
+}

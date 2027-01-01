@@ -1,4 +1,134 @@
 ---
 title: "Change default text"
-description: "Coming soon."
+description: "Replace or translate the English words Adire UI's components show and announce, on one component or across your app."
 ---
+
+Some words in your app come from Adire UI: "Next page" on a page button, "No rows to show" in an empty table, "Close" on a dialog's close button. They're in English until you replace them. Some are only heard, through a screen reader, so translate those too.
+
+## Find the prop
+
+Look in the component's **Props** table for one of these:
+
+- **A prop that ends in `Label`** holds one piece of text, such as `clearLabel` on SearchInput.
+- **`labels`** holds several, as an object. Pass only the ones you want to change.
+
+Some of the text is a function, because it's built around a number or a name. That leaves the word order and the plural to you.
+
+## Change the words on one component
+
+This dialog asks a specific question, so its buttons give specific answers:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+
+export default function DeleteThePattern() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Delete the pattern</Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Delete the Olokun pattern?"
+        description="Dyers can't order cloth in it anymore."
+        tone="danger"
+        confirmLabel="Delete pattern"
+        cancelLabel="Keep it"
+        onConfirm={() => setOpen(false)}
+      />
+    </>
+  );
+}
+```
+
+## Translate a component
+
+This one is in French. `previous` and `next` are what a screen reader calls the arrows, and `summary` is a function that gets the page and the number of pages:
+
+```tsx preview
+import { useState } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+
+export default function PagesInFrench() {
+  const [page, setPage] = useState(3);
+
+  return (
+    <div lang="fr" className="w-full">
+      <Pagination
+        variant="summary"
+        label="Pages des motifs"
+        labels={{
+          previous: "Page précédente",
+          next: "Page suivante",
+          summary: (current, total) => `Page ${current} sur ${total}`,
+        }}
+        page={page}
+        pageCount={12}
+        onPageChange={setPage}
+      />
+    </div>
+  );
+}
+```
+
+Set `lang` as well, on `<html>` when the whole page is in that language. A screen reader uses it to pick the right voice.
+
+## Write numbers the way your readers do
+
+Components that show numbers, such as DataTable, Slider and Meter, write them the American way: "1,250". Pass `locale` to change it:
+
+```tsx
+<DataTable locale="fr-FR" {...tableProps} />
+```
+
+On Slider, RangeSlider and Meter, `formatValue` goes further and adds a currency or a unit. [`formatNumberWithLocale`](/docs/utilities/number) does the formatting:
+
+```tsx
+import { Slider } from "@/ui/composites/slider";
+import { formatNumberWithLocale } from "@/lib/utils/number";
+
+<Slider
+  label="Prix au mètre"
+  min={0}
+  max={5000}
+  defaultValue={1250}
+  formatValue={(value) =>
+    formatNumberWithLocale(value, {
+      locale: "fr-FR",
+      style: "currency",
+      currency: "XOF",
+    })
+  }
+/>;
+```
+
+[NumberInput](/docs/composites/number-input#read-another-locale) differs: without a `locale`, it uses the reader's own.
+
+## Change the words everywhere
+
+To avoid passing the same words each time, wrap the component once and use your wrapper instead:
+
+```tsx title="components/app-dialog.tsx"
+import {
+  AlertDialog,
+  type AlertDialogProps,
+} from "@/ui/composites/alert-dialog";
+
+export function AppDialog(props: AlertDialogProps) {
+  return (
+    <AlertDialog confirmLabel="Confirmer" cancelLabel="Annuler" {...props} />
+  );
+}
+```
+
+The words here can come from your translation library. `{...props}` comes last, so one dialog can still say something else.
+
+You can also change the defaults inside the component's file, since it's yours. An update then has your edits to merge.
+
+## Next steps
+
+- [Lay out your app right to left](/docs/guides/right-to-left): for Arabic, Hebrew and other languages read from the right.
+- [Accessibility](/docs/guides/accessibility): how names and announcements reach a screen reader.

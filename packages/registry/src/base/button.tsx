@@ -7,157 +7,95 @@ import {
   type ElementType,
   type ReactNode,
 } from "react";
-import { cn } from "@/lib/utils/cn";
 import {
-  DISABLED,
-  FOCUS_RING,
-  RADII,
-  type Radius,
-  type Size,
-  type Tone,
-} from "@/lib/utils/scales";
+  BUTTON_JUSTIFY,
+  getButtonClasses,
+  type ButtonJustify,
+  type ButtonRadius,
+  type ButtonSize,
+  type ButtonClassesOptions,
+  type ButtonStyleProps,
+  type ButtonTone,
+  type ButtonVariant,
+} from "@/lib/utils/button-classes";
+import { INTERACTIVE_VARIANTS } from "@/lib/utils/scales";
 import { Link } from "@/ui/base/link";
 import { Spinner } from "@/ui/base/spinner";
 
-/** How an interactive control is painted, loudest first. */
-export const INTERACTIVE_VARIANTS = [
-  "solid",
-  "soft",
-  "outline",
-  "ghost",
-  "link",
-] as const;
-export type ButtonVariant = (typeof INTERACTIVE_VARIANTS)[number];
-export type ButtonTone = Tone;
-export type ButtonSize = Size;
-export type ButtonRadius = Radius;
+export { BUTTON_JUSTIFY, INTERACTIVE_VARIANTS, getButtonClasses };
+export type {
+  ButtonClassesOptions,
+  ButtonJustify,
+  ButtonRadius,
+  ButtonSize,
+  ButtonStyleProps,
+  ButtonTone,
+  ButtonVariant,
+};
 
-/** The tone a container hands its buttons, as an Alert does its actions; a button's own `tone` still wins. */
+/** The values of `loadingPlacement`: where the spinner shows while `loading`. */
+export const BUTTON_LOADING_PLACEMENTS = ["start", "center"] as const;
+/** A value of `loadingPlacement`: `start` in place of the `start` icon, or `center` over the hidden label. */
+export type ButtonLoadingPlacement = (typeof BUTTON_LOADING_PLACEMENTS)[number];
+
+/** The tone a container gives the Buttons inside it, as Alert does for its actions. A Button's own `tone` still wins. */
 export const ButtonToneContext = createContext<ButtonTone | undefined>(
   undefined,
 );
 
-/* Local, and interactive: five variants each carrying hover and active states,
-   which the passive matrices in scales have no business describing. */
-const VARIANTS: Record<ButtonVariant, Record<ButtonTone, string>> = {
-  solid: {
-    primary: "bg-accent text-on-accent shadow-cta hover:bg-accent-strong",
-    secondary: "bg-secondary text-on-secondary hover:bg-secondary-strong",
-    neutral: "bg-neutral-tone text-on-neutral hover:bg-neutral-strong",
-    success: "bg-success text-on-success hover:bg-success-strong",
-    warning: "bg-warning text-on-warning hover:bg-warning-strong",
-    danger: "bg-danger text-on-danger hover:bg-danger-strong",
-    info: "bg-info text-on-info hover:bg-info-strong",
-  },
-  soft: {
-    primary: "bg-accent-soft text-accent-text hover:bg-accent-soft-hover",
-    secondary:
-      "bg-secondary-soft text-secondary-text hover:bg-secondary-soft-hover",
-    neutral: "bg-neutral-soft text-text hover:bg-neutral-soft-hover",
-    success: "bg-success-soft text-success-text hover:bg-success-soft-hover",
-    warning: "bg-warning-soft text-warning-text hover:bg-warning-soft-hover",
-    danger: "bg-danger-soft text-danger-text hover:bg-danger-soft-hover",
-    info: "bg-info-soft text-info-text hover:bg-info-soft-hover",
-  },
-  outline: {
-    primary: "border border-accent text-accent-text hover:bg-accent-soft",
-    secondary:
-      "border border-secondary text-secondary-text hover:bg-secondary-soft",
-    neutral: "border border-border-strong text-text hover:bg-neutral-soft",
-    success: "border border-success text-success-text hover:bg-success-soft",
-    warning:
-      "border border-warning-border text-warning-text hover:bg-warning-soft",
-    danger: "border border-danger text-danger-text hover:bg-danger-soft",
-    info: "border border-info text-info-text hover:bg-info-soft",
-  },
-  ghost: {
-    primary: "text-accent-text hover:bg-accent-soft",
-    secondary: "text-secondary-text hover:bg-secondary-soft",
-    neutral: "text-muted hover:bg-neutral-soft hover:text-text",
-    success: "text-success-text hover:bg-success-soft",
-    warning: "text-warning-text hover:bg-warning-soft",
-    danger: "text-danger-text hover:bg-danger-soft",
-    info: "text-info-text hover:bg-info-soft",
-  },
-  link: {
-    primary: "text-accent-text underline-offset-4 hover:underline",
-    secondary: "text-secondary-text underline-offset-4 hover:underline",
-    neutral: "text-text underline-offset-4 hover:underline",
-    success: "text-success-text underline-offset-4 hover:underline",
-    warning: "text-warning-text underline-offset-4 hover:underline",
-    danger: "text-danger-text underline-offset-4 hover:underline",
-    info: "text-info-text underline-offset-4 hover:underline",
-  },
-};
-
-/* Each size carries its own icon size, as icon-button does: a leading icon is
-   part of the control, not content a caller has to measure. Scaled against the
-   label rather than the button's height, so the glyph sits with the text. */
-const SIZES: Record<ButtonSize, string> = {
-  xs: "h-7 gap-1 px-2.5 text-xs [&_svg]:size-3.5",
-  sm: "h-8 gap-1.5 px-3 text-sm [&_svg]:size-4",
-  md: "h-10 gap-2 px-4 text-sm [&_svg]:size-4",
-  lg: "h-11 gap-2 px-5 text-base [&_svg]:size-5",
-  xl: "h-12 gap-2.5 px-6 text-base [&_svg]:size-5",
-  "2xl": "h-14 gap-3 px-8 text-lg [&_svg]:size-5",
-  "3xl": "h-16 gap-3 px-10 text-xl [&_svg]:size-6",
-};
-
-const BASE = `inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors ${FOCUS_RING} ${DISABLED}`;
-
-export interface ButtonStyleProps {
-  variant?: ButtonVariant;
-  tone?: ButtonTone;
-  size?: ButtonSize;
-  /** Defaults to `md`, the step form fields use, so a button beside an input shares its corners. */
-  radius?: ButtonRadius;
-  fullWidth?: boolean;
-  className?: string;
-}
-
-/** The button styling alone — for anything that must look like a button without being one. */
-export function getButtonClasses({
-  variant = "solid",
-  tone = "primary",
-  size = "md",
-  radius = "md",
-  fullWidth = false,
-  className,
-}: ButtonStyleProps = {}): string {
-  return cn(
-    BASE,
-    VARIANTS[variant][tone],
-    SIZES[size],
-    RADII[radius],
-    fullWidth && "w-full",
-    className,
-  );
-}
-
+/** The props a Button takes whether it renders a `<button>` or, with `href`, an `<a>`. */
 export interface ButtonCommonProps extends ButtonStyleProps {
+  /** Shows a spinner and ignores clicks, while keeping the button focusable and setting `aria-busy`. */
   loading?: boolean;
+  /** The label while `loading`, such as "Saving…", in place of `children`. */
+  loadingText?: ReactNode;
   /**
-   * Icon at the reading start — decorative, so it carries no name of its own
-   * and the label beside it names the button. Replaced by the spinner while
-   * loading, rather than pushed along by it.
+   * Where the spinner shows while `loading`: `start` in place of the `start` icon, or `center`
+   * over the label, which stays hidden so the button keeps its width.
+   * @default "start"
+   */
+  loadingPlacement?: ButtonLoadingPlacement;
+  /**
+   * Your own spinner in place of Adire UI's, such as one that matches your brand.
+   * @default Spinner
+   */
+  spinner?: ReactNode;
+  /**
+   * Keeps a disabled button in the Tab order with `aria-disabled` in place of `disabled`, so a
+   * tooltip can say why it's unavailable. Presses are ignored as they are while `loading`.
+   */
+  focusableWhenDisabled?: boolean;
+  /**
+   * An icon before the label, sized to match `size`. Add `aria-hidden` to it, since the
+   * label names the button. The spinner replaces it while `loading`.
    */
   start?: ReactNode;
-  /** Icon at the reading end — a chevron, an external-link mark. */
+  /** An icon after the label, such as a chevron, sized to match `size`. Add `aria-hidden` to it. */
   end?: ReactNode;
-  /** Required: a button with no content has no accessible name. */
+  /** The label. Required, because a button with no content has no accessible name. */
   children: ReactNode;
 }
 
-/** With `href` the button renders as an anchor, so links never nest a button inside an `<a>`. */
+/** Button's props: the style props, plus a `<button>`'s attributes, or an `<a>`'s when you pass `href`. */
 export type ButtonProps =
-  | (ButtonCommonProps & ComponentProps<"button"> & { href?: undefined })
+  | (ButtonCommonProps &
+      ComponentProps<"button"> & {
+        href?: undefined;
+        /** Makes the button a toggle that stays pressed, such as Bold in a toolbar: it sets `aria-pressed` and looks pushed in while `true`. The `link` variant ignores it. */
+        pressed?: boolean;
+      })
   | (ButtonCommonProps &
       ComponentProps<"a"> & {
+        /** Renders a link to this address, styled as a button, instead of a `<button>`. */
         href: string;
-        /** Router link for this instance; the default lives in link.tsx. */
+        /**
+         * Replaces the router link for this one button, such as `"a"` so the browser downloads a file.
+         * @default LinkProvider's link, or "a"
+         */
         linkAs?: ElementType;
       });
 
+/** A native `<button>` for an action, or an `<a>` with the same classes when you pass `href`. */
 export function Button(props: ButtonProps) {
   const containerTone = use(ButtonToneContext);
   const {
@@ -166,28 +104,52 @@ export function Button(props: ButtonProps) {
     size = "md",
     radius = "md",
     fullWidth = false,
+    justify = "center",
     loading = false,
+    loadingText,
+    loadingPlacement = "start",
+    spinner,
+    focusableWhenDisabled = false,
     start,
     end,
     className,
     children,
     ...rest
   } = props;
+  const { pressed: isPressed } = rest as { pressed?: boolean };
   const classes = getButtonClasses({
+    pressed: isPressed,
     variant,
     tone,
     size,
     radius,
     fullWidth,
+    justify,
     className,
   });
   /* The spinner takes the start icon's place rather than sitting beside it, so
 	   the button keeps its width and nothing shifts when a click starts work.
 	   Both are sized by the size's own icon rule, as icon-button does. */
-  const content = (
+  const spinnerNode = spinner ?? <Spinner />;
+  const label = loading && loadingText !== undefined ? loadingText : children;
+  const centered = loading && loadingPlacement === "center";
+  const content = centered ? (
     <>
-      {loading ? <Spinner /> : start}
-      {children}
+      {/* Transparent, not invisible or removed: the button keeps its width, and the label
+          stays its accessible name, which visibility: hidden would drop. */}
+      <span className="inline-flex items-center gap-[inherit] opacity-0">
+        {start}
+        {label}
+        {end}
+      </span>
+      <span className="absolute inset-0 grid place-items-center">
+        {spinnerNode}
+      </span>
+    </>
+  ) : (
+    <>
+      {loading ? spinnerNode : start}
+      {label}
       {end}
     </>
   );
@@ -199,6 +161,7 @@ export function Button(props: ButtonProps) {
     };
     return (
       <Link
+        /* The button, or the link when it has `href`. */
         data-slot="button"
         as={linkAs}
         href={href}
@@ -214,8 +177,11 @@ export function Button(props: ButtonProps) {
   const {
     type = "button",
     disabled,
+    pressed,
     ...buttonProps
-  } = rest as ComponentProps<"button">;
+  } = rest as ComponentProps<"button"> & { pressed?: boolean };
+  const softDisabled = Boolean(disabled) && focusableWhenDisabled;
+  const inert = loading || softDisabled;
   return (
     <button
       data-slot="button"
@@ -223,14 +189,15 @@ export function Button(props: ButtonProps) {
       className={classes}
       /* Stays focusable while loading: disabling drops focus to <body> and
 			   silences aria-busy. Activation is swallowed instead. */
-      disabled={disabled}
-      aria-disabled={loading || undefined}
+      disabled={softDisabled ? undefined : disabled}
+      aria-disabled={inert || undefined}
       aria-busy={loading || undefined}
+      aria-pressed={variant === "link" ? undefined : pressed}
       {...buttonProps}
       /* After the spread, so the guard cannot be overwritten. preventDefault
 			   also stops a submit button from submitting mid-request. */
       onClick={(event) => {
-        if (loading) {
+        if (inert) {
           event.preventDefault();
           return;
         }

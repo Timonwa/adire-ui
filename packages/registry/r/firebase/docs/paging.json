@@ -1,0 +1,166 @@
+{
+  "name": "paging",
+  "components": [
+    {
+      "name": "PageBar",
+      "description": "The bar under a paged list: the count, the rows-per-page control, the steps.",
+      "props": [
+        {
+          "name": "paging",
+          "type": "Paging<Item>",
+          "required": true,
+          "description": "The result of `usePaging`, which the bar shows and moves."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the pagination landmark: say what is being paged, such as \"Orders pages\"."
+        },
+        {
+          "name": "size",
+          "type": "PaginationSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"sm\"",
+          "description": "The size of the page controls, as Pagination's `size` takes it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "Density classes from the host, so the bar matches what it sits under."
+        },
+        {
+          "name": "slots",
+          "type": "PageBarSlots",
+          "required": false,
+          "description": "Each part's `data-slot`, named for the list the bar sits under, such as `data-table-page-bar`."
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false,
+          "description": "Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.\nWithout it, the component keeps the size, starting at `defaultPageSize`."
+        },
+        {
+          "name": "defaultPageSize",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\nit's given, so a long list never becomes one endless scroll."
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "number[]",
+          "required": false,
+          "default": "[], so no control shows",
+          "description": "Shows a rows-per-page control with these choices. It's off by default, because each\nchange refetches at the reader's size: useful in an admin table, noise on a public list."
+        },
+        {
+          "name": "hasPreviousPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Takes the paging over, for a server that pages by cursor: pass only this page's\nitems and what the API reported, and the slicing stops."
+        },
+        {
+          "name": "hasNextPage",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether a page exists after this one, as your API reports it."
+        },
+        {
+          "name": "onNavigate",
+          "type": "(direction: CursorDirection) => void",
+          "required": false,
+          "description": "Which way the reader asked for; the host fetches with the cursor it holds."
+        },
+        {
+          "name": "onPageSizeChange",
+          "type": "(pageSize: number) => void",
+          "required": false,
+          "description": "Called with the new rows per page. A new size also starts the list over, since the\ncursors you hold were for the old size, so do both in one update."
+        },
+        {
+          "name": "paginationVariant",
+          "type": "PaginationVariant",
+          "values": [
+            "summary",
+            "worded"
+          ],
+          "required": false,
+          "default": "\"summary\"",
+          "description": "The shape of the page control, as Pagination's `variant` takes it. It defaults to\n`summary`, two arrows beside the range line, since the line already says where you are."
+        },
+        {
+          "name": "showPaginationEdges",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does."
+        },
+        {
+          "name": "pageHref",
+          "type": "(direction: CursorDirection) => string",
+          "required": false,
+          "description": "Returns the address for each direction, from your cursors, so the controls are links instead of buttons."
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "default": "LinkProvider's link, or \"a\"",
+          "description": "Replaces the router link for the page links, such as `\"a\"`."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "description": "Where the cursor landed, 1-based, and how many rows the whole list has. With both,\na cursor-paged host gets the same range line local paging writes (\"21–40 of 120\")."
+        },
+        {
+          "name": "totalCount",
+          "type": "number",
+          "required": false,
+          "description": "The number of rows in the whole list, with `page`, for the range line's total."
+        },
+        {
+          "name": "range",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The line beside the page controls, such as \"Page 3\", formatted by your code. It replaces\nthe line `labels.range` writes from `page` and `totalCount`, and is announced after each move."
+        },
+        {
+          "name": "hideRange",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Leaves out the range line. The range is still announced after each move."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
+          "description": "The locale the range line writes its numbers in, such as `\"de-DE\"` for \"1.001–1.010\"."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<PagingLabels>",
+          "required": false,
+          "default": "DEFAULT_PAGING_LABELS",
+          "description": "The paging's words, to replace any of the English defaults, such as for translation."
+        }
+      ],
+      "passesThrough": []
+    }
+  ]
+}

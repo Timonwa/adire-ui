@@ -1,0 +1,62 @@
+{
+  "name": "code",
+  "components": [
+    {
+      "name": "Code",
+      "description": "A short piece of code inside a line of text, such as a prop name or a command, in a monospace font. It sizes with the text around it, and a long token wraps rather than overflowing.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "CodeVariant",
+          "values": [
+            "plain",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "Whether the code sits in a tinted box or shows in the monospace font alone"
+        },
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The code to show"
+        }
+      ],
+      "passesThrough": [
+        "code"
+      ]
+    }
+  ],
+  "setup": "import { CODE_VARIANTS, Code } from \"@/ui/base/code\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Code inside a line of text, in a tinted box.",
+      "code": "<p>\n  Run <Code>npx adire-ui add tag</Code> to add the tag to your app.\n</p>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a tinted box, or the monospace font alone.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {CODE_VARIANTS.map((variant) => (\n    <p key={variant}>\n      A <Code variant={variant}>npx adire-ui add tag</Code> in the {variant}{\" \"}\n      look.\n    </p>\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the code, here with a gradient.",
+      "code": "<Code className=\"rounded-lg border-0 px-3 py-1.5 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white\">\n  npx adire-ui add tag\n</Code>"
+    },
+    {
+      "name": "StatesPlainHasNoBox",
+      "kind": "behavior",
+      "description": "`plain` drops the box: no background and no border, unlike the default."
+    },
+    {
+      "name": "LayoutLongCodeWraps",
+      "kind": "behavior",
+      "description": "A long token wraps inside a narrow column rather than overflowing it."
+    }
+  ]
+}

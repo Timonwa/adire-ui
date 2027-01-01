@@ -1,0 +1,167 @@
+---
+title: "getInitialsFromName"
+description: "Returns the initials Avatar shows for a name, and `getAvatarToneFromName` returns the color it picks, so you can match both outside Avatar."
+---
+
+## Install
+
+`getInitialsFromName` and `getAvatarToneFromName` ship in the `avatar` item, beside [Avatar](/docs/base/avatar). Avatar and [AvatarGroup](/docs/base/avatar-group) install them for you. To add them on their own, run:
+
+```bash
+npx adire-ui add avatar
+```
+
+## Usage
+
+Import the helpers from Avatar's file, in the `base` folder of your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { getAvatarToneFromName, getInitialsFromName } from "@/ui/base/avatar";
+```
+
+Pass each a name:
+
+```tsx
+getInitialsFromName("Adeola Lawal"); // "AL"
+getAvatarToneFromName("Adeola Lawal"); // "secondary"
+```
+
+Both are plain functions that keep no state. `avatar.tsx` starts with `"use client"`, so in an app with React Server Components, call them from a client component.
+
+## When to use it
+
+Use these helpers to show a person's initials or color outside Avatar, so a list row, a chart legend or a component of your own matches their avatar. For the avatar itself, use one of these:
+
+- **[Avatar](/docs/base/avatar)** calls both helpers on its `name` prop, so pass the name and leave the initials and the color to it.
+- **[AvatarGroup](/docs/base/avatar-group)** shows a row of avatars, each with its own initials and color.
+
+## Examples
+
+### Get the initials from a full name
+
+`getInitialsFromName` takes the first letter of the first and last words and uppercases them. Middle names drop out, and a one-word name gives one initial:
+
+```tsx
+getInitialsFromName("Adeola Bisi Lawal"); // "AL"
+getInitialsFromName("gbemi haruna"); // "GH"
+getInitialsFromName("Kemi"); // "K"
+```
+
+It trims the name and splits it on any run of spaces or tabs, so `"  Adeola   Lawal  "` also gives `"AL"`.
+
+### Handle names in any script
+
+Each initial is the first letter or digit of its word, so punctuation before a word is skipped. An accented letter, or a letter outside the Latin alphabet, stays whole:
+
+```tsx
+getInitialsFromName("(Adeola) Lawal"); // "AL"
+getInitialsFromName("Ọlábísí Adéyẹmí"); // "ỌA"
+getInitialsFromName("Ада Лавлейс"); // "АЛ"
+getInitialsFromName("陈 伟"); // "陈伟"
+```
+
+An initial keeps only the first letter of its capital, so `"ßeta"` gives `"S"`, not `"SS"`.
+
+### Uppercase with a language's rules
+
+`locale` applies a language's casing rules. In Turkish, a dotted `"i"` uppercases to `"İ"`, and a dotless `"ı"` to `"I"`:
+
+```tsx
+getInitialsFromName("ışıl ince", { locale: "tr" }); // "Iİ"
+getInitialsFromName("ışıl ince"); // "II"
+```
+
+Without `locale`, or with an invalid one, it uppercases without a locale. The runtime's own locale never changes the result, so your server and the reader's browser render the same initials.
+
+### Fall back when there's no name
+
+A name with no letter or digit gives `""`, and so do `null` and `undefined`. Check for the empty string before you show the initials:
+
+```tsx
+const initials = getInitialsFromName(member.name);
+
+return <span>{initials || "?"}</span>;
+```
+
+### Match a person's color
+
+`getAvatarToneFromName` returns the tone Avatar picks when `tone` is `auto`, its default. The same name always returns the same tone, so you don't need to store it:
+
+```tsx
+getAvatarToneFromName("Adeola Lawal"); // "secondary"
+getAvatarToneFromName("Gbemi Haruna"); // "success"
+getAvatarToneFromName("Musa Jibril"); // "primary"
+```
+
+It reads the name exactly as given, with no trimming or change of case, so `"adeola lawal"` returns `"success"`. Pass the same string you pass to Avatar's `name`.
+
+### Pick from fewer tones
+
+`tones` lists the tones to pick from, as Avatar's `allowedTones` does. Pass the same list to both, so the helper returns the color the avatar shows:
+
+```tsx
+const BRAND = ["primary", "secondary"] as const;
+
+getAvatarToneFromName("Adeola Lawal", { tones: BRAND }); // "secondary"
+getAvatarToneFromName("Gbemi Haruna", { tones: BRAND }); // "primary"
+```
+
+An empty list returns `neutral`. When you pass the helper to `map`, wrap it in a function, such as `names.map((name) => getAvatarToneFromName(name))`. Passed on its own, `map` would hand it each item's index as the options.
+
+### Paint your own element in the person's color
+
+The tone is an `AvatarPickedTone`, one of the `AvatarTone` words other than `auto`. Map each to classes, as Avatar does with the soft tone roles, to give your own element the person's color:
+
+```tsx title="dyer-tag.tsx"
+import {
+  getAvatarToneFromName,
+  getInitialsFromName,
+  type AvatarPickedTone,
+} from "@/ui/base/avatar";
+import { cn } from "@/lib/utils/cn";
+
+const TONE_CLASSES: Record<AvatarPickedTone, string> = {
+  primary: "bg-accent-soft text-accent-text",
+  secondary: "bg-secondary-soft text-secondary-text",
+  neutral: "bg-neutral-soft text-text",
+  success: "bg-success-soft text-success-text",
+  warning: "bg-warning-soft text-warning-text",
+  danger: "bg-danger-soft text-danger-text",
+  info: "bg-info-soft text-info-text",
+};
+
+export function DyerTag({ name }: { name: string }) {
+  return (
+    <span
+      className={cn(
+        "rounded-full px-2 py-0.5 text-xs font-semibold",
+        TONE_CLASSES[getAvatarToneFromName(name)],
+      )}
+    >
+      {getInitialsFromName(name)}
+    </span>
+  );
+}
+```
+
+The color here is decoration, so a status tone such as `danger` says nothing about the person. Show any status in words, or limit the colors with `tones`.
+
+## API reference
+
+The helpers and the types they use, with their definitions and doc comments, read from `base/avatar.tsx`:
+
+<ExportReference
+  file="base/avatar.tsx"
+  names="getInitialsFromName, GetInitialsFromNameOptions, getAvatarToneFromName, AvatarToneOptions, AvatarTone, AvatarPickedTone, AVATAR_TONES"
+/>
+
+## Related
+
+<Cards>
+  <Card title="Avatar" href="/docs/base/avatar">
+    A person's photo, or their initials in a color picked from their name.
+  </Card>
+  <Card title="AvatarGroup" href="/docs/base/avatar-group">
+    A row of overlapping avatars, each with its own initials and color.
+  </Card>
+</Cards>

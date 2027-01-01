@@ -2,14 +2,14 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/photo-grid.stories";
+import * as stories from "@/ui/composites/photo-grid.stories";
 import { cleanup, render } from "./render";
 
 const {
-  NamedGalleryRegion,
-  ClickingReportsTheIndex,
-  UntitledPhotosStillHaveNames,
-  CaptionsShowWithoutAPointer,
+  NamesTheGallery,
+  OpeningAPhoto,
+  NamesAPhotoWithNoAltText,
+  StatesCaptionsShowWithoutAPointer,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -32,14 +32,14 @@ async function readStory(story: ReactNode): Promise<string[]> {
 }
 
 it("reads the gallery as a named region, each photo by its alt text", async () => {
-  const phrases = await readStory(<NamedGalleryRegion />);
+  const phrases = await readStory(<NamesTheGallery />);
   await expect(phrases[0]).toBe("region, Adire workshop");
-  await expect(phrases).toContain("image, Indigo vat, wide");
+  await expect(phrases).toContain("image, Indigo pot, wide");
   await expect(phrases).toContain("image, Dye trays");
 });
 
 it("reads an openable photo once, as a button named by its alt text", async () => {
-  const phrases = await readStory(<ClickingReportsTheIndex />);
+  const phrases = await readStory(<OpeningAPhoto />);
   await expect(phrases).toContain("button, Dye trays");
   await expect(
     phrases.filter((phrase) => phrase.includes("Dye trays")),
@@ -47,13 +47,13 @@ it("reads an openable photo once, as a button named by its alt text", async () =
 });
 
 it("names a photo with no alt text by its place", async () => {
-  const phrases = await readStory(<UntitledPhotosStillHaveNames />);
+  const phrases = await readStory(<NamesAPhotoWithNoAltText />);
   await expect(phrases).toContain("button, Open photo 1 of 3");
   await expect(phrases).toContain("button, Open photo 3 of 3");
 });
 
 it("reads a caption after its photo", async () => {
-  const phrases = await readStory(<CaptionsShowWithoutAPointer />);
+  const phrases = await readStory(<StatesCaptionsShowWithoutAPointer />);
   const image = phrases.indexOf("image, Dye trays");
   await expect(phrases.slice(image, image + 3)).toEqual([
     "image, Dye trays",

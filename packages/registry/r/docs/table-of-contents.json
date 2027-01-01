@@ -1,0 +1,110 @@
+{
+  "name": "table-of-contents",
+  "components": [
+    {
+      "name": "TableOfContents",
+      "description": "A page's headings as links, with the one the reader has scrolled to marked as current. It's a named `<nav>` of in-page links, so the browser scrolls and moves focus itself, and the current link carries `aria-current`, which screen readers read.",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly TableOfContentsItem[]",
+          "required": true,
+          "description": "The page's headings, in order"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"On this page\"",
+          "description": "The list's heading and the landmark's name"
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the label but keeps it as the landmark's name"
+        },
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": false,
+          "description": "The heading marked as current, to control it"
+        },
+        {
+          "name": "onActiveChange",
+          "type": "(id: string) => void",
+          "required": false,
+          "description": "Called when scrolling makes a heading current"
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "default": "80",
+          "description": "How far from the top a heading counts as reached"
+        },
+        {
+          "name": "size",
+          "type": "TableOfContentsSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The text size of the label and the links"
+        }
+      ],
+      "passesThrough": [
+        "nav"
+      ]
+    }
+  ],
+  "setup": "import { ReactNode } from \"react\";\nimport {\n  TableOfContents,\n  type TableOfContentsItem,\n} from \"@/ui/composites/table-of-contents\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TableOfContentsItem[] = [\n  { id: \"toc-waxing\", label: \"Waxing the cloth\" },\n  { id: \"toc-patterns\", label: \"Choosing a pattern\", level: 2 },\n  { id: \"toc-dyeing\", label: \"Dyeing in indigo\" },\n  { id: \"toc-drying\", label: \"Drying and washing\" },\n];\n\nfunction Page({ children }: { children: ReactNode }) {\n  return (\n    <div\n      style={{ display: \"grid\", gridTemplateColumns: \"1fr 14rem\", gap: \"2rem\" }}\n    >\n      <article>\n        {ITEMS.map((item) => (\n          <section key={item.id} style={{ minHeight: \"70vh\" }}>\n            <h2\n              id={item.id}\n              style={{ fontWeight: 600, marginBlockEnd: \"0.5rem\" }}\n            >\n              {item.label}\n            </h2>\n            <p>Notes from the dyers at the Itoku market.</p>\n          </section>\n        ))}\n      </article>\n      <div style={{ position: \"sticky\", top: \"1rem\", alignSelf: \"start\" }}>\n        {children}\n      </div>\n    </div>\n  );\n}",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "A page's headings beside it, with the one being read marked as you scroll.",
+      "code": "<Page>\n  <TableOfContents items={ITEMS} />\n</Page>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the links' text and the heading above them.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <TableOfContents key={size} items={ITEMS} label={size} size={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` on the component reaches the current link inside it, here for a gradient that fades out.",
+      "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    className={\n      \"[&_[aria-current]]:border-violet-500 [&_[aria-current]]:bg-linear-to-r [&_[aria-current]]:from-violet-500/30 [&_[aria-current]]:to-transparent [&_[aria-current]]:text-text\"\n    }\n  />\n</Page>"
+    },
+    {
+      "name": "NamesTheLinksAndTheCurrentOne",
+      "kind": "behavior",
+      "description": "A named landmark of in-page links, with exactly one marked as the current location."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "`activeId` marks the heading your app says, such as from its own scroll tracking."
+    },
+    {
+      "name": "ActionsScrollingMarksTheCurrentHeading",
+      "kind": "behavior",
+      "description": "Scrolling a heading past the line marks its link as current and reports it."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the rule sits at the right and deeper headings indent from the right."
+    }
+  ]
+}

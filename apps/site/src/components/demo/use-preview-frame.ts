@@ -1,11 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { reflectMode } from "@adire/release/ui/base/theme-script";
-import {
-  PREVIEW_HEIGHT,
-  PREVIEW_READY,
-  PREVIEW_REPORT,
-  isPreviewMessage,
-} from "@/lib/utils";
+import { setModeAttribute } from "@/ui/base/theme-mode-script";
+import { PREVIEW_READY, PREVIEW_REPORT, isPreviewMessage } from "@/lib/utils";
 
 /* Re-sends a report when the page pings: a page that hydrates after the frame missed the first. */
 function onPagePing(send: () => void) {
@@ -13,7 +8,7 @@ function onPagePing(send: () => void) {
     if (
       event.origin === window.location.origin &&
       isPreviewMessage(event.data) &&
-      event.data.type === "adire:ping"
+      event.data.type === "adire-ui:ping"
     )
       send();
   };
@@ -22,9 +17,7 @@ function onPagePing(send: () => void) {
 }
 
 export interface PreviewFrameState {
-  /** The args or seeds the parent page sent; empty until it sends any. */
-  args: Record<string, unknown>;
-  /** A theme the parent page made, worn over the release's default; null for the default. */
+  /** A theme the parent page made, worn over Adire UI's default; null for the default. */
   themeCss: string | null;
 }
 
@@ -33,10 +26,7 @@ export interface PreviewFrameState {
 export function usePreviewFrame(
   onArgs?: (args: Record<string, unknown>) => void,
 ): PreviewFrameState {
-  const [state, setState] = useState<PreviewFrameState>({
-    args: {},
-    themeCss: null,
-  });
+  const [themeCss, setThemeCss] = useState<string | null>(null);
   const onArgsMessage = useEffectEvent((args: Record<string, unknown>) =>
     onArgs?.(args),
   );
@@ -49,14 +39,12 @@ export function usePreviewFrame(
       )
         return;
       const message = event.data;
-      if (message.type === "adire:ping") sayReady();
-      else if (message.type === "adire:mode") reflectMode(message.mode);
-      else if (message.type === "adire:args") {
-        setState((current) => ({ ...current, args: message.args }));
-        onArgsMessage(message.args);
-      } else setState((current) => ({ ...current, themeCss: message.css }));
+      if (message.type === "adire-ui:ping") sayReady();
+      else if (message.type === "adire-ui:mode") setModeAttribute(message.mode);
+      else if (message.type === "adire-ui:args") onArgsMessage(message.args);
+      else setThemeCss(message.css);
     }
-    /* The first paint already has the saved mode (ThemeScript) and the stage (CSS); this asks the
+    /* The first paint already has the saved mode (ThemeModeScript) and the stage (CSS); this asks the
        page for anything it changed since, such as a preview's own mode or args. */
     const sayReady = () =>
       window.parent.postMessage(
@@ -68,27 +56,7 @@ export function usePreviewFrame(
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  return state;
-}
-
-/** A ref for the element whose height the frame takes on the page (DemoFrame's `fitHeight`). */
-export function reportHeight(element: HTMLElement | null) {
-  if (!element) return;
-  const post = () =>
-    window.parent.postMessage(
-      {
-        type: PREVIEW_HEIGHT,
-        height: Math.ceil(element.getBoundingClientRect().height),
-      },
-      window.location.origin,
-    );
-  const observer = new ResizeObserver(post);
-  observer.observe(element);
-  const stopListening = onPagePing(post);
-  return () => {
-    observer.disconnect();
-    stopListening();
-  };
+  return { themeCss };
 }
 
 /** Tells the page around the frame about the demo's state (DemoFrame's `onReport`), as it changes. */

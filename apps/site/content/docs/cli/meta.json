@@ -4,15 +4,15 @@
     "index",
     "init",
     "add",
+    "update",
     "remove",
     "theme",
     "list",
     "diff",
-    "check",
     "mcp",
     "skill",
     "build",
-    "adire-json",
+    "adire-ui-json",
     "registry"
   ]
 }

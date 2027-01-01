@@ -1,4 +1,62 @@
 ---
 title: "Accessibility"
-description: "Coming soon."
+description: "What Adire UI's components do so people can use them with a keyboard, a screen reader or low vision, how that's tested, and what's left for you."
 ---
+
+Adire UI's components are built and tested to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. That covers the components. Whether your app meets it also depends on how you put them together, so this page covers both sides.
+
+## What the components do
+
+- **Work with a keyboard.** Every control can be reached and used without a mouse. A dialog keeps focus inside it, closes with <kbd>Escape</kbd> and returns focus to where it was. Each component's page lists its keys.
+- **Show where focus is.** Keyboard focus draws a ring in your theme's focus color. A mouse click on a button doesn't.
+- **Have a name.** A control that needs a name asks for it, and TypeScript refuses one without it.
+- **Say what state they're in.** Selected, expanded, invalid and current are set as attributes a screen reader reads, and shown by more than a color.
+- **Say what changed.** A new toast, a finished search or a moved page is announced once the screen reader finishes what it's saying.
+- **Are large enough to press.** Small controls, such as a checkbox, respond to a press in an area at least 24 pixels square.
+- **Stay readable.** Every theme Adire UI ships passes AA contrast in light and dark mode, and a higher bar in [high contrast](/docs/theme-modes/high-contrast).
+- **Respect the reader's settings.** Animations stop for people who ask for less motion. Borders, focus rings and controls stay visible in Windows' contrast themes, which replace the page's colors.
+
+They do this by using the browser's own elements wherever one exists, such as `<button>`, `<dialog>` and `<details>`, so what assistive technology expects is there from the start.
+
+## How that's tested
+
+Every example in [Storybook](https://storybook.adire-ui.com/) is also a test, run in a real browser. Each one runs again in dark mode, high contrast, right to left, Windows-style forced colors, the tightest spacing, Safari's engine and Firefox. In each run:
+
+- **Axe**, an accessibility checker, looks for WCAG failures. Any failure fails the test.
+- **Keyboard tests** press the keys and check where focus goes and what changes.
+
+Separate tests check what a simulated screen reader says for each component.
+
+Automated tests find only some problems, so test your own pages by hand too.
+
+## What's left for you
+
+### Give each page a structure
+
+Set `lang` on `<html>`, a `<title>` that differs on each page, one `<h1>`, and headings in order under it. Mark the areas of the page with `<header>`, `<nav>` and `<main>`, so a screen reader can jump between them. A [SkipLink](/docs/base/skip-link) lets keyboard users pass your navigation.
+
+Components that render a heading take `headingLevel`, because only you know where they sit on the page.
+
+### Write names and messages
+
+The components ask for the words, and you write them. A button's name should say what it does, an image's `alt` what it shows, and an error [how to fix it](/docs/guides/forms#show-whats-wrong).
+
+### Move focus when you change the page
+
+The components manage focus inside themselves. When your code replaces what's on screen, move it yourself: to the new page's heading after a route change, or to the first field with an error after a failed submit.
+
+### Check your colors
+
+If you change a theme, run `npx adire-ui theme check` in your app's folder and fix the pairs it lists. It checks your theme's colors, not ones you write straight into a class.
+
+### Test the finished page
+
+1. Put the mouse away and use the page with only the keyboard. You should always see where focus is.
+2. Turn on a screen reader, such as VoiceOver on a Mac or NVDA on Windows, and do the same.
+3. Zoom to 400% and check that nothing is cut off.
+
+## Next steps
+
+- [Build a form](/docs/guides/forms): labels, hints and errors that everyone gets.
+- [High contrast](/docs/theme-modes/high-contrast): what your theme does for low vision.
+- [Lay out your app right to left](/docs/guides/right-to-left): what mirrors, and what you mirror.

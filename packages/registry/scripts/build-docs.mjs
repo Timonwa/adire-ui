@@ -1,4 +1,4 @@
-// Writes r/docs/<item>.json (and r/firebase/docs/) for Adire's MCP server: each component's
+// Writes r/docs/<item>.json (and r/firebase/docs/) for Adire UI's MCP server: each component's
 // props, its stories and what each shows, and the shared word sets.
 // Read from the source with the TypeScript compiler, so an answer can't drift from the code.
 import {
@@ -11,6 +11,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { exampleCode, exampleSetup } from "./example-code.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -137,6 +138,18 @@ function describeProps(checker, fn, descriptions) {
   const allows = (declaration) =>
     declaration.type?.kind !== ts.SyntaxKind.UndefinedKeyword;
   const defaults = defaultsIn(fn);
+  /* Optional overall but required by one form of the props, as Pagination's `onPageChange` is without `href`. */
+  const requiredByAForm = new Set(
+    [...byName]
+      .filter(([, { symbols }]) =>
+        symbols.some(
+          (symbol) =>
+            !(symbol.flags & ts.SymbolFlags.Optional) &&
+            (symbol.declarations ?? []).some(allows),
+        ),
+      )
+      .map(([name]) => name),
+  );
   const props = [];
   for (const [name, { symbols, optional }] of byName) {
     const symbol = symbols.find((s) => (s.declarations ?? []).some(allows));
@@ -163,17 +176,27 @@ function describeProps(checker, fn, descriptions) {
       descriptions.get(name) ??
       ts.displayPartsToString(symbol.getDocumentationComment(checker)).trim();
     const values = literalValues(propType);
+    /* A default set outside the destructuring, such as in a part the prop is passed to. */
+    const defaultTag = symbol
+      .getJsDocTags(checker)
+      .find((tag) => tag.name === "default");
+    /* A written @default says what readers should see, so it wins over the code's expression. */
+    const defaultValue =
+      (defaultTag?.text
+        ? ts.displayPartsToString(defaultTag.text).trim() || undefined
+        : undefined) ?? defaults.get(name);
     props.push({
       name,
       type: text,
       ...(values && values.join(" | ") !== text ? { values } : {}),
       required: !optional && symbols.length === variants.length,
-      ...(defaults.has(name) ? { default: defaults.get(name) } : {}),
+      ...(defaultValue ? { default: defaultValue } : {}),
       ...(description ? { description } : {}),
     });
   }
   return {
     props,
+    requiredByAForm,
     passesThrough: param.type ? passedElements(checker, param.type) : [],
   };
 }
@@ -213,22 +236,53 @@ function storyMeta(file) {
   return { component, descriptions };
 }
 
-/* Stories above the Accessibility divider show a variation; those below test a behavior. */
+/* A story tagged "behavior" only tests something, so it's a guarantee rather than an example. */
+function hasBehaviorTag(story) {
+  if (!story || !ts.isObjectLiteralExpression(story)) return false;
+  const tags = story.properties.find(
+    (property) =>
+      ts.isPropertyAssignment(property) && property.name.getText() === "tags",
+  )?.initializer;
+  return (
+    tags !== undefined &&
+    ts.isArrayLiteralExpression(tags) &&
+    tags.elements.some(
+      (tag) => ts.isStringLiteral(tag) && tag.text === "behavior",
+    )
+  );
+}
+
 function storiesIn(file) {
-  const text = file.getFullText();
-  const divider = text.search(/\/\*\s*─+\s*Accessibility/);
   return file.statements
     .filter((node) => ts.isVariableStatement(node) && isExported(node))
     .map((node) => {
-      const behavior = divider !== -1 && node.getStart() > divider;
       const declaration = node.declarationList.declarations[0];
+      const behavior = hasBehaviorTag(declaration.initializer);
       return {
         name: declaration.name.getText(),
         kind: behavior ? "behavior" : "example",
         description: docComment(node),
-        ...(behavior ? {} : { code: declaration.initializer?.getText() ?? "" }),
       };
     });
+}
+
+/* Each example gets the code an app would write, and all of them share one block of imports and sample data. */
+async function withCode(file, stories, props, requiredByAForm) {
+  const written = await Promise.all(
+    stories.map(async (story) =>
+      story.kind === "example"
+        ? {
+            ...story,
+            code: await exampleCode(file, story.name, props, requiredByAForm),
+          }
+        : story,
+    ),
+  );
+  const codes = written.flatMap((story) => story.code ?? []);
+  return {
+    ...(codes.length ? { setup: await exampleSetup(file, codes) } : {}),
+    stories: written,
+  };
 }
 
 function wordSetsIn(checker, file) {
@@ -261,7 +315,7 @@ function wordSetsIn(checker, file) {
 }
 
 /** Every docs file, keyed by its path under packages/registry, and any argTypes entry that names no prop. */
-export function buildDocs() {
+export async function buildDocs() {
   const builds = DOCS_BUILDS.map(({ manifest, out }) => ({
     out,
     items: readJson(join(ROOT, manifest)).items,
@@ -303,6 +357,7 @@ export function buildDocs() {
         ? meta.component
         : item.name.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
       const components = [];
+      let requiredByAForm = new Set();
       let wordSets = {};
       for (const file of item.files.filter((f) => isSource(f.path))) {
         const sourceFile = source(file.path);
@@ -314,15 +369,17 @@ export function buildDocs() {
             isExported(node) &&
             /^[A-Z]/.test(node.name.text)
           ) {
-            const described = describeProps(
+            const { requiredByAForm: needed, ...described } = describeProps(
               checker,
               node,
               node.name.text === documented ? meta.descriptions : new Map(),
-            );
+            ) ?? { props: [], passesThrough: [] };
+            if (needed && node.name.text === documented)
+              requiredByAForm = needed;
             components.push({
               name: node.name.text,
               ...(docComment(node) ? { description: docComment(node) } : {}),
-              ...(described ?? { props: [], passesThrough: [] }),
+              ...described,
             });
           }
         }
@@ -336,7 +393,14 @@ export function buildDocs() {
       const docs = {
         name: item.name,
         ...(components.length ? { components } : {}),
-        ...(story ? { stories: storiesIn(story) } : {}),
+        ...(story
+          ? await withCode(
+              story,
+              storiesIn(story),
+              target?.props ?? [],
+              requiredByAForm,
+            )
+          : {}),
         ...(Object.keys(wordSets).length ? { wordSets } : {}),
       };
       if (Object.keys(docs).length > 1)
@@ -350,7 +414,7 @@ export function buildDocs() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { output } = buildDocs();
+  const { output } = await buildDocs();
   for (const { out } of DOCS_BUILDS) {
     const dir = join(ROOT, out);
     mkdirSync(dir, { recursive: true });

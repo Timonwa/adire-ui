@@ -1,0 +1,166 @@
+{
+  "name": "choice-card",
+  "components": [
+    {
+      "name": "ChoiceCard",
+      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the keys, a form and what a screen reader says come from the browser, and it renders on the server.",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The card's title"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A line under the title"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon at the card's start"
+        },
+        {
+          "name": "type",
+          "type": "ChoiceCardType",
+          "values": [
+            "checkbox",
+            "radio"
+          ],
+          "required": false,
+          "default": "\"checkbox\"",
+          "description": "A checkbox, or a radio in a set"
+        },
+        {
+          "name": "size",
+          "type": "ChoiceCardSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The card's padding, text and box"
+        },
+        {
+          "name": "radius",
+          "type": "ChoiceCardRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"lg\"",
+          "description": "The card's corners"
+        },
+        {
+          "name": "defaultChecked",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the card starts chosen"
+        },
+        {
+          "name": "onChange",
+          "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+          "required": false,
+          "description": "The native change event"
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the card is chosen, to control it"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Turns the card off"
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    }
+  ],
+  "setup": "import { ChoiceCard } from \"@/ui/base/choice-card\";\nimport { Fieldset } from \"@/ui/composites/fieldset\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction Truck() {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" />\n    </svg>\n  );\n}\n\nconst DELIVERY = [\n  {\n    value: \"pickup\",\n    label: \"Pick up at the stall\",\n    description: \"Free, from the Oje market\",\n  },\n  {\n    value: \"rider\",\n    label: \"Rider delivery\",\n    description: \"Same day in Ibadan, ₦2,000\",\n  },\n  { value: \"post\", label: \"Post\", description: \"Three to five days, ₦4,500\" },\n];",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "One card to tick, with its label.",
+      "code": "<ChoiceCard label=\"Gift wrap the cloth\" />"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the padding, the box and the text together.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <ChoiceCard key={size} label={size} size={size} />\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <ChoiceCard key={radius} radius={radius} label={radius} />\n  ))}\n</div>"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A second line under the label.",
+      "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  description=\"Folded in kraft paper with a printed tag\"\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "A card the reader can't choose.",
+      "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  disabled\n  description=\"Not available for indigo cloth\"\n/>"
+    },
+    {
+      "name": "RadioSet",
+      "kind": "example",
+      "description": "A set of radio cards sharing a `name` inside a fieldset, one chosen at first.",
+      "code": "<Fieldset legend=\"Delivery\">\n  {DELIVERY.map((option) => (\n    <ChoiceCard\n      key={option.value}\n      type=\"radio\"\n      name=\"delivery\"\n      value={option.value}\n      label={option.label}\n      description={option.description}\n      icon={<Truck />}\n      defaultChecked={option.value === \"rider\"}\n    />\n  ))}\n</Fieldset>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the card, here with a stronger frame, for the choice you recommend.",
+      "code": "<ChoiceCard\n  label=\"Gift wrap the cloth\"\n  className=\"rounded-3xl border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
+    },
+    {
+      "name": "ActionsTheWholeCardChooses",
+      "kind": "behavior",
+      "description": "A click anywhere on the card ticks its box, named by the title and described by the line under it."
+    },
+    {
+      "name": "KeyboardMovesAcrossARadioSet",
+      "kind": "behavior",
+      "description": "In a radio set, the arrow keys move the choice between cards, and the chosen value submits."
+    },
+    {
+      "name": "StatesChosenCardTakesTheMainColor",
+      "kind": "behavior",
+      "description": "A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the icon sits at the right and the box at the left."
+    }
+  ]
+}

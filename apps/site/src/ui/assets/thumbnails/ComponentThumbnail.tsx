@@ -1,11 +1,11 @@
 import { BASE_THUMBNAILS } from "./base-thumbnails";
-import { COMPONENTS_THUMBNAILS } from "./components-thumbnails";
+import { COMPOSITES_THUMBNAILS } from "./composites-thumbnails";
 import { Canvas } from "./thumbnail-shapes";
 import { UTILITIES_THUMBNAILS } from "./utilities-thumbnails";
 
 const THUMBNAILS = {
   ...BASE_THUMBNAILS,
-  ...COMPONENTS_THUMBNAILS,
+  ...COMPOSITES_THUMBNAILS,
   ...UTILITIES_THUMBNAILS,
 };
 

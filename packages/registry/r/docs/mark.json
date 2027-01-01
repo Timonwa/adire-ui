@@ -1,0 +1,40 @@
+{
+  "name": "mark",
+  "components": [
+    {
+      "name": "Mark",
+      "description": "Highlights text that's relevant here, such as the words that matched a search. Most screen readers don't announce a highlight, so never let it carry meaning alone.",
+      "props": [
+        {
+          "name": "children",
+          "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
+          "required": false,
+          "description": "The highlighted text"
+        }
+      ],
+      "passesThrough": [
+        "mark"
+      ]
+    }
+  ],
+  "setup": "import { Mark } from \"@/ui/base/mark\";",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "The words that matched a search, highlighted in a result.",
+      "code": "<p>\n  Adire cloth dyed in <Mark>indigo</Mark> with a cassava starch pattern.\n</p>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the highlight, here with the yellow of a highlighter pen.",
+      "code": "<p>\n  Adire cloth dyed in{\" \"}\n  <Mark className=\"bg-linear-to-r from-yellow-300 to-lime-300 px-1 text-slate-950\">\n    indigo\n  </Mark>{\" \"}\n  with a cassava starch pattern.\n</p>"
+    },
+    {
+      "name": "NamesANativeMark",
+      "kind": "behavior",
+      "description": "It renders a native `<mark>`, so a screen reader that announces highlights can."
+    }
+  ]
+}

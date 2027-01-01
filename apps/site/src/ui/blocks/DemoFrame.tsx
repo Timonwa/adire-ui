@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import {
   cn,
-  isPreviewHeight,
   isPreviewReady,
   isPreviewReport,
   postPreviewMessage as post,
@@ -13,7 +12,7 @@ import type { PreviewMode } from "@/lib/constants";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 
 export interface DemoFrameProps {
-  /** A page under /preview/ that renders one demo from the latest release. */
+  /** A page under /preview/ that renders one demo. */
   src: string;
   /** Names the frame for screen readers. */
   title: string;
@@ -21,10 +20,8 @@ export interface DemoFrameProps {
   mode?: PreviewMode;
   /** The demo's settings, sent as they change. */
   args?: Record<string, unknown>;
-  /** A theme for the demo to wear over the release's default. */
+  /** A theme for the demo to wear over Adire UI's default. */
   themeCss?: string;
-  /** Takes the height the demo reports (its `reportHeight` element) as the frame's min-height. */
-  fitHeight?: boolean;
   /** Called with what the demo reports about itself (`useReportToPage`), for the page around it. */
   onReport?: (report: Record<string, unknown>) => void;
   loading?: "eager" | "lazy";
@@ -33,14 +30,13 @@ export interface DemoFrameProps {
   className?: string;
 }
 
-/** A demo from the latest release in an iframe, so it renders with the release's own CSS, beside none of the site's. */
+/** A demo in an iframe: a page of its own, for a theme other than the site's or an overlay that needs its own viewport. */
 export function DemoFrame({
   src,
   title,
   mode: chosenMode,
   args,
   themeCss,
-  fitHeight = false,
   onReport,
   loading,
   tabIndex,
@@ -51,33 +47,27 @@ export function DemoFrame({
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
-    post(frameRef.current, { type: "adire:mode", mode });
+    post(frameRef.current, { type: "adire-ui:mode", mode });
   }, [mode]);
   useEffect(() => {
-    if (args) post(frameRef.current, { type: "adire:args", args });
+    if (args) post(frameRef.current, { type: "adire-ui:args", args });
   }, [args]);
   useEffect(() => {
     if (themeCss !== undefined)
-      post(frameRef.current, { type: "adire:theme", css: themeCss });
+      post(frameRef.current, { type: "adire-ui:theme", css: themeCss });
   }, [themeCss]);
 
-  const [contentHeight, setContentHeight] = useState<number>();
-
-  /* The frame paints the saved mode itself (ThemeScript); a frame that loads after a change asks for the current state. */
+  /* The frame paints the saved mode itself (ThemeModeScript); a frame that loads after a change asks for the current state. */
   const onFrameMessage = useEffectEvent((data: unknown) => {
-    if (isPreviewHeight(data)) {
-      if (fitHeight) setContentHeight(data.height);
-      return;
-    }
     if (isPreviewReport(data)) {
       onReport?.(data.report);
       return;
     }
     if (!isPreviewReady(data)) return;
-    const messages: PreviewMessage[] = [{ type: "adire:mode", mode }];
-    if (args) messages.push({ type: "adire:args", args });
+    const messages: PreviewMessage[] = [{ type: "adire-ui:mode", mode }];
+    if (args) messages.push({ type: "adire-ui:args", args });
     if (themeCss !== undefined)
-      messages.push({ type: "adire:theme", css: themeCss });
+      messages.push({ type: "adire-ui:theme", css: themeCss });
     for (const message of messages) post(frameRef.current, message);
   });
   useEffect(() => {
@@ -87,7 +77,7 @@ export function DemoFrame({
     }
     window.addEventListener("message", onMessage);
     /* A frame that loaded before this page hydrated has said it's ready already, so ask again. */
-    post(frameRef.current, { type: "adire:ping" });
+    post(frameRef.current, { type: "adire-ui:ping" });
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
@@ -98,9 +88,6 @@ export function DemoFrame({
       title={title}
       loading={loading}
       tabIndex={tabIndex}
-      style={
-        contentHeight === undefined ? undefined : { minHeight: contentHeight }
-      }
       className={cn("block border-0", className)}
     />
   );

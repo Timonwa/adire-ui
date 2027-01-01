@@ -10,8 +10,10 @@ const {
   WithDescription,
   Required,
   Disabled,
-  NamedByAriaLabel,
-  DescriptionWithAriaLabel,
+  WithoutAVisibleLabel,
+  NamesLeaveOutAMissingDescription,
+  ReadOnly,
+  WithError,
 } = composeStories(stories);
 
 afterEach(async () => {
@@ -35,15 +37,15 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads the role, the name and the state, then the label once more", async () => {
   await expect(readStory(<Default />)).resolves.toEqual([
-    "checkbox, Email me when a palette is published, not checked",
-    "Email me when a palette is published",
+    "checkbox, Email me when a pattern is published, not checked",
+    "Email me when a pattern is published",
   ]);
 });
 
 it("reads the description after the name, never inside it", async () => {
   const [control] = await readStory(<WithDescription />);
   await expect(control).toBe(
-    "checkbox, Notify me about new workshops, We only send one digest per week — no marketing., not checked",
+    "checkbox, Notify me about new workshops, One message a week, with the dates and places., not checked",
   );
 });
 
@@ -57,17 +59,31 @@ it("reads required from the control, not the asterisk", async () => {
 it("reads a disabled checkbox with its state", async () => {
   const [control] = await readStory(<Disabled />);
   await expect(control).toBe(
-    "checkbox, Locked by the registry owner, checked, disabled",
+    "checkbox, Locked by the market owner, checked, disabled",
   );
 });
 
 it("reads an aria-label as the name of a bare box, with nothing else", async () => {
-  await expect(readStory(<NamedByAriaLabel />)).resolves.toEqual([
+  await expect(readStory(<WithoutAVisibleLabel />)).resolves.toEqual([
     "checkbox, Select row, not checked",
   ]);
   await virtual.stop();
   await cleanup();
-  await expect(readStory(<DescriptionWithAriaLabel />)).resolves.toEqual([
-    "checkbox, Standalone, not checked",
-  ]);
+  await expect(
+    readStory(<NamesLeaveOutAMissingDescription />),
+  ).resolves.toEqual(["checkbox, Standalone, not checked"]);
+});
+
+it("reads a read-only checkbox as read only", async () => {
+  await virtual.start({ container: await render(<ReadOnly />) });
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
+    "checkbox, Email me when a pattern is published, checked, read only",
+  );
+});
+
+it("reads the error as the description and marks the box invalid", async () => {
+  await virtual.start({ container: await render(<WithError />) });
+  await expect(virtual.lastSpokenPhrase()).resolves.toBe(
+    "checkbox, I accept the terms, Tick the box to accept the terms., not checked, invalid, required",
+  );
 });

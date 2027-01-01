@@ -1,6 +1,5 @@
 import { createElement, type ComponentProps } from "react";
 import type { MDXComponents } from "mdx/types";
-import type { ComponentEntry } from "@/lib/types";
 import { Image } from "@/ui/base/image";
 import { Separator } from "@/ui/base/separator";
 import { Anchor } from "./Anchor";
@@ -8,16 +7,18 @@ import { Callout } from "./Callout";
 import { Card, Cards } from "./Cards";
 import { CodeBlock } from "./CodeBlock";
 import { Heading } from "./Heading";
-import { bindPreview, Preview } from "./Preview";
+import { Example } from "./Example";
+import { MarkdownTable } from "./MarkdownTable";
+import { PageTip } from "./PageTip";
 import { Step, Steps } from "./Steps";
 import { Tab, Tabs } from "./Tabs";
 import {
-  DocsTable,
-  DocsTableBody,
-  DocsTableCell,
-  DocsTableHead,
-  DocsTableHeader,
-} from "@/ui/base/docs";
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/ui/base/table";
 
 /* Markdown's own elements, drawn as the design draws them. Lists, blockquotes and inline code
    need no component: the prose styles and globals.css draw them. */
@@ -30,11 +31,12 @@ const ELEMENTS: MDXComponents = {
     createElement(Heading, { as: "h3", ...props }),
   h4: (props: ComponentProps<"h4">) =>
     createElement(Heading, { as: "h4", ...props }),
-  table: DocsTable,
-  thead: DocsTableHead,
-  tbody: DocsTableBody,
-  th: DocsTableHeader,
-  td: DocsTableCell,
+  table: MarkdownTable,
+  thead: TableHeader,
+  tbody: TableBody,
+  tr: TableRow,
+  th: TableHead,
+  td: TableCell,
   hr: () => createElement(Separator, { className: "my-8" }),
   img: ({ src, alt, width, height, title }: ComponentProps<"img">) =>
     createElement(Image, {
@@ -46,13 +48,14 @@ const ELEMENTS: MDXComponents = {
     }),
 };
 
-/* The site's MDX components. Adire's own components aren't here: a page shows one only as a
-   story from the latest release, through `<Preview story="…" of="<tier>/<name>" />`. */
+/* The site's MDX components. Adire UI's own components aren't here: a page shows one only in a
+   ```tsx preview block, which the compiler turns into <Example> and runs in the page. */
 const CUSTOM: MDXComponents = {
   Callout,
   Card,
   Cards,
-  Preview,
+  Example,
+  PageTip,
   Step,
   Steps,
   Tab,
@@ -62,11 +65,4 @@ const CUSTOM: MDXComponents = {
 /** Every MDX page's components, with a page's own entries over them, as Fumadocs passes them. */
 export function getMDXComponents(overrides?: MDXComponents): MDXComponents {
   return { ...ELEMENTS, ...CUSTOM, ...overrides };
-}
-
-/** The entries a component page adds: `<Preview story="…" />` shows that component's stories without `of`. */
-export function getComponentMDXComponents(
-  component: ComponentEntry,
-): MDXComponents {
-  return { Preview: bindPreview(component) };
 }

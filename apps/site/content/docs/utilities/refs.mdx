@@ -1,4 +1,87 @@
 ---
 title: "refs"
-description: "Coming soon."
+description: "`useMergedRefs` gives one element your component's ref and its caller's, so both can read it."
 ---
+
+## Install
+
+`useMergedRefs` is the `refs` item. Components that need their own element install it for you, such as [Checkbox](/docs/base/checkbox), [Tag](/docs/base/tag), [Textarea](/docs/base/textarea), [Alert](/docs/composites/alert), [Select](/docs/composites/select) and [AlertDialog](/docs/composites/alert-dialog). To add it on its own, run:
+
+```bash
+npx adire-ui add refs
+```
+
+It installs as `utils/refs.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names. It needs only React.
+
+## Usage
+
+Import the helpers you need from your `lib` folder:
+
+```tsx
+import { useMergedRefs } from "@/lib/utils/refs";
+```
+
+`useMergedRefs` takes your component's ref and the caller's and returns one ref callback for the element:
+
+```tsx
+const mergedRef = useMergedRefs(ownRef, ref);
+
+return <textarea ref={mergedRef} />;
+```
+
+`useMergedRefs` works through `ref`, which only runs in the browser. In an app with React Server Components, put `"use client"` at the top of the file that uses it.
+
+## When to use it
+
+Use `useMergedRefs` when you build a component of your own that takes a `ref` and also needs its element. These do nearby jobs:
+
+- **[keepFocusNearby](/docs/utilities/keep-focus-nearby)** moves focus to a neighbor when a focused element is removed.
+
+## Examples
+
+### Keep your own ref and the caller's
+
+A component that reads its own element, such as to select its text, needs a ref of its own. An element takes one `ref`, so `useMergedRefs` combines yours and the caller's into one:
+
+```tsx title="components/pattern-code.tsx"
+"use client";
+
+import { useRef, type ComponentProps } from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
+
+export function PatternCode({ ref, ...props }: ComponentProps<"input">) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+
+  return (
+    <span className="flex gap-2">
+      <input ref={mergedRef} readOnly {...props} />
+      <button type="button" onClick={() => inputRef.current?.select()}>
+        Select the code
+      </button>
+    </span>
+  );
+}
+```
+
+Each argument can be an object ref, a ref callback or `undefined`. The returned callback keeps one identity while the two refs don't change, so React doesn't detach and reattach it on every render.
+
+## API reference
+
+`useMergedRefs`, with its definition and doc comment, read from `lib/refs.ts`:
+
+<ExportReference file="lib/refs.ts" names="useMergedRefs" />
+
+## Related
+
+<Cards>
+  <Card title="keepFocusNearby" href="/docs/utilities/keep-focus-nearby">
+    Moves focus to a neighbor when a focused element is removed.
+  </Card>
+  <Card title="dom" href="/docs/utilities/dom">
+    Small DOM helpers the components share.
+  </Card>
+  <Card title="Accessibility" href="/docs/guides/accessibility">
+    What every Adire UI component does for keyboard and screen reader users.
+  </Card>
+</Cards>

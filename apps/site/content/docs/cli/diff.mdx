@@ -1,4 +1,67 @@
 ---
 title: "diff"
-description: "Coming soon."
+description: "See how your installed files differ from Adire UI's newest release, line by line, before you update or replace them."
 ---
+
+`diff` compares your installed files with Adire UI's newest release, line by line. It changes nothing.
+
+## Usage
+
+Run `diff` in your app's folder with the items to compare. Leave the names out to compare everything installed:
+
+```bash
+npx adire-ui diff [items...] [options]
+```
+
+## Read the output
+
+`diff` prints each part of a file that differs, in the format `git diff` uses. Here, your `button.tsx` has another default `radius`:
+
+```text
+--- src/ui/base/button.tsx (yours)
++++ src/ui/base/button.tsx (Adire UI's)
+@@ -<line>,7 +<line>,7 @@
+     variant = "solid",
+     tone = containerTone ?? "primary",
+     size = "md",
+-    radius = "full",
++    radius = "md",
+     fullWidth = false,
+     justify = "center",
+     compact = false,
+```
+
+- Lines that start with `-` are only in your file.
+- Lines that start with `+` are only in Adire UI's.
+- Lines that start with a space are in both, to show where the change is.
+- The `@@` line gives the line numbers in your file and in Adire UI's.
+
+A difference can be your edit or a change in a newer release. [`list`](/docs/cli/list) shows whether the item has an update.
+
+A file you've deleted shows as `<path>: missing here`. When everything matches, `diff` says `No differences: your files match Adire UI's.`
+
+## Options
+
+| Option                  | What it does                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `--registry <location>` | Compares with another copy of the [registry](/docs/cli/registry) for this run. |
+
+## Errors and fixes
+
+| Message                                                                                   | Fix                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `<name> isn't installed. Add it: npx adire-ui add <name>`                                 | Check the name with [`list`](/docs/cli/list).                                                        |
+| `<name> is no longer part of Adire UI; delete its files with: npx adire-ui remove <name>` | There's nothing to compare it with. Keep its files as your own, or run [`remove`](/docs/cli/remove). |
+
+[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+
+## Related
+
+<Cards>
+  <Card title="update" href="/docs/cli/update">
+    Merge Adire UI's changes into your files, or replace them.
+  </Card>
+  <Card title="list" href="/docs/cli/list">
+    See every installed item and its state.
+  </Card>
+</Cards>

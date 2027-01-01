@@ -1,0 +1,228 @@
+---
+title: "Menubar"
+description: "A row of menus, as at the top of an editor, with one Tab stop, arrow keys along the bar, and Menu's items, keys and submenus in each menu."
+---
+
+```tsx preview
+import { Menubar } from "@/ui/composites/menubar";
+
+export default function Editor() {
+  return (
+    <Menubar
+      label="Pattern editor"
+      menus={[
+        {
+          id: "file",
+          label: "File",
+          items: [
+            { id: "new", label: "New pattern" },
+            { id: "open", label: "Open" },
+          ],
+        },
+        {
+          id: "edit",
+          label: "Edit",
+          items: [
+            { id: "undo", label: "Undo" },
+            { id: "redo", label: "Redo" },
+          ],
+        },
+      ]}
+    />
+  );
+}
+```
+
+## Install
+
+<Install item="menubar" />
+
+## Usage
+
+Import Menubar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Menubar } from "@/ui/composites/menubar";
+```
+
+Pass a `label` for the bar and the `menus`, each with an `id`, its name as `label`, and its `items`, the same shape [Menu](/docs/composites/menu) takes:
+
+```tsx
+<Menubar label="Pattern editor" menus={menus} />
+```
+
+Run each item from its own `onSelect`, or read every choice from the bar's `onSelect`, which gets the item. The bar is one Tab stop. The left and right arrows move along it, and <kbd>Down</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a menu onto its first item. With a menu open, the left and right arrows close it and open the next, and so does the pointer moving along the bar. Choosing an item closes the menu and returns focus to the bar.
+
+## When to use it
+
+Use Menubar for an app that works like a desktop editor, with many commands grouped under a few names, such as a pattern designer. Most websites don't need one. These do nearby jobs:
+
+- **[Menu](/docs/composites/menu)** opens one list of actions from a button.
+- **[NavigationMenu](/docs/composites/navigation-menu)** is a site's header, with links rather than commands.
+- **[Toolbar](/docs/composites/toolbar)** puts a few controls in a row with one Tab stop.
+
+## Examples
+
+### Add submenus, toggles and shortcuts
+
+A menu's items take everything Menu's do: a submenu through `items`, checkbox and radio items, a `shortcut` at an item's end, and `disabled` on a menu to keep it in the bar but stop it opening:
+
+```tsx preview
+import { Menubar } from "@/ui/composites/menubar";
+
+export default function Rich() {
+  return (
+    <Menubar
+      label="Pattern editor"
+      menus={[
+        {
+          id: "file",
+          label: "File",
+          items: [
+            { id: "new", label: "New pattern", shortcut: "⌘N" },
+            {
+              id: "export",
+              label: "Export",
+              items: [
+                { id: "png", label: "As an image" },
+                { id: "pdf", label: "As a print sheet" },
+              ],
+            },
+          ],
+        },
+        {
+          id: "dye",
+          label: "Dye",
+          disabled: true,
+          items: [{ id: "indigo", label: "Indigo" }],
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the first menu sits rightmost, the left arrow moves to the next menu, and the menus open from their names' right edge.
+
+This example's Arabic text names the menus and their items, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Menubar } from "@/ui/composites/menubar";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <Menubar
+        label="محرر النقوش"
+        menus={[
+          {
+            id: "file",
+            label: "ملف",
+            items: [{ id: "new", label: "نقش جديد" }],
+          },
+          {
+            id: "edit",
+            label: "تحرير",
+            items: [{ id: "undo", label: "تراجع" }],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <Menubar
+      label="Pattern editor"
+      menus={[
+        {
+          id: "file",
+          label: "File",
+          items: [{ id: "new", label: "New pattern" }],
+        },
+        { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo" }] },
+      ]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+Menubar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Menu](/docs/composites/menu#accessibility) covers for each menu:
+
+- It follows the ARIA menubar pattern: a `menubar` named by `label`, whose names are `menuitem`s with `aria-haspopup="menu"` and `aria-expanded`, each opening a `menu` named by it.
+- The bar is one Tab stop on the name focused last, and the arrows move along it, skipping disabled menus and wrapping.
+- <kbd>Escape</kbd> closes the open menu and returns focus to its name in the
+  bar.
+
+Your part:
+
+- Write a `label` that says what the bar is for, such as "Pattern editor".
+- Keep the menu names short and the same across your app, such as "File" and "Edit".
+
+### Keyboard
+
+| Key                                                       | What it does                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------- |
+| <kbd>Tab</kbd>                                            | Moves into the bar, then out of it.                            |
+| <kbd>Right arrow</kbd>, <kbd>Left arrow</kbd>             | Moves along the bar, or to the next menu, open, with one open. |
+| <kbd>Home</kbd>, <kbd>End</kbd>                           | Moves to the first or last menu name.                          |
+| <kbd>Down arrow</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens the focused menu onto its first item.                    |
+| <kbd>Escape</kbd>                                         | Closes the menu and returns to the bar.                        |
+
+In a right-to-left layout, the left and right arrows swap, so they follow the reading order.
+
+## Styling
+
+`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every bar, target its parts in your `overrides.css`; [Slots](#slots) lists them. The menus are Menu's panels, with Menu's slots. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the bar's frame:
+
+```css
+[data-slot="menubar"] {
+  border: none;
+  background: transparent;
+}
+```
+
+Menubar is your own file in `ui/composites/menubar.tsx`, so you can also edit it directly. Its menus draw from `menu-shared.tsx`, which Menu and ContextMenu share. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="menubar" />
+
+### Slots
+
+<SlotsTable item="menubar" />
+
+### Tokens
+
+Menubar reads these tokens from your [theme](/docs/theming/themes), on top of the ones [Menu](/docs/composites/menu#tokens) reads for its menus. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                            | Used for                                  |
+| -------------------------------- | ----------------------------------------- |
+| `--surface`, `--border`          | The bar's fill and border                 |
+| `--nav-item`, `--nav-item-hover` | A menu name's text, and its text on hover |
+| `--neutral-soft`                 | A menu name's hover and open fill         |
+| `--subtle`                       | A disabled menu's name                    |
+| `--border-focus`                 | The focus ring                            |
+| `--type-root`, `--type-ratio`    | The text sizes at each `size`             |
+
+### Types and exports
+
+<TypesAndExports item="menubar" />
+
+## Related
+
+<Cards>
+  <Card title="Menu" href="/docs/composites/menu">
+    One list of actions from a button.
+  </Card>
+  <Card title="ContextMenu" href="/docs/composites/context-menu">
+    Actions opened with a right-click.
+  </Card>
+</Cards>

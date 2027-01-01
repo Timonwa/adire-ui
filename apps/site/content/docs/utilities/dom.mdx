@@ -1,0 +1,208 @@
+---
+title: "dom"
+description: "Small DOM helpers the components share: join ids for `aria-describedby`, read a node's text, check direction, focusability and visibility, and run an app's event handler before a component's."
+---
+
+## Install
+
+The DOM helpers are the `dom` item. Every component that uses one installs it for you, such as [Input](/docs/base/input), [Select](/docs/composites/select), [Popover](/docs/composites/popover) and [Tooltip](/docs/composites/tooltip). To add it on its own, run:
+
+```bash
+npx adire-ui add dom
+```
+
+It installs as `utils/dom.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names. It needs only React.
+
+## Usage
+
+Import the helpers you need from your `lib` folder:
+
+```tsx
+import { composeEventHandlers, joinIds } from "@/lib/utils/dom";
+```
+
+`joinIds` builds an `aria-describedby` list from the ids that apply, and leaves the attribute off when none does:
+
+```tsx
+<input aria-describedby={joinIds(hint && hintId, error && errorId)} />
+```
+
+## When to use it
+
+Use these helpers when you build a component of your own that should behave like Adire UI's:
+
+- **`joinIds`** joins element ids for `aria-describedby` or `aria-labelledby`, skipping empty ones.
+- **`getNodeText`** reads the text a React node renders, such as an option's label for typeahead.
+- **`isRightToLeft`** says whether an element lays out right to left, so arrow keys and placement can mirror.
+- **`FOCUSABLE_SELECTOR`** and **`isFocusable`** find the controls that can take keyboard focus now, and **`isShown`** says whether an element is rendered at all.
+- **`composeEventHandlers`** runs the handler an app put on an element, then your component's.
+
+These do nearby jobs:
+
+- **[refs](/docs/utilities/refs)** merges your ref with the caller's.
+- **[useDismiss](/docs/utilities/use-dismiss)** closes a panel on Escape and on a press or focus outside it.
+
+## Examples
+
+### Describe a field by its hint and error
+
+`joinIds` takes any mix of ids and falsy values, so each id can carry its own condition. It returns `undefined` when none is left, and React then renders no attribute:
+
+```tsx title="components/dye-field.tsx"
+import { useId, type ComponentProps } from "react";
+import { joinIds } from "@/lib/utils/dom";
+
+export function DyeField({
+  hint,
+  error,
+  ...props
+}: ComponentProps<"input"> & { hint?: string; error?: string }) {
+  const id = useId();
+  return (
+    <span className="flex flex-col gap-1">
+      <input
+        aria-describedby={joinIds(hint && `${id}-hint`, error && `${id}-error`)}
+        aria-invalid={error ? true : undefined}
+        {...props}
+      />
+      {hint && <span id={`${id}-hint`}>{hint}</span>}
+      {error && <span id={`${id}-error`}>{error}</span>}
+    </span>
+  );
+}
+```
+
+### Add an overlay's click to a cloned trigger
+
+Clone the trigger with `cloneElement`, and pass `composeEventHandlers` as its `onClick`, with the trigger's own handler first. The trigger's own `onClick` here counts the presses, and still runs:
+
+```tsx preview
+import { cloneElement, isValidElement, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { composeEventHandlers } from "@/lib/utils/dom";
+
+function Reveal({
+  trigger,
+  children,
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {isValidElement<ComponentProps<"button">>(trigger)
+        ? cloneElement(trigger, {
+            "aria-expanded": open,
+            onClick: composeEventHandlers(trigger.props.onClick, () =>
+              setOpen(!open),
+            ),
+          })
+        : trigger}
+      {open && <div className="text-sm text-text">{children}</div>}
+    </div>
+  );
+}
+
+export default function CountedReveal() {
+  const [presses, setPresses] = useState(0);
+
+  return (
+    <Reveal
+      trigger={
+        <button
+          type="button"
+          onClick={() => setPresses(presses + 1)}
+          className="rounded-md border border-border px-3 py-1.5 text-text"
+        >
+          Show the dye notes ({presses})
+        </button>
+      }
+    >
+      Kemi dips each cloth three times.
+    </Reveal>
+  );
+}
+```
+
+### Stop a component's behavior for one click
+
+Call `event.preventDefault()` in your handler, and `composeEventHandlers` skips the component's. [Popover](/docs/composites/popover), [Menu](/docs/composites/menu) and [Tooltip](/docs/composites/tooltip) compose their triggers this way, so a trigger can keep its panel shut:
+
+```tsx
+<Popover
+  label="Stall prices"
+  open={open}
+  onOpenChange={setOpen}
+  trigger={
+    <Button
+      onClick={(event) => {
+        if (!isStallOpen) event.preventDefault();
+      }}
+    >
+      Prices
+    </Button>
+  }
+>
+  {/* the price list */}
+</Popover>
+```
+
+`preventDefault()` also cancels the click's default action, such as following a link or submitting a form.
+
+### Focus the first control in a panel
+
+`FOCUSABLE_SELECTOR` matches every element that can take focus by itself, and `isFocusable` drops the disabled, hidden and inert ones and those with `tabindex="-1"`. `isShown` checks only that an element is rendered, such as one the app marked `autofocus`:
+
+```ts title="lib/focus-first.ts"
+import { FOCUSABLE_SELECTOR, isFocusable } from "@/lib/utils/dom";
+
+export function focusFirstControl(panel: HTMLElement) {
+  const first = [
+    ...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  ].find(isFocusable);
+  (first ?? panel).focus();
+}
+```
+
+When the panel holds no control, focus goes to the panel itself, which needs `tabIndex={-1}` to take it.
+
+### Mirror arrow keys in right to left
+
+`isRightToLeft` reads the direction an element inherits from the nearest `dir`, so one handler steps the right way in either direction. Here the arrow pointing toward the end of the line moves forward:
+
+```ts title="lib/get-arrow-step.ts"
+import type { KeyboardEvent } from "react";
+import { isRightToLeft } from "@/lib/utils/dom";
+
+export function getArrowStep(event: KeyboardEvent<HTMLElement>): 1 | -1 | 0 {
+  const rtl = isRightToLeft(event.currentTarget);
+  if (event.key === (rtl ? "ArrowLeft" : "ArrowRight")) return 1;
+  if (event.key === (rtl ? "ArrowRight" : "ArrowLeft")) return -1;
+  return 0;
+}
+```
+
+## API reference
+
+The definitions and doc comments, read from `lib/dom.ts`:
+
+<ExportReference
+  file="lib/dom.ts"
+  names="joinIds, getNodeText, isRightToLeft, FOCUSABLE_SELECTOR, isFocusable, isShown, composeEventHandlers"
+/>
+
+## Related
+
+<Cards>
+  <Card title="refs" href="/docs/utilities/refs">
+    One ref for your element and the caller's.
+  </Card>
+  <Card title="useDismiss" href="/docs/utilities/use-dismiss">
+    Closes a panel on Escape and on a press or focus outside it.
+  </Card>
+  <Card title="cn" href="/docs/utilities/cn">
+    Joins class names so the caller's classes win.
+  </Card>
+</Cards>

@@ -1,0 +1,307 @@
+{
+  "name": "banner",
+  "components": [
+    {
+      "name": "Banner",
+      "description": "A site-wide notice bar at the top of the page, above the header, such as for a launch or a holiday closing. It renders a named `aside` holding a message and one action, or one link.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "BannerVariant",
+          "values": [
+            "outline",
+            "soft",
+            "solid"
+          ],
+          "required": false,
+          "default": "\"soft\"",
+          "description": "How strongly the bar is painted: a fill, a tint or a border"
+        },
+        {
+          "name": "tone",
+          "type": "BannerTone",
+          "values": [
+            "primary",
+            "secondary",
+            "neutral",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "required": false,
+          "default": "\"primary\"",
+          "description": "The color family"
+        },
+        {
+          "name": "size",
+          "type": "BannerSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The padding, text and icon size together"
+        },
+        {
+          "name": "radius",
+          "type": "BannerRadius",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "none",
+            "full"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "The corners; none meets the edges of the screen"
+        },
+        {
+          "name": "elevation",
+          "type": "BannerElevation",
+          "values": [
+            "1",
+            "2",
+            "none",
+            "3",
+            "4"
+          ],
+          "required": false,
+          "default": "\"none\"",
+          "description": "The shadow, for a bar set inside the page"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the bar renders at all; false renders nothing"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether the bar renders at first, when `open` isn't passed"
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "default": "true when `onOpenChange` is passed",
+          "description": "Shows a close button; on by default when `onOpenChange` is passed"
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close announcement\"",
+          "description": "The close button's accessible name"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Announcement\"",
+          "description": "The accessible name of the aside; a bar with href is named by its text"
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An icon before the message, hidden from screen readers"
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The message"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Makes the whole bar one link, with no action or close button"
+        },
+        {
+          "name": "linkAs",
+          "type": "ElementType",
+          "required": false,
+          "description": "Replaces the router's link for this bar, such as \"a\" for a plain anchor"
+        },
+        {
+          "name": "action",
+          "type": "never",
+          "required": false,
+          "description": "One link or button after the message"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "never",
+          "required": false
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "description": "Lands on the link, or the `aside` when there is no `href`."
+        }
+      ],
+      "passesThrough": [
+        "HTMLElement"
+      ]
+    }
+  ],
+  "setup": "import { useState } from \"react\";\nimport { Banner } from \"@/ui/composites/banner\";\nimport { Link } from \"@/ui/base/link\";\nimport {\n  ELEVATION_STEPS,\n  PASSIVE_VARIANTS,\n  RADIUS_STEPS,\n  SIZES,\n  TONES,\n} from \"@/lib/utils/scales\";\n\nconst SparkIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    strokeLinecap=\"round\"\n    strokeLinejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18\" />\n  </svg>\n);",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "Square and full-bleed, so it sits flush above a header.",
+      "code": "<Banner>Workshops are now running in Abuja, every other Saturday.</Banner>"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look, from the loudest to an outline.",
+      "code": "<div style={{ display: \"grid\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <Banner key={variant} variant={variant} label={`${variant} announcement`}>\n      <strong>{variant}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
+    },
+    {
+      "name": "Tones",
+      "kind": "example",
+      "description": "Each tone. Keep the brand tones for news and the rest for what they mean, such as `danger` for an outage.",
+      "code": "<div style={{ display: \"grid\" }}>\n  {TONES.map((tone) => (\n    <Banner key={tone} tone={tone} label={`${tone} announcement`}>\n      <strong>{tone}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size sets the bar's height and its text. A larger one takes space from the page below.",
+      "code": "<div style={{ display: \"grid\" }}>\n  {SIZES.map((size) => (\n    <Banner key={size} size={size} label={`${size} announcement`}>\n      <strong>{size}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
+    },
+    {
+      "name": "Radii",
+      "kind": "example",
+      "description": "The corners, from square to round, for a bar set inside a page.",
+      "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", padding: \"1rem\" }}>\n  {RADIUS_STEPS.map((radius) => (\n    <Banner key={radius} radius={radius} label={`${radius} announcement`}>\n      <strong>{radius}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
+    },
+    {
+      "name": "Elevations",
+      "kind": "example",
+      "description": "Each shadow, for a bar set inside a page.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", padding: \"1rem\" }}>\n  {ELEVATION_STEPS.map((elevation) => (\n    <Banner\n      key={elevation}\n      elevation={elevation}\n      radius=\"lg\"\n      label={`elevation ${elevation}`}\n    >\n      <strong>{elevation}</strong>{\" \"}\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithIconAndAction",
+      "kind": "example",
+      "description": "An icon to catch the eye and one link out.",
+      "code": "<Banner\n  icon={<SparkIcon />}\n  action={\n    <Link href=\"/workshops\" className=\"font-semibold underline\">\n      See dates\n    </Link>\n  }\n>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+    },
+    {
+      "name": "WithExternalAction",
+      "kind": "example",
+      "description": "A link to another site, which says it opens a new tab.",
+      "code": "<Banner\n  tone=\"info\"\n  action={\n    <Link external variant=\"underline\" href=\"https://example.com\">\n      Full story\n    </Link>\n  }\n>\n  Read how the indigo is made.\n</Banner>"
+    },
+    {
+      "name": "AsLink",
+      "kind": "example",
+      "description": "The whole bar as one link. It can't also hold an action or a close button; for a bar that links and closes, put the link in `action`.",
+      "code": "<Banner href=\"/launch\" icon={<SparkIcon />}>\n  Adire UI 1.0 is out: read the notes\n</Banner>"
+    },
+    {
+      "name": "AbovePageContent",
+      "kind": "example",
+      "description": "Where it belongs: first in the flow, above the hero, pushing content down.",
+      "code": "<div>\n  <Banner icon={<SparkIcon />}>\n    Workshops are now running in Abuja, every other Saturday.\n  </Banner>\n  <header\n    style={{\n      padding: \"1rem\",\n      display: \"flex\",\n      justifyContent: \"space-between\",\n    }}\n  >\n    <strong>Adire</strong>\n    <nav>Workshops · Shop · About</nav>\n  </header>\n  <section style={{ padding: \"2rem 1rem\" }}>\n    <h1 style={{ margin: 0 }}>Cloth, dyed by hand</h1>\n    <p>The hero sits below the notice, never under it.</p>\n  </section>\n</div>"
+    },
+    {
+      "name": "Dismissible",
+      "kind": "example",
+      "description": "A close button, which calls `onOpenChange`.",
+      "code": "function Example() {\n  const [isOpen, setIsOpen] = useState(true);\n  return (\n    <Banner icon={<SparkIcon />} open={isOpen} onOpenChange={setIsOpen}>\n      {\"Workshops are now running in Abuja, every other Saturday.\"}\n    </Banner>\n  );\n}"
+    },
+    {
+      "name": "Closed",
+      "kind": "example",
+      "description": "`open={false}` renders nothing at all.",
+      "code": "<Banner open={false}>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+    },
+    {
+      "name": "ClosesItself",
+      "kind": "example",
+      "description": "`dismissible` shows the close button, and the bar closes with no state of your own.",
+      "code": "<Banner dismissible>\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the bar, here with a gradient.",
+      "code": "<Banner className=\"border-0 bg-linear-to-r from-violet-700 to-fuchsia-700 py-4 font-medium text-white\">\n  Workshops are now running in Abuja, every other Saturday.\n</Banner>"
+    },
+    {
+      "name": "NamesTheRegion",
+      "kind": "behavior",
+      "description": "The bar is a complementary region named \"Announcement\", so a screen reader can find it or skip it."
+    },
+    {
+      "name": "NamesTheLinkByItsWords",
+      "kind": "behavior",
+      "description": "With `href`, the bar is a link named by the words it shows, with no button inside it."
+    },
+    {
+      "name": "ActionsLetTheAppKeepTheValue",
+      "kind": "behavior",
+      "description": "The app keeps the bar open or closed, such as to remember it was closed."
+    },
+    {
+      "name": "ActionsClosingHidesItAndReportsIt",
+      "kind": "behavior",
+      "description": "An uncontrolled bar hides itself when closed, and reports the close if asked."
+    },
+    {
+      "name": "ActionsCloseReportsOnce",
+      "kind": "behavior",
+      "description": "Pressing the close button calls `onOpenChange` once."
+    },
+    {
+      "name": "KeyboardCloses",
+      "kind": "behavior",
+      "description": "The dismiss control is a real button, so the banner can be cleared by keyboard."
+    },
+    {
+      "name": "FocusMovesOnWhenItCloses",
+      "kind": "behavior",
+      "description": "Closing the bar takes its close button with it, so focus moves on to the first control after the bar rather than falling to the top of the page."
+    },
+    {
+      "name": "StatesClosedRendersNothing",
+      "kind": "behavior",
+      "description": "With `open={false}`, no region is left on the page for a screen reader to find."
+    },
+    {
+      "name": "LayoutMessageHoldsBlockContent",
+      "kind": "behavior",
+      "description": "The message is a `<div>`, so it can hold a list or other block content without breaking the HTML."
+    },
+    {
+      "name": "LayoutShowsItsAction",
+      "kind": "behavior",
+      "description": "The link passed as `action` shows in the bar."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left the close button sits at the bar's left edge, after the words."
+    }
+  ]
+}

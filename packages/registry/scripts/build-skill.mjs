@@ -1,10 +1,10 @@
 // Writes the agent skill's list of components from registry.json, so an AI tool without
-// Adire's MCP server still knows what exists. Runs before `adire build`, which ships it.
+// Adire UI's MCP server still knows what exists. Runs before `adire build`, which ships it.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-export const COMPONENTS_FILE = "skills/adire/references/components.md";
+export const COMPONENTS_FILE = "skills/adire-ui/references/components.md";
 
 const SECTIONS = [
   {
@@ -13,9 +13,9 @@ const SECTIONS = [
     folder: "src/base/",
   },
   {
-    title: "Components",
-    intro: "Components built from others, in `<ui>/components/`.",
-    folder: "src/components/",
+    title: "Composites",
+    intro: "Components built from others, in `<ui>/composites/`.",
+    folder: "src/composites/",
   },
   {
     title: "Utilities",
@@ -30,11 +30,11 @@ export function buildComponentsList() {
   /* Story items and -shared internals aren't installed on their own. */
   const listed = items.filter((item) => !/-(story|shared)$/.test(item.name));
   const lines = [
-    "# Adire's components",
+    "# Adire UI's components",
     "",
-    "Every item `npx adire add <name>` installs, by its install name. `<ui>` and `<lib>` are the import aliases in `adire.json`. Call the MCP server's `get_component`, or read the installed file, for a component's props.",
+    "Every item `npx adire-ui add <name>` installs, by its install name. `<ui>` and `<lib>` are the import aliases in `adire-ui.json`. Call the MCP server's `get_component`, or read the installed file, for a component's props.",
     "",
-    "This file is written by `pnpm build` from Adire's registry.",
+    "This file is written by `pnpm build` from Adire UI's registry.",
   ];
   for (const section of SECTIONS) {
     const inSection = listed.filter((item) =>
@@ -51,7 +51,7 @@ export function buildComponentsList() {
     "",
     "## Themes",
     "",
-    "Switch with `npx adire theme <name>`.",
+    "Switch with `npx adire-ui theme <name>`.",
     "",
     ...themes.map(
       (item) =>

@@ -2,25 +2,25 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const CONFIG_FILE = "adire.json";
+export const CONFIG_FILE = "adire-ui.json";
 
-/** Where a kind of file is written, relative to adire.json, and how code imports it. */
+/** Where a kind of file is written, relative to adire-ui.json, and how code imports it. */
 export interface Location {
   dir: string;
   import: string;
 }
 
-/** What Adire installed for one item: its version, and a hash of each file as Adire wrote it, by path relative to adire.json. */
+/** What Adire UI installed for one item: its version, and a hash of each file as Adire UI wrote it, by path relative to adire-ui.json. */
 export interface InstalledItem {
   version: string;
   files: Record<string, string>;
 }
 
-export interface AdireConfig {
+export interface AdireUiConfig {
   theme: string;
-  /** The app's stylesheet, which imports Adire's; relative to adire.json. */
+  /** The app's stylesheet, which imports Adire UI's; relative to adire-ui.json. */
   stylesheet: string;
-  /** The folder holding Adire's stylesheets. */
+  /** The folder holding Adire UI's stylesheets. */
   css: string;
   ui: Location;
   lib: Location;
@@ -38,8 +38,8 @@ const isLocation = (value: unknown): value is Location =>
   typeof value.dir === "string" &&
   typeof value.import === "string";
 
-/** The config in `dir`, or null when there is none or it isn't one Adire wrote. */
-export function readConfig(dir: string): AdireConfig | null {
+/** The config in `dir`, or null when there is none or it isn't one Adire UI wrote. */
+export function readConfig(dir: string): AdireUiConfig | null {
   const path = join(dir, CONFIG_FILE);
   if (!existsSync(path)) return null;
   let value: unknown;
@@ -87,7 +87,7 @@ export function readConfig(dir: string): AdireConfig | null {
   };
 }
 
-export function serializeConfig(config: AdireConfig): string {
+export function serializeConfig(config: AdireUiConfig): string {
   const byName = ([a]: [string, unknown], [b]: [string, unknown]) =>
     a.localeCompare(b);
   const installed = Object.fromEntries(
@@ -104,11 +104,11 @@ export function serializeConfig(config: AdireConfig): string {
   return `${JSON.stringify({ ...config, installed }, null, 2)}\n`;
 }
 
-export function writeConfig(dir: string, config: AdireConfig): void {
+export function writeConfig(dir: string, config: AdireUiConfig): void {
   writeFileSync(join(dir, CONFIG_FILE), serializeConfig(config));
 }
 
-/** A file's fingerprint, to tell later whether it still holds what Adire wrote. */
+/** A file's fingerprint, to tell later whether it still holds what Adire UI wrote. */
 export function hashContent(content: string): string {
   /* Line endings don't count as an edit: Git may check files out with CRLF on Windows. */
   return createHash("sha256")

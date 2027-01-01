@@ -1,4 +1,343 @@
 ---
 title: "Badge"
-description: "Coming soon."
+description: "A short label for a status, a category or a count, in a tone's color, with an optional dot or icon. With href, it links to a page."
 ---
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function InStock() {
+  return <Badge>In stock</Badge>;
+}
+```
+
+## Install
+
+<Install item="badge" />
+
+## Usage
+
+Import Badge from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Badge } from "@/ui/base/badge";
+```
+
+Pass the text as `children`:
+
+```tsx
+<Badge>Dyed</Badge>
+```
+
+Badge renders a `<span>` in the `neutral` tone, and `tone` gives a status its color. It's inline, so it sits inside a line of text or a table cell. Its text doesn't wrap, and its digits all have the same width, so counts line up in a column. Badge has no `"use client"`, so a server component renders it.
+
+## When to use it
+
+Use Badge to label something with a status, a category or a count, such as "Dyed" on an order or "3" beside a menu item. These do nearby jobs:
+
+- **[Tag](/docs/base/tag)** labels something with a category the reader can remove.
+- **[Chip](/docs/base/chip)** is a button the reader presses to turn a choice on or off, such as a filter.
+- **[IconTile](/docs/base/icon-tile)** shows an icon in a tinted tile, with no text.
+
+## Examples
+
+### Choose a variant
+
+`variant` sets how the badge is painted:
+
+- `solid` fills it with the tone's color.
+- `surface` tints it and draws a border in the tone's color.
+- `soft`, the default, tints it.
+- `outline` draws only the border.
+- `plain` colors only the text.
+
+```tsx preview
+import { BADGE_VARIANTS, Badge } from "@/ui/base/badge";
+
+export default function Variants() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {BADGE_VARIANTS.map((variant) => (
+        <Badge key={variant} variant={variant} tone="primary">
+          {variant}
+        </Badge>
+      ))}
+    </div>
+  );
+}
+```
+
+Give `solid` to the badge that needs the most attention, and a quieter variant to the rest.
+
+### Choose a tone
+
+`tone` picks the color family, from `primary` to `info`. It defaults to `neutral`, and every variant takes every tone:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function Tones() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge tone="primary">Primary</Badge>
+      <Badge tone="secondary">Secondary</Badge>
+      <Badge tone="neutral">Neutral</Badge>
+      <Badge tone="success">Success</Badge>
+      <Badge tone="warning">Warning</Badge>
+      <Badge tone="danger">Danger</Badge>
+      <Badge tone="info">Info</Badge>
+    </div>
+  );
+}
+```
+
+A status tone, such as `success` or `danger`, needs text that names the status too. Some readers can't tell the colors apart.
+
+### Set the size
+
+`size` sets the padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`. Match it to the text beside the badge:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge size="xs">xs</Badge>
+      <Badge size="sm">sm</Badge>
+      <Badge size="md">md</Badge>
+      <Badge size="lg">lg</Badge>
+      <Badge size="xl">xl</Badge>
+      <Badge size="2xl">2xl</Badge>
+      <Badge size="3xl">3xl</Badge>
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`. It defaults to `full`, a pill. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function Radii() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge radius="none">none</Badge>
+      <Badge radius="xs">xs</Badge>
+      <Badge radius="sm">sm</Badge>
+      <Badge radius="md">md</Badge>
+      <Badge radius="lg">lg</Badge>
+      <Badge radius="xl">xl</Badge>
+      <Badge radius="2xl">2xl</Badge>
+      <Badge radius="3xl">3xl</Badge>
+      <Badge radius="full">full</Badge>
+    </div>
+  );
+}
+```
+
+### Show a status with a dot
+
+`dot` adds a dot in the tone's color before the text. Screen readers skip the dot, so the text has to name the status on its own:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function StatusDots() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge dot tone="success">
+        Dyed
+      </Badge>
+      <Badge dot tone="warning">
+        Drying
+      </Badge>
+      <Badge dot tone="danger">
+        Sold out
+      </Badge>
+    </div>
+  );
+}
+```
+
+### Show a count
+
+Pass a number as `children` to show a count, such as new orders. `circle` makes the badge as wide as it's tall, which suits a count of one or two digits:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function Count() {
+  return (
+    <p className="flex items-center gap-2">
+      New orders
+      <Badge variant="solid" tone="danger" size="sm" circle>
+        4
+      </Badge>
+    </p>
+  );
+}
+```
+
+A number alone doesn't say what it counts. Put the badge beside a label, as here, or add the words inside it as `sr-only` text.
+
+### Add an icon
+
+`start` puts an icon before the text, and `end` puts one after it. Badge sizes the icon to match `size`, so pass it without a size class. Add `aria-hidden` to it, since the text already names the badge. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
+
+```tsx preview
+import { ArrowRight, Star } from "lucide-react";
+import { Badge } from "@/ui/base/badge";
+
+export default function WithIcons() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge tone="warning" start={<Star aria-hidden />}>
+        Best seller
+      </Badge>
+      <Badge end={<ArrowRight aria-hidden />}>Night market</Badge>
+    </div>
+  );
+}
+```
+
+### Link a badge to a page
+
+`href` turns the badge into a link, such as a category badge that opens that category's page. It renders through [Link](/docs/base/link), so it uses your router's link. `linkAs` replaces that for one badge, such as `"a"` for a plain `<a>`.
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function CategoryLink() {
+  return (
+    <p className="flex items-center gap-2">
+      Filed under
+      <Badge href="#" tone="primary">
+        Indigo
+      </Badge>
+    </p>
+  );
+}
+```
+
+A linked badge takes keyboard focus and shows a focus ring, as any link does. Its text is the link's name, so make it say where the link goes.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, Badge lays out its content from the right. The dot and a `start` icon sit to the right of the text.
+
+This example's Arabic text says "Dyed" and "Pending", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="flex flex-wrap gap-2">
+      <Badge dot tone="success">
+        مصبوغ
+      </Badge>
+      <Badge dot tone="warning">
+        قيد الانتظار
+      </Badge>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge dot tone="success">
+        Dyed
+      </Badge>
+      <Badge dot tone="warning">
+        Pending
+      </Badge>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Badge handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a `<span>` with no role, and a screen reader reads its text as part of the content around it.
+- With `href`, it renders a link, which takes focus and opens with <kbd>Enter</kbd>.
+- The dot is hidden from screen readers, and the badge reads as its text alone.
+- In forced colors mode, the dot takes the system text color and stays visible.
+- [`adire-ui theme check`](/docs/cli/theme#check-your-themes) checks each tone's text against its fill, in light and dark.
+
+Your part:
+
+- Write text that names the status, such as "Sold out". The color and the dot only add to it.
+- Put a count beside a label that says what it counts, or add that label inside the badge as `sr-only` text.
+- Add `aria-hidden` to an icon in `start` or `end`.
+- Badge doesn't announce changes. When a change to a badge matters to the reader, announce it from a live region of your own.
+
+Without `href`, Badge takes no keyboard input and isn't focusable. For a label the reader presses to turn something on or off, use [Chip](/docs/base/chip).
+
+## Styling
+
+`className` adds your classes after Badge's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `uppercase` and `tracking-wide` set the text in spaced capitals:
+
+```tsx
+<Badge className="uppercase tracking-wide">New</Badge>
+```
+
+To change every badge, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to space out the letters of every badge:
+
+```css
+[data-slot="badge"] {
+  letter-spacing: 0.02em;
+}
+```
+
+Badge is your own file in `ui/base/badge.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="badge" />
+
+### Slots
+
+<SlotsTable item="badge" />
+
+### Tokens
+
+Badge reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--success`, `--on-success`, `--success-soft` and `--success-text`, and `neutral` reads `--neutral-soft`, `--text` and `--border-strong`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                            |
+| ----------------------------- | ------------------------------------------------------------------- |
+| `--accent`                    | The `solid` fill, and the border of `surface` and `outline`         |
+| `--on-accent`                 | The text and dot on the `solid` fill                                |
+| `--accent-soft`               | The `surface` and `soft` fill                                       |
+| `--accent-text`               | The text and dot of `surface`, `soft`, `outline` and `plain`        |
+| `--border-focus`              | The focus ring of a badge with `href`                               |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`               |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                        |
+| `--type-floor`                | The text size at `xs`                                               |
+| `--density`                   | The padding, the gaps around the text, the dot and `circle`'s width |
+
+### Types and exports
+
+<TypesAndExports item="badge" />
+
+## Related
+
+<Cards>
+  <Card title="Tag" href="/docs/base/tag">
+    A label for a category, with an optional icon and a remove button.
+  </Card>
+  <Card title="Chip" href="/docs/base/chip">
+    A button the reader presses to turn a choice, such as a filter, on or off.
+  </Card>
+  <Card title="IconTile" href="/docs/base/icon-tile">
+    An icon in a tinted tile, in the same tones as Badge.
+  </Card>
+</Cards>

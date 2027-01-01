@@ -6,11 +6,19 @@
     "scales",
     "number",
     "refs",
+    "dom",
+    "state",
+    "get-initials-from-name",
+    "get-page-items",
+    "get-button-classes",
     "use-list-controls",
+    "use-paging",
     "use-anchored-panel",
     "use-dismiss",
     "use-escape-key",
     "use-return-focus",
-    "use-modal-dialog"
+    "keep-focus-nearby",
+    "use-modal-dialog",
+    "use-focus-held-while-inert"
   ]
 }

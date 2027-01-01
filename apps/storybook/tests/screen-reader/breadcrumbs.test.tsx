@@ -2,7 +2,7 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import * as stories from "@/ui/components/breadcrumbs.stories";
+import * as stories from "@/ui/composites/breadcrumbs.stories";
 import { cleanup, render } from "./render";
 
 const { Default, Collapsed } = composeStories(stories);
@@ -34,11 +34,11 @@ it("reads a named landmark around a list, with the current page marked and no se
     "link, Home",
     "end of listitem, level 1, position 1, set size 3",
     "listitem, level 1, position 2, set size 3",
-    "link, Library",
+    "link, Patterns",
     "end of listitem, level 1, position 2, set size 3",
     "listitem, level 1, position 3, set size 3",
     "current page",
-    "Typography",
+    "Indigo wax",
     "end, current page",
     "end of listitem, level 1, position 3, set size 3",
     "end of list",
@@ -50,5 +50,5 @@ it("reads the collapsed middle as a button that says how many levels it hides", 
   const phrases = await readStory(<Collapsed />);
   await expect(phrases).toContain("button, Show 4 hidden levels, not expanded");
   await expect(phrases).toContain("listitem, level 1, position 2, set size 3");
-  await expect(phrases).not.toContain("link, Documentation");
+  await expect(phrases).not.toContain("link, Markets");
 });

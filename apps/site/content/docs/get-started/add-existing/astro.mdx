@@ -1,5 +1,118 @@
 ---
-title: "Add Adire to an existing Astro app"
+title: "Add Adire UI to an existing Astro site"
 sidebarTitle: "Astro"
-description: "Coming soon."
+description: "Run `init` in an Astro site you already have, give every page the stylesheet and mode script, then render components as islands."
 ---
+
+Set Adire UI up in an Astro site you already have. Check [what Adire UI needs](/docs/get-started/installation#what-your-app-needs) first; `init` adds React and Tailwind CSS if your site has neither.
+
+<Steps>
+<Step>
+
+### Run init
+
+In your site's folder, run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+
+```bash
+npx adire-ui init
+```
+
+Besides adding its own files, it changes only these parts of your site:
+
+- **Your main stylesheet:** adds Adire UI's import after Tailwind CSS's, or creates `src/styles/global.css`. When more than one file imports Tailwind CSS, it asks which is your main one, such as `src/styles/global.css`.
+- **Every layout or page with a `<head>`:** renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), so the page has its mode before it paints, and imports the stylesheet if nothing loads it.
+- **`astro.config` and `tsconfig.json`:** adds React, Tailwind CSS and the `@/*` alias, whichever your site doesn't have.
+
+When `astro.config` is built from a variable or a spread, `init` stops before changing anything. Add what it names with Astro's own command, then run `init` again:
+
+```bash
+npx astro add react tailwind
+```
+
+</Step>
+<Step>
+
+### Finish what init left
+
+`init` ends with `Left for you to do` when your app has something only you should change. It lists the CSS the first time only, so work through it now:
+
+- **A variable, color or font that replaces your theme's:** your stylesheet loads after Adire UI's, so its values win. Delete them, or [put your values in the theme](/docs/theming/make-your-own) instead.
+- **A rule to move into `@layer base`:** a plain `a` or `h1` rule outside a layer beats every class, so a Button that's a link would take your link color. Inside `@layer base`, your rule still styles your own elements.
+- **Another dark mode script, or next-themes:** remove it, with its toggle. Two systems setting the mode undo each other.
+- **Other pages that need the same lines:** without a layout, `init` edits only the pages that have a `<head>`. Move the stylesheet import and `<ThemeModeScript />` into a layout every page uses.
+
+Then check your colors. If your stylesheet still sets one that makes text hard to read, this names the file and the variable:
+
+```bash
+npx adire-ui theme check
+```
+
+</Step>
+<Step>
+
+### Add components
+
+Add a button and a light and dark toggle:
+
+```bash
+npx adire-ui add button theme-mode-toggle
+```
+
+[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. It uses your package manager.
+
+</Step>
+<Step>
+
+### Put the toggle in an island
+
+Astro renders each component you mark with a `client:` directive as its own React root, called an _island_. A provider outside an island can't reach inside it, so the toggle and `ThemeModeProvider` go in one component:
+
+```tsx title="src/components/ModeControls.tsx"
+import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
+
+export function ModeControls() {
+  return (
+    <ThemeModeProvider>
+      <ThemeModeToggle />
+    </ThemeModeProvider>
+  );
+}
+```
+
+Do the same for any component whose state another one controls, such as an AlertDialog and the button that opens it.
+
+</Step>
+<Step>
+
+### Use a component
+
+Render the island with `client:load`, which runs it in the browser. A Button with `href` needs no directive, because a link works as plain HTML:
+
+```astro title="src/pages/index.astro"
+---
+import { Button } from "@/ui/base/button";
+import { ModeControls } from "../components/ModeControls";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <main class="flex flex-col items-start gap-4 p-8">
+    <ModeControls client:load />
+    <Button href="/patterns">See the patterns</Button>
+  </main>
+</Layout>
+```
+
+Run your site and open the page. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+
+To show an Adire UI [Image](/docs/base/image) without a `client:` directive, set `shimmer={false}`: its loading shimmer needs JavaScript to stop. [Use your image component](/docs/guides/images#in-astro) shows it with a resized file.
+
+</Step>
+</Steps>
+
+## Next steps
+
+- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
+- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [init](/docs/cli/init): every option it takes and every message it can stop with.

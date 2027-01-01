@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "Tooltip",
-      "description": "A short phrase about the control under the pointer or focus. Takes text only: a pointer cannot reach the tip without leaving the control that triggered it, so anything interactive inside would be unreachable. Use `popover` for content with controls in it. Wired with `aria-describedby`, so a screen reader reads the control's own name and then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.",
+      "description": "A short phrase about the control under the pointer or focus. Takes text only: a pointer cannot reach the tip without leaving the control that triggered it, so anything interactive inside would be unreachable. Use `Popover` for content with controls in it. Wired with `aria-describedby`, so a screen reader reads the control's own name and then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.",
       "props": [
         {
           "name": "children",
           "type": "ReactElement<OverlayTriggerProps>",
           "required": true,
-          "description": "The element it describes"
+          "description": "The one focusable element the tip describes, such as a Button"
         },
         {
           "name": "onClick",
           "type": "MouseEventHandler<HTMLElement>",
           "required": false,
-          "description": "Passed on to the child alongside its own `onClick`, for an overlay that wraps the tooltip."
+          "description": "Runs after the child's own `onClick`, unless that calls `preventDefault()`; a Popover or Menu wrapped around the Tooltip opens through it"
         },
         {
           "name": "content",
           "type": "ReactNode",
           "required": true,
-          "description": "The tip itself — a phrase, never controls."
+          "description": "The tip's text: a short phrase, never links or buttons"
         },
         {
           "name": "side",
@@ -33,7 +33,8 @@
             "bottom"
           ],
           "required": false,
-          "default": "\"top\""
+          "default": "\"top\"",
+          "description": "The edge of the child the tip opens from; it flips when there's no room"
         },
         {
           "name": "align",
@@ -44,7 +45,8 @@
             "end"
           ],
           "required": false,
-          "default": "\"center\""
+          "default": "\"center\"",
+          "description": "Where the tip sits along that edge"
         },
         {
           "name": "size",
@@ -59,104 +61,229 @@
             "3xl"
           ],
           "required": false,
-          "default": "\"md\""
+          "default": "\"md\"",
+          "description": "The tip's padding and text size together"
         },
         {
           "name": "delay",
           "type": "number",
           "required": false,
           "default": "400",
-          "description": "Hover delay in ms; focus ignores it"
+          "description": "Milliseconds of hover before the tip shows; keyboard focus shows it at once"
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false,
+          "default": "150",
+          "description": "Milliseconds the tip stays after the pointer leaves"
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the tip shows, for a tip you control"
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the tip shows at first, when `open` isn't passed"
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with the new state when the tip opens or closes"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stops the tip showing"
+        },
+        {
+          "name": "arrow",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draws a small arrow on the tip's edge, pointing at the control"
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "The space between the control and the tip, in pixels"
         },
         {
           "name": "asLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Names the control instead of describing it"
+          "description": "Makes the tip the child's accessible name instead of its description"
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the anchor — `flex-1` or `w-full` where the child must fill a flex row"
+          "description": "Classes for the tip itself"
+        },
+        {
+          "name": "wrapperClassName",
+          "type": "string",
+          "required": false,
+          "description": "Classes for the box around the child, such as `flex-1` where the child must fill a flex row"
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "A ref to the tip itself, the element that takes `className`. For the control, put a ref on the child."
         }
       ],
       "passesThrough": []
     }
   ],
+  "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tooltip } from \"@/ui/composites/tooltip\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport { ANCHOR_ALIGNS, ANCHOR_SIDES } from \"@/lib/utils/anchor\";",
   "stories": [
     {
       "name": "Default",
       "kind": "example",
-      "description": "A short description of the control it is attached to, on hover and on focus.",
-      "code": "{}"
-    },
-    {
-      "name": "FillingAFlexRow",
-      "kind": "example",
-      "description": "In a flex row the anchor hugs its child, so a `w-full` child collapses to its content. `className=\"flex-1\"` lets the anchor take its share, as the plain wrapper beside it does. A grid track needs none of this — it stretches the anchor already.",
-      "code": "{\n  render: (args) => (\n    <div className=\"flex w-full max-w-2xl gap-4\">\n      <Tooltip {...args} className=\"flex-1\">\n        <button\n          type=\"button\"\n          className=\"w-full rounded-md border border-border p-4\"\n        >\n          Tooltipped\n        </button>\n      </Tooltip>\n      <div className=\"flex-1\">\n        <button\n          type=\"button\"\n          className=\"w-full rounded-md border border-border p-4\"\n        >\n          Untooltipped\n        </button>\n      </div>\n    </div>\n  ),\n  parameters: { layout: \"padded\" },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const width = (name: string) =>\n      canvas.getByRole(\"button\", { name }).getBoundingClientRect().width;\n    await expect(width(\"Tooltipped\")).toBeCloseTo(width(\"Untooltipped\"), 0);\n  },\n}"
-    },
-    {
-      "name": "Sides",
-      "kind": "example",
-      "description": "Which edge it prefers. It still flips to the opposite side when there is no room, so a tip near the viewport edge stays on screen.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", gap: \"2rem\" }}>\n      {ANCHOR_SIDES.map((side) => (\n        <Tooltip {...args} key={side} side={side} content={`Shown at ${side}`}>\n          <Button variant=\"outline\" tone=\"neutral\">\n            {side}\n          </Button>\n        </Tooltip>\n      ))}\n    </div>\n  ),\n}"
-    },
-    {
-      "name": "Aligns",
-      "kind": "example",
-      "description": "Where it sits along its edge. Spread across the row, since against one centered trigger the three alignments land in nearly the same place.",
-      "code": "{\n  render: (args) => (\n    <div\n      style={{\n        display: \"flex\",\n        justifyContent: \"space-between\",\n        gap: \"1rem\",\n        width: \"28rem\",\n      }}\n    >\n      {ANCHOR_ALIGNS.map((align) => (\n        <Tooltip\n          {...args}\n          key={align}\n          align={align}\n          content={`Aligned ${align}`}\n        >\n          <Button variant=\"outline\" tone=\"neutral\">\n            {align}\n          </Button>\n        </Tooltip>\n      ))}\n    </div>\n  ),\n}"
+      "description": "A short note about a control. Hover over it, or reach it with the Tab key.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\">\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "The tip's text and padding. Match the control it describes rather than the page.",
-      "code": "{\n  render: (args) => (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n      {SIZES.map((size) => (\n        <Tooltip {...args} key={size} size={size} content={`Size ${size}`}>\n          <Button variant=\"outline\" tone=\"neutral\" size={size}>\n            {size}\n          </Button>\n        </Tooltip>\n      ))}\n    </div>\n  ),\n}"
+      "description": "Each size sets the tip's padding and text together. Match it to the control.",
+      "code": "<div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <Tooltip key={size} size={size} content={size}>\n      <Button variant=\"outline\" tone=\"neutral\" size={size}>\n        {size}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
     },
     {
-      "name": "NoDelay",
+      "name": "OpenAtFirst",
       "kind": "example",
-      "description": "No delay, for a control whose meaning is not obvious at a glance.",
-      "code": "{\n  args: { delay: 0 },\n}"
+      "description": "`defaultOpen` shows it from the start, such as to point out something new.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" defaultOpen>\n  <Button>Pending</Button>\n</Tooltip>"
+    },
+    {
+      "name": "Sides",
+      "kind": "example",
+      "description": "Each side it can show on. With no room there, it shows on the opposite side.",
+      "code": "<div style={{ display: \"flex\", gap: \"2rem\" }}>\n  {ANCHOR_SIDES.map((side) => (\n    <Tooltip key={side} side={side} content={side}>\n      <Button variant=\"outline\" tone=\"neutral\">\n        {side}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
+    },
+    {
+      "name": "Aligns",
+      "kind": "example",
+      "description": "Where it sits along that side.",
+      "code": "<div\n  style={{\n    display: \"flex\",\n    justifyContent: \"space-between\",\n    gap: \"1rem\",\n    width: \"28rem\",\n  }}\n>\n  {ANCHOR_ALIGNS.map((align) => (\n    <Tooltip key={align} align={align} content={align}>\n      <Button variant=\"outline\" tone=\"neutral\">\n        {align}\n      </Button>\n    </Tooltip>\n  ))}\n</div>"
+    },
+    {
+      "name": "WithArrow",
+      "kind": "example",
+      "description": "`arrow` adds a small arrow that points at the control.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" arrow defaultOpen>\n  <Button>Pending</Button>\n</Tooltip>"
+    },
+    {
+      "name": "WithoutADelay",
+      "kind": "example",
+      "description": "`delay={0}` shows it at once.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" delay={0}>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
       "name": "AsTheControlsName",
       "kind": "example",
-      "description": "`asLabel` names an icon-only control rather than describing it — for the case where the tip is the only name there is.",
-      "code": "{\n  args: {\n    asLabel: true,\n    content: \"Archive palette\",\n    children: (\n      <IconButton label=\"Archive palette\" variant=\"ghost\" tone=\"neutral\">\n        <svg\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n          <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n          <path d=\"M10 12h4\" />\n        </svg>\n      </IconButton>\n    ),\n  },\n  play: async ({ canvasElement }) => {\n    const canvas = within(canvasElement);\n    const trigger = canvas.getByRole(\"button\", { name: \"Archive palette\" });\n    trigger.focus();\n    /* Asserted through the wiring rather than by role: once the tip IS the\n\t\t   control's name, it stops being exposed as a node of its own. */\n    await waitFor(() => expect(trigger).toHaveAttribute(\"aria-labelledby\"));\n    const tip = document.getElementById(\n      trigger.getAttribute(\"aria-labelledby\") as string,\n    );\n    await expect(tip).toHaveTextContent(\"Archive palette\");\n  },\n}"
+      "description": "`asLabel` makes the tip the control's name, for a button with only an icon.",
+      "code": "<Tooltip content=\"Archive pattern\" asLabel>\n  <IconButton label=\"Archive pattern\" variant=\"ghost\" tone=\"neutral\">\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n      <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n      <path d=\"M10 12h4\" />\n    </svg>\n  </IconButton>\n</Tooltip>"
     },
     {
-      "name": "FocusShowsItImmediately",
-      "kind": "behavior",
-      "description": "Focus shows it at once — a reader who tabbed here has already asked for it."
+      "name": "FillingAFlexRow",
+      "kind": "example",
+      "description": "A control that fills its share of a row needs `wrapperClassName=\"flex-1\"` on the Tooltip as well.",
+      "code": "<div className=\"flex w-full max-w-2xl gap-4\">\n  <Tooltip content=\"Orders you have not shipped yet\" wrapperClassName=\"flex-1\">\n    <Button variant=\"outline\" fullWidth>\n      Tooltipped\n    </Button>\n  </Tooltip>\n  <div className=\"flex-1\">\n    <Button variant=\"outline\" fullWidth>\n      Untooltipped\n    </Button>\n  </div>\n</div>"
     },
     {
-      "name": "DescribesTheControl",
+      "name": "Disabled",
+      "kind": "example",
+      "description": "`disabled` stops the tip showing, such as while the control's own words say enough.",
+      "code": "<Tooltip content=\"Orders you have not shipped yet\" disabled>\n  <Button>Pending</Button>\n</Tooltip>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the tip, here with a gradient, and `wrapperClassName` the box around the control.",
+      "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  defaultOpen\n  className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-4 text-white\"\n  wrapperClassName=\"rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-3\"\n>\n  <Button>Pending</Button>\n</Tooltip>"
+    },
+    {
+      "name": "NamesReadTheTipAfterTheControl",
       "kind": "behavior",
       "description": "It describes the control, so a screen reader reads the name and then the tip."
     },
     {
-      "name": "KeyboardEscapeDismisses",
-      "kind": "behavior",
-      "description": "Escape dismisses it without moving the pointer, so a tip covering the text under it can be cleared. WCAG 1.4.13 requires this of any hover-triggered content."
-    },
-    {
-      "name": "HoveringTheTipKeepsItOpen",
-      "kind": "behavior",
-      "description": "The pointer can move from the trigger onto the tip without it closing, so a reader can hover the text to read it. WCAG 1.4.13 asks for hoverable content."
-    },
-    {
-      "name": "WiredWhileShut",
+      "name": "NamesReadTheTipWhileItIsShut",
       "kind": "behavior",
       "description": "The tip is wired while it is shut too: a control whose only name is the tip is never nameless, and a described control reads its description in browse mode (4.1.2)."
     },
     {
-      "name": "KeepsItsEdgeInForcedColors",
+      "name": "NamesTheControlByItsTip",
+      "kind": "behavior",
+      "description": "When the control has focus, it takes its name from the tip."
+    },
+    {
+      "name": "ActionsReportOpenAndClose",
+      "kind": "behavior",
+      "description": "`onOpenChange` reports the tip opening on focus and closing on blur."
+    },
+    {
+      "name": "ActionsTheControlCanStopTheClick",
+      "kind": "behavior",
+      "description": "Tooltip's `onClick` runs after the child's own, and not at all when the child's calls `preventDefault()`, so a trigger can keep a wrapping Popover or Menu shut."
+    },
+    {
+      "name": "ActionsHoveringTheTipKeepsItOpen",
+      "kind": "behavior",
+      "description": "The pointer can move from the trigger onto the tip without it closing, so a reader can hover the text to read it. WCAG 1.4.13 asks for hoverable content."
+    },
+    {
+      "name": "ActionsTouchShowsNoTip",
+      "kind": "behavior",
+      "description": "A tap focuses the control but shows no tip, since touch has no hover to end it."
+    },
+    {
+      "name": "KeyboardEscapeCloses",
+      "kind": "behavior",
+      "description": "Escape dismisses it without moving the pointer, so a tip covering the text under it can be cleared. WCAG 1.4.13 requires this of any hover-triggered content."
+    },
+    {
+      "name": "FocusShowsItAtOnce",
+      "kind": "behavior",
+      "description": "Focus shows it at once: a reader who tabbed here has already asked for it."
+    },
+    {
+      "name": "StatesDisabledNeverShows",
+      "kind": "behavior",
+      "description": "A disabled tip never shows, even on focus; an enabled one does."
+    },
+    {
+      "name": "StatesEdgeShowsInForcedColors",
       "kind": "behavior",
       "description": "Forced colors drop the tip's fill, so a border keeps its edge there."
+    },
+    {
+      "name": "LayoutArrowPointsAtTheControl",
+      "kind": "behavior",
+      "description": "The arrow sticks out of the tip toward the button and lines up with its middle."
+    },
+    {
+      "name": "LayoutFillsItsShareOfARow",
+      "kind": "behavior",
+      "description": "A button with a tooltip is as wide as the one beside it without."
+    },
+    {
+      "name": "LayoutRefReachesTheTip",
+      "kind": "behavior",
+      "description": "A `ref` reaches the tip, not the control, so an app can measure it."
     },
     {
       "name": "RightToLeft",

@@ -1,6 +1,6 @@
 /* Every story runs once per pass: a mode, a direction, a style or a browser engine.
-   `vitest.config.ts` reads the pass from ADIRE_PASS, and `preview.tsx` from the
-   __ADIRE_PASS__ constant the config defines; Storybook itself always shows `light`. */
+   `vitest.config.ts` reads the pass from ADIRE_UI_PASS, and `preview.tsx` from the
+   __ADIRE_UI_PASS__ constant the config defines; Storybook itself always shows `light`. */
 
 export type PassMode = "light" | "dark";
 export type PassDir = "ltr" | "rtl";
@@ -48,7 +48,7 @@ export const PASSES = {
     context: { forcedColors: "active" },
     skipRules: ["color-contrast"],
   },
-  /* The smallest density Adire ships, where targets are smallest. */
+  /* The smallest density Adire UI ships, where targets are smallest. */
   compact: { ...BASE, style: "compact" },
   webkit: { ...BASE, browser: "webkit" },
   firefox: { ...BASE, browser: "firefox" },

@@ -6,8 +6,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { UserError } from "./errors.js";
 import {
-  type AdireConfig,
+  type AdireUiConfig,
   CONFIG_FILE,
   readConfig,
   serializeConfig,
@@ -17,32 +18,47 @@ import {
   type WorkspacePackage,
   detectProject,
   detectSourceAlias,
+  findTailwindStylesheets,
+  importsTailwind,
+  isStylesheetLoaded,
+  readJsonc,
 } from "./detect.js";
-import { isClientOnly, planDarkMode } from "./dark-mode.js";
-import { planMcpConfig } from "./mcp-config.js";
 import {
-  chooseSkillFolders,
-  describeFileChanges,
-  planSkill,
-  SKILL_ITEM,
-} from "./skill.js";
-import { PendingFiles, planSetup } from "./setup.js";
+  MODE_SCRIPT_FILE,
+  findModeHosts,
+  planDarkMode,
+  usesModeScriptFile,
+} from "./dark-mode.js";
+import { findCssClashes, hasModeScript } from "./css-clashes.js";
+import { PendingFiles, addToFrontmatter, planSetup } from "./setup.js";
+import { planExports } from "./package-exports.js";
 import { type FileChange, type InstallPlan, planInstall } from "./install.js";
 import {
+  declaredDependencies,
   getInstallCommand,
-  runInstall,
+  type InstallCommand,
   type InstallTarget,
+  installPackages,
 } from "./package-manager.js";
+import { offerMcp } from "./mcp-config.js";
 import type { Io } from "./prompt.js";
 import {
-  DEFAULT_REGISTRY,
-  RegistryError,
+  chooseRegistry,
   fetchIndex,
-  fetchItem,
   resolveItems,
+  isUrl,
+  type FetchedItem,
 } from "./registry.js";
-import { THEME_PARTS, composeTheme, type ThemePart } from "./custom-theme.js";
-import { PresetError, decodePreset, type Preset } from "./preset.js";
+import {
+  DEFAULT_THEME,
+  PRESET_THEME,
+  checkThemeName,
+  localThemes,
+  planPresetTheme,
+  readPreset,
+  shippedThemes,
+  themeTarget,
+} from "./theme-file.js";
 import { warnContrast } from "./check.js";
 import {
   addImportAfterTailwind,
@@ -58,26 +74,28 @@ export interface InitOptions {
   preset?: string;
   /** The name for the preset's theme file. */
   name?: string;
-  /** The parts of the preset to apply, such as "colors,fonts"; the rest of the theme stays as it is. */
-  only?: string;
+  /** The app's main stylesheet, from the current folder; asked for when several import Tailwind CSS. */
+  stylesheet?: string;
+  /** The workspace package to install into, by name; asked for when several look like the shared UI. */
+  uiPackage?: string;
   yes?: boolean;
   dryRun?: boolean;
-  overwrite?: boolean;
+  /** The environment to look for CI and coding agents in; tests pass their own. */
+  env?: NodeJS.ProcessEnv;
+  /** Runs the package manager; tests pass their own so nothing is installed. */
+  install?: (command: InstallCommand) => boolean;
 }
 
-export const DEFAULT_THEME = "default";
-const PRESET_THEME = "custom";
-
-/** Where Adire lives in this project: the folder holding adire.json, and the package it belongs to. */
+/** Where Adire UI lives in this project: the folder holding adire-ui.json, and the package it belongs to. */
 export interface Layout {
   root: string;
   /** The shared UI package in a monorepo; null in a single app. */
   uiPackage: WorkspacePackage | null;
-  ui: AdireConfig["ui"];
-  lib: AdireConfig["lib"];
+  ui: AdireUiConfig["ui"];
+  lib: AdireUiConfig["lib"];
 }
 
-export class InitError extends Error {}
+export class InitError extends UserError {}
 
 const toPosix = (path: string) => path.split(sep).join("/");
 
@@ -86,7 +104,7 @@ export async function runInit(options: InitOptions, io: Io): Promise<number> {
   try {
     return await init(options, io);
   } catch (error) {
-    if (error instanceof InitError || error instanceof RegistryError) {
+    if (error instanceof UserError) {
       io.log(error.message);
       return 1;
     }
@@ -95,10 +113,18 @@ export async function runInit(options: InitOptions, io: Io): Promise<number> {
 }
 
 async function init(options: InitOptions, io: Io): Promise<number> {
+  /* Checked before anything reads the project or the network. */
+  const preset =
+    options.preset === undefined ? null : readPreset(options.preset);
+  if (options.name !== undefined && !preset)
+    throw new InitError("--name goes with --preset <code>.");
+  const presetTheme = checkThemeName(options.name ?? PRESET_THEME);
+
   const detected = detectProject(options.cwd);
   /* Every edit to the project's own files collects here first, so later steps build on earlier ones. */
   const pending = new PendingFiles();
-  const setup = planSetup(detected, pending);
+  const setup = planSetup(detected, pending, options.uiPackage !== undefined);
+  if (setup.blocked) throw new InitError(setup.blocked);
   const project: ProjectInfo = {
     ...detected,
     hasReact: setup.hasReact,
@@ -108,104 +134,161 @@ async function init(options: InitOptions, io: Io): Promise<number> {
   };
   checkRequirements(project);
 
-  const layout = await chooseLayout(project, io);
+  const layout = await chooseLayout(project, io, options.uiPackage);
   const existing = readConfig(layout.root);
-  const stylesheet = await chooseStylesheet(project, layout, existing, io);
-  const registry = toRegistryLocation(
-    options.registry ??
-      process.env.ADIRE_REGISTRY ??
-      existing?.registry ??
-      DEFAULT_REGISTRY,
-    options.cwd,
+  if (
+    existing &&
+    (preset || (options.theme ?? existing.theme) !== existing.theme)
+  )
+    throw new InitError(
+      `Adire UI is already set up here. To change its theme: npx adire-ui theme ${
+        preset
+          ? `${options.name ? `${options.name} ` : ""}--preset ${options.preset}`
+          : options.theme
+      }`,
+    );
+  const stylesheet = await chooseStylesheet(
+    project,
+    layout,
+    existing,
+    pending,
+    options.stylesheet,
+    io,
   );
+  const registry = await chooseRegistry(
+    options.registry,
+    options.cwd,
+    (message) => io.log(message),
+    { registry: existing?.registry, root: layout.root },
+  );
+  /* ADIRE_UI_REGISTRY is for one run, so only --registry is saved; a folder by its path from adire-ui.json, so it holds on a teammate's machine. */
+  const savedRegistry =
+    options.registry === undefined || isUrl(registry)
+      ? (options.registry ?? existing?.registry)
+      : toPosix(relative(layout.root, registry)) || ".";
 
   const index = await fetchIndex(registry);
-  const themes = index.items
-    .map((item) =>
-      item.files.find((file) => file.path.startsWith("src/css/themes/")),
-    )
-    .filter((file) => file !== undefined)
-    .map((file) => file.path.slice("src/css/themes/".length, -".css".length));
-  const preset =
-    options.preset === undefined ? null : readPreset(options.preset);
-  const parts = readParts(options.only, preset !== null);
+  const shipped = shippedThemes(index);
   const theme = preset
-    ? presetThemeName(
-        options.name ?? (parts === null ? undefined : existing?.theme),
-      )
-    : chooseTheme(themes, options.theme ?? existing?.theme);
+    ? presetTheme
+    : (options.theme ?? existing?.theme ?? DEFAULT_THEME);
 
-  const config: AdireConfig = {
+  const config: AdireUiConfig = {
     theme,
     stylesheet: toPosix(relative(layout.root, stylesheet)),
-    css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire"))),
+    css: toPosix(relative(layout.root, join(dirname(stylesheet), "adire-ui"))),
     ui: layout.ui,
     lib: layout.lib,
-    ...(registry === DEFAULT_REGISTRY ? {} : { registry }),
+    ...(savedRegistry === undefined ? {} : { registry: savedRegistry }),
     installed: { ...existing?.installed },
   };
+  /* The active theme can be one the app made, which has a file and no item. */
+  const isOwnTheme = !preset && !shipped.includes(theme);
+  if (isOwnTheme && !localThemes(layout.root, config).includes(theme)) {
+    throw new InitError(
+      existing
+        ? `Your active theme's file, ${themeTarget(config, theme)}, is missing. Put it back, or set "theme" to "${DEFAULT_THEME}" in ${CONFIG_FILE}, then run this again.`
+        : `There's no theme called "${theme}". Themes: ${shipped.join(", ")}.`,
+    );
+  }
   /* Dark mode is set up in the app the command runs in; from the UI package or the root there's no app to edit. */
   const appDir =
     project.workspace?.role === "ui" || project.workspace?.role === "root"
       ? null
       : project.dir;
-  const modeItem = isClientOnly(project.framework)
-    ? "theme-mode-script"
-    : "theme-script";
+  const modeItem = usesModeScriptFile(project.framework)
+    ? "adire-ui-mode"
+    : "theme-mode-script";
   const items = await resolveItems(registry, [
     "css",
-    ...(preset ? [] : [`theme-${theme}`]),
+    ...(preset || isOwnTheme ? [] : [`theme-${theme}`]),
     ...(appDir ? [modeItem] : []),
   ]);
   const plan = planInstall(items, layout.root, config, {
     version: index.version ?? "unreleased",
-    overwrite: options.overwrite,
+    ...(appDir && modeItem === "adire-ui-mode"
+      ? { publicDir: toPosix(relative(layout.root, join(appDir, "public"))) }
+      : {}),
   });
   Object.assign(config.installed, plan.installed);
-  planProjectEdits(layout, config, stylesheet, pending);
-  const presetWrite =
-    preset && options.preset !== undefined
-      ? await planPresetTheme(registry, layout.root, config, theme, preset, {
-          code: options.preset.trim(),
-          overwrite: options.overwrite === true,
-          parts,
-        })
-      : null;
+  const show = (path: string) => toPosix(relative(project.dir, path));
+  const clashes = [
+    /* Later on, the same CSS is the app's own choice, so only a first setup points it out. */
+    ...(existing
+      ? []
+      : findCssClashes(
+          pending.read(stylesheet) ?? "",
+          show(stylesheet),
+          readThemeVariables(items),
+        )),
+    ...(appDir ? findModeClashes(project, appDir, pending) : []),
+  ];
+  const packageSteps = planProjectEdits(
+    project,
+    layout,
+    config,
+    stylesheet,
+    pending,
+  );
+  const presetWrite = preset
+    ? await planPresetTheme(registry, layout.root, config, {
+        theme,
+        preset,
+        parts: null,
+        existsHint: "Choose another name with --name <name>.",
+      })
+    : null;
   if (presetWrite) plan.writes.push(presetWrite);
   const darkMode = appDir
     ? planDarkMode(
         appDir,
         project.framework,
-        `${config.ui.import}/base/theme-script`,
-        items.find((item) => item.name === "theme-mode-script")?.files[0]
-          ?.content ?? null,
+        `${config.ui.import}/base/theme-mode-script`,
         (path) => pending.read(path),
       )
     : {
         writes: [],
-        manual: "Run adire init in your app to set up dark mode there.",
+        manual: [
+          "Run npx adire-ui init in your app, to set up dark mode there.",
+        ],
       };
   for (const change of darkMode.writes)
     pending.write(change.path, change.content);
+  const imports =
+    appDir && !existing
+      ? planStylesheetImport(project, appDir, stylesheet, pending)
+      : [];
   plan.writes.push(...pending.changes());
   plan.dependencies.push(...setup.dependencies);
+  plan.devDependencies.push(...setup.devDependencies);
   const manual = [
     ...setup.manual,
-    ...(darkMode.manual ? [darkMode.manual] : []),
+    ...imports,
+    ...darkMode.manual,
+    ...packageSteps,
+    ...clashes,
   ];
+  const leftForYou =
+    manual.length > 0
+      ? `Left for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}`
+      : null;
   const configWrite = configChange(layout.root, config);
   if (configWrite.content !== configWrite.before) plan.writes.push(configWrite);
 
   if (
     plan.writes.length === 0 &&
     plan.deletes.length === 0 &&
-    plan.dependencies.length === 0
+    plan.dependencies.length === 0 &&
+    plan.devDependencies.length === 0
   ) {
-    io.log("Adire is already set up here; nothing to change.");
+    io.log("Adire UI is already set up here; nothing to change.");
     return 0;
   }
   describePlan(plan, project.dir, io);
-  if (options.dryRun) return 0;
+  if (options.dryRun) {
+    if (leftForYou) io.log(leftForYou);
+    return 0;
+  }
   if (!options.yes) {
     if (!io.interactive) {
       throw new InitError(
@@ -217,214 +300,178 @@ async function init(options: InitOptions, io: Io): Promise<number> {
 
   applyWrites(plan.writes);
   applyDeletes(plan.deletes);
-  if (plan.dependencies.length > 0) {
-    const command = getInstallCommand(
-      installTarget(project, layout),
-      plan.dependencies,
-    );
-    if (!runInstall(command)) {
-      io.log(
-        `Installing ${plan.dependencies.join(", ")} failed; run ${command.command} ${command.args.join(" ")} in ${command.cwd}.`,
-      );
-      return 1;
-    }
-  }
-  if (presetWrite) warnContrast(presetWrite.path, io);
-  io.log(
-    `Adire is set up with the ${theme} theme. Add components with: npx adire add button${manual.length > 0 ? `\n\nLeft for you to do:\n${manual.map((step) => `  - ${step}`).join("\n")}` : ""}`,
+  const target = installTarget(project, layout);
+  const installs = [
+    { packages: plan.dependencies, dev: false },
+    { packages: plan.devDependencies, dev: true },
+  ].filter(({ packages }) => packages.length > 0);
+  const commands = installs.map(({ packages, dev }) =>
+    getInstallCommand(target, packages, { dev }),
   );
-  await offerAiTools(project, registry, config, options, io);
+  const failed = installs.findIndex(
+    ({ packages, dev }) =>
+      !installPackages(target, packages, dev, options.install).isInstalled,
+  );
+  if (presetWrite) warnContrast(presetWrite.path, io);
+  if (failed !== -1) {
+    const [first] = commands;
+    io.log(
+      `Adire UI's files are in place, but installing its npm packages failed. Run in ${first?.cwd}:\n${commands
+        .slice(failed)
+        .map(({ command, args }) => `  ${command} ${args.join(" ")}`)
+        .join("\n")}${leftForYou ? `\n\n${leftForYou}` : ""}`,
+    );
+    return 1;
+  }
+  io.log(
+    `Adire UI is set up with the ${theme} theme.\nAdd a component: npx adire-ui add button${leftForYou ? `\n\n${leftForYou}` : ""}`,
+  );
+  await offerMcp(
+    project.dir,
+    options.yes ? { ...io, interactive: false } : io,
+    options.env,
+  );
   return 0;
 }
 
-/* The MCP server and the agent skill change files outside Adire's own, so each is its own
-   question, asked only in a terminal: --yes sets Adire up but never adds them. */
-async function offerAiTools(
+/* What already sets dark mode in an app that's about to get Adire UI's script, one step each for the user. */
+function findModeClashes(
   project: ProjectInfo,
-  registry: string,
-  config: AdireConfig,
-  options: InitOptions,
-  io: Io,
-): Promise<void> {
-  const root = project.workspace?.root ?? project.dir;
-  const later =
-    "For your AI coding tool, run npx adire skill to install Adire's agent skill, and add npx -y adire mcp as an MCP server.";
-  if (options.yes || !io.interactive) {
-    io.log(later);
-    return;
-  }
+  appDir: string,
+  pending: PendingFiles,
+): string[] {
+  const hosts = findModeHosts(appDir, project.framework, (path) =>
+    pending.read(path),
+  ).map((path) => ({ path, source: pending.read(path) ?? "" }));
+  const script = usesModeScriptFile(project.framework)
+    ? MODE_SCRIPT_FILE
+    : "ThemeModeScript";
+  if (hosts.some(({ source }) => source.includes(script))) return [];
+  const steps = hosts
+    .filter(({ source }) => hasModeScript(source))
+    .map(
+      ({ path }) =>
+        `Remove the dark mode script in ${toPosix(relative(project.dir, path))}; ${script} replaces it.`,
+    );
+  const manifest = pending.read(join(appDir, "package.json")) ?? "";
+  if (manifest.includes('"next-themes"'))
+    steps.push(
+      `Remove next-themes, which sets the mode its own way; ${script} replaces it.`,
+    );
+  return steps;
+}
 
-  const mcp = new PendingFiles();
-  const plan = planMcpConfig(root, mcp);
-  if (plan.added.length > 0) {
-    describeFileChanges(mcp, root, io);
-    if (
-      await io.confirm(
-        `Add Adire's MCP server to ${plan.added.join(" and ")}, so it can look up components, props and tokens?`,
-      )
-    ) {
-      applyWrites(mcp.changes());
-      io.log(`Adire's MCP server is set up for ${plan.added.join(" and ")}.`);
-    }
-  } else if (plan.manual.length === 0) {
-    io.log("Using an AI coding tool? Add npx -y adire mcp as an MCP server.");
-  }
-  for (const step of plan.manual) io.log(step);
+/* Every variable a theme sets, from the list the css item installs. */
+function readThemeVariables(items: FetchedItem[]): Set<string> {
+  const file = items
+    .flatMap((item) => item.files)
+    .find(({ path }) => path.endsWith("/theme-variables.json"));
+  const { light = [], dark = [] } = file
+    ? (JSON.parse(file.content) as { light?: string[]; dark?: string[] })
+    : {};
+  return new Set([...light, ...dark]);
+}
 
+/* An app that never loads its stylesheet shows Adire UI with no CSS. Only where init knows how the app is built, since another setup may load it from a template. */
+function planStylesheetImport(
+  project: ProjectInfo,
+  appDir: string,
+  stylesheet: string,
+  pending: PendingFiles,
+): string[] {
+  const steps: string[] = [];
+  const path = toPosix(relative(project.dir, stylesheet));
+  const isAstro = project.framework === "astro";
+  const hosts = isAstro
+    ? findModeHosts(appDir, "astro", (file) => pending.read(file))
+    : [];
   if (
-    !(await io.confirm(
-      "Install Adire's agent skill, so your AI coding tool builds with Adire's components and tokens?",
-    ))
-  )
-    return;
-  let item;
-  try {
-    item = await fetchItem(registry, SKILL_ITEM);
-  } catch (error) {
-    if (!(error instanceof RegistryError)) throw error;
-    io.log(`Couldn't read Adire's agent skill: ${error.message}`);
-    return;
-  }
-  const folders = await chooseSkillFolders(root, io);
-  const skill = new PendingFiles();
-  planSkill(root, folders, item, config, skill);
-  applyWrites(skill.changes());
-  io.log("Adire's agent skill is installed. Run npx adire skill to update it.");
-}
-
-function readPreset(code: string): Preset {
-  try {
-    return decodePreset(code);
-  } catch (error) {
-    if (error instanceof PresetError) {
-      throw new InitError(`That preset code doesn't work: ${error.message}`);
-    }
-    throw error;
-  }
-}
-
-function presetThemeName(name: string | undefined): string {
-  const theme = name ?? PRESET_THEME;
-  if (!/^[a-z][a-z0-9-]*$/.test(theme)) {
-    throw new InitError(
-      `"${theme}" can't be a theme name: use lowercase letters, digits and hyphens, starting with a letter.`,
-    );
-  }
-  return theme;
-}
-
-function readParts(
-  only: string | undefined,
-  hasPreset: boolean,
-): readonly ThemePart[] | null {
-  if (only === undefined) return null;
-  if (!hasPreset) throw new InitError("--only goes with --preset <code>.");
-  const names = only
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const unknown = names.filter(
-    (part) => !(THEME_PARTS as readonly string[]).includes(part),
-  );
-  if (names.length === 0 || unknown.length > 0) {
-    throw new InitError(
-      `--only takes ${THEME_PARTS.join(", ")}, separated by commas${unknown.length > 0 ? `, not ${unknown.join(", ")}` : ""}.`,
-    );
-  }
-  return THEME_PARTS.filter((part) => names.includes(part));
-}
-
-/** The preset's theme file: the whole preset on the default theme, or with --only, some parts on the app's theme file. */
-async function planPresetTheme(
-  registry: string,
-  root: string,
-  config: AdireConfig,
-  theme: string,
-  preset: Preset,
-  {
-    code,
-    overwrite,
-    parts,
-  }: { code: string; overwrite: boolean; parts: readonly ThemePart[] | null },
-): Promise<FileChange> {
-  const path = join(root, config.css, "themes", `${theme}.css`);
-  const before = existsSync(path) ? readFileSync(path, "utf8") : null;
-  /* With --only, the preset's parts go onto the app's theme file, if it has one. */
-  const partial = parts !== null;
-  const [base, style] = await Promise.all([
-    partial && before !== null
-      ? before
-      : fetchItem(registry, `theme-${DEFAULT_THEME}`).then(
-          (item) => item.files[0]?.content ?? "",
+    project.framework !== "unknown" &&
+    stylesheet.startsWith(appDir + sep) &&
+    !isStylesheetLoaded(stylesheet, appDir, (file) => pending.read(file))
+  ) {
+    for (const host of hosts)
+      pending.write(
+        host,
+        addToFrontmatter(
+          pending.read(host) ?? "",
+          `import "${toCssPath(host, stylesheet)}";`,
         ),
-    fetchItem(registry, `style-${preset.style}`),
-  ]);
-  let content: string;
-  try {
-    content = composeTheme({
-      base,
-      style: style.files[0]?.content ?? "",
-      preset,
-      parts: parts ?? THEME_PARTS,
-      /* A file the app already has keeps its own header. */
-      ...(partial && before !== null ? {} : { name: { theme, code } }),
-    });
-  } catch (error) {
-    throw new InitError(
-      `${toPosix(relative(root, path))} can't take a preset: ${(error as Error).message} Run it again without --only to write a new theme file.`,
-    );
+      );
+    if (hosts.length === 0)
+      steps.push(
+        `Import ${path} in your ${isAstro ? "layout" : "app's entry file or root layout"}; nothing loads it.`,
+      );
   }
-  /* Same rule as add: a theme file the app has changed is kept unless asked. --only asks. */
-  if (before !== null && before !== content && !overwrite && !partial) {
-    throw new InitError(
-      `${toPosix(relative(root, path))} already exists. Run it again with --name <another-name>, or --overwrite to replace it.`,
+  const [host] = hosts;
+  if (host && hosts.every((path) => toPosix(path).includes("/src/pages/")))
+    steps.push(
+      `Other pages need the stylesheet and ThemeModeScript lines from ${toPosix(relative(project.dir, host))} too; a shared layout holds them once.`,
     );
-  }
-  return { path, content, before };
-}
-
-/* A folder is stored absolute, so the config means the same from any directory. */
-export function toRegistryLocation(location: string, cwd: string): string {
-  return /^https?:\/\//.test(location) ? location : resolve(cwd, location);
+  return steps;
 }
 
 function checkRequirements(project: ProjectInfo): void {
   if (!project.hasReact) {
     throw new InitError(
-      "Adire needs React, and this project doesn't use it yet.",
+      "Adire UI needs React, and this project doesn't use it yet.",
+    );
+  }
+  if (project.react && !project.react.isSupported) {
+    const add = project.packageManager === "npm" ? "install" : "add";
+    throw new InitError(
+      `Adire UI needs React 19.2 or later; this project has ${project.react.version}. Update it first: ${project.packageManager} ${add} react@latest react-dom@latest`,
     );
   }
   if (project.tailwind === null) {
     throw new InitError(
-      "Adire needs Tailwind CSS v4, and this project doesn't use Tailwind yet.",
+      "Adire UI needs Tailwind CSS v4, and this project doesn't use Tailwind CSS yet. Set it up first: https://tailwindcss.com/docs/installation",
     );
   }
   if (project.tailwind < 4) {
     throw new InitError(
-      `Adire needs Tailwind CSS v4; this project uses v${project.tailwind}.`,
+      `Adire UI needs Tailwind CSS v4; this project uses v${project.tailwind}.`,
     );
   }
 }
 
-/** Single app: Adire beside the app's code. Monorepo: everything in the shared UI package. */
+/** Single app: Adire UI beside the app's code. Monorepo: everything in the shared UI package. */
 export async function chooseLayout(
   project: ProjectInfo,
   io: Io,
+  uiPackageName?: string,
 ): Promise<Layout> {
   const workspace = project.workspace;
   let uiPackage: WorkspacePackage | null = null;
-  if (workspace?.role === "ui") {
+  if (uiPackageName !== undefined) {
+    if (!workspace)
+      throw new InitError(
+        "--ui-package names a package in a monorepo, and this project isn't in one.",
+      );
+    uiPackage =
+      workspace.packages.find((pkg) => pkg.name === uiPackageName) ?? null;
+    if (!uiPackage)
+      throw new InitError(
+        `There's no package called "${uiPackageName}" in this workspace. Packages: ${workspace.packages.map((pkg) => pkg.name).join(", ")}.`,
+      );
+  } else if (workspace?.role === "ui") {
     uiPackage =
       workspace.packages.find((pkg) => project.dir === pkg.dir) ?? null;
   } else if (workspace && workspace.uiCandidates.length > 0) {
-    const [only] = workspace.uiCandidates;
+    /* One an earlier init set up is the answer already given. */
+    const isSetUp = workspace.uiCandidates.filter((pkg) =>
+      existsSync(join(pkg.dir, CONFIG_FILE)),
+    );
+    const candidates = isSetUp.length === 1 ? isSetUp : workspace.uiCandidates;
+    const [only] = candidates;
     uiPackage =
-      workspace.uiCandidates.length === 1 && only
+      candidates.length === 1 && only
         ? only
         : await ask(
             io,
             "Which package holds your shared UI?",
-            workspace.uiCandidates.map((pkg) => ({
+            "--ui-package <name>",
+            candidates.map((pkg) => ({
               label: `${pkg.name} (${toPosix(relative(workspace.root, pkg.dir))})`,
               value: pkg,
             })),
@@ -432,6 +479,13 @@ export async function chooseLayout(
   }
 
   if (uiPackage) {
+    const manifest = readJsonc(join(uiPackage.dir, "package.json")) as {
+      name?: unknown;
+    } | null;
+    if (typeof manifest?.name !== "string")
+      throw new InitError(
+        `${uiPackage.name}/package.json has no "name", and your apps import Adire UI by it. Give it one, such as "@acme/ui", then run this again.`,
+      );
     /* Imported by package name, so apps and the package itself use the same paths. */
     const alias = detectSourceAlias(uiPackage.dir);
     const sourceDir =
@@ -454,7 +508,7 @@ export async function chooseLayout(
   const alias = project.sourceAlias;
   if (!alias) {
     throw new InitError(
-      'Adire needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.',
+      'Adire UI needs an import alias such as "@/*" in tsconfig.json, and this project has none yet.',
     );
   }
   const prefix = alias.prefix.replace(/\/$/, "");
@@ -469,28 +523,43 @@ export async function chooseLayout(
 async function chooseStylesheet(
   project: ProjectInfo,
   layout: Layout,
-  existing: AdireConfig | null,
+  existing: AdireUiConfig | null,
+  pending: PendingFiles,
+  named: string | undefined,
   io: Io,
 ): Promise<string> {
-  if (existing) {
-    const path = join(layout.root, existing.stylesheet);
-    if (existsSync(path)) return path;
+  const current = existing ? join(layout.root, existing.stylesheet) : null;
+  if (named !== undefined) {
+    const path = resolve(project.dir, named);
+    const css = pending.read(path);
+    if (css === null) throw new InitError(`There's no file at ${named}.`);
+    if (current && existsSync(current) && path !== current)
+      throw new InitError(
+        `Adire UI is already set up here with ${existing?.stylesheet}, named in ${CONFIG_FILE}.`,
+      );
+    if (!importsTailwind(css))
+      throw new InitError(
+        `${named} doesn't import Tailwind CSS. Add @import "tailwindcss"; at its top, or name the stylesheet that has it.`,
+      );
+    return path;
   }
+  if (current && existsSync(current)) return current;
   /* In a monorepo the shared package's stylesheet comes first: the apps import it. */
-  const inPackage = project.stylesheets.filter(
-    (path) => layout.uiPackage && path.startsWith(layout.uiPackage.dir + sep),
-  );
+  const inPackage = layout.uiPackage
+    ? findTailwindStylesheets(layout.uiPackage.dir)
+    : [];
   const candidates = inPackage.length > 0 ? inPackage : project.stylesheets;
   const [only] = candidates;
   if (!only) {
     throw new InitError(
-      'No stylesheet here imports Tailwind (@import "tailwindcss";).',
+      'No stylesheet here imports Tailwind CSS (@import "tailwindcss";).',
     );
   }
   if (candidates.length === 1) return only;
   return ask(
     io,
     "Which stylesheet is your app's main one?",
+    "--stylesheet <path>",
     candidates.map((path) => ({
       label: toPosix(relative(project.dir, path)),
       value: path,
@@ -498,41 +567,29 @@ async function chooseStylesheet(
   );
 }
 
-/* init asks nothing about themes: it installs the default, and `adire theme <name>` switches later. */
-function chooseTheme(themes: string[], chosen: string | undefined): string {
-  if (chosen) {
-    if (!themes.includes(chosen)) {
-      throw new InitError(
-        `There's no theme called "${chosen}". Themes: ${themes.join(", ")}.`,
-      );
-    }
-    return chosen;
-  }
-  return themes.includes(DEFAULT_THEME)
-    ? DEFAULT_THEME
-    : (themes[0] ?? DEFAULT_THEME);
-}
-
 async function ask<T>(
   io: Io,
   question: string,
+  /* The option that answers it without a terminal. */
+  flag: string,
   choices: { label: string; value: T }[],
 ): Promise<T> {
   if (!io.interactive) {
     throw new InitError(
-      `${question} Several fit: ${choices.map((c) => c.label).join(", ")}. Run init in a terminal to choose.`,
+      `${question} Name one with ${flag}: ${choices.map((c) => c.label).join(", ")}`,
     );
   }
   return io.select(question, choices, 0);
 }
 
-/** The edits to the project's own files: the import in its stylesheet and, in a monorepo, the package's exports. */
+/** The edits to the project's own files: the import in its stylesheet and, in a monorepo, the package's exports. Returns what's left for the user. */
 function planProjectEdits(
+  project: ProjectInfo,
   layout: Layout,
-  config: AdireConfig,
+  config: AdireUiConfig,
   stylesheet: string,
   pending: PendingFiles,
-): void {
+): string[] {
   const before = pending.read(stylesheet) ?? "";
   const importPath = toCssPath(
     stylesheet,
@@ -552,30 +609,37 @@ function planProjectEdits(
     );
   pending.write(stylesheet, css);
 
-  if (layout.uiPackage) {
-    const path = join(layout.root, "package.json");
-    const text = readFileSync(path, "utf8");
-    const manifest = JSON.parse(text) as Record<string, unknown>;
-    const exports = (
-      manifest.exports && typeof manifest.exports === "object"
-        ? manifest.exports
-        : {}
-    ) as Record<string, unknown>;
-    const wanted: Record<string, string> = {
+  const { workspace } = project;
+  if (!layout.uiPackage || !workspace) return [];
+  const path = join(layout.root, "package.json");
+  const text = readFileSync(path, "utf8");
+  const manifest = JSON.parse(text) as Record<string, unknown>;
+  const { exports, steps } = planExports(
+    workspace.root,
+    layout.root,
+    manifest,
+    {
       "./base/*": `./${toPosix(join(config.ui.dir, "base"))}/*.tsx`,
-      "./components/*": `./${toPosix(join(config.ui.dir, "components"))}/*.tsx`,
+      "./composites/*": `./${toPosix(join(config.ui.dir, "composites"))}/*.tsx`,
       "./lib/*": `./${config.lib.dir}/*.ts`,
-    };
-    const missing = Object.entries(wanted).filter(([key]) => !(key in exports));
-    if (missing.length > 0) {
-      manifest.exports = { ...exports, ...Object.fromEntries(missing) };
-      const indent = text.match(/^\{\n([ \t]+)/)?.[1] ?? "  ";
-      pending.write(path, `${JSON.stringify(manifest, null, indent)}\n`);
-    }
+    },
+  );
+  if (exports) {
+    manifest.exports = exports;
+    const indent = text.match(/^\{\n([ \t]+)/)?.[1] ?? "  ";
+    pending.write(path, `${JSON.stringify(manifest, null, indent)}\n`);
   }
+  const { name } = layout.uiPackage;
+  const app =
+    workspace.role === "app" ? join(project.dir, "package.json") : null;
+  if (app && !declaredDependencies(project.dir).has(name))
+    steps.push(
+      `Add "${name}": "${project.packageManager === "npm" || project.packageManager === "yarn" ? "*" : "workspace:*"}" to the dependencies in ${toPosix(relative(workspace.root, app))}, then install; the app imports Adire UI from it.`,
+    );
+  return steps;
 }
 
-export function configChange(root: string, config: AdireConfig): FileChange {
+export function configChange(root: string, config: AdireUiConfig): FileChange {
   const path = join(root, CONFIG_FILE);
   return {
     path,
@@ -618,25 +682,27 @@ export function describePlan(plan: InstallPlan, root: string, io: Io): void {
       .map((c) => show(c.path)),
   );
   list(
-    "Merge Adire's changes into your edits",
+    "Merge Adire UI's changes into your edits",
     plan.merged.map(
       (file) =>
         `${show(file.path)}${file.conflicts > 0 ? ` (${file.conflicts} conflict${file.conflicts === 1 ? "" : "s"} to resolve between the <<<<<<< and >>>>>>> markers)` : ""}`,
     ),
   );
-  list("Delete (no longer part of Adire)", plan.deletes.map(show));
+  list("Delete (no longer part of Adire UI)", plan.deletes.map(show));
   list(
-    "Keep (yours differs from Adire's; --overwrite replaces it)",
+    "Keep (yours differs from Adire UI's)",
     plan.conflicts.map((c) => show(c.path)),
   );
   list(
-    "Keep (no longer part of Adire)",
+    "Keep (no longer part of Adire UI)",
     plan.leftovers.map(
       (leftover) => `${show(leftover.path)}: ${leftover.reason}`,
     ),
   );
   if (plan.dependencies.length > 0)
     io.log(`Install: ${plan.dependencies.join(", ")}`);
+  if (plan.devDependencies.length > 0)
+    io.log(`Install for development: ${plan.devDependencies.join(", ")}`);
 }
 
 export function applyDeletes(paths: string[]): void {

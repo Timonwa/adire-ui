@@ -1,4 +1,48 @@
 ---
 title: "Introduction"
-description: "Coming soon."
+description: "Adire UI is a React component library for Tailwind CSS v4. Its components are source files in your app, and one theme file sets how they all look."
 ---
+
+You don't import Adire UI's components from a package. You copy the ones you want into your app, where they're yours to read and change. Two commands are enough to start:
+
+```bash
+npx adire-ui init
+npx adire-ui add button
+```
+
+```tsx
+import { Button } from "@/ui/base/button";
+
+<Button>Start dyeing</Button>;
+```
+
+The first command sets up your app and the second adds a component, with anything it depends on. It works in any React app, including ones built with Next.js, Vite, React Router, TanStack Start or Astro.
+
+## What you get
+
+- **Components you own.** When Adire UI changes one, [`update`](/docs/get-started/install-and-update) merges the new version into your copy and keeps your edits.
+- **One file for the look.** Change your [theme](/docs/theming), and the colors, corners, spacing and type change in every component. The [theme builder](/builder) makes one from your brand's colors.
+- **Light, dark and high contrast.** Every theme has all of them, and pages open in the right one [without a flash](/docs/theme-modes).
+- **Accessibility from the start.** The components are built and tested to meet WCAG 2.2 AA, including keyboard use and right-to-left languages. [Accessibility](/docs/guides/accessibility) says what they cover and what's left for you.
+- **Props that carry over.** `size`, `tone` and `radius` mean the same thing on every component that has them.
+- **Help for AI tools.** An [MCP server](/docs/get-started/mcp-server) and a [Markdown copy of these docs](/docs/get-started/ai-tools) let a coding tool look up the real props instead of guessing.
+
+## Where to start
+
+<Cards>
+  <Card title="Installation" href="/docs/get-started/installation">
+    Check what your app needs, then follow the steps for your framework.
+  </Card>
+  <Card
+    title="Add your first component"
+    href="/docs/get-started/first-component"
+  >
+    Add one, use it on a page and change your copy.
+  </Card>
+  <Card title="Components" href="/docs/components">
+    Browse everything you can add.
+  </Card>
+  <Card title="How theming works" href="/docs/theming">
+    Learn what's in the file that sets your app's look.
+  </Card>
+</Cards>

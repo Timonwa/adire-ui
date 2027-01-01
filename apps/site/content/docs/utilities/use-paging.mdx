@@ -1,0 +1,164 @@
+---
+title: "usePaging"
+description: "Works out which page of a list to show, its items and its range line, for a list paged in memory or by your server."
+---
+
+## Install
+
+`usePaging` ships in the `paging` item, with `PageBar`, the bar of page controls it feeds. [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid) install it for you. To add it on its own, run:
+
+```bash
+npx adire-ui add paging
+```
+
+## Usage
+
+Import the hook and the bar from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { PageBar, usePaging } from "@/ui/composites/paging";
+```
+
+Pass the list's items and the paging props. Render `items`, and pass the result to `PageBar` as `paging`:
+
+```tsx
+const paging = usePaging(patterns, { defaultPageSize: 4 });
+```
+
+`usePaging` is a hook, so call it in a client component. Without `page`, it keeps the page in React state, starting on page 1, and slices `items` itself. `pageSize` defaults to `10`. The page it returns is always held between the first page and the last. A list that shrinks under a filter never leaves the reader past its end.
+
+## When to use it
+
+Use `usePaging` for a list of your own that pages. It keeps the count line, the page controls and the items on one page. These use it, or cover a wider or narrower need:
+
+- **[DataTable](/docs/composites/data-table)** and **[CardGrid](/docs/composites/card-grid)** run on `usePaging` and `PageBar`, and take the same paging props. Use them for rows or cards and leave the paging to them.
+- **[useListControls](/docs/utilities/use-list-controls)** keeps search, filters and sort as well as the page, and gives `params` for your fetch.
+- **[Pagination](/docs/composites/pagination)** is the page controls alone, for a list whose page you track yourself.
+
+## Examples
+
+### Page a list in memory
+
+Pass the whole list and `defaultPageSize`. `items` holds the current page's items, and `PageBar` shows the range line and the page controls. Its `label` names the pagination landmark:
+
+```tsx preview
+import { PageBar, usePaging } from "@/ui/composites/paging";
+import { patterns } from "./patterns";
+
+export default function PagedPatterns() {
+  const paging = usePaging(patterns, { defaultPageSize: 4 });
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <ul className="flex flex-col gap-1 text-sm text-text">
+        {paging.items.map((pattern) => (
+          <li key={pattern.id}>
+            {pattern.name}, by {pattern.dyer}
+          </li>
+        ))}
+      </ul>
+      <PageBar paging={paging} label="Pattern pages" />
+      <p aria-live="polite" aria-atomic="true" className="sr-only">
+        {paging.announcement}
+      </p>
+    </div>
+  );
+}
+```
+
+The range line groups digits in a fixed locale, `en-US`, so the server and the reader's browser write the same text, such as `"1,001–1,010 of 12,500"`. `labels.range` writes the line in your own words, given the first item, the last and the total, and `hideRange` on `PageBar` drops it.
+
+### Let your server page the list
+
+Pass `page` and you own the page: `usePaging` stops slicing and hands your items back as they are. Pass only that page's items, the count across every page as `totalCount`, and `onPageChange` to fetch the page the reader asks for:
+
+```tsx
+const [page, setPage] = useState(1);
+const { rows, total } = useOrders({ page, pageSize: 20 }); // your fetch
+
+const paging = usePaging(rows, {
+  page,
+  totalCount: total,
+  defaultPageSize: 20,
+  onPageChange: setPage,
+});
+```
+
+With a known total, `pageCount` comes from `totalCount`, and `from` and `to` count from the start of the whole list. A `page` past the last page is held to the last.
+
+### Page an API that reports no total
+
+When your API returns no count, pass `hasNextPage` with `page`, in place of `totalCount`. `isTotalKnown` is then `false`, and `pageCount` is the current page plus one while `hasNextPage` is true:
+
+```tsx
+const paging = usePaging(rows, {
+  page,
+  hasNextPage: response.hasMore,
+  onPageChange: setPage,
+});
+```
+
+The range line drops its total, such as `"21–40"`. `PageBar` shows only previous and next, whatever `paginationVariant` you pass, because page numbers need a page count.
+
+### Let the reader choose the rows per page
+
+`pageSizeOptions` on `PageBar` shows a rows-per-page control, which calls `setPageSize`. When you don't pass `pageSize`, the hook keeps the new size itself, returns to page 1, and calls `onPageSizeChange` and then `onPageChange(1)`:
+
+```tsx
+<PageBar paging={paging} label="Order pages" pageSizeOptions={[10, 20, 50]} />
+```
+
+Pass `pageSize` with `onPageSizeChange` to keep the size in your state. The hook then calls `onPageSizeChange` alone and leaves the page to you, so set the page back to 1 in the same update:
+
+```tsx
+const [query, setQuery] = useState({ page: 1, pageSize: 20 });
+
+const paging = usePaging(rows, {
+  page: query.page,
+  totalCount: total,
+  pageSize: query.pageSize,
+  onPageChange: (page) => setQuery({ ...query, page }),
+  onPageSizeChange: (pageSize) => setQuery({ page: 1, pageSize }),
+});
+```
+
+`pageSize` always wins: a new value you pass takes effect at once. For a size the hook keeps, pass `defaultPageSize` instead.
+
+### Announce the new range
+
+`announcement` holds the range once the reader moves to another page or page size, and stays `""` before that. It changes when the new items arrive, not when the page number does. A server-paged list then announces the rows it shows, not the rows it's fetching. Render it in a live region that's in the page from the start:
+
+```tsx
+<p aria-live="polite" aria-atomic="true" className="sr-only">
+  {paging.announcement}
+</p>
+```
+
+The announcement is the range line's text, so pass the same `labels` to `usePaging` as to `PageBar`. DataTable and CardGrid pass `announcement` to the live region their busy state renders.
+
+## API reference
+
+`usePaging`, the props it reads and the result it returns, with their definitions and doc comments, read from `composites/paging.tsx`. `usePaging` reads `page`, `totalCount`, `hasNextPage`, `pageSize`, `onPageChange`, `onPageSizeChange` and `labels`; `PageBar` reads the rest:
+
+<ExportReference
+  file="composites/paging.tsx"
+  names="usePaging, PagingProps, Paging, PagingLabels, DEFAULT_PAGING_LABELS, PageBar, PageBarProps"
+/>
+
+## Related
+
+<Cards>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    Rows of records in a table, paged by this hook.
+  </Card>
+  <Card title="CardGrid" href="/docs/composites/card-grid">
+    Records as a grid of your own cards, paged by this hook.
+  </Card>
+  <Card title="Pagination" href="/docs/composites/pagination">
+    The page controls `PageBar` renders, for a list whose page you track
+    yourself.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    Search, filters, sort and paging in one state, for a list you fetch.
+  </Card>
+</Cards>

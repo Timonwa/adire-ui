@@ -1,0 +1,220 @@
+---
+title: "Carousel"
+description: "Slides shown one at a time with Previous and Next buttons and a button for each slide, which can also turn on their own, with a button to pause them."
+---
+
+```tsx preview
+import { Carousel } from "@/ui/composites/carousel";
+
+const CLOTHS = [
+  { id: "eleko", name: "Eleko", note: "Starch resist, drawn by hand" },
+  { id: "oniko", name: "Oniko", note: "Tied with raffia before dyeing" },
+  { id: "alabere", name: "Alabere", note: "Stitched in rows, then dyed" },
+];
+
+export default function NewCloths() {
+  return (
+    <div className="max-w-md">
+      <Carousel label="New cloths">
+        {CLOTHS.map((cloth) => (
+          <figure
+            key={cloth.id}
+            className="grid min-h-40 place-items-center rounded-xl bg-neutral-soft p-4"
+          >
+            <figcaption>
+              <strong>{cloth.name}</strong> · {cloth.note}
+            </figcaption>
+          </figure>
+        ))}
+      </Carousel>
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="carousel" />
+
+## Usage
+
+Import Carousel from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Carousel } from "@/ui/composites/carousel";
+```
+
+Pass a `label` and the slides as children, one element each:
+
+```tsx
+<Carousel label="New cloths">
+  {cloths.map((cloth) => (
+    <ClothSlide key={cloth.id} cloth={cloth} />
+  ))}
+</Carousel>
+```
+
+Carousel shows one slide at a time, with Previous and Next buttons and a button for each slide under them. The slides not showing take no focus and aren't read, so the reader only ever meets the one on screen. `onIndexChange` reports the slide shown, from 0. To keep it in your own state, pass `index` with `onIndexChange`.
+
+## When to use it
+
+Use Carousel for a few slides of equal weight where only one needs to show at a time, such as new cloths at the top of a shop. Slides past the first are often never seen, so put what matters most first, or show everything at once instead. These do nearby jobs:
+
+- **[PhotoGrid](/docs/composites/photo-grid)** with [Lightbox](/docs/composites/lightbox) shows every photo at once and opens one large.
+- **[Tabs](/docs/composites/tabs)** switches between panels the reader names.
+
+## Examples
+
+### Loop and start elsewhere
+
+`loop` goes from the last slide back to the first, and the other way, so Previous and Next never turn off. `defaultIndex` sets the slide shown at first:
+
+```tsx preview
+import { Carousel } from "@/ui/composites/carousel";
+
+export default function Looping() {
+  return (
+    <div className="max-w-md">
+      <Carousel label="Market days" loop defaultIndex={1}>
+        <p className="rounded-xl bg-neutral-soft p-6">Oje, every fifth day</p>
+        <p className="rounded-xl bg-neutral-soft p-6">Itoku, Saturdays</p>
+        <p className="rounded-xl bg-neutral-soft p-6">Bodija, weekdays</p>
+      </Carousel>
+    </div>
+  );
+}
+```
+
+### Let the slides turn on their own
+
+`autoPlayInterval` turns the slides on their own, every that many milliseconds, and adds a Pause button. The slides hold still while the reader points at the carousel or tabs into it, and go on afterward. If the reader's device asks for reduced motion, they wait for the reader to press Play:
+
+```tsx preview
+import { Carousel } from "@/ui/composites/carousel";
+
+export default function AutoPlay() {
+  return (
+    <div className="max-w-md">
+      <Carousel label="Workshop photos" autoPlayInterval={5000} loop>
+        <p className="rounded-xl bg-neutral-soft p-6">Waxing the cloth</p>
+        <p className="rounded-xl bg-neutral-soft p-6">The indigo pit</p>
+        <p className="rounded-xl bg-neutral-soft p-6">Drying in the sun</p>
+      </Carousel>
+    </div>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the slides run from the right, Previous points right and Next points left.
+
+This example's Arabic text names the slides and the buttons, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Carousel } from "@/ui/composites/carousel";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="max-w-md">
+      <Carousel
+        label="أقمشة جديدة"
+        labels={{
+          previous: "الشريحة السابقة",
+          next: "الشريحة التالية",
+          play: "تشغيل",
+          pause: "إيقاف",
+          slide: (position, total) => `${position} من ${total}`,
+          goTo: (position) => `اعرض الشريحة ${position}`,
+        }}
+      >
+        <p className="rounded-xl bg-neutral-soft p-6">إليكو</p>
+        <p className="rounded-xl bg-neutral-soft p-6">أونيكو</p>
+      </Carousel>
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="max-w-md">
+      <Carousel label="New cloths">
+        <p className="rounded-xl bg-neutral-soft p-6">Eleko</p>
+        <p className="rounded-xl bg-neutral-soft p-6">Oniko</p>
+      </Carousel>
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Carousel handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It follows the ARIA carousel pattern: a region named by `label` with `aria-roledescription="carousel"`, and each slide a group named by its place, such as "2 of 3", with `aria-roledescription="slide"`.
+- The slides not showing are `inert`, so they take no focus and aren't read.
+- A slide change is read aloud through a polite live region, which goes quiet while the slides turn on their own, so it never talks over the reader.
+- Slides that turn on their own always come with a Pause button (WCAG 2.2.2), and they hold still while the reader points at the carousel or tabs into it.
+- When the reader's device asks for reduced motion, the slides wait for Play, and a change of slide skips the sliding movement.
+- Each slide's button has a name and a 24px target, and the current one is marked with `aria-current` and a wider dot, so it never rests on color alone.
+
+Your part:
+
+- Write a `label` that says what the slides are, such as "New cloths".
+- Give each slide its own heading or caption, so the reader knows what it holds.
+- Use `autoPlayInterval` only when turning slides adds something, and never for content the reader must read in time.
+
+### Keyboard
+
+| Key                                | What it does                                             |
+| ---------------------------------- | -------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves through the shown slide, then the controls.        |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses Previous, Next, Pause, Play or a slide's button. |
+
+## Styling
+
+`className` adds your classes to the carousel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every carousel, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to move the controls above the slides:
+
+```css
+[data-slot="carousel"] {
+  flex-direction: column-reverse;
+}
+```
+
+Carousel is your own file in `ui/composites/carousel.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="carousel" />
+
+### Slots
+
+<SlotsTable item="carousel" />
+
+### Tokens
+
+Carousel reads these tokens from your [theme](/docs/theming/themes), on top of the ones [IconButton](/docs/base/icon-button#tokens) reads for its arrows. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token             | Used for                       |
+| ----------------- | ------------------------------ |
+| `--accent`        | The current slide's dot        |
+| `--border-strong` | The other dots                 |
+| `--border-focus`  | The focus ring on the dots     |
+| `--duration-slow` | How long a slide takes to move |
+
+### Types and exports
+
+<TypesAndExports item="carousel" />
+
+## Related
+
+<Cards>
+  <Card title="PhotoGrid" href="/docs/composites/photo-grid">
+    Every photo at once.
+  </Card>
+  <Card title="Tabs" href="/docs/composites/tabs">
+    Panels the reader names.
+  </Card>
+</Cards>

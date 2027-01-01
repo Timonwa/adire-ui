@@ -1,4 +1,46 @@
 ---
-title: "Use Adire with AI tools"
-description: "Coming soon."
+title: "Use Adire UI with AI tools"
+description: "Give your AI coding tool Adire UI's components, props and tokens through the MCP server, `llms.txt` and each docs page's Markdown copy."
 ---
+
+An AI tool writes better Adire UI code when it can look up the real props and tokens. Connect a coding tool to the MCP server, which also reads your app. Point a chat assistant at the docs, which every page offers as Markdown.
+
+## Connect your coding tool
+
+Adire UI's MCP server lets a tool look up components, props, examples and your theme's tokens while it works. In your app's folder, run `mcp add` and pick your tool:
+
+```bash
+npx adire-ui mcp add
+```
+
+It adds the server to your project for Claude Code, Cursor or VS Code. Any other tool that supports MCP can use the server too: [add it by hand](/docs/cli/mcp#add-it-by-hand).
+
+Because the server reads your `adire-ui.json` and your theme file, its answers match your app: which components you have, the path you import them from and your theme's own values. It also tells the tool how to build with Adire UI, such as setting a component's look through its props instead of extra classes.
+
+[Connect the MCP server](/docs/get-started/mcp-server) walks through the setup and how to check that it works.
+
+## Point an assistant at the docs
+
+Give an assistant that can open web pages this address:
+
+```text
+https://www.adire-ui.com/llms.txt
+```
+
+It lists every docs page with a link to the page's Markdown copy, so the assistant can open the ones it needs.
+
+## Ask about one page
+
+Every docs page has a **Copy page** button above its title, which copies the page as Markdown to paste into a chat. The menu beside it has more:
+
+- **View as Markdown** opens the page's Markdown copy.
+- **Open in GitHub** opens the page's source.
+- **Ask about this page in** opens Claude, ChatGPT, Cursor or Scira AI in a new tab, with a message that links the page.
+
+A Markdown copy's address is `https://www.adire-ui.com/markdown/<page>.md`. Replace `<page>` with what follows `/docs/` in the page's address, such as `base/button`.
+
+## Next steps
+
+- [Connect the MCP server](/docs/get-started/mcp-server) sets the server up and checks that it answers.
+- [mcp](/docs/cli/mcp) lists what the server can answer.
+- [Add your first component](/docs/get-started/first-component) installs one for your assistant to build with.

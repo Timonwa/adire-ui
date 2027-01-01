@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Page, Section, Swatch } from "./foundation-shared";
 
-/* Literal utilities, not names built at render: Tailwind emits a theme variable only
+/* Literal utilities, not names built at render: Tailwind CSS emits a theme variable only
    where a class uses it, so a swatch has to be the class a developer types. */
 const RAMPS = {
   primary: [
@@ -115,7 +115,7 @@ const ROLE_GROUPS = [
   {
     title: "Surfaces",
     description:
-      "Backgrounds. bg-bg is the page and every card; bg-bg-subtle is the softer area behind cards; surface-raised is for anything floating above the page, such as a dropdown; field is the see-through fill behind every text field, so it shows on any of them.",
+      "Backgrounds. bg-bg is the page; bg-bg-subtle is a quiet area on it; bg-bg-inset is a gray fill, such as a neutral banner's; bg-surface is a card or a bar on the page; surface-raised is for anything floating above the page, such as a dropdown; field is the see-through fill behind every text field, so it shows on any of them.",
     swatches: [
       "bg-bg",
       "bg-bg-subtle",
@@ -129,7 +129,7 @@ const ROLE_GROUPS = [
   {
     title: "Text",
     description:
-      "Text colors. text is body copy; heading is stronger; muted and subtle are quieter. link is the primary color and link-secondary the secondary color, for the two kinds of link. nav-item is the one gray that tabs, breadcrumbs and menu items share.",
+      "Text colors. text is body copy; heading is stronger; muted and subtle are quieter. link is the primary color, for links in running text. nav-item is the one gray that tabs, breadcrumbs and menu items share.",
     swatches: [
       "bg-text",
       "bg-heading",
@@ -138,8 +138,6 @@ const ROLE_GROUPS = [
       "bg-disabled",
       "bg-link",
       "bg-link-hover",
-      "bg-link-secondary",
-      "bg-link-secondary-hover",
       "bg-nav-item",
       "bg-nav-item-hover",
       "bg-nav-item-current",

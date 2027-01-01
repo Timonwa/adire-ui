@@ -1,4 +1,4 @@
 /* Stands in for an app's own stylesheet, so the CSS checks build exactly what an
-   app does: Tailwind first, then Adire. */
+   app does: Tailwind CSS first, then Adire UI. */
 @import "tailwindcss";
 @import "./src/css/index.css";

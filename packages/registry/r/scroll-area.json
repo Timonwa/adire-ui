@@ -1,0 +1,17 @@
+{
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll area",
+  "description": "A box whose content scrolls inside it, with the platform's own scrollbar in your theme's color, as a named region keyboard users can reach and scroll.",
+  "registryDependencies": [
+    "@adire-ui/cn",
+    "@adire-ui/scales"
+  ],
+  "files": [
+    {
+      "path": "src/base/scroll-area.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\nimport { FOCUS_RING } from \"@/lib/utils/scales\";\n\n/** The values of `orientation`: the directions the content scrolls in. */\nexport const SCROLL_AREA_ORIENTATIONS = [\n  \"vertical\",\n  \"horizontal\",\n  \"both\",\n] as const;\n/** A value of `orientation`: `vertical`, `horizontal` or `both`. */\nexport type ScrollAreaOrientation = (typeof SCROLL_AREA_ORIENTATIONS)[number];\n\n/** The values of `scrollbar`: how wide the scrollbar is. */\nexport const SCROLL_AREA_SCROLLBARS = [\"thin\", \"auto\"] as const;\n/** A value of `scrollbar`: the platform's `thin` scrollbar or its usual one. */\nexport type ScrollAreaScrollbar = (typeof SCROLL_AREA_SCROLLBARS)[number];\n\nconst ORIENTATIONS: Record<ScrollAreaOrientation, string> = {\n  vertical: \"overflow-x-hidden overflow-y-auto\",\n  horizontal: \"overflow-x-auto overflow-y-hidden\",\n  both: \"overflow-auto\",\n};\n\nconst SCROLLBARS: Record<ScrollAreaScrollbar, string> = {\n  thin: \"[scrollbar-width:thin]\",\n  auto: \"[scrollbar-width:auto]\",\n};\n\n/** ScrollArea's props, plus a `<div>`'s attributes. */\nexport interface ScrollAreaProps extends ComponentProps<\"div\"> {\n  /** Names the area for screen readers, such as \"Order history\". Required, because the area is a Tab stop a keyboard user scrolls with the arrow keys. */\n  label: string;\n  /**\n   * The directions the content scrolls in.\n   * @default \"vertical\"\n   */\n  orientation?: ScrollAreaOrientation;\n  /**\n   * How wide the scrollbar is. The color is your theme's, set for the whole page.\n   * @default \"thin\"\n   */\n  scrollbar?: ScrollAreaScrollbar;\n}\n\n/**\n * A box whose content scrolls inside it, with the platform's own scrollbar in your theme's\n * color. It's a named region in the Tab order, so keyboard users can scroll it. Set its\n * height or width with `className`.\n */\nexport function ScrollArea({\n  label,\n  orientation = \"vertical\",\n  scrollbar = \"thin\",\n  className,\n  ...props\n}: ScrollAreaProps) {\n  return (\n    <div\n      /* The scrolling box. */\n      data-slot=\"scroll-area\"\n      role=\"region\"\n      aria-label={label}\n      tabIndex={0}\n      className={cn(\n        \"overscroll-contain\",\n        ORIENTATIONS[orientation],\n        SCROLLBARS[scrollbar],\n        FOCUS_RING,\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

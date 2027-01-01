@@ -1,0 +1,369 @@
+---
+title: "Slider"
+description: "Picks one number from a range by dragging a thumb along a track that fills up to it, across or up, with marks, a fill origin and a value that commits when the reader lets go."
+---
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function DyeDepth() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider label="Dye depth" />
+    </div>
+  );
+}
+```
+
+## Install
+
+<Install item="slider" />
+
+## Usage
+
+Import Slider from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { Slider } from "@/ui/composites/slider";
+```
+
+Pass a `label` that names the value:
+
+```tsx
+<Slider label="Dye depth" />
+```
+
+Slider renders a native `<input type="range">` under a [Label](/docs/base/label), so the keys, form submission and what a screen reader says come from the browser. It runs from 0 to 100 in steps of 1 unless you set `min`, `max` and `step`, and shows the current value beside the label. The thumb starts at `min` unless you pass `defaultValue`.
+
+## When to use it
+
+Use Slider for one value where the reader cares more about where it sits than about the exact number, such as a depth, a volume or an opacity. These do nearby jobs:
+
+- **[RangeSlider](/docs/composites/range-slider)** picks a low and a high value on one track, such as a price range.
+- **[Input](/docs/base/input)** with `type="number"` takes an exact number the reader types.
+- **[SegmentedControl](/docs/composites/segmented-control)** picks one of a few named choices, such as small, medium or large.
+- **[Meter](/docs/composites/meter)** and **[ProgressBar](/docs/base/progress-bar)** show a level without letting the reader change it.
+
+## Examples
+
+### Control the value and commit it
+
+`value` with `onValueChange` puts the value in your state, and `onValueChange` reports each number as the thumb moves. `onValueCommit` reports the value once the reader lets go of the thumb or a key, such as to save it or run a search once rather than on every move:
+
+```tsx preview
+import { useState } from "react";
+import { Slider } from "@/ui/composites/slider";
+
+export default function Controlled() {
+  const [depth, setDepth] = useState(6);
+  const [saved, setSaved] = useState(6);
+
+  return (
+    <div className="grid w-full max-w-sm gap-2">
+      <Slider
+        label="Dips in the dye"
+        min={1}
+        max={12}
+        value={depth}
+        onValueChange={setDepth}
+        onValueCommit={setSaved}
+      />
+      <p className="text-sm">
+        Showing {depth} dips. Saved: {saved}.
+      </p>
+    </div>
+  );
+}
+```
+
+`min` and `max` set the ends of the track, and `step` how far one arrow key moves the value and the steps the thumb snaps to.
+
+### Format the value
+
+`formatValue` writes the value shown beside the label, and the same text is what a screen reader hears. Without it, Slider writes the number with grouped digits in `locale`, which defaults to US English, such as "1,200"; `locale="de-DE"` writes "1.200". Here a value from 0 to 1 reads as a percentage:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function FormatTheValue() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider
+        label="Wax opacity"
+        min={0}
+        max={1}
+        step={0.05}
+        defaultValue={0.6}
+        formatValue={(value) => `${Math.round(value * 100)}%`}
+      />
+    </div>
+  );
+}
+```
+
+`hideValue` hides the value beside the label, for a page that shows it somewhere else, and `hideLabel` hides the label from view but keeps it as the slider's name. A screen reader still hears both.
+
+### Mark points along the track
+
+`marks` labels points under the track, each a `value` with an optional `label`, such as the steps of a scale:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function Marks() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider
+        label="Dips in the dye"
+        min={0}
+        max={12}
+        defaultValue={6}
+        marks={[
+          { value: 0, label: "Pale" },
+          { value: 6, label: "Mid" },
+          { value: 12, label: "Deep" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+The marks are hidden from screen readers, which hear the value itself.
+
+### Fill from the middle
+
+`origin` sets the value the fill starts from, such as `0` on a track that runs below zero, so the fill grows from the middle toward the thumb either way:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function Origin() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider
+        label="Shade"
+        min={-6}
+        max={6}
+        origin={0}
+        defaultValue={-3}
+        formatValue={(value) => (value > 0 ? `+${value}` : String(value))}
+      />
+    </div>
+  );
+}
+```
+
+### Run it up
+
+`orientation="vertical"` runs the track up, filling from the bottom, such as for a level. It takes its height from its box, 12rem unless your `className` sets another:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function Vertical() {
+  return (
+    <Slider
+      label="Water level"
+      orientation="vertical"
+      defaultValue={60}
+      className="h-56"
+    />
+  );
+}
+```
+
+Up and Right raise the value, and Down and Left lower it.
+
+### Choose a tone and size
+
+`tone` picks the color of the filled part of the track, from `primary`, the default, to `info`, and rings the thumb in the same color. `size` sets the track height, the thumb size and the label text together, from `xs` to `3xl`, and defaults to `md`:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function ToneAndSize() {
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <Slider
+        label="Secondary, small"
+        tone="secondary"
+        size="sm"
+        defaultValue={60}
+      />
+      <Slider
+        label="Neutral, large"
+        tone="neutral"
+        size="lg"
+        defaultValue={60}
+      />
+    </div>
+  );
+}
+```
+
+At every size, the input is at least 24px across, so a press beside the track still moves the thumb.
+
+### Add a control beside the value
+
+`end` places content after the value, on the label's line, such as a lock or a help button. This example uses `lucide-react` with `aria-hidden` on the icon, and names the button with `aria-label`:
+
+```tsx preview
+import { Lock } from "lucide-react";
+import { Slider } from "@/ui/composites/slider";
+
+export default function BesideTheValue() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider
+        label="Dye depth"
+        defaultValue={40}
+        end={
+          <button
+            type="button"
+            aria-label="Lock the dye depth"
+            className="rounded p-1 text-muted"
+          >
+            <Lock aria-hidden className="size-4" />
+          </button>
+        }
+      />
+    </div>
+  );
+}
+```
+
+### Submit with a form
+
+`name` submits the value with the form the slider sits in, under that name, as a native range does:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function SubmitWithAForm() {
+  return (
+    <form className="w-full max-w-sm">
+      <Slider label="Dye depth" name="depth" defaultValue={40} />
+    </form>
+  );
+}
+```
+
+On submit, `FormData` holds the value as a string, such as `"40"`.
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label sits at the right with the value at the left, and the track fills from the right. The Left arrow key raises the value. A vertical slider fills from the bottom in either direction.
+
+This example's Arabic label says "Dye depth", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { Slider } from "@/ui/composites/slider";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="w-full max-w-sm">
+      <Slider label="عمق الصبغة" defaultValue={40} />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <div className="w-full max-w-sm">
+      <Slider label="Dye depth" defaultValue={40} />
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+Slider handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders a native `<input type="range">`, so the browser gives it the slider role, its keys and form submission. A vertical slider sets `aria-orientation="vertical"`.
+- The `label` is a `<label>` tied to the input, so it's the slider's accessible name, hidden or not, and a click on it focuses the slider.
+- `aria-valuetext` holds the formatted value, so a screen reader reads "60%" rather than "0.6". The value beside the label and the marks are hidden from screen readers, so nothing is read twice.
+- The input is at least 24px across at every size, so the pointer target meets WCAG's minimum size.
+- In Windows forced colors mode, the fill takes the system highlight color and the track gets an edge, so the value stays visible.
+- In a right-to-left layout, the fill and the arrow keys follow the reading direction.
+
+Your part:
+
+- Write a `label` that names the value, such as "Dye depth", not "Slider".
+- Pass `formatValue` when the number alone doesn't say what it means, such as a percentage, a unit or a currency.
+- Name any control you pass in `end`, such as with `aria-label`, and add `aria-hidden` to its icon.
+
+### Keyboard
+
+These keys come from the browser's own range input:
+
+| Key                                      | What it does                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| <kbd>Tab</kbd>                           | Moves focus to the slider. A `disabled` slider is skipped.                           |
+| Arrow keys                               | Move the value by one `step`. Up and the arrow toward the end of the track raise it. |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | Move the value by a larger step, which the browser sets.                             |
+| <kbd>Home</kbd>, <kbd>End</kbd>          | Move the value to `min` or `max`.                                                    |
+
+Letting go of a key that moved the value calls `onValueCommit`; Tab doesn't.
+
+## Styling
+
+`className` adds your classes to Slider's outer box, which holds the label row, the input and the marks, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+
+```tsx
+<Slider className="max-w-xs" label="Dye depth" defaultValue={40} />
+```
+
+To change every slider, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to show the value in the body text color:
+
+```css
+[data-slot="slider-value"] {
+  color: var(--text);
+}
+```
+
+Slider is your own file in `ui/composites/slider.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="slider" />
+
+### Slots
+
+<SlotsTable item="slider" />
+
+### Tokens
+
+Slider reads these tokens from your [theme](/docs/theming/themes). The fill row shows the `primary` tone; the other tones read their own role, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                                                |
+| ----------------------------- | ------------------------------------------------------- |
+| `--accent`                    | The filled part of the track, and the ring on the thumb |
+| `--accent-soft`               | The halo around the thumb on hover                      |
+| `--neutral-soft`              | The rest of the track                                   |
+| `--surface-raised`            | The thumb's fill                                        |
+| `--elevation-1`               | The shadow under the thumb                              |
+| `--text`                      | The label                                               |
+| `--muted`                     | The value beside the label, and the marks' labels       |
+| `--border-strong`             | The marks' ticks                                        |
+| `--border-focus`              | The focus ring                                          |
+| `--type-root`, `--type-ratio` | The label and value text size at each `size`            |
+| `--density`                   | The track height, thumb size and spacing at each `size` |
+
+### Types and exports
+
+<TypesAndExports item="slider" />
+
+## Related
+
+<Cards>
+  <Card title="RangeSlider" href="/docs/composites/range-slider">
+    A low and a high value on one track, with a typed field for each.
+  </Card>
+  <Card title="number" href="/docs/utilities/number">
+    Helpers that format and clamp numbers, for a `formatValue` of your own.
+  </Card>
+</Cards>

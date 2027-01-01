@@ -1,18 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  AdireLogo,
-  AdireLogoArtwork,
+  AdireUiLogo,
+  AdireUiLogoArtwork,
   LOGO_VIEWBOX,
   MARK_RADIUS,
   MARK_SIZE,
   RING_RADII,
   RING_STROKE_WIDTH,
   WORDMARK_PATH,
-} from "@adire/brand";
+} from "@adire-ui/brand";
 import { Page, Section } from "./foundation-shared";
 
 const meta = {
-  title: "Foundations/Brand/Rules",
+  title: "Brand/Rules",
   parameters: { layout: "fullscreen" },
   globals: { mode: "light" },
 } satisfies Meta;
@@ -38,7 +38,7 @@ export const Rules: Story = {
             className="border-2 border-dashed border-info"
             style={{ padding: PREVIEW_HEIGHT * CLEAR_SPACE_RATIO }}
           >
-            <AdireLogo height={PREVIEW_HEIGHT} />
+            <AdireUiLogo height={PREVIEW_HEIGHT} />
           </div>
         </div>
       </Section>
@@ -48,11 +48,11 @@ export const Rules: Story = {
       >
         <div className="flex flex-wrap items-end gap-8 rounded-lg border border-border bg-surface-raised p-8">
           <figure className="flex flex-col items-start gap-2">
-            <AdireLogo height={20} />
+            <AdireUiLogo height={20} />
             <figcaption className="text-xs text-muted">Logo, 20px</figcaption>
           </figure>
           <figure className="flex flex-col items-start gap-2">
-            <AdireLogo variant="icon" height={16} />
+            <AdireUiLogo variant="icon" height={16} />
             <figcaption className="text-xs text-muted">Icon, 16px</figcaption>
           </figure>
         </div>
@@ -70,7 +70,7 @@ export const Rules: Story = {
                 className="h-8 w-48"
                 aria-hidden="true"
               >
-                <AdireLogoArtwork />
+                <AdireUiLogoArtwork />
               </svg>
             </div>
             <p className="text-sm font-medium text-danger-text">
@@ -105,7 +105,7 @@ export const Rules: Story = {
                     />
                   ))}
                 </g>
-                <path d={WORDMARK_PATH} className="fill-accent" />
+                <path d={WORDMARK_PATH} className="fill-heading" />
               </svg>
             </div>
             <p className="text-sm font-medium text-danger-text">
@@ -114,7 +114,7 @@ export const Rules: Story = {
           </li>
           <li className="flex flex-col gap-3 rounded-lg border border-border bg-surface-raised p-4">
             <div className="flex h-20 items-center justify-center rounded-md bg-[repeating-linear-gradient(45deg,var(--color-warning),var(--color-warning)_8px,var(--color-info)_8px,var(--color-info)_16px)]">
-              <AdireLogo height={28} label="" />
+              <AdireUiLogo height={28} label="" />
             </div>
             <p className="text-sm font-medium text-danger-text">
               Put it on a busy background
@@ -122,7 +122,7 @@ export const Rules: Story = {
           </li>
           <li className="flex flex-col gap-3 rounded-lg border border-border bg-surface-raised p-4">
             <div className="flex h-20 items-center justify-center gap-2">
-              <AdireLogo variant="icon" height={28} label="" />
+              <AdireUiLogo variant="icon" height={28} label="" />
               <span className="font-serif text-xl text-heading">Adire UI</span>
             </div>
             <p className="text-sm font-medium text-danger-text">

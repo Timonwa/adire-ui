@@ -1,4 +1,124 @@
 ---
 title: "add"
-description: "Coming soon."
+description: "Install components into your app as your own source files, by name or from a list, with the helpers and npm packages they need."
 ---
+
+`add` installs components into your app as source files you own, along with every item and npm package they need.
+
+## Usage
+
+Run `add` in your app's folder, after [`init`](/docs/cli/init), with the components to install:
+
+```bash
+npx adire-ui add [items...] [options]
+```
+
+A component's item name is its name in lowercase with hyphens, such as `button` or `data-table`. Leave the names out to pick components from a list.
+
+`add` lists its changes, then asks `Make these changes?` before it writes anything.
+
+## What it changes
+
+- **Files:** it creates each item's files in the folders [adire-ui.json](/docs/cli/adire-ui-json) names, with the imports rewritten to your aliases. Components go in `<ui>/base/` and `<ui>/composites/`, and helpers in `<lib>/utils/`.
+- **Items they need:** Button also installs Spinner and `cn`, for example.
+- **npm packages:** it installs the ones your `package.json` doesn't list. In a pnpm workspace, a package that the workspace's catalog versions is added as `catalog:`.
+- **adire-ui.json:** it records each item, its version and its files.
+
+`add` only creates files. One that's already there stays as it is, whether you've edited it or not. To bring installed components up to date, run [`update`](/docs/cli/update).
+
+## Options
+
+| Option                  | What it does                                                                |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `--all`                 | Adds every component, without showing the list.                             |
+| `-y`, `--yes`           | Applies the changes without asking.                                         |
+| `--dry-run`             | Shows the changes and writes nothing.                                       |
+| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry) for this run. |
+
+## Examples
+
+### Add components by name
+
+Name one or more components:
+
+```bash
+npx adire-ui add button alert-dialog data-table
+```
+
+Then import them through your alias:
+
+```tsx
+import { Button } from "@/ui/base/button";
+import { AlertDialog } from "@/ui/composites/alert-dialog";
+```
+
+### Pick components from a list
+
+With no names, `add` lists the components you don't have. Move with the up and down arrow keys, press <kbd>Space</kbd> to pick one or <kbd>A</kbd> to pick them all, then <kbd>Enter</kbd> to add them:
+
+```bash
+npx adire-ui add
+```
+
+### Add every component
+
+`--all` adds them all at once:
+
+```bash
+npx adire-ui add --all
+```
+
+Your JavaScript bundle holds only the components your code imports. Your CSS grows, because Tailwind CSS writes the classes of every component file it finds.
+
+### Add a component's Storybook story
+
+Each component has a story item named `<name>-story`, with the examples and interaction tests Adire UI runs on it:
+
+```bash
+npx adire-ui add button-story
+```
+
+The story goes beside the component, and the Storybook packages it imports go in `devDependencies`. Your app needs its own Storybook setup to show it.
+
+## When a file is already there
+
+`add` treats a file that's in the way in one of two ways:
+
+- **Adire UI's file, with your edits:** `add` keeps it. [`update`](/docs/cli/update) merges Adire UI's changes into your edits.
+- **Your own file with the same name:** `add` keeps it and says the component wasn't installed there. To replace your file with Adire UI's, run `npx adire-ui update <item> --overwrite`. To keep both, rename yours, then run `add` again.
+
+## When npm says it removed packages
+
+After an install, npm can report `removed 6 packages`, although `add` never removes a package. They're parts of Tailwind CSS's WebAssembly build, which npm puts in `node_modules` and then takes out. Your app doesn't use them.
+
+## Errors and fixes
+
+| Message                                                                                           | Fix                                                                                                                  |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first.`                                    | Run [`init`](/docs/cli/init), or run `add` in the folder that holds `adire-ui.json`.                                 |
+| `There's no item called "<name>".`                                                                | Use the name it suggests, or run `npx adire-ui add` to pick from the list.                                           |
+| `style-<name> can't be added on its own: a style is part of a theme.`                             | Install a theme that has the style with [`theme`](/docs/cli/theme), or [make your own](/docs/theming/make-your-own). |
+| `Several packages here have an adire-ui.json (<names>); run the command inside the one you mean.` | Run `add` in the package to install into.                                                                            |
+| `Installing <packages> failed; run <command> in <folder>.`                                        | Run that command. The components' files are already in place.                                                        |
+
+[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+
+## Related
+
+<Cards>
+  <Card title="update" href="/docs/cli/update">
+    Bring installed components to Adire UI's newest release, keeping your edits.
+  </Card>
+  <Card title="remove" href="/docs/cli/remove">
+    Uninstall components, keeping the files others still use.
+  </Card>
+  <Card
+    title="Install and update components"
+    href="/docs/get-started/install-and-update"
+  >
+    Follow a component from install to update, step by step.
+  </Card>
+  <Card title="Components" href="/docs/components">
+    Browse every component Adire UI has.
+  </Card>
+</Cards>

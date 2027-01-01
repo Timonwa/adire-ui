@@ -5,8 +5,8 @@
    Suits any app, as a neutral starting point.
 
    A working start for a theme of your own: install and activate it with
-   `npx adire theme default`, copy the file to a name of your own, switch to the
-   copy with `npx adire theme <name>`, then change values.
+   `npx adire-ui theme default`, copy the file to a name of your own, switch to the
+   copy with `npx adire-ui theme <name>`, then change values.
    It runs as-is: a cyan app with the library's full behavior, so every edit shows
    up immediately instead of arriving all at once at the end.
 
@@ -30,12 +30,12 @@
    utility names — editing it renames classes. And the DERIVED values are computed
    from the seeds; pinning one to a literal takes that step out of the arithmetic.
 
-   Run `npx adire check` after editing: it fails on a token you left out and on a
-   color pair that drops below WCAG AA, or below the high-contrast targets. */
+   Run `npx adire-ui theme check` after editing: it fails on a token you left out of any
+   mode, and on a color pair below WCAG AA or the high-contrast targets. */
 
 /* ============================================================
-   Layer 1 — The brand, registered on top of Tailwind. Everything here is
-   additive except the font wiring (an override by design): Tailwind's own
+   Layer 1 — The brand, registered on top of Tailwind CSS. Everything here is
+   additive except the font wiring (an override by design): Tailwind CSS's own
    palettes, radius, and scales all stay available. Utilities work for every
    ramp: bg-primary-500, text-secondary-700, border-base-200, …
    ============================================================ */
@@ -83,7 +83,7 @@
   --color-secondary-950: #432004;
 
   /* Foundation — the brand's grays, a cool blue-gray
-	   (Tailwind's own neutral/gray/slate/stone/zinc remain untouched). */
+	   (Tailwind CSS's own neutral/gray/slate/stone/zinc remain untouched). */
   --color-base-50: #f8fafc;
   --color-base-100: #f1f5f9;
   --color-base-200: #e2e8f0;
@@ -178,7 +178,7 @@
   /* One step further from the page than --bg-subtle, so a filled table
 	   header still reads apart from a striped row. Lighter in dark mode. */
   --bg-inset: var(--color-base-200);
-  --surface: rgba(248, 250, 252, 0.18);
+  --surface: var(--color-base-50);
   --surface-raised: var(--color-base-50);
   --field: color-mix(in srgb, var(--color-base-600) 7%, transparent);
   --overlay: rgba(2, 6, 24, 0.5);
@@ -195,8 +195,6 @@
   --disabled: var(--color-base-400);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--color-secondary-800);
-  --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different grays. */
@@ -246,6 +244,7 @@
   --warning-strong: var(--color-warning-500);
   --warning-soft: color-mix(in srgb, var(--color-warning-500) 20%, transparent);
   --on-warning: var(--color-warning-950);
+  --rating: #ffc107;
 
   --danger: var(--color-danger-600);
   --danger-strong: var(--color-danger-700);
@@ -320,7 +319,7 @@
   --bg: #010312;
   --bg-subtle: var(--color-base-950);
   --bg-inset: var(--color-base-900);
-  --surface: rgba(15, 23, 43, 0.35);
+  --surface: #090f22;
   --surface-raised: #090f22;
   --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
   --overlay: rgba(0, 0, 0, 0.6);
@@ -336,8 +335,6 @@
   --disabled: var(--color-base-700);
   --link: var(--accent);
   --link-hover: var(--accent-strong);
-  --link-secondary: var(--secondary);
-  --link-secondary-hover: var(--secondary-strong);
 
   /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 	   two components can never drift to different grays. */
@@ -433,7 +430,7 @@
     --bg: #010312;
     --bg-subtle: var(--color-base-950);
     --bg-inset: var(--color-base-900);
-    --surface: rgba(15, 23, 43, 0.35);
+    --surface: #090f22;
     --surface-raised: #090f22;
     --field: color-mix(in srgb, var(--color-base-400) 8%, transparent);
     --overlay: rgba(0, 0, 0, 0.6);
@@ -449,8 +446,6 @@
     --disabled: var(--color-base-700);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
 
     /* Text items in a set — tabs, crumbs, menu items, segments. One source, so
 			   two components can never drift to different grays. */
@@ -549,7 +544,7 @@
   }
 }
 
-/* Expose semantics as Tailwind utilities (bg-accent, text-muted, border-border,
+/* Expose semantics as Tailwind CSS utilities (bg-accent, text-muted, border-border,
    shadow-cta, rounded-lg, …). `inline` because the values reference vars that
    change with [data-mode]. */
 /* High contrast — the OS's "increase contrast" setting. Only the roles that carry
@@ -570,8 +565,6 @@
     --info-text: var(--color-info-950);
     --link: var(--color-primary-900);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-800);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -604,8 +597,6 @@
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-300);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -643,8 +634,6 @@
     --info-text: var(--color-info-200);
     --link: var(--accent);
     --link-hover: var(--accent-strong);
-    --link-secondary: var(--secondary);
-    --link-secondary-hover: var(--secondary-strong);
     --muted: var(--color-base-300);
     --nav-item: var(--muted);
     --nav-item-current: var(--accent-strong);
@@ -688,8 +677,6 @@
   --color-on-danger: var(--on-danger);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
-  --color-link-secondary: var(--link-secondary);
-  --color-link-secondary-hover: var(--link-secondary-hover);
   --color-nav-item: var(--nav-item);
   --color-nav-item-hover: var(--nav-item-hover);
   --color-nav-item-current: var(--nav-item-current);
@@ -718,6 +705,7 @@
   --color-warning-strong: var(--warning-strong);
   --color-warning-soft: var(--warning-soft);
   --color-on-warning: var(--on-warning);
+  --color-rating: var(--rating);
   --color-danger-strong: var(--danger-strong);
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);

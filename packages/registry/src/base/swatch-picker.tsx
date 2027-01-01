@@ -1,23 +1,49 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+} from "react";
+import { useMergedRefs } from "@/lib/utils/refs";
 import { cn } from "@/lib/utils/cn";
+import { getArrowKeyIndex } from "@/lib/utils/dom";
 import {
   FOCUS_RING,
   SWATCHES,
   TARGET_FLOOR,
-  SWATCH_TOKENS,
+  SWATCH_COLORS,
+  RADIUS_CLASSES,
+  type Radius,
   type Size,
   type SwatchKey,
-  type SwatchToken,
+  type SwatchColor,
 } from "@/lib/utils/scales";
+import { useControllableState } from "@/lib/utils/state";
 
+/** A value of `size`: the swatch's diameter, from `xs` to `3xl`. */
 export type SwatchSize = Size;
+
+/** A value of `radius`: each swatch's corners, from `none` for squares to `full` for circles. */
+export type SwatchRadius = Radius;
 
 /* The palette is a scale, not this component's own: an app storing a pick needs
    the keys without pulling a client component into its server graph. */
-export { SWATCHES, SWATCH_TOKENS };
-export type { SwatchKey, SwatchToken };
+export { SWATCHES, SWATCH_COLORS };
+export type { SwatchKey, SwatchColor };
+
+/** One color in the picker, for `swatches`. */
+export interface Swatch<Key extends string = string> {
+  /** What `onValueChange` reports and a form submits for this swatch. Unique within the list. */
+  key: Key;
+  /** Any CSS color, such as `"#1f3a93"` or `"var(--color-tint-7)"`. */
+  color: string;
+  /** The swatch's accessible name, such as "Indigo". It isn't shown. */
+  label: string;
+  /** Keeps the swatch in the row but stops it being picked; the arrow keys step over it. */
+  disabled?: boolean;
+}
 
 /* Dot size plus padding; TARGET_FLOOR keeps the hit area at 24px (WCAG 2.5.8) where
    density shrinks the box below it. */
@@ -31,73 +57,180 @@ const SIZES: Record<SwatchSize, string> = {
   "3xl": "size-12",
 };
 
-export interface SwatchPickerProps extends Omit<
+/** SwatchPicker's props. Every other `<div>` prop passes through to the group. */
+export interface SwatchPickerProps<Key extends string = SwatchKey> extends Omit<
   ComponentProps<"div">,
-  "onChange"
+  "onChange" | "defaultValue"
 > {
-  /** Group name for assistive tech ("Label color"). */
+  /** Names the group for screen readers, such as "Pattern color". It isn't shown. */
   label: string;
-  /** The selected swatch's key ("teal"); "" when none. */
-  value?: SwatchKey | "";
-  /** Picked key, or "" when the selected swatch is toggled off. */
-  onValueChange: (value: SwatchKey | "") => void;
+  /**
+   * The colors to pick from, in order.
+   * @default SWATCHES
+   */
+  swatches?: readonly Swatch<Key>[];
+  /** The chosen swatch's key, such as `"teal"`, or `""` for none. Pass it with `onValueChange` to control the picker. */
+  value?: Key | "";
+  /**
+   * The swatch chosen at first when `value` isn't passed.
+   * @default ""
+   */
+  defaultValue?: Key | "";
+  /** Called with the key of the swatch the reader picks, or `""` when they press the chosen swatch again to clear it. */
+  onValueChange?: (value: Key | "") => void;
+  /** Sets each swatch's diameter. The hit area stays at least 24px at every size. */
   size?: SwatchSize;
-  /** Override a swatch's accessible name (e.g. localized hue names). */
+  /** Rounds each swatch's corners: `full` for circles, down to `none` for squares. */
+  radius?: SwatchRadius;
+  /** Draws a check mark on the chosen swatch, along with the ring around it. */
+  showCheck?: boolean;
+  /** Lays the swatches out in this many columns, and the up and down arrow keys move by a row. Without it, the swatches wrap in a row. */
+  columns?: number;
+  /** Stops every swatch being picked, and leaves the value out of a form. */
+  disabled?: boolean;
+  /** Returns a swatch's accessible name from its `label`. Use it to translate the names or say what each color means in your app. */
   getSwatchLabel?: (label: string) => string;
-  /** Submits the selected key with a form, under this name, through a hidden input. */
+  /** Submits the chosen key with a form under this name, through a hidden input. */
   name?: string;
 }
 
 /**
- * A row of color swatches picking one decorative tint. Values are keys, which
- * read plainly in a database and survive a re-theme — paint a stored one with
- * `SWATCH_TOKENS[key]`. Clicking the selected swatch again clears it.
+ * A set of color swatches for picking one decorative color, such as a label's color. It
+ * reports a key, which reads plainly in a database and survives a change of theme; paint a
+ * stored key with `SWATCH_COLORS[key]`. Pressing the chosen swatch again clears it. The
+ * swatches are one Tab stop, and the arrow keys move between them.
  */
-export function SwatchPicker({
+export function SwatchPicker<Key extends string = SwatchKey>({
   label,
-  value = "",
+  swatches,
+  value: valueProp,
+  defaultValue = "",
   onValueChange,
   size = "md",
+  radius = "full",
+  showCheck = false,
+  columns,
+  disabled = false,
   getSwatchLabel,
   name,
   className,
+  style,
+  ref,
   ...props
-}: SwatchPickerProps) {
+}: SwatchPickerProps<Key>) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(groupRef, ref);
+  /* Without `swatches`, Key stays SwatchKey, so the default palette matches it. */
+  const items = swatches ?? (SWATCHES as unknown as readonly Swatch<Key>[]);
+  const [value, setValue] = useControllableState<Key | "">(valueProp, {
+    defaultValue,
+    onValueChange,
+    resetWith: groupRef,
+  });
+  /* The swatch focused last, so Tab returns to it; until one is, the chosen one. */
+  const [focusedKey, setFocusedKey] = useState<Key | null>(null);
+
+  const enabled = items.filter((swatch) => !disabled && !swatch.disabled);
+  const tabStop =
+    enabled.find((swatch) => swatch.key === focusedKey)?.key ??
+    enabled.find((swatch) => swatch.key === value)?.key ??
+    enabled[0]?.key;
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    /* Read from the DOM so the order matches the screen; disabled swatches stay in the
+       list, so a step by a row lands in the same column. */
+    const buttons = Array.from(
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="swatch-picker-item"]',
+      ) ?? [],
+    );
+    const index = getArrowKeyIndex(event, {
+      from: buttons.indexOf(event.currentTarget),
+      count: buttons.length,
+      orientation: "both",
+      columns,
+      isDisabled: (at) => Boolean(buttons[at]?.disabled),
+    });
+    if (index === null) return;
+    event.preventDefault();
+    buttons[index]?.focus();
+  };
+
   return (
     <div
+      ref={mergedRef}
+      /* The group holding every swatch. */
       data-slot="swatch-picker"
       role="group"
       aria-label={label}
-      className={cn("flex flex-wrap items-center gap-2", className)}
+      aria-disabled={disabled || undefined}
+      className={cn(
+        columns === undefined
+          ? "flex flex-wrap items-center gap-2"
+          : "grid w-fit place-items-center gap-2",
+        className,
+      )}
+      style={
+        columns === undefined
+          ? style
+          : { gridTemplateColumns: `repeat(${columns}, max-content)`, ...style }
+      }
       {...props}
     >
-      {name !== undefined && <input type="hidden" name={name} value={value} />}
-      {SWATCHES.map((swatch) => {
+      {name !== undefined && (
+        <input type="hidden" name={name} value={value} disabled={disabled} />
+      )}
+      {items.map((swatch) => {
         const selected = value === swatch.key;
+        const isDisabled = disabled || swatch.disabled === true;
         return (
           <button
+            /* Each swatch, a toggle button painted with its color. */
             data-slot="swatch-picker-item"
             key={swatch.key}
             type="button"
             aria-pressed={selected}
             aria-label={getSwatchLabel?.(swatch.label) ?? swatch.label}
-            onClick={() => onValueChange(selected ? "" : swatch.key)}
-            style={{ backgroundColor: swatch.token }}
+            disabled={isDisabled}
+            tabIndex={swatch.key === tabStop ? 0 : -1}
+            onFocus={() => setFocusedKey(swatch.key)}
+            onKeyDown={onKeyDown}
+            onClick={() => setValue(selected ? "" : swatch.key)}
+            style={{ backgroundColor: swatch.color }}
             className={cn(
               /* ring-inset gives light swatches a detectable boundary —
 							   the lightest tint alone is ~2.4:1 on a light background. */
-              "box-content rounded-full ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
+              "box-content inline-grid place-items-center ring-1 ring-border-strong ring-inset transition-[box-shadow,transform] duration-fast",
               SIZES[size],
+              RADIUS_CLASSES[radius],
               TARGET_FLOOR,
               FOCUS_RING,
               /* The color is the content, so forced colors keeps it; the rings and the
                  focus outline take system colors to stay visible on any contrast theme. */
               "forced-color-adjust-none forced-colors:ring-[CanvasText] forced-colors:ring-offset-[Canvas] forced-colors:focus-visible:outline-[Highlight]",
+              "disabled:cursor-not-allowed disabled:opacity-50",
               selected
                 ? "ring-2 ring-border-focus ring-offset-2 ring-offset-bg"
-                : "hover:scale-110",
+                : "enabled:hover:scale-110",
             )}
-          />
+          >
+            {showCheck && selected && (
+              /* White over a wider dark line, so the mark shows on any color, light or dark. */
+              <svg
+                /* The check mark on the chosen swatch, with `showCheck`. */
+                data-slot="swatch-picker-check"
+                viewBox="0 0 24 24"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="size-3/4"
+              >
+                <path d="M20 6 9 17l-5-5" className="stroke-black stroke-6" />
+                <path d="M20 6 9 17l-5-5" className="stroke-white stroke-3" />
+              </svg>
+            )}
+          </button>
         );
       })}
     </div>

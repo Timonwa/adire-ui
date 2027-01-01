@@ -2,9 +2,13 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkContrast, findThemeProblems } from "./check.js";
+import {
+  type ThemeVariables,
+  checkContrast,
+  findThemeProblems,
+} from "./check.js";
 import { FONT_STACKS, composeTheme } from "./custom-theme.js";
-import { decodePreset, type Preset } from "./preset.js";
+import { decodePreset, encodePreset, type Preset } from "./preset.js";
 
 const root = join(import.meta.dirname, "..", "..", "registry");
 const read = (path: string) =>
@@ -13,7 +17,7 @@ const base = read(join(root, "src", "css", "themes", "default.css"));
 const style = (name: string) => read(join(root, "styles", `${name}.css`));
 const required = JSON.parse(
   readFileSync(join(root, "src", "css", "theme-variables.json"), "utf8"),
-) as string[];
+) as ThemeVariables;
 
 const preset: Preset = {
   style: "bold",
@@ -35,7 +39,10 @@ const preset: Preset = {
 };
 
 const write = (css: string) => {
-  const path = join(mkdtempSync(join(tmpdir(), "adire-custom-")), "theme.css");
+  const path = join(
+    mkdtempSync(join(tmpdir(), "adire-ui-custom-")),
+    "theme.css",
+  );
   writeFileSync(path, css);
   return path;
 };
@@ -89,20 +96,81 @@ describe("composeTheme", () => {
     );
   });
 
-  it("names the theme and its preset in the header", () => {
+  it("names the theme and its preset in the header, and drops what the default says about itself", () => {
     const named = composeTheme({
       base,
       style: style("bold"),
       preset,
-      name: { theme: "indigo", code: "AQAe" },
+      name: "indigo",
     });
-    expect(
-      named.startsWith(
-        "/* Theme: indigo, made with Adire's theme builder (preset AQAe).\n",
+    const header = named.slice(0, named.indexOf("*/"));
+    expect(header).toMatch(
+      new RegExp(
+        `^/\\* Theme: indigo, made with Adire UI's theme builder \\(preset ${encodePreset(preset)}\\)\\.\\n\\n {3}Change things in this order`,
       ),
-    ).toBe(true);
-    expect(named).not.toContain("Theme: default");
-    expect(named).toContain('marked "Style: Bold"');
+    );
+    expect(header).not.toMatch(/default|cyan/);
+    expect(header).toContain('marked "Style: Bold"');
+    /* Negative check: the default's own header has both. */
+    expect(base.slice(0, base.indexOf("*/"))).toMatch(/default[\s\S]*cyan/);
+  });
+
+  it("names the preset the file comes from after only some parts change", () => {
+    const codeOf = (css: string) => css.match(/\(preset ([\w-]+)\)/)?.[1];
+    const colorsOnly = composeTheme({
+      base,
+      style: style("bold"),
+      preset,
+      parts: ["colors"],
+      name: "indigo",
+    });
+    const made = decodePreset(codeOf(colorsOnly) ?? "");
+    expect(made.primary).toEqual(preset.primary);
+    expect(made.style).toBe("soft");
+    /* The code writes the same file back. */
+    const flat = (css: string) => css.replace(/\s+/g, " ");
+    expect(
+      flat(
+        composeTheme({
+          base,
+          style: style(made.style),
+          preset: made,
+          name: "indigo",
+        }),
+      ),
+    ).toBe(flat(colorsOnly));
+
+    /* A builder theme keeps the notes its owner wrote in the header. */
+    const noted = colorsOnly.replace(
+      "Change things",
+      "Our notes.\n\n   Change things",
+    );
+    const fonts = composeTheme({
+      base: noted,
+      style: style("bold"),
+      preset,
+      parts: ["fonts"],
+      name: "indigo",
+    });
+    expect(fonts).toContain("Our notes.");
+    expect(decodePreset(codeOf(fonts) ?? "")).toEqual({
+      ...made,
+      headingFont: preset.headingFont,
+      bodyFont: preset.bodyFont,
+    });
+  });
+
+  it("leaves the header alone when it names no preset to build on", () => {
+    const mine = base.replace(/preset is\s+[\w-]+/, "look is ours");
+    const colorsOnly = composeTheme({
+      base: mine,
+      style: style("bold"),
+      preset,
+      parts: ["colors"],
+      name: "indigo",
+    });
+    const header = (css: string) => css.slice(0, css.indexOf("*/"));
+    expect(header(colorsOnly)).toBe(header(mine));
   });
 
   it("changes only the parts asked for", () => {
@@ -162,7 +230,7 @@ describe("composeTheme", () => {
   });
 });
 
-describe("every theme Adire ships", () => {
+describe("every theme Adire UI ships", () => {
   /* Each theme's header names its preset; the preset writes the theme back exactly. */
   const dir = join(root, "src", "css", "themes");
   const themes = readdirSync(dir).filter((file) => file.endsWith(".css"));

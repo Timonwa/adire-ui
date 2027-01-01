@@ -1,4 +1,90 @@
 ---
 title: "Make your own theme"
-description: "Coming soon."
+description: "Build a theme with your colors and fonts in the theme builder, write it into your app with one command, then check that it's complete and readable."
 ---
+
+Build your theme in the [theme builder](/builder), which shows every change on a sample app as you make it. Then write it into your app with a command the builder gives you.
+
+## Build the theme
+
+1. Open the [theme builder](/builder). To start from one of [Adire UI's themes](/docs/theming/themes) instead of the default, select **Open in the builder** under that theme.
+2. Pick a [style](/docs/theming/styles) under **Style**.
+3. Pick your colors. In each list, choose a ready-made color, or **Custom** to enter your brand's hex code:
+   - **Primary** is your main color, for buttons, links and the focus ring.
+   - **Secondary** is a supporting color. Choose **None, uses Base** if you have only one.
+   - **Base** is the gray for the page, surfaces, text and borders.
+4. Pick a **Heading font** and a **Body font**. Choose **Custom** to name a font you'll load yourself.
+5. Optional: move the sliders to adjust text size, corners, spacing, shadows and speed.
+6. Name the theme in **Theme name**, at the top of the page. The name becomes the file's name.
+
+The builder measures your colors as you go. **Every pair passes AA** means all text and controls meet WCAG AA in light mode and dark mode, and meet the higher bar for high contrast. Otherwise it shows how many pairs fall short: select the count to see which color to change. You can still use a theme that falls short.
+
+The page's address holds the whole theme, so bookmark it or share it to come back later.
+
+## Write the theme into your app
+
+In the builder, select **Get code** and say whether your app has Adire UI. The builder fills in the command for you to copy, with your preset code: a short text that records every setting.
+
+### In an app without Adire UI
+
+Run the command in your app's folder. It sets Adire UI up with your theme active:
+
+```bash
+npx adire-ui init --preset <code> --name brand
+```
+
+[Install Adire UI](/docs/get-started/installation) covers what else `init` does.
+
+### In an app with Adire UI
+
+Run the command in your app's folder. It writes `adire-ui/themes/brand.css` and makes it the active theme:
+
+```bash
+npx adire-ui theme brand --preset <code>
+```
+
+If your app already has a theme file with that name, the command stops and leaves it alone. Pick another name, or add `--overwrite` to replace the file.
+
+### Take only the colors, fonts or style
+
+To keep the rest of your active theme, clear the parts you don't want under **Apply**. The command then edits your active theme's file in place, and what you changed by hand in the other parts stays:
+
+```bash
+npx adire-ui theme --preset <code> --only colors,fonts
+```
+
+### Other ways to take the theme
+
+**Get code** has three more tabs:
+
+- **Prompt** wraps the command in instructions for an AI coding tool, for an app you have or a new one.
+- **Theme CSS** is the file itself. Save it as `adire-ui/themes/brand.css`, then run `npx adire-ui theme brand`.
+- **Figma variables** downloads the theme as [variables for Figma](/docs/resources/figma-tokens).
+
+## Check the theme
+
+In your app's folder, run:
+
+```bash
+npx adire-ui theme check
+```
+
+It checks every theme in `adire-ui/themes/` for two things: that no variable is missing, and that text and controls have enough contrast in every mode. It counts your own stylesheet and `overrides.css` as well. Run it again after any edit, because a missing variable shows up in your app as a missing color, not as an error. [`theme`](/docs/cli/theme#check-your-themes) explains its output.
+
+## Edit the theme by hand
+
+The theme's file is yours to change. Work in this order, because the first two do the most:
+
+1. **The seeds**, between the `Style:` comments, for corners, spacing, type, shadows and speed.
+2. **The `primary`, `secondary` and `base` ramps** in the `@theme` block.
+3. **The light roles** in `:root`, where a color is on the wrong step.
+4. **The dark roles** in `[data-mode="dark"]`. Make the same change in the copy below it, inside `@media (prefers-color-scheme: dark)`.
+5. **The high-contrast roles**, as [High contrast](/docs/theme-modes/high-contrast#change-a-high-contrast-color) describes.
+
+[What's in your theme file](/docs/theming#whats-in-your-theme-file) shows where each block is.
+
+## Next steps
+
+- [Use your own fonts](/docs/theming/fonts): load the fonts your theme names.
+- [Customize with overrides.css](/docs/theming/overrides): change one component without changing the theme.
+- [Token reference](/docs/theming/tokens): what each variable in the file is for.

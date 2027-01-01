@@ -1,0 +1,396 @@
+{
+  "name": "input-group",
+  "components": [
+    {
+      "name": "InputGroup",
+      "description": "One frame holding an input and the parts that belong to it, such as an amount and its currency, a phone number and its dial code, or a field and its copy button. The frame draws the border and focus ring; the input and the parts inside stay real controls.",
+      "props": [
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A description under the frame, read with the input and a select inside"
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "An error message under the description; marks the input and a select inside invalid"
+        },
+        {
+          "name": "size",
+          "type": "InputGroupSize",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "required": false,
+          "default": "\"md\"",
+          "description": "The frame's height and the text size together"
+        },
+        {
+          "name": "variant",
+          "type": "InputGroupVariant",
+          "values": [
+            "outline",
+            "soft"
+          ],
+          "required": false,
+          "default": "\"outline\"",
+          "description": "How the field is painted: with a border, or as a soft tint"
+        },
+        {
+          "name": "start",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What sits before the input: `InputGroupText`, `InputGroupSelect`, a Button or an IconButton"
+        },
+        {
+          "name": "end",
+          "type": "ReactNode",
+          "required": false,
+          "description": "What sits after the input, taking the same parts as `start`"
+        },
+        {
+          "name": "attached",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fills each addon with a subtle background, so it reads as a box joined to the input"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables the input and every part inside the frame"
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Requires a value before the form submits; adds an asterisk"
+        },
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The visible label above the frame, which names the input"
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "description": "The input's accessible name when the field has no visible label."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
+        }
+      ],
+      "passesThrough": [
+        "input"
+      ]
+    },
+    {
+      "name": "InputGroupText",
+      "description": "Text inside the frame, before or after the input, such as a currency sign, a unit or `https://`. Screen readers read it with the label, so repeat it there when it matters.",
+      "props": [],
+      "passesThrough": [
+        "span"
+      ]
+    },
+    {
+      "name": "InputGroupSelect",
+      "description": "Adire UI's Select, bare inside the frame, for a choice that goes with the input, such as a currency or a dial code.",
+      "props": [
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "description": "The value chosen at first when you don't pass `value`, and what a form reset returns to."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's `id`, for a Label you place yourself to point at with `htmlFor`."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": true,
+          "description": "The field's accessible name when it has no visible label, such as a select in a toolbar.\nThe select's accessible name, such as \"Currency\". The group's visible label names only the input."
+        },
+        {
+          "name": "autoComplete",
+          "type": "string",
+          "required": false,
+          "description": "The browser's autofill hint, as on a native select, such as `country` or `address-level1`."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Submits the chosen value with a form under this name, through a hidden native `<select>`."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "The text the field shows while nothing is chosen."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the choice but won't open or change, and stays focusable so the value can still be read."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Requires a choice before the form submits, and shows an asterisk after the label. A submit with nothing chosen shows the browser's message as the error."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The chosen value, to control the field. Pair it with `onValueChange`. With no match, the field shows `placeholder`."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows that the options are still arriving: the chevron becomes a spinner, and the field stays focusable but won't open."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "A short note at the end of the label's row, such as \"Optional\". Screen readers read it as part of the field's description, never its name. It needs a `label`."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "description": "Whether the list is open, to control it. Pair it with `onOpenChange`."
+        },
+        {
+          "name": "options",
+          "type": "readonly (SelectOption | SelectOptionGroup)[]",
+          "required": true,
+          "description": "The options in the list, in order. Put an option group in the array to list its options under a heading."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called with an option's `value` when the reader chooses a different one, with `\"\"` when the field is cleared, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether the list starts open, when you don't pass `open`."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "description": "Called with `true` when the list opens and `false` when it closes, whether or not you pass `open`."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a button that clears the choice while something is chosen, for an optional field such as a filter."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Clear selection\"",
+          "description": "The clear button's accessible name."
+        },
+        {
+          "name": "maxHeight",
+          "type": "string",
+          "required": false,
+          "description": "The tallest the list may get, as a CSS length. A longer list scrolls inside it."
+        }
+      ],
+      "passesThrough": [
+        "button"
+      ]
+    }
+  ],
+  "setup": "import { Button } from \"@/ui/base/button\";\nimport {\n  InputGroup,\n  InputGroupSelect,\n  InputGroupText,\n} from \"@/ui/composites/input-group\";\nimport { SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst CURRENCIES: SelectOption[] = [\n  { value: \"USD\", label: \"USD\" },\n  { value: \"EUR\", label: \"EUR\" },\n  { value: \"NGN\", label: \"NGN\" },\n];\n\nconst DIAL_CODES: SelectOption[] = [\n  { value: \"+1\", label: \"+1\" },\n  { value: \"+44\", label: \"+44\" },\n  { value: \"+234\", label: \"+234\" },\n];",
+  "stories": [
+    {
+      "name": "Default",
+      "kind": "example",
+      "description": "An amount and its currency in one field.",
+      "code": "<InputGroup label=\"Price\" start={<InputGroupText>₦</InputGroupText>} />"
+    },
+    {
+      "name": "Variants",
+      "kind": "example",
+      "description": "Each look: a border, or a tint with no border.",
+      "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {FIELD_VARIANTS.map((variant) => (\n    <InputGroup\n      start={<InputGroupText>₦</InputGroupText>}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "Sizes",
+      "kind": "example",
+      "description": "Each size lines up with an Input or a Button of the same size.",
+      "code": "<div style={{ display: \"grid\", gap: \"1rem\", maxWidth: \"24rem\" }}>\n  {SIZES.map((size) => (\n    <InputGroup\n      start={<InputGroupText>₦</InputGroupText>}\n      key={size}\n      size={size}\n      label={size}\n      name={`price-${size}`}\n    />\n  ))}\n</div>"
+    },
+    {
+      "name": "TextAddons",
+      "kind": "example",
+      "description": "Text before and after the input, such as a scheme and a domain around a shop name.",
+      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"adeola-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n/>"
+    },
+    {
+      "name": "Attached",
+      "kind": "example",
+      "description": "`attached` fills each addon, so it reads as a box joined to the input.",
+      "code": "<InputGroup\n  label=\"Shop address\"\n  start={<InputGroupText>https://</InputGroupText>}\n  placeholder=\"adeola-dye-works\"\n  inputMode=\"text\"\n  name=\"shop\"\n  end={<InputGroupText>.example.com</InputGroupText>}\n  attached\n/>"
+    },
+    {
+      "name": "SelectAtStart",
+      "kind": "example",
+      "description": "A list to choose from before the field, for a phone number's dial code.",
+      "code": "<InputGroup\n  label=\"Phone number\"\n  start={\n    <InputGroupSelect\n      aria-label=\"Dial code\"\n      name=\"dial\"\n      options={DIAL_CODES}\n      defaultValue=\"+234\"\n    />\n  }\n  placeholder=\"555 0100\"\n  inputMode=\"tel\"\n  name=\"phone\"\n/>"
+    },
+    {
+      "name": "SelectAtEnd",
+      "kind": "example",
+      "description": "A list to choose from after the field, such as the currency.",
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n/>"
+    },
+    {
+      "name": "WithButton",
+      "kind": "example",
+      "description": "A button after the input, such as one that copies its value.",
+      "code": "<InputGroup\n  label=\"Share link\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"https://example.com/patterns/olokun\"\n  readOnly\n  inputMode=\"url\"\n  name=\"link\"\n  end={\n    <Button variant=\"ghost\" tone=\"neutral\">\n      Copy\n    </Button>\n  }\n/>"
+    },
+    {
+      "name": "WithHint",
+      "kind": "example",
+      "description": "A short note at the end of the label's row, such as whether the field is optional.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  hint=\"Optional\"\n/>"
+    },
+    {
+      "name": "WithDescription",
+      "kind": "example",
+      "description": "A description under the field, read with the input and with a list inside it.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  description=\"Before delivery to the market.\"\n/>"
+    },
+    {
+      "name": "WithoutAVisibleLabel",
+      "kind": "example",
+      "description": "Named by `aria-label` when the row has no room for a visible label.",
+      "code": "<InputGroup start={<InputGroupText>₦</InputGroupText>} aria-label=\"Price\" />"
+    },
+    {
+      "name": "Required",
+      "kind": "example",
+      "description": "Required: an asterisk after the label, and the browser's own check on the input.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  required\n/>"
+    },
+    {
+      "name": "WithError",
+      "kind": "example",
+      "description": "The error marks the input and the list inside it, and turns the border red.",
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  error=\"Enter a price above zero.\"\n/>"
+    },
+    {
+      "name": "Disabled",
+      "kind": "example",
+      "description": "Disabled: the input and the select inside both stop taking input.",
+      "code": "<InputGroup\n  label=\"Price\"\n  placeholder=\"0.00\"\n  inputMode=\"decimal\"\n  name=\"price\"\n  end={\n    <InputGroupSelect\n      aria-label=\"Currency\"\n      name=\"currency\"\n      options={CURRENCIES}\n      defaultValue=\"NGN\"\n    />\n  }\n  disabled\n/>"
+    },
+    {
+      "name": "CustomClasses",
+      "kind": "example",
+      "description": "`className` styles the input inside the frame, here with a large gradient price at the end.",
+      "code": "<InputGroup\n  label=\"Price\"\n  start={<InputGroupText>₦</InputGroupText>}\n  defaultValue=\"12,500\"\n  className=\"text-end text-2xl font-bold tabular-nums text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n/>"
+    },
+    {
+      "name": "NamesLeaveOutTheHint",
+      "kind": "behavior",
+      "description": "The field is named by its label alone, and the hint is read as its description."
+    },
+    {
+      "name": "NamesTheInputAndTheSelect",
+      "kind": "behavior",
+      "description": "The input and the select each have a name of their own. Typing an amount leaves the chosen currency as it was."
+    },
+    {
+      "name": "ActionsTypingFillsTheField",
+      "kind": "behavior",
+      "description": "What's typed into the input stays in it."
+    },
+    {
+      "name": "KeyboardReachesEachPart",
+      "kind": "behavior",
+      "description": "Tab reaches the input, then each part inside the frame, in reading order."
+    },
+    {
+      "name": "FocusStaysWhenAnErrorAppears",
+      "kind": "behavior",
+      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
+    },
+    {
+      "name": "StatesInvalidFollowsTheAttribute",
+      "kind": "behavior",
+      "description": "The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it."
+    },
+    {
+      "name": "StatesDisabledDimsWithoutALabel",
+      "kind": "behavior",
+      "description": "A disabled group with no label still dims its frame, so the whole field reads as off."
+    },
+    {
+      "name": "StatesErrorMarksEachPart",
+      "kind": "behavior",
+      "description": "The error marks both the input and the select as invalid, and describes both."
+    },
+    {
+      "name": "StatesDisabledReachesEachPart",
+      "kind": "behavior",
+      "description": "`disabled` on the group turns off both the input and the select."
+    },
+    {
+      "name": "FormsSendBothValues",
+      "kind": "behavior",
+      "description": "A form submits the input's value and the select's, each under its own name."
+    },
+    {
+      "name": "LayoutSoftSwapsTheBorderForATint",
+      "kind": "behavior",
+      "description": "The soft look has a tint and no line on any edge, and the outline look has a border. Both share the same corners."
+    },
+    {
+      "name": "RightToLeft",
+      "kind": "behavior",
+      "description": "In right to left, the start addon sits at the right and the end addon at the left."
+    }
+  ]
+}

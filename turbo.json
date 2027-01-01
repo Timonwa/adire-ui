@@ -18,7 +18,7 @@
     },
     "build-storybook": {
       "dependsOn": ["^build"],
-      "env": ["VERCEL_ENV"],
+      "env": ["VERCEL_ENV", "ADIRE_UI_BRAND", "ADIRE_UI_FIREBASE"],
       "outputs": ["storybook-static/**"]
     },
     "transit": { "dependsOn": ["^transit"] },
@@ -26,25 +26,22 @@
     "typecheck": { "dependsOn": ["transit"] },
     "check:css": {},
     "check:theme": { "dependsOn": ["^build"] },
-    "check:contrast": { "dependsOn": ["^build"] },
     "test": {
       "dependsOn": ["^build", "build"],
-      "env": ["ADIRE_PASS", "ADIRE_SKIP_PASSES"],
+      "env": ["ADIRE_UI_PASS", "ADIRE_UI_SKIP_PASSES"],
       "outputs": []
     },
-    "@adire/site#fetch-release": {
+    "@adire-ui/site#build": {
       "dependsOn": ["^build"],
-      "cache": false
-    },
-    "@adire/site#build": {
-      "dependsOn": ["^build", "fetch-release"],
       "cache": false,
+      "passThroughEnv": ["GITHUB_ACCESS_TOKEN", "VERCEL_ENV"],
       "outputs": ["out/**", ".next/**", "!.next/cache/**"]
     },
-    "@adire/site#typecheck": {
-      "dependsOn": ["transit", "^build", "fetch-release"],
+    "@adire-ui/site#typecheck": {
+      "dependsOn": ["transit", "^build"],
       "cache": false
     },
+    "@adire-ui/site#test": { "dependsOn": ["^build"], "outputs": [] },
     "test:coverage": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "storybook": { "cache": false, "persistent": true },
     "dev": { "cache": false, "persistent": true },

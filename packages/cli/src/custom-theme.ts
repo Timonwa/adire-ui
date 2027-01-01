@@ -1,10 +1,13 @@
 import { generateColors, type ColorChoice } from "./colors.js";
-import type {
-  Font,
-  Preset,
-  PresetBaseColor,
-  PresetColor,
-  PresetFont,
+import {
+  PresetError,
+  decodePreset,
+  encodePreset,
+  type Font,
+  type Preset,
+  type PresetBaseColor,
+  type PresetColor,
+  type PresetFont,
 } from "./preset.js";
 
 /* The same stacks the theme builder offers: fonts the reader's device already has.
@@ -202,8 +205,56 @@ export interface ComposeOptions {
   preset: Preset;
   /** The parts to take from the preset; the rest stay as `base` has them. */
   parts?: readonly ThemePart[];
-  /** Renames the theme in the header's first line, with the preset code it came from. */
-  name?: { theme: string; code: string };
+  /** The theme's name for the file's header, which then names the preset that makes the file. */
+  name?: string;
+}
+
+/* A header's first paragraph, and the code in it: "(preset <code>)", or "preset is <code>" in a theme Adire UI ships. */
+const HEADER = /^\/\* Theme: [^\n]*(?:\n {3}[^\n]+)*/;
+const HEADER_CODE = /\bpreset(?:\s+is)?\s+([A-Za-z0-9_-]+)/;
+/* Everything the default theme says about itself, up to the steps that hold for any theme. */
+const DESCRIPTION =
+  /^\/\* Theme: (?:(?!\*\/)[\s\S])*?(?=\n {3}Change things in this order)/;
+
+/** The preset a file comes from once `parts` of `preset` are on it, or null when its header names none. */
+function presetAfter(
+  header: string,
+  preset: Preset,
+  parts: readonly ThemePart[],
+): Preset | null {
+  if (THEME_PARTS.every((part) => parts.includes(part))) return preset;
+  let current: Preset;
+  try {
+    current = decodePreset(HEADER_CODE.exec(header)?.[1] ?? "");
+  } catch (error) {
+    if (error instanceof PresetError) return null;
+    throw error;
+  }
+  const from = (part: ThemePart) => (parts.includes(part) ? preset : current);
+  const { style, sliders } = from("style");
+  const { primary, secondary, base } = from("colors");
+  const { headingFont, bodyFont } = from("fonts");
+  return { style, sliders, primary, secondary, base, headingFont, bodyFont };
+}
+
+function applyHeader(
+  css: string,
+  name: string,
+  preset: Preset,
+  parts: readonly ThemePart[],
+): string {
+  const header = HEADER.exec(css)?.[0];
+  if (header === undefined) return css;
+  const made = presetAfter(header, preset, parts);
+  if (!made) return css;
+  const code = encodePreset(made);
+  /* A builder theme's own notes stay: only its code changes. */
+  if (parts.length < THEME_PARTS.length && header.includes("(preset "))
+    return css.replace(HEADER_CODE, `preset ${code}`);
+  const line = `/* Theme: ${name}, made with Adire UI's theme builder (preset ${code}).`;
+  return DESCRIPTION.test(css)
+    ? css.replace(DESCRIPTION, `${line}\n`)
+    : css.replace(HEADER, line);
 }
 
 /** A theme file built from a preset: its style, colors and fonts, on the base file's structure. */
@@ -216,12 +267,7 @@ export function composeTheme({
 }: ComposeOptions): string {
   let css = base.replace(/\r\n/g, "\n");
   style = style.replace(/\r\n/g, "\n");
-  if (name) {
-    css = css.replace(
-      /^\/\* Theme: [^\n]*(\n {3}[^\n]+)*/,
-      `/* Theme: ${name.theme}, made with Adire's theme builder (preset ${name.code}).`,
-    );
-  }
+  if (name && parts.length > 0) css = applyHeader(css, name, preset, parts);
   if (parts.includes("style")) css = applyStyle(css, style, preset);
   if (parts.includes("colors")) css = applyColors(css, preset);
   if (parts.includes("fonts")) css = applyFonts(css, preset);

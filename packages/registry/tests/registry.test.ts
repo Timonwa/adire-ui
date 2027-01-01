@@ -8,13 +8,13 @@ import {
   COMPONENTS_FILE,
 } from "../scripts/build-skill.mjs";
 
-/* What breaks a consumer's `adire add` is invisible locally: a file the manifest names
+/* What breaks a consumer's `adire-ui add` is invisible locally: a file the manifest names
    but nobody wrote, a dependency that resolves to nothing, an import the manifest never
    declares. These read the manifest against the tree. */
 
 interface Item {
   name: string;
-  /** `@adire/button` or `@adire-firebase/data-table` — a name is unique only within its registry. */
+  /** `@adire-ui/button` or `@adire-ui-firebase/data-table` — a name is unique only within its registry. */
   id: string;
   /** Where `pnpm build` writes this item's JSON. */
   out: string;
@@ -29,10 +29,10 @@ interface Item {
 /* Two registries: the Firebase twins live under their own namespace, and install
    under their -firebase file names beside the regular components. */
 const MANIFESTS = [
-  { file: "registry.json", namespace: "@adire", out: "r" },
+  { file: "registry.json", namespace: "@adire-ui", out: "r" },
   {
     file: "firebase/registry.json",
-    namespace: "@adire-firebase",
+    namespace: "@adire-ui-firebase",
     out: "r/firebase",
   },
 ];
@@ -42,7 +42,7 @@ const items: Item[] = MANIFESTS.flatMap(({ file, namespace, out }) =>
   ),
 );
 const byId = new Map(items.map((item) => [item.id, item]));
-const OUR_NAMESPACE = /^@adire(-firebase)?\//;
+const OUR_NAMESPACE = /^@adire-ui(-firebase)?\//;
 
 /** The file names an item installs, without extension — what an import resolves to. */
 const installs = (item: Item | undefined) =>
@@ -66,9 +66,9 @@ function onDisk(dir: string): string[] {
     return statSync(path).isDirectory() ? onDisk(path) : [path];
   });
 }
-/* Ours, not a consumer's: tests, and the ambient declaration that lets the repo
-   typecheck a CSS import. */
-const OURS = [".test.ts", "env.d.ts"];
+/* Ours, not a consumer's: tests, the ambient declaration that lets the repo
+   typecheck a CSS import, and READMEs for contributors browsing the folders. */
+const OURS = [".test.ts", "env.d.ts", "README.md"];
 const sources = onDisk("src").filter(
   (path) => !OURS.some((ending) => path.endsWith(ending)),
 );
@@ -111,7 +111,7 @@ describe("the manifest and the tree agree", () => {
 });
 
 describe("dependencies resolve", () => {
-  it("points every @adire dependency at an item that exists", () => {
+  it("points every @adire-ui dependency at an item that exists", () => {
     const dangling: string[] = [];
     for (const item of items) {
       for (const dependency of item.registryDependencies ?? []) {
@@ -134,7 +134,7 @@ describe("dependencies resolve", () => {
         [...closure(item.id)].flatMap((id) => installs(byId.get(id))),
       );
       for (const [, imported] of source.matchAll(
-        /from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+        /from "@\/(?:ui\/(?:base|composites|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
       )) {
         if (installed.has(imported)) continue;
         /* A file may import a sibling shipped by the same item. */
@@ -157,14 +157,14 @@ describe("dependencies resolve", () => {
       const imported = new Set(
         [
           ...source.matchAll(
-            /from "@\/(?:ui\/(?:base|components|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
+            /from "@\/(?:ui\/(?:base|composites|patterns|layouts)|lib\/utils)\/([a-z0-9-]+)"/g,
           ),
         ].map(([, name]) => name),
       );
       for (const dependency of item.registryDependencies ?? []) {
         const name = dependency.replace(/^@[^/]+\//, "");
         if (imported.has(name)) continue;
-        /* Or by the file it installs: @adire-firebase/paged-shared is paged-firebase-shared. */
+        /* Or by the file it installs: @adire-ui-firebase/paging is paging-firebase. */
         if (
           installs(byId.get(dependency)).some(
             (file) => file && imported.has(file),
@@ -213,9 +213,9 @@ describe("the built output is current", () => {
   });
 });
 
-describe("the MCP server's docs", () => {
-  const { output, unmatchedArgs } = buildDocs();
+const { output, unmatchedArgs } = await buildDocs();
 
+describe("the MCP server's docs", () => {
   it("are current, with none missing or left over", () => {
     /* The MCP server answers from these, so a stale file tells an AI tool about props that changed. */
     const problems: string[] = [];
@@ -305,7 +305,7 @@ describe("the stylesheet structure", () => {
   });
 
   it("ships index.css with the css item, and each theme only its own file", () => {
-    /* adire theme switches by changing the theme line in index.css, so a theme
+    /* adire-ui theme switches by changing the theme line in index.css, so a theme
 		   ships nothing else: installing a second one never changes the choice. */
     const css = items.find((item) => item.name === "css");
     const paths = css?.files?.map((file) => file.path) ?? [];
@@ -426,7 +426,8 @@ describe("the opt-in theme checks", () => {
   it("ship the variable list every theme declares today", () => {
     /* The checks read the list beside them in an app; a stale one passes a theme
 		   that is missing a variable added since. */
-    const declared = new Set<string>();
+    const light = new Set<string>();
+    const dark = new Set<string>();
     for (const file of readdirSync("src/css/themes")) {
       if (!file.endsWith(".css")) continue;
       const css = readFileSync(join("src/css/themes", file), "utf8").replace(
@@ -434,12 +435,19 @@ describe("the opt-in theme checks", () => {
         "",
       );
       for (const match of css.matchAll(/(--[a-z0-9-]+)\s*:/g))
-        declared.add(match[1] as string);
+        light.add(match[1] as string);
+      const block = css.split('\n[data-mode="dark"] {')[1]?.split("}")[0] ?? "";
+      for (const match of block.matchAll(/(--[a-z0-9-]+)\s*:/g))
+        dark.add(match[1] as string);
     }
     const shippedList = JSON.parse(
       readFileSync("src/css/theme-variables.json", "utf8"),
-    ) as string[];
-    expect(shippedList).toEqual([...declared].sort());
+    ) as { light: string[]; dark: string[] };
+    expect(dark.size).toBeGreaterThan(0);
+    expect(shippedList).toEqual({
+      light: [...light].sort(),
+      dark: [...dark].sort(),
+    });
   });
 });
 
@@ -456,15 +464,18 @@ describe("the two registries", () => {
   it("never pull the regular twin into a Firebase item", () => {
     /* A Firebase table that brought the regular pagination along would install two
 		   pagers, and the app would have no way to tell which one it imports. */
-    const twins = ["data-table", "data-grid", "pagination", "paged-shared"];
+    const twins = ["data-table", "card-grid", "pagination", "paging"];
     const pulled: string[] = [];
-    for (const item of items.filter((i) => i.id.startsWith("@adire-firebase/")))
+    for (const item of items.filter((i) =>
+      i.id.startsWith("@adire-ui-firebase/"),
+    ))
       for (const id of closure(item.id))
         /* The twins and their stories exactly: a prefix would also catch shared parts
 				   such as data-table-shared, which both tables install. */
         if (
           twins.some(
-            (twin) => id === `@adire/${twin}` || id === `@adire/${twin}-story`,
+            (twin) =>
+              id === `@adire-ui/${twin}` || id === `@adire-ui/${twin}-story`,
           )
         )
           pulled.push(`${item.id} -> ${id}`);
@@ -473,15 +484,15 @@ describe("the two registries", () => {
 });
 
 describe("the two tiers", () => {
-  it("keep base free of components-tier imports", () => {
-    /* A base component is one element; the day it pulls in a component from the tier above, installing
+  it("keep base free of composite imports", () => {
+    /* Each component in base is one element; the day it pulls in a component from the tier above, installing
 		   a button starts fetching tables. */
     const upward: string[] = [];
     for (const file of readdirSync("src/base")) {
       if (!/\.tsx?$/.test(file) || file.endsWith(".stories.tsx")) continue;
       const source = readFileSync(join("src/base", file), "utf8");
       for (const [, imported] of source.matchAll(
-        /from "@\/ui\/components\/([a-z0-9-]+)"/g,
+        /from "@\/ui\/composites\/([a-z0-9-]+)"/g,
       ))
         upward.push(`${file} imports ${imported}`);
     }
@@ -496,7 +507,7 @@ describe("the agent skill", () => {
       ? text.slice(4, text.indexOf("\n---\n", 4))
       : "";
   };
-  /* npx skills hides a skill marked internal, so apps get Adire's skill and never the maintainers'. */
+  /* npx skills hides a skill marked internal, so apps get Adire UI's skill and never the maintainers'. */
   const isInternal = (path: string) =>
     /^metadata:\n\s+internal:\s*"?(true|1)"?\s*$/m.test(frontmatter(path));
 
@@ -507,7 +518,7 @@ describe("the agent skill", () => {
   it("ships every file in its folder", () => {
     const skill = items.find((item) => item.name === "skill");
     const listed = (skill?.files ?? []).map((file) => file.path).sort();
-    expect(listed).toEqual(onDisk("skills/adire").sort());
+    expect(listed).toEqual(onDisk("skills/adire-ui").sort());
   });
 
   it("is offered by npx skills, and the maintainers' skills aren't", () => {
@@ -515,8 +526,10 @@ describe("the agent skill", () => {
       paths: string[];
     };
     expect(config.paths).toEqual(["./packages/registry/skills"]);
-    expect(frontmatter("skills/adire/SKILL.md")).toMatch(/^name: adire$/m);
-    expect(isInternal("skills/adire/SKILL.md")).toBe(false);
+    expect(frontmatter("skills/adire-ui/SKILL.md")).toMatch(
+      /^name: adire-ui$/m,
+    );
+    expect(isInternal("skills/adire-ui/SKILL.md")).toBe(false);
     const maintainers = readdirSync("../../.claude/skills").map(
       (name) => `../../.claude/skills/${name}/SKILL.md`,
     );

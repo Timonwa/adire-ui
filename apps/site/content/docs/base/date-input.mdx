@@ -1,0 +1,195 @@
+---
+title: "DateInput"
+description: "A field for one date on the browser's own date input, with a label, hint and error. The value is always YYYY-MM-DD, whatever format the reader sees."
+---
+
+```tsx preview
+import { DateInput } from "@/ui/base/date-input";
+
+export default function DyeingDay() {
+  return <DateInput label="Dyeing day" />;
+}
+```
+
+## Install
+
+<Install item="date-input" />
+
+## Usage
+
+Import DateInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { DateInput } from "@/ui/base/date-input";
+```
+
+Pass a `label`:
+
+```tsx
+<DateInput label="Dyeing day" />
+```
+
+DateInput renders an [Input](/docs/base/input) with `type="date"`, so it takes Input's `label`, `description`, `error`, `size` and every `<input>` attribute. The browser shows the date in the reader's own format, such as 29/12/2026 or 12/29/2026, and opens its own picker. `onValueChange` reports the date as `YYYY-MM-DD` either way, and an empty string when the reader clears it. To keep the date in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use DateInput for a single date the reader knows or can type, such as a delivery day. These do nearby jobs:
+
+- **[TimeInput](/docs/base/time-input)** takes a time of day.
+- **[Input](/docs/base/input)** takes any other text, and DateInput is Input with the date type set.
+
+## Examples
+
+### Keep the date in a range
+
+`min` and `max` set the earliest and latest dates, as `YYYY-MM-DD`. The browser's picker grays out the dates outside them, and a typed date outside them fails the form's own check:
+
+```tsx preview
+import { DateInput } from "@/ui/base/date-input";
+
+export default function MarketDay() {
+  return (
+    <DateInput
+      label="Market day"
+      defaultValue="2026-12-29"
+      min="2026-12-01"
+      max="2026-12-31"
+      description="Any day in December."
+    />
+  );
+}
+```
+
+### Add a hint and an error
+
+`description` adds a hint under the field, and `error` a message under it, which marks the field invalid. Both reach the input through `aria-describedby`:
+
+```tsx preview
+import { DateInput } from "@/ui/base/date-input";
+
+export default function HintAndError() {
+  return (
+    <DateInput
+      label="Dyeing day"
+      description="The cloth needs two days after waxing."
+      error="Choose a day after the cloth is waxed."
+    />
+  );
+}
+```
+
+### Submit it with a form
+
+`name` submits the date as `YYYY-MM-DD`, the same format `onValueChange` reports:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { DateInput } from "@/ui/base/date-input";
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState("");
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(String(new FormData(event.currentTarget).get("day")));
+      }}
+    >
+      <DateInput
+        label="Dyeing day"
+        name="day"
+        defaultValue="2026-12-29"
+        required
+      />
+      <Button type="submit">Book the day</Button>
+      {sent && <p>The form sent {sent}.</p>}
+    </form>
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label starts at the right. The browser lays out the date parts in the order the reader's language writes them.
+
+This example's Arabic text says "Dyeing day", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { DateInput } from "@/ui/base/date-input";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <DateInput label="يوم الصباغة" defaultValue="2026-12-29" />
+    </div>
+  );
+}
+
+export function English() {
+  return <DateInput label="Dyeing day" defaultValue="2026-12-29" />;
+}
+```
+
+## Accessibility
+
+DateInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Input](/docs/base/input#accessibility) covers for its field:
+
+- It's the browser's own date input, so each part of the date is reachable from the keyboard, and screen readers read it in the reader's own language and format.
+- The type requires a `label` or an `aria-label`, so the field always has a name.
+- `min`, `max` and `required` use the browser's own validation, which a form checks on submit.
+
+Your part:
+
+- Write a `label` that says which date, such as "Dyeing day", not "Date".
+- Say the range in `description` when you set `min` or `max`, since the field doesn't show it until the reader opens the picker.
+
+### Keyboard
+
+These keys come from the browser, and vary a little between browsers:
+
+| Key                                           | What it does                                                |
+| --------------------------------------------- | ----------------------------------------------------------- |
+| <kbd>Tab</kbd>                                | Moves to the field, and between its parts in some browsers. |
+| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Moves between the day, month and year.                      |
+| <kbd>ArrowUp</kbd> or <kbd>ArrowDown</kbd>    | Changes the focused part.                                   |
+| Digits                                        | Type the focused part.                                      |
+
+## Styling
+
+`className` adds your classes to the `<input>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `wrapperClassName` to the box around the label, the input and the hints. To change every date field, target its slot in your `overrides.css`. The input's slot is `date-input`, and the label and hints keep Input's slots. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+
+```css
+[data-slot="date-input"] {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+DateInput is your own file in `ui/base/date-input.tsx`, so you can also edit it directly. It reads [Input's tokens](/docs/base/input#tokens).
+
+## API reference
+
+### Props
+
+<PropsTable item="date-input" />
+
+### Slots
+
+<SlotsTable item="date-input" />
+
+### Types and exports
+
+<TypesAndExports item="date-input" />
+
+## Related
+
+<Cards>
+  <Card title="TimeInput" href="/docs/base/time-input">
+    A field for one time of day.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    The field DateInput is built on.
+  </Card>
+</Cards>

@@ -1,173 +1,206 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/ui/base/button";
-import { cn } from "@/lib/utils";
+import { DescriptionList } from "@/ui/base/description-list";
+import { Kbd } from "@/ui/base/kbd";
+import { useThemeMode } from "@/ui/base/theme-mode-provider";
+import { Card, CardTitle } from "@/ui/composites/card";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
 import { useInView, useReducedMotion, useSequence } from "@/lib/hooks";
+import { readHighContrastColors } from "@/lib/utils";
 
-const ITEMS = [
-  { label: "Mark as collected", danger: false },
-  { label: "Text the buyer", danger: false },
-  { label: "Print the receipt", danger: false },
-  { label: "Cancel the order", danger: true },
+const ITEMS: MenuItem[] = [
+  { id: "collected", label: "Mark as collected" },
+  { id: "text", label: "Text the buyer" },
+  { id: "print", label: "Print the receipt" },
+  { id: "cancel", label: "Cancel the order", tone: "danger" },
 ];
 
-/* On arrival the demo presses each key itself and the menu follows; five steps keep it under
-   the five seconds WCAG 2.2.2 allows motion without a pause. */
+const KEYS: {
+  action: string;
+  keys: { key: string; symbol: string; label?: string }[];
+}[] = [
+  { action: "Open or choose", keys: [{ key: "Enter", symbol: "Enter" }] },
+  {
+    action: "Move",
+    keys: [
+      { key: "ArrowUp", symbol: "↑", label: "Up arrow" },
+      { key: "ArrowDown", symbol: "↓", label: "Down arrow" },
+    ],
+  },
+  {
+    action: "First, last",
+    keys: [
+      { key: "Home", symbol: "Home" },
+      { key: "End", symbol: "End" },
+    ],
+  },
+  {
+    action: "Close",
+    keys: [{ key: "Escape", symbol: "Esc", label: "Escape" }],
+  },
+];
+
+/* When the card scrolls into view, the demo presses each key itself and the menu follows, with `item` null for closed.
+   Six steps keep it under the five seconds WCAG 2.2.2 allows motion without a pause. */
 const DEMO = [
-  { key: "ArrowDown", index: 1 },
-  { key: "ArrowDown", index: 2 },
-  { key: "ArrowUp", index: 1 },
-  { key: "End", index: 3 },
-  { key: "Home", index: 0 },
+  { key: "Enter", item: 0 },
+  { key: "ArrowDown", item: 1 },
+  { key: "ArrowDown", item: 2 },
+  { key: "End", item: 3 },
+  { key: "Home", item: 0 },
+  { key: "Escape", item: null },
 ] as const;
+/* A moment to take in the section before anything moves. */
+const WAIT_MS = 1000;
 const PRESS_MS = 350;
 const RELEASE_MS = 450;
 
-/* A key presses in while the demo or the reader presses it, so the legend answers. */
+/* The look Menu gives its focused item, drawn on one item while the demo plays without focus. */
+const DEMO_ITEM = [
+  "*:nth-1:bg-neutral-soft *:nth-1:outline-2 *:nth-1:-outline-offset-2 *:nth-1:outline-solid *:nth-1:outline-border-focus",
+  "*:nth-2:bg-neutral-soft *:nth-2:outline-2 *:nth-2:-outline-offset-2 *:nth-2:outline-solid *:nth-2:outline-border-focus",
+  "*:nth-3:bg-neutral-soft *:nth-3:outline-2 *:nth-3:-outline-offset-2 *:nth-3:outline-solid *:nth-3:outline-border-focus",
+  "*:nth-4:bg-neutral-soft *:nth-4:outline-2 *:nth-4:-outline-offset-2 *:nth-4:outline-solid *:nth-4:outline-border-focus",
+] as const;
+
+/* A key sinks in while the demo or the reader presses it. */
 const KEY =
   "transition-[background-color,color,border-color,translate] duration-fast data-pressed:border-b data-pressed:border-accent data-pressed:bg-accent-soft data-pressed:text-accent-text motion-safe:data-pressed:translate-y-px";
 
-/** A menu to try with the keys a real one answers to, and the stronger look high contrast brings. */
+/** Adire UI's Menu beside the keys it answers to: it plays them when it scrolls into view, until the reader takes over. */
 export function KeyboardDemo() {
-  const [active, setActive] = useState(0);
+  const [chosen, setChosen] = useState<MenuItem>();
   const [isHighContrast, setIsHighContrast] = useState(false);
+  const { resolvedMode } = useThemeMode();
+  const [isOpen, setIsOpen] = useState(false);
   const [pressed, setPressed] = useState<string | null>(null);
-  const itemsRef = useRef<(HTMLLIElement | null)[]>([]);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const isReduced = useReducedMotion();
   const [isDriving, setIsDriving] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(rootRef);
-  // Two ticks a step, key down then key up, and a last one with nothing shown.
+  const isReduced = useReducedMotion();
+  const canPlay = isInView && !isReduced && !isDriving;
+  /* The wait, then two ticks a step, key down then key up, and a last one with nothing shown. */
   const { step: tick, isDone } = useSequence({
-    length: DEMO.length * 2 + 1,
-    delay: (index) => (index % 2 === 0 ? PRESS_MS : RELEASE_MS),
-    running: isInView && !isReduced && !isDriving,
+    length: DEMO.length * 2 + 2,
+    delay: (index) =>
+      index === 0 ? WAIT_MS : index % 2 === 1 ? PRESS_MS : RELEASE_MS,
+    running: canPlay,
   });
-  const isPlaying = isInView && !isReduced && !isDriving && !isDone;
-  const demoStep = isPlaying ? DEMO[Math.floor(tick / 2)] : undefined;
-  const isDemoKeyDown = tick % 2 === 0;
-  const shownPressed = demoStep
-    ? isDemoKeyDown
-      ? demoStep.key
-      : null
-    : pressed;
+  const isPlaying = canPlay && tick > 0 && !isDone;
+  const demoStep = isPlaying ? DEMO[Math.floor((tick - 1) / 2)] : undefined;
+  const demoItem = demoStep?.item ?? null;
+  const demoKey = demoStep && tick % 2 === 1 ? demoStep.key : null;
+  const shownPressed = isPlaying ? demoKey : pressed;
 
-  const focus = (index: number) => {
-    setActive(index);
-    itemsRef.current[index]?.focus();
-  };
-
-  function onKeyDown(event: KeyboardEvent<HTMLUListElement>) {
-    const last = ITEMS.length - 1;
-    const moves: Record<string, number> = {
-      ArrowDown: active === last ? 0 : active + 1,
-      ArrowUp: active === 0 ? last : active - 1,
-      Home: 0,
-      End: last,
+  /* Any key means the reader is at the keyboard, so the menu is theirs before Tab gets to it.
+     A press on the inert menu lands on the box around it, and still opens it. */
+  const onReader = useEffectEvent((event: Event) => {
+    const isPress = event.type === "click";
+    if (isPress && event.target !== menuRef.current) return;
+    setIsDriving(true);
+    if (isPress) setIsOpen(true);
+  });
+  useEffect(() => {
+    if (!isPlaying) return;
+    const listener = (event: Event) => onReader(event);
+    window.addEventListener("keydown", listener, true);
+    window.addEventListener("click", listener, true);
+    return () => {
+      window.removeEventListener("keydown", listener, true);
+      window.removeEventListener("click", listener, true);
     };
-    const next = moves[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    setPressed(event.key);
-    focus(next);
-  }
-
-  const keyProps = (key: string) => ({
-    "data-pressed": shownPressed === key ? "" : undefined,
-  });
+  }, [isPlaying]);
 
   return (
-    <div
+    <Card
       ref={rootRef}
-      className="rounded-2xl border border-border bg-surface-raised p-6 shadow-3 sm:p-8"
+      variant="raised"
+      size="lg"
+      style={isHighContrast ? readHighContrastColors(resolvedMode) : undefined}
     >
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-heading">Try the keyboard</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle>Try the keyboard</CardTitle>
         <Button
           variant="outline"
           tone="neutral"
           size="xs"
-          aria-pressed={isHighContrast}
-          onClick={() => setIsHighContrast((current) => !current)}
-          className={cn(
-            "border-border font-normal text-muted",
-            isHighContrast && "border-2 border-heading text-heading",
-          )}
+          pressed={isHighContrast}
+          onClick={() => setIsHighContrast(!isHighContrast)}
         >
           High contrast
         </Button>
       </div>
-      <div className="mt-6 flex flex-col gap-6 sm:flex-row">
-        <ul
-          role="menu"
-          aria-label="Order A-1041"
-          onKeyDown={onKeyDown}
+      <p className="text-sm text-muted">
+        Open the menu, then use the keys. Turn on high contrast to see the
+        colors people get when their device asks for more.
+      </p>
+      <div className="grid gap-8 sm:grid-cols-2">
+        <div
+          ref={menuRef}
+          className="flex min-h-48 flex-col items-start gap-4"
           onFocus={() => setIsDriving(true)}
-          onKeyUp={() => setPressed(null)}
+          onKeyDownCapture={(event) => setPressed(event.key)}
+          onKeyUpCapture={() => setPressed(null)}
           onBlur={(event) => {
-            // Moving between items blurs one item for the next; only leaving the menu lets go.
-            if (!event.currentTarget.contains(event.relatedTarget)) {
+            /* Moving between items blurs one for the next; only leaving lets the key go. */
+            if (!event.currentTarget.contains(event.relatedTarget))
               setPressed(null);
-            }
           }}
-          className={cn(
-            "w-full rounded-lg border border-border bg-bg p-1 text-sm sm:w-60",
-            isHighContrast && "border-2 border-heading",
-          )}
         >
-          {ITEMS.map((item, index) => (
-            <li
-              key={item.label}
-              ref={(element) => {
-                itemsRef.current[index] = element;
+          {/* Inert while it plays: a menu takes focus as it opens, which would pull the reader here. */}
+          <div inert={isPlaying}>
+            <Menu
+              /* A menu of its own for the reader, so it takes focus when they open it. */
+              key={isPlaying ? "demo" : "reader"}
+              open={isPlaying ? demoItem !== null : isOpen}
+              onOpenChange={(next) => {
+                if (!isPlaying) setIsOpen(next);
               }}
-              role="menuitem"
-              tabIndex={index === active ? 0 : -1}
-              onFocus={() => setActive(index)}
-              data-demo={demoStep?.index === index ? "" : undefined}
-              className={cn(
-                "cursor-default rounded-md px-3 py-2 outline-none focus:outline-2 focus:-outline-offset-2 focus:outline-solid focus:outline-border-focus data-demo:outline-2 data-demo:-outline-offset-2 data-demo:outline-solid data-demo:outline-border-focus",
-                item.danger
-                  ? "text-danger-text focus:bg-danger-soft data-demo:bg-danger-soft"
-                  : "focus:bg-accent-soft focus:text-accent-text data-demo:bg-accent-soft data-demo:text-accent-text",
-                isHighContrast &&
-                  "text-heading focus:bg-heading focus:text-bg data-demo:bg-heading data-demo:text-bg",
-              )}
-            >
-              {item.label}
-            </li>
-          ))}
-        </ul>
-        <dl className="flex flex-col gap-3 text-sm">
-          <div className="flex items-center gap-3">
-            <dt className="flex gap-1">
-              <kbd className={KEY} {...keyProps("ArrowUp")}>
-                ↑
-              </kbd>
-              <kbd className={KEY} {...keyProps("ArrowDown")}>
-                ↓
-              </kbd>
-            </dt>
-            <dd className="text-muted">Move</dd>
+              className={demoItem === null ? undefined : DEMO_ITEM[demoItem]}
+              label="Order A-1041"
+              items={ITEMS}
+              onSelect={setChosen}
+              trigger={
+                <Button
+                  variant="outline"
+                  tone="neutral"
+                  end={<ChevronDown aria-hidden="true" />}
+                >
+                  Order A-1041
+                </Button>
+              }
+            />
           </div>
-          <div className="flex items-center gap-3">
-            <dt className="flex gap-1">
-              <kbd className={cn(KEY, "px-2")} {...keyProps("Home")}>
-                Home
-              </kbd>
-              <kbd className={cn(KEY, "px-2")} {...keyProps("End")}>
-                End
-              </kbd>
-            </dt>
-            <dd className="text-muted">First, last</dd>
-          </div>
-          <p className="mt-2 max-w-48 text-xs text-subtle">
-            Click an item, then use the keys. Turn on high contrast to see the
-            stronger borders and text every theme switches to.
+          <p role="status" className="text-sm text-muted">
+            {chosen ? <>You chose “{chosen.label}”.</> : null}
           </p>
-        </dl>
+        </div>
+        <DescriptionList
+          orientation="horizontal"
+          className="content-start text-sm *:items-center"
+          items={KEYS.map(({ action, keys }) => ({
+            term: (
+              <span className="flex gap-1">
+                {keys.map(({ key, symbol, label }) => (
+                  <Kbd
+                    key={key}
+                    label={label}
+                    className={KEY}
+                    data-pressed={shownPressed === key ? "" : undefined}
+                  >
+                    {symbol}
+                  </Kbd>
+                ))}
+              </span>
+            ),
+            description: action,
+          }))}
+        />
       </div>
-    </div>
+    </Card>
   );
 }

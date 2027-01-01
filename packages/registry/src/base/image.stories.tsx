@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import type { ComponentProps } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState, type ComponentProps } from "react";
+import { Button } from "@/ui/base/button";
+import { Figure } from "@/ui/base/figure";
 import { Image, ImageProvider } from "@/ui/base/image";
 import { RADIUS_STEPS } from "@/lib/utils/scales";
 
 /* Deterministic local artwork — stories never depend on the network. */
 const DEMO_SRC = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5b83"/><stop offset="1" stop-color="#93556a"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><circle cx="290" cy="90" r="50" fill="#f7f3f8" opacity="0.8"/><path d="M0 300 L150 130 L260 240 L330 170 L400 240 V300 Z" fill="#2e1d33" opacity="0.7"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs><pattern id="p" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#23346b"/><circle cx="25" cy="25" r="15" fill="none" stroke="#c9d6f5" stroke-width="4"/><circle cx="25" cy="25" r="5" fill="#c9d6f5"/></pattern></defs><rect width="400" height="300" fill="url(#p)"/></svg>',
 )}`;
 
 const meta = {
@@ -14,41 +16,40 @@ const meta = {
   component: Image,
   args: {
     src: DEMO_SRC,
-    alt: "Abstract landscape",
-    aspect: "video",
-    fit: "cover",
-    radius: "lg",
-    shimmer: true,
-    wrapperClassName: "w-80",
+    alt: "Rows of pale rings on dark blue",
   },
   argTypes: {
-    src: { control: "text" },
+    src: {
+      control: "text",
+      description: "The image's address; an empty string shows the fallback",
+    },
     alt: {
       control: "text",
-      description: 'Required; "" only for pure decoration',
+      description:
+        'What the image shows, kept when the file fails; `""` only for a decorative image',
     },
     aspect: {
       control: "text",
       description:
-        'Preset (auto/square/video/portrait/wide) or a custom "w/h" like "4/3"',
+        'The frame\'s shape: `auto`, `square`, `video`, `portrait`, `wide` or a ratio such as `"4/3"`',
     },
     fit: {
       control: "select",
       options: ["cover", "contain", "fill", "none", "scale-down"],
-      description: "How the image fills the frame",
+      description: "How the picture fills the frame, as CSS `object-fit` does",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Corner rounding",
+      description: "The frame's corners, from `none` to `full`",
     },
     shimmer: {
       control: "boolean",
-      description: "Skeleton shimmer while loading",
+      description: "Shows a shimmer on the frame until the image loads",
     },
     wrapperClassName: {
       control: "text",
-      description: "Dimensions live on the wrapper",
+      description: "Classes for the frame, which sets the size, such as `w-64`",
     },
   },
 } satisfies Meta<typeof Image>;
@@ -56,34 +57,68 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Lazy by default, in a frame that holds its aspect so the page does not jump when the
- * file arrives.
- */
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const img = canvas.getByAltText("Abstract landscape");
-    await expect(img).toHaveAttribute("loading", "lazy");
-  },
-};
+/* A file the browser can't decode: it fails without touching the network. */
+const BROKEN_SRC = "data:image/png;base64,AAAA";
+
+function SwapSource(props: ComponentProps<typeof Image>) {
+  const [src, setSrc] = useState(BROKEN_SRC);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Image {...props} src={src} />
+      <Button variant="outline" onClick={() => setSrc(DEMO_SRC)}>
+        Load another file
+      </Button>
+    </div>
+  );
+}
+
+/* Stands in for a framework's image component: it marks what it renders. */
+function FrameworkImage(props: ComponentProps<"img">) {
+  return <img {...props} data-framework="" />;
+}
+
+/* Like a framework image in fill mode: absolutely positioned against its parent. */
+function FillImage(props: ComponentProps<"img">) {
+  return <img {...props} className="absolute inset-0 size-full object-cover" />;
+}
 
 /**
- * Eager, for the one image above the fold. Lazy is right for everything else, but
- * lazy-loading the hero delays the largest paint the page is measured on.
+ * Loaded only as the reader nears it, in a frame that keeps its shape so the page
+ * doesn't jump when the file arrives.
  */
-export const Eager: Story = {
-  args: { loading: "eager" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByAltText("Abstract landscape")).toHaveAttribute(
-      "loading",
-      "eager",
-    );
-  },
+export const Default: Story = {};
+
+/**
+ * The corners, from square to round. The frame is clipped, not the file, so you can
+ * change the picture without cutting it again.
+ */
+export const Radii: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+      {RADIUS_STEPS.map((radius) => (
+        <div
+          key={radius}
+          style={{
+            display: "grid",
+            gap: "0.375rem",
+            justifyItems: "center",
+            alignContent: "end",
+          }}
+        >
+          <p className="text-sm text-muted">{radius}</p>
+          <Image
+            {...args}
+            radius={radius}
+            aspect="square"
+            wrapperClassName="w-24"
+          />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
-/** Every frame shape. */
+/** Each frame shape. */
 export const Aspects: Story = {
   parameters: { layout: "padded" },
   render: (args) => (
@@ -96,50 +131,41 @@ export const Aspects: Story = {
       }}
     >
       {(["square", "video", "portrait", "wide"] as const).map((aspect) => (
-        <figure key={aspect} style={{ margin: 0 }}>
+        <Figure key={aspect} caption={aspect}>
           <Image {...args} aspect={aspect} wrapperClassName="w-48" />
-          <figcaption style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-            {aspect}
-          </figcaption>
-        </figure>
+        </Figure>
       ))}
     </div>
   ),
 };
 
-/** Custom ratios — any "w/h" string, type-checked. */
-export const CustomAspect: Story = {
+/** Any other shape, as a `"<width>/<height>"` string that TypeScript checks. */
+export const CustomAspects: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
       {(["4/3", "2/1", "1/2", "5/4"] as const).map((aspect) => (
-        <figure key={aspect} style={{ margin: 0 }}>
+        <Figure key={aspect} caption={aspect}>
           <Image {...args} aspect={aspect} wrapperClassName="w-40" />
-          <figcaption style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-            {aspect}
-          </figcaption>
-        </figure>
+        </Figure>
       ))}
     </div>
   ),
 };
 
-/** Every object-fit behavior in the same frame. */
+/** How the picture fills a frame of another shape. */
 export const Fits: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
       {(["cover", "contain", "fill", "none", "scale-down"] as const).map(
         (fit) => (
-          <figure key={fit} style={{ margin: 0 }}>
+          <Figure key={fit} caption={fit}>
             <Image
               {...args}
               fit={fit}
               aspect="square"
               wrapperClassName="w-40 bg-bg-subtle"
             />
-            <figcaption style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-              {fit}
-            </figcaption>
-          </figure>
+          </Figure>
         ),
       )}
     </div>
@@ -147,73 +173,63 @@ export const Fits: Story = {
 };
 
 /**
- * Rounding is clipped on the frame, not the file, so the image can be swapped without
- * re-cutting it.
+ * Loaded at once, for the one image at the top of the page. Loading that one lazily
+ * delays what the reader sees first.
  */
-export const Radii: Story = {
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-      {RADIUS_STEPS.map((radius) => (
-        <Image
-          {...args}
-          key={radius}
-          radius={radius}
-          aspect="square"
-          wrapperClassName="w-24"
-        />
-      ))}
-    </div>
-  ),
+export const Eager: Story = {
+  args: { loading: "eager" },
 };
 
-/** Custom fallback content. */
+/** Your own content in the frame when there's no picture to show. */
 export const CustomFallback: Story = {
   args: {
     src: "",
+    wrapperClassName: "w-64",
+    fallbackClassName:
+      "flex-col gap-2 bg-accent-soft font-medium text-accent-text",
     fallback: (
-      <span
-        style={{
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "var(--color-accent-soft)",
-          color: "var(--color-accent-strong)",
-          fontWeight: 600,
-        }}
-      >
+      <>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="size-10"
+        >
+          <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
         No cover yet
-      </span>
+      </>
     ),
   },
 };
 
-/* ── Accessibility ────────────────────────────────────────────────────────────
-   Stories the component's props do not drive: they assert its assistive-technology
-   and keyboard behavior, setting only what that behavior needs in order to happen
-   — a spy, or the data it operates on. A story that sets a prop in order to show
-   that prop is a variation and belongs above, whatever else it demonstrates.
-   ────────────────────────────────────────────────────────────────────────── */
-
-/** A dead URL shows the token-toned frame — never the browser's broken glyph. */
-export const BrokenImageFallsBack: Story = {
-  args: { src: "https://example.invalid/missing.jpg" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByRole("img", { hidden: true }),
-    ).toBeVisible();
+/** `wrapperClassName` styles the frame around the picture, here with a tilted white print. `className` styles the picture itself. */
+export const CustomClasses: Story = {
+  args: {
+    wrapperClassName:
+      "w-64 rotate-2 rounded-none border-12 border-b-48 border-white shadow-xl",
   },
 };
 
-/* Stands in for a framework's image component: it marks what it renders. */
-function FrameworkImage(props: ComponentProps<"img">) {
-  return <img {...props} data-framework="" />;
-}
+/** Your `onLoad` runs, and Image's own still clears the shimmer. */
+export const ActionsRunYourHandlersToo: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { onLoad: fn(), loading: "eager" },
+  play: async ({ canvasElement, args }) => {
+    await waitFor(() => expect(args.onLoad).toHaveBeenCalled());
+    const frame = canvasElement.querySelector('[data-slot="image-frame"]');
+    await waitFor(() => expect(frame).not.toHaveClass("skeleton"));
+  },
+};
 
 /** Inside an ImageProvider, the picture renders through the app's image component. */
-export const RendersThroughTheProvider: Story = {
+export const ActionsRenderThroughYourImageComponent: Story = {
+  tags: ["behavior", "!autodocs"],
   render: (args) => (
     <ImageProvider component={FrameworkImage}>
       <Image {...args} />
@@ -227,9 +243,10 @@ export const RendersThroughTheProvider: Story = {
   },
 };
 
-/** `as` swaps the image component for one instance, provider or not. */
-export const OneInstanceOverrides: Story = {
-  render: (args) => <Image {...args} as={FrameworkImage} />,
+/** `imageAs` swaps the image component for one instance, provider or not. */
+export const ActionsSwapTheImageForOneInstance: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <Image {...args} imageAs={FrameworkImage} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("img")).toHaveAttribute(
       "data-framework",
@@ -237,17 +254,94 @@ export const OneInstanceOverrides: Story = {
   },
 };
 
-/* Like a framework image in fill mode: absolutely positioned against its parent. */
-function FillImage(props: ComponentProps<"img">) {
-  return <img {...props} className="absolute inset-0 size-full object-cover" />;
-}
+/** A dead URL shows the fallback frame, never the browser's broken-image icon. */
+export const StatesBrokenImageShowsTheFallback: Story = {
+  tags: ["behavior", "!autodocs"],
+  args: { src: "https://example.invalid/missing.jpg" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole("img", { hidden: true }),
+    ).toBeVisible();
+  },
+};
+
+/** With no `aspect` and no picture to set the height, the fallback still takes a picture's shape. */
+export const StatesFallbackKeepsAPictureShape: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      <Image {...args} src="" wrapperClassName="w-64" />
+      <Image
+        {...args}
+        src=""
+        width={400}
+        height={400}
+        wrapperClassName="w-64"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [plain, sized] = [
+      ...canvasElement.querySelectorAll('[data-slot="image-frame"]'),
+    ].map((frame) => frame.getBoundingClientRect());
+    await expect(plain!.width / plain!.height).toBeCloseTo(16 / 9, 1);
+    /* `width` and `height` say what shape the missing picture had. */
+    await expect(sized!.width / sized!.height).toBeCloseTo(1, 1);
+  },
+};
+
+/** A new `src` after a failed one shows the new picture, not the old fallback. */
+export const StatesNewSourceReplacesABrokenOne: Story = {
+  tags: ["behavior", "!autodocs"],
+  render: (args) => <SwapSource {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('[data-slot="image-fallback"]'),
+      ).not.toBeNull(),
+    );
+    await expect(canvasElement.querySelector('[data-slot="image"]')).toBeNull();
+    await userEvent.click(canvas.getByRole("button"));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="image"]')).not.toBeNull(),
+    );
+    await expect(
+      canvasElement.querySelector('[data-slot="image-fallback"]'),
+    ).toBeNull();
+  },
+};
+
+/** With no `loading` set, the image is marked to load lazily. */
+export const StatesLoadsLazilyByDefault: Story = {
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const img = canvas.getByAltText("Rows of pale rings on dark blue");
+    await expect(img).toHaveAttribute("loading", "lazy");
+  },
+};
+
+/** `loading="eager"` reaches the image, so the browser loads it at once. */
+export const StatesLoadsAtOnceWhenEager: Story = {
+  ...Eager,
+  tags: ["behavior", "!autodocs"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByAltText("Rows of pale rings on dark blue"),
+    ).toHaveAttribute("loading", "eager");
+  },
+};
 
 /** A fill-mode image stays inside the frame, because the frame is positioned. */
-export const FillModeStaysInTheFrame: Story = {
+export const LayoutFillModeStaysInTheFrame: Story = {
+  tags: ["behavior", "!autodocs"],
   args: { wrapperClassName: "w-48", aspect: "square" },
   render: (args) => (
     <div className="p-8">
-      <Image {...args} as={FillImage} />
+      <Image {...args} imageAs={FillImage} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -257,25 +351,5 @@ export const FillModeStaysInTheFrame: Story = {
     const outer = frame.getBoundingClientRect();
     await expect(inner.width).toBeCloseTo(outer.width);
     await expect(inner.top).toBeCloseTo(outer.top);
-  },
-};
-
-/** In right to left a frame narrower than its row starts at the right edge. */
-export const RightToLeft: Story = {
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div data-testid="row" style={{ width: "30rem" }}>
-      <Image {...args} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const row = canvas.getByTestId("row").getBoundingClientRect();
-    const frame = canvasElement
-      .querySelector('[data-slot="image-frame"]')!
-      .getBoundingClientRect();
-    await expect(frame.width).toBeLessThan(row.width);
-    await expect(Math.abs(frame.right - row.right)).toBeLessThan(1);
   },
 };

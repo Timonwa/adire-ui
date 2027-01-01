@@ -1,0 +1,302 @@
+---
+title: "ChipGroup"
+description: "A set of chips the reader presses to choose one value or several, such as filters over a list, in a named group that reports the pressed values as one list and submits them with a form."
+---
+
+```tsx preview
+import { ChipGroup } from "@/ui/base/chip-group";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+];
+
+export default function ChoosePattern() {
+  return <ChipGroup label="Pattern" options={PATTERNS} />;
+}
+```
+
+## Install
+
+<Install item="chip-group" />
+
+## Usage
+
+Import ChipGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+
+```tsx
+import { ChipGroup } from "@/ui/base/chip-group";
+```
+
+Pass the group's name as `label` and the chips as `options`, each with a `value` and a `label`:
+
+```tsx
+<ChipGroup label="Pattern" options={patterns} />
+```
+
+Each option renders a [Chip](/docs/base/chip), a toggle button. Pressing a chip lifts the one pressed before, and pressing the pressed chip lifts it, so the group holds one value or none. `defaultValue` lists the values pressed at first. `onValueChange` reports the pressed values as a list either way, so the same code reads one value or several. To keep the list in your own state, pass `value` with `onValueChange`.
+
+## When to use it
+
+Use ChipGroup for a short set of options shown side by side, such as filters in a row above a list of cloths. These do nearby jobs:
+
+- **[Chip](/docs/base/chip)** is one option on its own, turned on and off.
+- **[CheckboxGroup](/docs/base/checkbox-group)** answers a question in a form with any number of choices, each with room for a longer label.
+- **[RadioGroup](/docs/base/radio)** answers a question in a form with exactly one answer, which the reader can't clear.
+- **[SegmentedControl](/docs/composites/segmented-control)** switches between a few views, with one always chosen.
+
+## Examples
+
+### Press several at once
+
+`multiple` lets the reader press any number of chips. `onValueChange` reports them in the options' order, whatever order the reader pressed them in:
+
+```tsx preview
+import { ChipGroup } from "@/ui/base/chip-group";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+  { value: "batik", label: "Batik" },
+];
+
+export default function Multiple() {
+  return (
+    <ChipGroup
+      label="Patterns"
+      options={PATTERNS}
+      defaultValue={["eleko", "batik"]}
+      multiple
+    />
+  );
+}
+```
+
+### Add an icon or turn a chip off
+
+An option's `start` puts an icon before its text. Give the icon `aria-hidden`, since the text names the chip. An option's `disabled` keeps it in the group but stops the reader pressing it, and `disabled` on the group turns off every chip:
+
+```tsx preview
+import { ChipGroup } from "@/ui/base/chip-group";
+
+function Dot() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="12" r="6" />
+    </svg>
+  );
+}
+
+const DYES = [
+  { value: "indigo", label: "Indigo", start: <Dot /> },
+  { value: "camwood", label: "Camwood", start: <Dot /> },
+  { value: "henna", label: "Henna (sold out)", start: <Dot />, disabled: true },
+];
+
+export default function IconsAndDisabled() {
+  return <ChipGroup label="Dye" options={DYES} defaultValue={["indigo"]} />;
+}
+```
+
+### Hide the label
+
+`hideLabel` hides `label` from view but keeps it as the group's name for screen readers, for chips a heading nearby already names:
+
+```tsx preview
+import { ChipGroup } from "@/ui/base/chip-group";
+
+const MARKETS = [
+  { value: "oje", label: "Oje" },
+  { value: "itoku", label: "Itoku" },
+  { value: "bodija", label: "Bodija" },
+];
+
+export default function HiddenLabel() {
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-medium">Markets</h3>
+      <ChipGroup label="Markets" hideLabel options={MARKETS} multiple />
+    </section>
+  );
+}
+```
+
+### Submit it with a form
+
+`name` adds a hidden input for each pressed value, so `FormData.getAll(name)` reads them as a list:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { ChipGroup } from "@/ui/base/chip-group";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+];
+
+export default function SubmitAForm() {
+  const [sent, setSent] = useState<string[]>([]);
+
+  return (
+    <form
+      className="grid justify-items-start gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(
+          new FormData(event.currentTarget).getAll("patterns").map(String),
+        );
+      }}
+    >
+      <ChipGroup
+        label="Patterns"
+        name="patterns"
+        options={PATTERNS}
+        defaultValue={["eleko"]}
+        multiple
+      />
+      <Button type="submit">Show cloths</Button>
+      {sent.length > 0 && <p>The form sent {sent.join(", ")}.</p>}
+    </form>
+  );
+}
+```
+
+### Change the look
+
+`variant="soft"` tints the chips while they aren't pressed. `size` sets the chips and the label together, from `xs` to `3xl`, `tone` the color of a pressed chip, and `radius` the corners:
+
+```tsx preview
+import { ChipGroup } from "@/ui/base/chip-group";
+
+const PATTERNS = [
+  { value: "eleko", label: "Eleko" },
+  { value: "oniko", label: "Oniko" },
+  { value: "alabere", label: "Alabere" },
+];
+
+export default function Looks() {
+  return (
+    <ChipGroup
+      label="Pattern"
+      options={PATTERNS}
+      defaultValue={["oniko"]}
+      variant="soft"
+      size="lg"
+      radius="full"
+    />
+  );
+}
+```
+
+### Lay it out right to left
+
+In a right-to-left (RTL) layout, the label and the chips start at the right, and the first chip sits rightmost.
+
+This example's Arabic text says "Pattern", "Eleko", "Oniko" and "Alabere", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+
+```tsx preview
+import { ChipGroup } from "@/ui/base/chip-group";
+
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar">
+      <ChipGroup
+        label="النقش"
+        options={[
+          { value: "eleko", label: "إليكو" },
+          { value: "oniko", label: "أونيكو" },
+          { value: "alabere", label: "ألابيري" },
+        ]}
+        defaultValue={["eleko"]}
+      />
+    </div>
+  );
+}
+
+export function English() {
+  return (
+    <ChipGroup
+      label="Pattern"
+      options={[
+        { value: "eleko", label: "Eleko" },
+        { value: "oniko", label: "Oniko" },
+        { value: "alabere", label: "Alabere" },
+      ]}
+      defaultValue={["eleko"]}
+    />
+  );
+}
+```
+
+## Accessibility
+
+ChipGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- It renders `role="group"` named by `label` through `aria-labelledby`, so a screen reader reads the group's name when focus enters it. `hideLabel` keeps that name.
+- Each chip is a native `<button>` with `aria-pressed`, which screen readers read as "pressed" or "not pressed".
+- A pressed chip shows a check mark as well as the tone's color, so its state never rests on color alone.
+- `disabled` on an option or the group sets the native `disabled` on its buttons.
+
+Your part:
+
+- Write a `label` that says what the chips choose, such as "Pattern".
+- Keep each chip's text short, since chips don't wrap their text.
+
+### Keyboard
+
+| Key                                  | What it does                         |
+| ------------------------------------ | ------------------------------------ |
+| <kbd>Tab</kbd>                       | Moves to the next chip in the group. |
+| <kbd>Space</kbd> or <kbd>Enter</kbd> | Presses or lifts the focused chip.   |
+
+## Styling
+
+`className` adds your classes to the group's `<div>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to lay the label beside the chips:
+
+```css
+[data-slot="chip-group"] {
+  flex-direction: row;
+  align-items: center;
+}
+```
+
+ChipGroup is your own file in `ui/base/chip-group.tsx`, so you can also edit it directly. The chips are [Chip](/docs/base/chip)s and read its tokens. To change the group for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="chip-group" />
+
+### Slots
+
+<SlotsTable item="chip-group" />
+
+### Tokens
+
+ChipGroup reads these tokens from your [theme](/docs/theming/themes), on top of the ones each [Chip](/docs/base/chip#tokens) reads. The [Token reference](/docs/theming/tokens) lists every token.
+
+| Token                         | Used for                        |
+| ----------------------------- | ------------------------------- |
+| `--text`                      | The label                       |
+| `--type-root`, `--type-ratio` | The label's size at each `size` |
+| `--density`                   | The gap between the chips       |
+
+### Types and exports
+
+<TypesAndExports item="chip-group" />
+
+## Related
+
+<Cards>
+  <Card title="Chip" href="/docs/base/chip">
+    One option on its own, the button each chip is.
+  </Card>
+  <Card title="CheckboxGroup" href="/docs/base/checkbox-group">
+    A form question with any number of choices.
+  </Card>
+</Cards>
