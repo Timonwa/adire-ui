@@ -162,6 +162,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "number-input",
+      "part": "The number field itself, renamed from InputGroup's slot."
+    }
+  ],
   "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

@@ -100,6 +100,40 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "switch-input",
+      "part": "The checkbox under the drawn switch, which takes `ref` and every native prop."
+    },
+    {
+      "slot": "switch-track",
+      "part": "The track the thumb slides along, filled with the tone when on."
+    },
+    {
+      "slot": "switch-thumb",
+      "part": "The round thumb, at the end side when on."
+    },
+    {
+      "slot": "switch-control",
+      "part": "The box holding the track and thumb, beside the label."
+    },
+    {
+      "slot": "switch",
+      "part": "The switch, with its hit area grown to 24px. It takes `className`."
+    },
+    {
+      "slot": "switch-label",
+      "part": "The visible label."
+    },
+    {
+      "slot": "switch-description",
+      "part": "The muted line under the label."
+    },
+    {
+      "slot": "switch-error",
+      "part": "The error message under the description."
+    }
+  ],
   "setup": "import { SWITCH_TONES, Switch } from \"@/ui/base/switch\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

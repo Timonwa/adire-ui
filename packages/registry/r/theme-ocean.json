@@ -2,7 +2,7 @@
   "name": "theme-ocean",
   "type": "registry:item",
   "title": "Theme: Ocean",
-  "description": "The Calm style in teal, sea green and a sea-tinted gray, with Helvetica Neue throughout. `adire-ui theme ocean` installs it and makes it the active theme.",
+  "description": "The Calm style in teal, sea green, and a sea-tinted gray, with Helvetica Neue throughout. `adire-ui theme ocean` installs it and makes it the active theme.",
   "registryDependencies": [
     "@adire-ui/css"
   ],

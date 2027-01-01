@@ -2,7 +2,7 @@
   "name": "theme-ember",
   "type": "registry:item",
   "title": "Theme: Ember",
-  "description": "The Bold style in terracotta, ochre and a warm sandstone gray, with a serif face for headings and the system face for body text. `adire-ui theme ember` installs it and makes it the active theme.",
+  "description": "The Bold style in terracotta, ochre, and a warm sandstone gray, with a serif face for headings and the system face for body text. `adire-ui theme ember` installs it and makes it the active theme.",
   "registryDependencies": [
     "@adire-ui/css"
   ],

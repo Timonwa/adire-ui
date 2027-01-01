@@ -98,6 +98,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "choice-card",
+      "part": "The card, the label around the input. It takes `className`."
+    },
+    {
+      "slot": "choice-card-icon",
+      "part": "The icon or picture at the card's start."
+    },
+    {
+      "slot": "choice-card-body",
+      "part": "The label and the line under it."
+    },
+    {
+      "slot": "choice-card-label",
+      "part": "The card's title."
+    },
+    {
+      "slot": "choice-card-description",
+      "part": "The line under the title."
+    },
+    {
+      "slot": "choice-card-input",
+      "part": "The native checkbox or radio, which takes `ref` and every `<input>` prop."
+    }
+  ],
   "setup": "import { ChoiceCard } from \"@/ui/base/choice-card\";\nimport { Fieldset } from \"@/ui/composites/fieldset\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nfunction Truck() {\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      <path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" />\n    </svg>\n  );\n}\n\nconst DELIVERY = [\n  {\n    value: \"pickup\",\n    label: \"Pick up at the stall\",\n    description: \"Free, from the Oje market\",\n  },\n  {\n    value: \"rider\",\n    label: \"Rider delivery\",\n    description: \"Same day in Ibadan, ₦2,000\",\n  },\n  { value: \"post\", label: \"Post\", description: \"Three to five days, ₦4,500\" },\n];",
   "stories": [
     {

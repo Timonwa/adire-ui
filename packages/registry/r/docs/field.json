@@ -88,6 +88,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "field-description",
+      "part": "The description under the control."
+    },
+    {
+      "slot": "field-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "field",
+      "part": "The wrapper around the label, the control and the lines under it."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { Select, type SelectSize } from \"@/ui/composites/select\";\nimport { Field } from \"@/ui/composites/field\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ROWS = [\n  { value: \"10\", label: \"10\" },\n  { value: \"25\", label: \"25\" },\n  { value: \"50\", label: \"50\" },\n];\n\nfunction RowsSelect(props: {\n  id?: string;\n  size?: SelectSize;\n  disabled?: boolean;\n  \"aria-describedby\"?: string;\n}) {\n  const [value, setValue] = useState(\"25\");\n  return (\n    <Select\n      {...props}\n      aria-label=\"Rows per page\"\n      options={ROWS}\n      value={value}\n      onValueChange={setValue}\n    />\n  );\n}",
   "stories": [
     {

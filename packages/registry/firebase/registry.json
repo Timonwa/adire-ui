@@ -18,13 +18,16 @@
           "path": "src/composites/pagination-firebase.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "keywords": ["firebase", "cursor"]
+      }
     },
     {
       "name": "paging",
       "type": "registry:ui",
       "title": "Paging, Firebase (shared)",
-      "description": "The paging the cursor-paged DataTable and CardGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control and page controls under the list.",
+      "description": "The paging the cursor-paged DataTable and CardGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control, and page controls under the list.",
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
         "@adire-ui/cn",
@@ -64,7 +67,10 @@
           "path": "src/composites/card-grid-firebase.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "keywords": ["firebase", "cursor"]
+      }
     },
     {
       "name": "data-table",
@@ -96,7 +102,10 @@
           "path": "src/composites/data-table-firebase.tsx",
           "type": "registry:ui"
         }
-      ]
+      ],
+      "meta": {
+        "keywords": ["firebase", "cursor"]
+      }
     },
     {
       "name": "data-table-story",

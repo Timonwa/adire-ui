@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -6,8 +12,14 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { writeConfig, type AdireUiConfig } from "./config.js";
-import { handleMessage, PROTOCOL_VERSIONS, runMcp } from "./mcp.js";
+import { hashContent, writeConfig, type AdireUiConfig } from "./config.js";
+import {
+  handleMessage,
+  HANDSHAKE_VERSIONS,
+  PROTOCOL_VERSIONS,
+  runMcp,
+} from "./mcp.js";
+import type { McpOptions } from "./mcp-tool.js";
 
 /* The registry's own build, so these answer from the real components. */
 const REGISTRY = fileURLToPath(new URL("../../registry/r", import.meta.url));
@@ -37,6 +49,7 @@ async function call(
   name: string,
   args: Record<string, unknown> = {},
   registry = REGISTRY,
+  options: Partial<McpOptions> = {},
 ) {
   const response = await handleMessage(
     {
@@ -45,7 +58,7 @@ async function call(
       method: "tools/call",
       params: { name, arguments: args },
     },
-    { cwd, registry },
+    { cwd, registry, ...options },
   );
   const result = response?.result as {
     content: { type: string; text: string }[];
@@ -96,8 +109,82 @@ describe("the protocol", () => {
       options,
     );
     expect(unknown?.result).toMatchObject({
-      protocolVersion: PROTOCOL_VERSIONS[0],
+      protocolVersion: HANDSHAKE_VERSIONS[0],
     });
+  });
+
+  const modern = (
+    method: string,
+    params: Record<string, unknown> = {},
+    version = "2026-07-28",
+  ) =>
+    handleMessage(
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method,
+        params: {
+          ...params,
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": version,
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+      },
+      options,
+    );
+
+  it("answers the versions that name themselves on every request, with no handshake", async () => {
+    const identity = {
+      "io.modelcontextprotocol/serverInfo": { name: "adire-ui" },
+    };
+    const discovered = await modern("server/discover");
+    expect(discovered?.result).toMatchObject({
+      resultType: "complete",
+      supportedVersions: PROTOCOL_VERSIONS,
+      capabilities: { tools: {} },
+      instructions: expect.stringContaining("list_components"),
+      ttlMs: expect.any(Number),
+      cacheScope: "public",
+      _meta: identity,
+    });
+    const listed = await modern("tools/list");
+    expect(listed?.result).toMatchObject({
+      resultType: "complete",
+      ttlMs: expect.any(Number),
+      cacheScope: "public",
+    });
+    const called = await modern("tools/call", {
+      name: "list_components",
+      arguments: { query: "button" },
+    });
+    expect(called?.result).toMatchObject({
+      resultType: "complete",
+      _meta: identity,
+    });
+    expect((await modern("ping"))?.error?.code).toBe(-32601);
+    expect((await modern("initialize"))?.error?.code).toBe(-32601);
+  });
+
+  it("names the versions it speaks when asked for another, and refuses a request with none", async () => {
+    const other = await modern("tools/list", {}, "2030-01-01");
+    expect(other?.error).toMatchObject({
+      code: -32022,
+      data: { supported: PROTOCOL_VERSIONS, requested: "2030-01-01" },
+    });
+    const bare = await handleMessage(
+      { jsonrpc: "2.0", id: 1, method: "server/discover" },
+      options,
+    );
+    expect(bare?.error?.code).toBe(-32602);
+  });
+
+  it("keeps older clients' answers as their version has them", async () => {
+    const listed = await handleMessage(
+      { jsonrpc: "2.0", id: 1, method: "tools/list" },
+      options,
+    );
+    expect(Object.keys(listed?.result as object)).toEqual(["tools"]);
   });
 
   it("tells the model to build from Adire UI's components and tokens", async () => {
@@ -107,7 +194,7 @@ describe("the protocol", () => {
     );
     const { instructions } = response?.result as { instructions: string };
     expect(instructions).toContain("list_components");
-    expect(instructions).toContain("npx adire-ui add");
+    expect(instructions).toContain("show the person the plan");
   });
 
   it("answers no notification, and says when a method doesn't exist", async () => {
@@ -126,7 +213,7 @@ describe("the protocol", () => {
     expect(invalid?.error?.code).toBe(-32600);
   });
 
-  it("lists its three read-only tools", async () => {
+  it("lists its tools, and says which ones change the app", async () => {
     const response = await handleMessage(
       { jsonrpc: "2.0", id: 1, method: "tools/list" },
       options,
@@ -134,12 +221,44 @@ describe("the protocol", () => {
     const { tools } = response?.result as {
       tools: { name: string; annotations: { readOnlyHint: boolean } }[];
     };
-    expect(tools.map((tool) => tool.name)).toEqual([
+    const names = (readOnly: boolean) =>
+      tools
+        .filter((tool) => tool.annotations.readOnlyHint === readOnly)
+        .map((tool) => tool.name);
+    expect(names(true)).toEqual([
       "list_components",
       "get_component",
       "get_tokens",
+      "get_docs",
+      "doctor",
     ]);
-    expect(tools.every((tool) => tool.annotations.readOnlyHint)).toBe(true);
+    expect(names(false)).toEqual([
+      "setup",
+      "add",
+      "update",
+      "remove",
+      "set_theme",
+    ]);
+  });
+
+  it("names what a tool takes when an argument is wrong", async () => {
+    const misspelled = await call(empty(), "get_tokens", { mode: "drak" });
+    expect(misspelled.isError).toBe(true);
+    expect(misspelled.text).toContain("light, dark");
+    const unknown = await call(empty(), "list_components", { search: "table" });
+    expect(unknown.text).toContain("query");
+    const missing = await call(empty(), "get_component");
+    expect(missing.text).toContain('"name"');
+    const outside = await call(empty(), "doctor", { dir: "../.." });
+    expect(outside.text).toContain("inside");
+  });
+
+  it("stays in its folder when a link there leads out", async () => {
+    const cwd = empty();
+    symlinkSync(empty(), join(cwd, "elsewhere"), "junction");
+    const outside = await call(cwd, "doctor", { dir: "elsewhere" });
+    expect(outside.isError).toBe(true);
+    expect(outside.text).toContain("inside");
   });
 
   it("refuses a tool it doesn't have", async () => {
@@ -181,6 +300,32 @@ describe("the protocol", () => {
     );
     expect(lines).toContainEqual({ jsonrpc: "2.0", id: 7, result: {} });
   });
+
+  it("sends no answer for a call the client cancelled", async () => {
+    const cwd = app({ installed: {} });
+    writeFileSync(join(cwd, "package.json"), "{}");
+    const input = new PassThrough();
+    const output = new PassThrough();
+    let written = "";
+    output.on("data", (chunk: Buffer) => (written += chunk.toString()));
+    const done = runMcp({ cwd, registry: REGISTRY }, input, output);
+    const send = (message: object) =>
+      input.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+    send({
+      id: 1,
+      method: "tools/call",
+      params: { name: "add", arguments: { items: ["badge"] } },
+    });
+    send({ method: "notifications/cancelled", params: { requestId: 1 } });
+    send({ id: 2, method: "ping" });
+    input.end();
+    await done;
+    const ids = written
+      .trim()
+      .split("\n")
+      .map((line) => (JSON.parse(line) as { id: number }).id);
+    expect(ids).toEqual([2]);
+  });
 });
 
 describe("list_components", () => {
@@ -202,7 +347,7 @@ describe("list_components", () => {
 
   it("includes the Firebase twins under their namespace", async () => {
     const items = (
-      await call(empty(), "list_components", { query: "firestore" })
+      await call(empty(), "list_components", { query: "firestore table" })
     ).json() as unknown as {
       name: string;
     }[];
@@ -228,15 +373,40 @@ describe("list_components", () => {
     expect(themes.map((item) => item.name)).not.toContain("theme-mode-toggle");
   });
 
+  it("finds a component by the words people use for it", async () => {
+    const first = async (query: string) =>
+      (
+        (
+          await call(empty(), "list_components", { query })
+        ).json() as unknown as { name: string }[]
+      )[0]?.name;
+    await expect(first("confirm before delete")).resolves.toBe("alert-dialog");
+    await expect(first("dropdown")).resolves.toBe("select");
+    await expect(first("notifications")).resolves.toBe("toast");
+    await expect(first("date picker")).resolves.toBe("date-input");
+    await expect(first("data table")).resolves.toBe("data-table");
+    const nothing = await call(empty(), "list_components", {
+      query: "spreadsheet formula",
+    });
+    expect(nothing.isError).toBe(true);
+  });
+
+  it("keeps the whole list short enough for a tool to show", async () => {
+    const { text } = await call(app(), "list_components");
+    expect(text.length).toBeLessThan(30_000);
+  });
+
   it("says what this app has installed", async () => {
     const items = (
       await call(app(), "list_components", { tier: "base" })
     ).json() as unknown as {
       name: string;
-      installed: boolean;
+      installed?: boolean;
     }[];
     expect(items.find((item) => item.name === "button")?.installed).toBe(true);
-    expect(items.find((item) => item.name === "badge")?.installed).toBe(false);
+    expect(
+      items.find((item) => item.name === "badge")?.installed,
+    ).toBeUndefined();
   });
 });
 
@@ -272,19 +442,18 @@ describe("get_component", () => {
   });
 
   it("gives the install command, and the import through this app's aliases", async () => {
-    const button = (
-      await call(app(), "get_component", { name: "button" })
+    const badge = (
+      await call(app(), "get_component", { name: "badge" })
     ).json();
-    expect(button).toMatchObject({
-      install: "npx adire-ui add button",
-      import: "~/components/ui/base/button",
-      installed: true,
+    expect(badge).toMatchObject({
+      install: "npx adire-ui add badge",
+      import: "~/components/ui/base/badge",
     });
     const outside = (
       await call(empty(), "get_component", { name: "button" })
     ).json();
     expect(outside.import).toBe("@/ui/base/button");
-    expect(outside.note).toContain("npx adire-ui init");
+    expect(outside.setup).toContain("Call setup first");
   });
 
   it("lists the examples and the tested behavior, with code and source only on request", async () => {
@@ -299,21 +468,24 @@ describe("get_component", () => {
     expect(examples[0]).toMatchObject({ name: "Default" });
     expect(examples.every((example) => example.code === undefined)).toBe(true);
     expect(plain.files).toBeUndefined();
-    expect(plain.guarantees).toContainEqual(
-      expect.objectContaining({ name: "KeyboardPresses" }),
-    );
+    expect(plain.behavior).toBeUndefined();
 
     const full = (
       await call(app(), "get_component", {
         name: "button",
-        examples: true,
+        example: "default",
+        behavior: true,
         source: true,
       })
     ).json();
     /* JSX an app can paste, with the imports beside it under this app's aliases. */
-    expect((full.examples as { code: string }[])[0]?.code).toBe(
-      "<Button>Dye the cloth</Button>",
-    );
+    expect(full.examples).toEqual([
+      expect.objectContaining({
+        name: "Default",
+        code: "<Button>Dye the cloth</Button>",
+      }),
+    ]);
+    expect((full.behavior as string[]).length).toBeGreaterThan(0);
     expect(full.exampleSetup).toContain('from "~/components/ui/base/button"');
     expect(full.exampleSetup).not.toContain('from "@/');
     expect(plain.exampleSetup).toBeUndefined();
@@ -340,6 +512,72 @@ describe("get_component", () => {
     });
     expect(result.isError).toBe(true);
     expect(result.text).toContain("list_components");
+    const close = await call(empty(), "get_component", { name: "buton" });
+    expect(close.text).toContain("Did you mean button");
+  });
+
+  it("gives a helper's signature and types, and a component's parts to style", async () => {
+    const hook = (
+      await call(empty(), "get_component", { name: "list-controls" })
+    ).json();
+    expect(hook.functions).toContainEqual(
+      expect.objectContaining({
+        name: "useListControls",
+        signature: expect.stringContaining("config: UseListControlsConfig"),
+      }),
+    );
+    expect((hook.types as string[]).join("\n")).toContain(
+      "type UseListControlsConfig",
+    );
+    const card = (
+      await call(empty(), "get_component", { name: "card" })
+    ).json();
+    expect(card.slots).toContainEqual({
+      slot: "card-title",
+      part: expect.any(String),
+    });
+  });
+
+  it("describes the version the app has, and says which files were edited", async () => {
+    const dir = app({
+      installed: {
+        badge: {
+          version: "0.1.0",
+          files: { "src/badge.tsx": hashContent("old"), "src/gone.tsx": "x" },
+        },
+      },
+    });
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src/badge.tsx"), "changed");
+    const old = empty();
+    writeFileSync(
+      join(old, "badge.json"),
+      JSON.stringify({
+        name: "badge",
+        description: "The badge as it was.",
+        files: [{ path: "src/base/badge.tsx", type: "x", content: "" }],
+      }),
+    );
+    const badge = (
+      await call(dir, "get_component", { name: "badge" }, REGISTRY, {
+        releaseRegistry: () => old,
+      })
+    ).json();
+    expect(badge).toMatchObject({
+      about: "The badge as it was.",
+      version: "0.1.0",
+      installed: [
+        { path: "src/badge.tsx", state: expect.stringContaining("edited") },
+        { path: "src/gone.tsx", state: "missing" },
+      ],
+    });
+    /* With no release to read, it says the facts are from another version. */
+    const newest = (
+      await call(dir, "get_component", { name: "badge" }, REGISTRY, {
+        releaseRegistry: () => null,
+      })
+    ).json();
+    expect(newest.note).toContain("0.1.0");
   });
 
   it("reports a registry it can't read as that, not as a missing item or theme", async () => {
@@ -367,8 +605,12 @@ describe("get_component", () => {
 });
 
 describe("get_tokens", () => {
-  it("gives the default theme's variables as the CSS declares them, and the word sets", async () => {
-    const tokens = (await call(empty(), "get_tokens")).json();
+  it("gives the default theme's variables as the CSS declares them, and the word sets on request", async () => {
+    const plain = (await call(empty(), "get_tokens")).json();
+    expect(plain.wordSets).toBeUndefined();
+    const tokens = (
+      await call(empty(), "get_tokens", { wordSets: true })
+    ).json();
     expect(tokens).toMatchObject({ theme: "default", mode: "light" });
     const values = tokens.tokens as Record<string, string>;
     expect(values["--accent"]).toBeDefined();
@@ -413,6 +655,12 @@ describe("get_tokens", () => {
     expect((tokens.tokens as Record<string, string>)["--accent"]).toBe(
       "#7a3e1d",
     );
+  });
+
+  it("names the groups when none match", async () => {
+    const result = await call(empty(), "get_tokens", { group: "colour" });
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("accent");
   });
 
   it("tells the model when a theme doesn't exist", async () => {

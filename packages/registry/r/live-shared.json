@@ -2,7 +2,7 @@
   "name": "live-shared",
   "type": "registry:ui",
   "title": "Live text (shared)",
-  "description": "Renders a live region's text a moment after the region appears, so screen readers announce it. Installed with Alert, Toast, EmptyState, LoadingState and ErrorState; not meant to be used on its own.",
+  "description": "Renders a live region's text a moment after the region appears, so screen readers announce it. Installed with Alert, Toast, EmptyState, LoadingState, and ErrorState; not meant to be used on its own.",
   "files": [
     {
       "path": "src/composites/live-shared.tsx",

@@ -49,6 +49,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "collapsible",
+      "part": "The `<details>` holding the trigger and the content. It takes `className`."
+    },
+    {
+      "slot": "collapsible-trigger",
+      "part": "The `<summary>` the reader presses to show or hide the content."
+    },
+    {
+      "slot": "collapsible-content",
+      "part": "The content that shows while open."
+    }
+  ],
   "setup": "import { Collapsible } from \"@/ui/base/collapsible\";\nimport { List, ListItem } from \"@/ui/base/list\";",
   "stories": [
     {

@@ -108,6 +108,43 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "stepper-list",
+      "part": "The ordered list of steps."
+    },
+    {
+      "slot": "stepper-indicator",
+      "part": "A step's marker: its number, or a tick once it's finished."
+    },
+    {
+      "slot": "stepper-label",
+      "part": "A step's label."
+    },
+    {
+      "slot": "stepper-description",
+      "part": "The line under a step's label, with the optional mark."
+    },
+    {
+      "slot": "stepper-optional"
+    },
+    {
+      "slot": "stepper-item",
+      "part": "One step, with its marker, text and the rules joining it to its neighbors."
+    },
+    {
+      "slot": "stepper-separator",
+      "part": "A rule joining two steps' markers."
+    },
+    {
+      "slot": "stepper-trigger",
+      "part": "The link or button around a step the reader can go to."
+    },
+    {
+      "slot": "stepper",
+      "part": "The box around the list, which takes `className`: a navigation landmark when steps are links or buttons."
+    }
+  ],
   "setup": "import { Stepper, type StepperStep } from \"@/ui/composites/stepper\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst STEPS: StepperStep[] = [\n  { id: \"pattern\", label: \"Pattern\", description: \"Pick the pattern\" },\n  { id: \"cloth\", label: \"Cloth\", description: \"Choose the length\" },\n  { id: \"delivery\", label: \"Delivery\", description: \"Where it goes\" },\n  { id: \"placed\", label: \"Placed\" },\n];",
   "stories": [
     {

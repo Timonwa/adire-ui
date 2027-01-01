@@ -2,7 +2,7 @@
   "name": "modal-dialog",
   "type": "registry:ui",
   "title": "Modal panel (shared)",
-  "description": "The modal panel AlertDialog, Modal and Drawer share: a native <dialog> opened with showModal(), which traps focus, blocks the page behind and closes on Escape. It keeps React's open state in step with the dialog, returns focus on close, and starts focus on initialFocus or the control marked data-initial-focus, and reports why it closed.",
+  "description": "The modal panel AlertDialog, Modal, and Drawer share: a native <dialog> opened with showModal(), which traps focus, blocks the page behind, and closes on Escape. It keeps React's open state in step with the dialog, returns focus on close, and starts focus on initialFocus or the control marked data-initial-focus, and reports why it closed.",
   "registryDependencies": [
     "@adire-ui/close-button",
     "@adire-ui/cn",

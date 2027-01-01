@@ -1,0 +1,63 @@
+{
+  "name": "number",
+  "functions": [
+    {
+      "name": "clampNumber",
+      "signature": "clampNumber( value: number, options?: ClampNumberOptions | null, ): number",
+      "description": "Returns `value` held inside the inclusive range `options` sets. A missing bound leaves that side open, and inverted bounds are swapped, since `{ min: 10, max: 0 }` names the same range. `NaN` as the value or a bound gives `NaN`."
+    },
+    {
+      "name": "formatCount",
+      "signature": "formatCount( count: number, locale: string = DEFAULT_LOCALE, ): string",
+      "description": "Formats a count with grouped digits, such as `\"12,500\"`, in `locale`, which defaults to `DEFAULT_LOCALE`."
+    },
+    {
+      "name": "formatNumberWithLocale",
+      "signature": "formatNumberWithLocale( value: number | null | undefined, options?: FormatNumberWithLocaleOptions | null, ): string",
+      "description": "Formats a number as text for a locale, passing every other option to `Intl.NumberFormat`. The locale defaults to the runtime's, so pass one when the server renders the text, and an invalid one falls back to it. A value that rounds to zero shows no minus unless `signDisplay` says otherwise. Returns `\"\"` for a missing or non-finite value, or for options `Intl` rejects, such as an unknown currency."
+    },
+    {
+      "name": "addDecimals",
+      "signature": "addDecimals(a: number, b: number): number",
+      "description": "Adds two numbers as scaled integers, so the sum is the exact decimal: 4.1 + 0.615 is 4.715, where `+` gives 4.715000000000001. Pass a negative `b` to subtract. A non-finite input gives what `a + b` gives."
+    },
+    {
+      "name": "roundNumberToNearest",
+      "signature": "roundNumberToNearest( value: number | null | undefined, step: number | null | undefined, ): number",
+      "description": "Rounds a number to the nearest multiple of a step, half away from zero, and returns it at the step's decimal places, so `(0.3, 0.1)` is `0.3`, not `0.30000000000000004`. A zero or non-finite step has no multiples, so it gives `NaN`, as does a non-number value; the step's sign is ignored."
+    },
+    {
+      "name": "calculateNumberPercentage",
+      "signature": "calculateNumberPercentage( value: number, total: number, options?: CalculateNumberPercentageOptions | null, ): number",
+      "description": "Returns what percentage a value is of a total, rounded half away from zero to 2 decimals by default. A zero total gives 0 rather than dividing by it, so an empty progress bar reads 0%; a non-finite input or `decimals` gives `NaN`."
+    },
+    {
+      "name": "roundNumberToDecimal",
+      "signature": "roundNumberToDecimal( value: number | null | undefined, decimals: number | null | undefined, ): number",
+      "description": "Rounds a number to a number of decimal places, half away from zero, on the decimal it prints as, so `1.005` to 2 places is `1.01`. A non-number or non-finite `decimals` gives `NaN`."
+    },
+    {
+      "name": "formatNumberAsPercent",
+      "signature": "formatNumberAsPercent( percent: number, options?: FormatNumberAsPercentOptions | null, ): string",
+      "description": "Writes a percentage, given as a number from 0 to 100, with the sign where the locale puts it, so it reads right in every language rather than always ending in \"%\"."
+    },
+    {
+      "name": "formatCountWithNoun",
+      "signature": "formatCountWithNoun( count: number, nouns: CountNouns, locale: string = DEFAULT_LOCALE, ): string",
+      "description": "Writes a count with the noun its language's plural rule picks, such as \"1 result\" and \"12 results\", through `Intl.PluralRules`, so a language with more than two forms gets the right one."
+    },
+    {
+      "name": "parseStringToNumber",
+      "signature": "parseStringToNumber( text: string, options?: ParseStringToNumberOptions | null, ): number | null",
+      "description": "Reads typed text as a number. It drops units and spaces, reads a typographic minus (−) as a minus, takes `1.234,5` and `1,234.5` alike by treating the last separator as the decimal point, and reads `1e3`. With `locale`, that locale's marks decide instead. Text that isn't a number yet, such as an empty field or a lone minus, returns `null`."
+    }
+  ],
+  "types": [
+    "interface ClampNumberOptions {\n  /** The lowest value allowed, inclusive. `null` or unset leaves this side open, and a `min` above `max` is swapped with it. */\n  min?: number | null;\n  /** The highest value allowed, inclusive. `null` or unset leaves this side open, and a `max` below `min` is swapped with it. */\n  max?: number | null;\n}",
+    "interface FormatNumberWithLocaleOptions\n  extends Intl.NumberFormatOptions {\n  /** The BCP 47 locale to format for, such as `\"en-NG\"`. Unset or invalid, the runtime's locale is used, which can differ between your server and the browser. */\n  locale?: string;\n}",
+    "interface CalculateNumberPercentageOptions {\n  /**\n   * How many decimal places to round the percentage to, half away from zero. A\n   * non-finite count gives `NaN`.\n   * @default 2\n   */\n  decimals?: number;\n}",
+    "interface FormatNumberAsPercentOptions {\n  /**\n   * The locale to write it in, which sets where the sign goes: \"50%\" in English, \"%50\" in Turkish.\n   * @default DEFAULT_LOCALE\n   */\n  locale?: string;\n  /**\n   * The most decimal places to show.\n   * @default 0\n   */\n  maximumFractionDigits?: number;\n}",
+    "interface CountNouns {\n  /** The noun for one, such as \"result\". */\n  one?: string;\n  /** The noun for two, in a language with a dual form. */\n  two?: string;\n  /** The noun for a few, in a language with that form. */\n  few?: string;\n  /** The noun for many, in a language with that form. */\n  many?: string;\n  /** The noun for zero, in a language with that form. */\n  zero?: string;\n  /** The noun for every other count, such as \"results\". */\n  other: string;\n}",
+    "interface ParseStringToNumberOptions {\n  /**\n   * The BCP 47 locale the text was typed in, such as `\"de-DE\"`. Its group and decimal\n   * marks decide, so `1.500` reads as 1500 in German. Unset, the last mark is the decimal point.\n   */\n  locale?: string;\n}"
+  ]
+}

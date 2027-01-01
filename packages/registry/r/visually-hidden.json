@@ -12,5 +12,12 @@
       "type": "registry:ui",
       "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** VisuallyHidden's props, plus a `<span>`'s attributes. */\nexport interface VisuallyHiddenProps extends ComponentProps<\"span\"> {\n  /** Shows the content while something inside it has focus, such as a link only keyboard users reach. */\n  focusable?: boolean;\n}\n\n/**\n * Hides content from sight but keeps it for screen readers, such as words that finish an\n * icon's meaning. The content stays in the page, so it's read, found by search and\n * translated.\n */\nexport function VisuallyHidden({\n  focusable = false,\n  className,\n  ...props\n}: VisuallyHiddenProps) {\n  return (\n    <span\n      /* The hidden content. */\n      data-slot=\"visually-hidden\"\n      className={cn(\n        \"sr-only\",\n        focusable && \"focus-within:not-sr-only\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "keywords": [
+      "invisible",
+      "hide",
+      "reader"
+    ]
+  }
 }

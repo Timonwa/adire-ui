@@ -1,5 +1,5 @@
 // Writes r/docs/<item>.json (and r/firebase/docs/) for Adire UI's MCP server: each component's
-// props, its stories and what each shows, and the shared word sets.
+// props, its parts to style, its stories and what each shows, and each hook, helper, and shared word set.
 // Read from the source with the TypeScript compiler, so an answer can't drift from the code.
 import {
   mkdirSync,
@@ -314,6 +314,140 @@ function wordSetsIn(checker, file) {
   return sets;
 }
 
+/* The comment just above a data-slot, which says what the part is. */
+function commentAbove(node, text) {
+  const range = ts.getLeadingCommentRanges(text, node.pos)?.at(-1);
+  return range
+    ? text
+        .slice(range.pos, range.end)
+        .replace(/^\/\*+|\*+\/$|^\/\//g, "")
+        .replace(/^\s*\*\s?/gm, "")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
+}
+
+/* Each part an app can style, by its data-slot, in source order. */
+function slotsIn(files) {
+  const slots = new Map();
+  for (const file of files) {
+    const visit = (node) => {
+      const value =
+        ts.isJsxAttribute(node) && node.name.getText() === "data-slot"
+          ? node.initializer
+          : ts.isPropertyAssignment(node) &&
+              ts.isStringLiteral(node.name) &&
+              node.name.text === "data-slot"
+            ? node.initializer
+            : undefined;
+      if (value && ts.isStringLiteral(value) && !slots.get(value.text))
+        slots.set(value.text, commentAbove(node, file.text));
+      node.forEachChild(visit);
+    };
+    visit(file);
+  }
+  return [...slots].map(([slot, part]) => ({ slot, ...(part && { part }) }));
+}
+
+const oneLine = (text) => text.replace(/\s+/g, " ").trim();
+
+/* `Object.assign(push, { success })` is called as `push` is. */
+function calledAs(value) {
+  if (
+    !value ||
+    !ts.isCallExpression(value) ||
+    value.expression.getText() !== "Object.assign"
+  )
+    return value;
+  const [first] = value.arguments;
+  return value
+    .getSourceFile()
+    .statements.find(
+      (node) =>
+        ts.isFunctionDeclaration(node) && node.name?.text === first?.getText(),
+    );
+}
+
+/* The functions a statement declares. */
+function functionsOf(node) {
+  const declared = ts.isFunctionDeclaration(node)
+    ? [{ name: node.name, fn: node }]
+    : ts.isVariableStatement(node)
+      ? node.declarationList.declarations.map((declaration) => ({
+          name: declaration.name,
+          fn: calledAs(declaration.initializer),
+        }))
+      : [];
+  return declared
+    .filter(({ name, fn }) => name && fn && ts.isFunctionLike(fn) && fn.body)
+    .map(({ name, fn }) => ({ name: name.getText(), fn, node }));
+}
+
+/* What a file passes on from another with `export { getButtonClasses }`. */
+function reexportsIn(checker, file) {
+  return file.statements
+    .filter(
+      (node) =>
+        ts.isExportDeclaration(node) &&
+        !node.isTypeOnly &&
+        node.exportClause &&
+        ts.isNamedExports(node.exportClause),
+    )
+    .flatMap((node) => node.exportClause.elements)
+    .flatMap((element) => {
+      const local = checker.getExportSpecifierLocalTargetSymbol(element);
+      const target =
+        local && local.flags & ts.SymbolFlags.Alias
+          ? checker.getAliasedSymbol(local)
+          : local;
+      let node = target?.valueDeclaration;
+      while (node && !ts.isSourceFile(node.parent)) node = node.parent;
+      return node && !node.getSourceFile().isDeclarationFile
+        ? functionsOf(node).filter(({ name }) => name === target.name)
+        : [];
+    });
+}
+
+/* The hooks and helpers a file exports, each as it's called, with the types its signature names. */
+function functionsIn(checker, file) {
+  const functions = [];
+  const types = new Map();
+  /* A named type brings the types it names in turn. */
+  const collect = (text, from) => {
+    for (const [word] of text.matchAll(/\b[A-Z]\w+\b/g)) {
+      const node = from.statements.find(
+        (statement) =>
+          (ts.isInterfaceDeclaration(statement) ||
+            ts.isTypeAliasDeclaration(statement)) &&
+          statement.name.text === word,
+      );
+      if (!node || types.has(word)) continue;
+      types.set(word, node.getText().replace(/^export /, ""));
+      collect(types.get(word).replace(/\/\*[\s\S]*?\*\//g, ""), from);
+    }
+  };
+  const exported = [
+    ...file.statements.filter(isExported).flatMap(functionsOf),
+    ...reexportsIn(checker, file),
+  ].filter(({ name }) => /^[a-z]/.test(name));
+  for (const { name, fn, node } of exported) {
+    const from = node.getSourceFile();
+    const start = ts.isFunctionDeclaration(fn) ? fn.name.end : fn.getStart();
+    const end = ts.isArrowFunction(fn)
+      ? fn.equalsGreaterThanToken.getStart()
+      : fn.body.getStart();
+    const signature = oneLine(`${name}${from.text.slice(start, end)}`);
+    const description = docComment(node);
+    functions.push({
+      name,
+      signature,
+      ...(description ? { description } : {}),
+    });
+    collect(signature, from);
+  }
+  return { functions, types: [...types.values()] };
+}
+
 /** Every docs file, keyed by its path under packages/registry, and any argTypes entry that names no prop. */
 export async function buildDocs() {
   const builds = DOCS_BUILDS.map(({ manifest, out }) => ({
@@ -332,6 +466,27 @@ export async function buildDocs() {
   const source = (path) => program.getSourceFile(resolve(ROOT, path));
   const output = new Map();
   const unmatchedArgs = [];
+  /* Files other components share, whose parts are styled through the component that renders them. */
+  const shared = new Set(
+    builds.flatMap(({ items }) =>
+      items
+        .filter((item) => item.meta?.support)
+        .flatMap((item) => item.files.map((file) => file.path)),
+    ),
+  );
+  const sharedFilesOf = (file) =>
+    file.statements
+      .filter(
+        (node) =>
+          (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+          node.moduleSpecifier &&
+          ts.isStringLiteral(node.moduleSpecifier),
+      )
+      .map((node) =>
+        node.moduleSpecifier.text.replace(/^@\/ui\/(.+)$/, "src/$1.tsx"),
+      )
+      .filter((path) => shared.has(path))
+      .map(source);
 
   for (const { out, items } of builds) {
     const byName = new Map(items.map((item) => [item.name, item]));
@@ -390,9 +545,24 @@ export async function buildDocs() {
       for (const arg of meta.descriptions.keys())
         if (!target?.props.some((prop) => prop.name === arg))
           unmatchedArgs.push(`${item.name}: ${arg}`);
+      const sources = item.files
+        .filter((file) => isSource(file.path))
+        .map((file) => source(file.path))
+        .filter(Boolean);
+      const helpers = sources.map((file) => functionsIn(checker, file));
+      const functions = helpers.flatMap((helper) => helper.functions);
+      const types = helpers.flatMap((helper) => helper.types);
+      const slots = components.length
+        ? slotsIn([
+            ...new Set(sources.flatMap((f) => [f, ...sharedFilesOf(f)])),
+          ])
+        : [];
       const docs = {
         name: item.name,
         ...(components.length ? { components } : {}),
+        ...(functions.length ? { functions } : {}),
+        ...(types.length ? { types } : {}),
+        ...(slots.length ? { slots } : {}),
         ...(story
           ? await withCode(
               story,

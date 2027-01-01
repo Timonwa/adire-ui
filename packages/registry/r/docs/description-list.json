@@ -56,6 +56,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "description-list",
+      "part": "The list of terms and descriptions."
+    },
+    {
+      "slot": "description-list-item",
+      "part": "One term and its description."
+    },
+    {
+      "slot": "description-list-term",
+      "part": "The term."
+    },
+    {
+      "slot": "description-list-details",
+      "part": "What the term holds."
+    }
+  ],
   "setup": "import {\n  DescriptionList,\n  DescriptionListItem,\n} from \"@/ui/base/description-list\";\n\nconst ORDER = [\n  { term: \"Dyer\", description: \"Adeola Lawal\" },\n  { term: \"Cloth\", description: \"Indigo wax, 4 yards\" },\n  { term: \"Market\", description: \"Night market, stall 12\" },\n];",
   "stories": [
     {

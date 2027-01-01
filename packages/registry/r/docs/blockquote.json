@@ -40,6 +40,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "blockquote",
+      "part": "The quotation."
+    },
+    {
+      "slot": "blockquote-figure",
+      "part": "The quote and its attribution together."
+    },
+    {
+      "slot": "blockquote-attribution",
+      "part": "Who said it, under the quote."
+    }
+  ],
   "setup": "import { BLOCKQUOTE_VARIANTS, Blockquote } from \"@/ui/base/blockquote\";",
   "stories": [
     {

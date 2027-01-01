@@ -188,6 +188,40 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "radio-group",
+      "part": "The fieldset that holds the radios."
+    },
+    {
+      "slot": "radio-group-label",
+      "part": "The group's label, its legend."
+    },
+    {
+      "slot": "radio-group-description",
+      "part": "The description under the group's label."
+    },
+    {
+      "slot": "radio-group-error",
+      "part": "The group's error message under the description."
+    },
+    {
+      "slot": "radio-input",
+      "part": "The native radio inside, which takes `ref` and every `<input>` prop."
+    },
+    {
+      "slot": "radio",
+      "part": "The radio, with its hit area. It takes `className`."
+    },
+    {
+      "slot": "radio-label",
+      "part": "The visible label beside the radio."
+    },
+    {
+      "slot": "radio-description",
+      "part": "The description under the radio's label."
+    }
+  ],
   "setup": "import { Radio, RadioGroup } from \"@/ui/base/radio\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

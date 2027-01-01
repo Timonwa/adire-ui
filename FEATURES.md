@@ -67,5 +67,5 @@ The components are built and tested to meet WCAG 2.2 AA.
 
 ## Made for AI coding tools
 
-- **An MCP server** gives an AI tool the real components, props, examples, and the values in a theme, so it looks them up instead of guessing. One command connects Claude Code, Cursor, or VS Code.
+- **An MCP server** gives an AI tool the real components, props, examples, docs, and the values in a theme, so it looks them up instead of guessing. The AI tool can also set Adire UI up, add, update, and remove components, and change the theme, and each change comes as a plan to show you first. It can also check the setup and say how to fix what's wrong. One command connects Claude Code, Cursor, or VS Code.
 - **Every docs page has a Markdown copy**, which opens in an AI chat in one click. An `llms.txt` file lists them all.

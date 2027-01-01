@@ -77,6 +77,27 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "tree-item",
+      "part": "One item: the row with its label, and the group of items under it while open."
+    },
+    {
+      "slot": "tree-item-row",
+      "part": "The item's row: the arrow, the icon and the label."
+    },
+    {
+      "slot": "tree-item-label",
+      "part": "The item's label, which names it."
+    },
+    {
+      "slot": "tree-group"
+    },
+    {
+      "slot": "tree",
+      "part": "The tree. It takes `className`."
+    }
+  ],
   "setup": "import { Tree, type TreeNode } from \"@/ui/composites/tree\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst FILES: TreeNode[] = [\n  {\n    id: \"patterns\",\n    label: \"Patterns\",\n    children: [\n      { id: \"eleko\", label: \"Eleko\" },\n      {\n        id: \"tied\",\n        label: \"Tied and stitched\",\n        children: [\n          { id: \"oniko\", label: \"Oniko\" },\n          { id: \"alabere\", label: \"Alabere\" },\n        ],\n      },\n    ],\n  },\n  { id: \"dyes\", label: \"Dyes\", children: [{ id: \"indigo\", label: \"Indigo\" }] },\n  { id: \"notes\", label: \"Notes\" },\n  { id: \"archive\", label: \"Archive\", disabled: true },\n];",
   "stories": [
     {

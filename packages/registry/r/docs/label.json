@@ -64,6 +64,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "label-row",
+      "part": "The row holding the caption and the hint."
+    },
+    {
+      "slot": "label",
+      "part": "The caption, tied to its control by `htmlFor`. It takes `className`."
+    },
+    {
+      "slot": "label-hint",
+      "part": "The note at the end of the row, outside the caption."
+    }
+  ],
   "setup": "import { Input } from \"@/ui/base/input\";\nimport { Label } from \"@/ui/base/label\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

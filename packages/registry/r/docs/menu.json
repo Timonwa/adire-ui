@@ -125,6 +125,52 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "menu-trigger",
+      "part": "The wrapper around the trigger, which the menu is placed against."
+    },
+    {
+      "slot": "menu-item",
+      "part": "One item, a button or a link."
+    },
+    {
+      "slot": "menu-item-label",
+      "part": "The item's label."
+    },
+    {
+      "slot": "menu-item-description",
+      "part": "The line under the label, from `description`."
+    },
+    {
+      "slot": "menu-item-shortcut",
+      "part": "The shortcut at the item's end, drawn as keys."
+    },
+    {
+      "slot": "menu-item-submenu-icon",
+      "part": "The arrow at the end of an item that opens a submenu."
+    },
+    {
+      "slot": "menu-item-indicator",
+      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+    },
+    {
+      "slot": "menu",
+      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+    },
+    {
+      "slot": "menu-separator",
+      "part": "The rule above an item with `separatorBefore`."
+    },
+    {
+      "slot": "menu-group",
+      "part": "A group of items that share a `groupLabel`."
+    },
+    {
+      "slot": "menu-group-label",
+      "part": "The group's heading, which names it."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport {\n  Menu,\n  MENU_ITEM_TONES,\n  MENU_RADII,\n  type MenuItem,\n} from \"@/ui/composites/menu\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport {\n  ANCHOR_ALIGNS,\n  ANCHOR_SIDES,\n  type AnchorAlign,\n  type AnchorSide,\n} from \"@/lib/utils/anchor\";\n\nconst ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n  { id: \"duplicate\", label: \"Duplicate\", onSelect: () => {} },\n  { id: \"archive\", label: \"Archive\", onSelect: () => {} },\n  { id: \"delete\", label: \"Delete pattern\", onSelect: () => {} },\n];\n\nconst ICON_PATHS: Record<string, string> = {\n  edit: \"M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z\",\n  duplicate: \"M9 9h11v11H9zM5 15H4V4h11v1\",\n  archive: \"M3 4h18v4H3zM5 8v12h14V8M10 12h4\",\n  delete: \"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5\",\n};\n\nconst SHARE_ITEMS: MenuItem[] = [\n  { id: \"edit\", label: \"Edit pattern\", onSelect: () => {} },\n  {\n    id: \"share\",\n    label: \"Share\",\n    items: [\n      { id: \"link\", label: \"Copy link\", onSelect: () => {} },\n      { id: \"email\", label: \"Email\", onSelect: () => {} },\n      { id: \"dyers\", label: \"Send to dyers\", disabled: true },\n    ],\n  },\n  { id: \"delete\", label: \"Delete pattern\", onSelect: () => {} },\n];",
   "stories": [
     {

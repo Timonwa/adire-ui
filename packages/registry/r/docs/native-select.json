@@ -117,6 +117,36 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "native-select-description",
+      "part": "The description under the field."
+    },
+    {
+      "slot": "native-select-error",
+      "part": "The error message under the description."
+    },
+    {
+      "slot": "native-select-control",
+      "part": "The box holding the select with its start icon and chevron."
+    },
+    {
+      "slot": "native-select-start",
+      "part": "The icon inside the field at its start."
+    },
+    {
+      "slot": "native-select",
+      "part": "The select itself."
+    },
+    {
+      "slot": "native-select-icon",
+      "part": "The chevron at the field's end, replaced by a spinner while loading."
+    },
+    {
+      "slot": "native-select-field",
+      "part": "The field's outer box: its label, the select and the lines under it. It takes `wrapperClassName`."
+    }
+  ],
   "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

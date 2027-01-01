@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { PackageManager } from "./detect.js";
@@ -8,6 +8,11 @@ export interface InstallCommand {
   args: string[];
   cwd: string;
 }
+
+/** Runs an install and says whether it worked. */
+export type RunInstall = (
+  command: InstallCommand,
+) => boolean | Promise<boolean>;
 
 export interface InstallTarget {
   packageManager: PackageManager;
@@ -84,14 +89,14 @@ export const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
  * Adds packages with the project's package manager. An error code after package.json lists
  * them isn't a failure: pnpm ends with one when it skips a package's build script, and says so.
  */
-export function installPackages(
+export async function installPackages(
   target: InstallTarget,
   packages: string[],
   dev: boolean,
-  install: (command: InstallCommand) => boolean = runInstall,
-): { isInstalled: boolean; command: InstallCommand } {
+  install: RunInstall = runInstall,
+): Promise<{ isInstalled: boolean; command: InstallCommand }> {
   const command = getInstallCommand(target, packages, { dev });
-  if (install(command)) return { isInstalled: true, command };
+  if (await install(command)) return { isInstalled: true, command };
   const declared = declaredDependencies(target.dir);
   return {
     isInstalled: packages.every((spec) => declared.has(packageName(spec))),
@@ -106,6 +111,38 @@ export function runInstall(command: InstallCommand): boolean {
     shell: process.platform === "win32",
   });
   return result.status === 0;
+}
+
+/**
+ * The same install for the MCP server: its output is kept, since stdout carries the protocol,
+ * and the server goes on answering while it runs. `log` gets the end of the output when it fails.
+ */
+export function runInstallQuietly(
+  command: InstallCommand,
+  log: (message: string) => void,
+): Promise<boolean> {
+  return new Promise((done) => {
+    const child = spawn(command.command, command.args, {
+      cwd: command.cwd,
+      stdio: ["ignore", "pipe", "pipe"],
+      shell: process.platform === "win32",
+    });
+    let output = "";
+    const keep = (chunk: string) => {
+      output = (output + chunk).slice(-20_000);
+    };
+    child.stdout.setEncoding("utf8").on("data", keep);
+    child.stderr.setEncoding("utf8").on("data", keep);
+    child.on("error", (error) => {
+      log(error.message);
+      done(false);
+    });
+    child.on("close", (code) => {
+      const end = output.trim().split("\n").slice(-20).join("\n");
+      if (code !== 0 && end) log(end);
+      done(code === 0);
+    });
+  });
 }
 
 /* The pnpm-workspace.yaml this package belongs to, from its folder up. */

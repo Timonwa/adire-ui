@@ -66,6 +66,24 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "table-of-contents",
+      "part": "The landmark holding the list. It takes `className`."
+    },
+    {
+      "slot": "table-of-contents-label",
+      "part": "The list's heading."
+    },
+    {
+      "slot": "table-of-contents-list",
+      "part": "The list of links, with a rule at its start."
+    },
+    {
+      "slot": "table-of-contents-link",
+      "part": "One heading's link."
+    }
+  ],
   "setup": "import { ReactNode } from \"react\";\nimport {\n  TableOfContents,\n  type TableOfContentsItem,\n} from \"@/ui/composites/table-of-contents\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ITEMS: TableOfContentsItem[] = [\n  { id: \"toc-waxing\", label: \"Waxing the cloth\" },\n  { id: \"toc-patterns\", label: \"Choosing a pattern\", level: 2 },\n  { id: \"toc-dyeing\", label: \"Dyeing in indigo\" },\n  { id: \"toc-drying\", label: \"Drying and washing\" },\n];\n\nfunction Page({ children }: { children: ReactNode }) {\n  return (\n    <div\n      style={{ display: \"grid\", gridTemplateColumns: \"1fr 14rem\", gap: \"2rem\" }}\n    >\n      <article>\n        {ITEMS.map((item) => (\n          <section key={item.id} style={{ minHeight: \"70vh\" }}>\n            <h2\n              id={item.id}\n              style={{ fontWeight: 600, marginBlockEnd: \"0.5rem\" }}\n            >\n              {item.label}\n            </h2>\n            <p>Notes from the dyers at the Itoku market.</p>\n          </section>\n        ))}\n      </article>\n      <div style={{ position: \"sticky\", top: \"1rem\", alignSelf: \"start\" }}>\n        {children}\n      </div>\n    </div>\n  );\n}",
   "stories": [
     {

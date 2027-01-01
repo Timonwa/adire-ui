@@ -29,6 +29,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "figure",
+      "part": "The content and its caption together."
+    },
+    {
+      "slot": "figure-caption",
+      "part": "The caption, under the content."
+    }
+  ],
   "setup": "import { Figure } from \"@/ui/base/figure\";\nimport { Image } from \"@/ui/base/image\";\n\nconst CLOTH_SRC = `data:image/svg+xml,${encodeURIComponent(\n  '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\"><defs><pattern id=\"p\" width=\"50\" height=\"50\" patternUnits=\"userSpaceOnUse\"><rect width=\"50\" height=\"50\" fill=\"#23346b\"/><circle cx=\"25\" cy=\"25\" r=\"15\" fill=\"none\" stroke=\"#c9d6f5\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"5\" fill=\"#c9d6f5\"/></pattern></defs><rect width=\"400\" height=\"300\" fill=\"url(#p)\"/></svg>',\n)}`;",
   "stories": [
     {

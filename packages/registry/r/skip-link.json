@@ -13,5 +13,10 @@
       "type": "registry:ui",
       "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\nimport { FOCUS_RING } from \"@/lib/utils/scales\";\n\n/** SkipLink's props, plus an `<a>`'s attributes. */\nexport interface SkipLinkProps extends ComponentProps<\"a\"> {\n  /**\n   * The `id` of the element to skip to, with its `#`, usually your `<main>`.\n   * @default \"#main\"\n   */\n  href?: string;\n}\n\n/**\n * A link to the page's main content, hidden until it has keyboard focus, so a keyboard user\n * can skip past the header and navigation. Render it first in `<body>`.\n */\nexport function SkipLink({\n  href = \"#main\",\n  className,\n  children = \"Skip to main content\",\n  ...props\n}: SkipLinkProps) {\n  return (\n    <a\n      /* The skip link. */\n      data-slot=\"skip-link\"\n      href={href}\n      className={cn(\n        \"sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-(--z-toast) focus:rounded-md focus:bg-surface-raised focus:px-4 focus:py-2 focus:font-medium focus:text-text focus:shadow-2\",\n        FOCUS_RING,\n        className,\n      )}\n      {...props}\n    >\n      {children}\n    </a>\n  );\n}\n"
     }
-  ]
+  ],
+  "meta": {
+    "keywords": [
+      "bypass"
+    ]
+  }
 }

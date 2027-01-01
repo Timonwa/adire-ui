@@ -131,6 +131,28 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "tag",
+      "part": "The tag."
+    },
+    {
+      "slot": "tag-icon",
+      "part": "The box holding `start`, hidden from screen readers."
+    },
+    {
+      "slot": "tag-link",
+      "part": "The tag's text as a link, with `href`."
+    },
+    {
+      "slot": "tag-end",
+      "part": "The box holding `end`, hidden from screen readers."
+    },
+    {
+      "slot": "tag-remove",
+      "part": "The remove button, rendered with `onRemove`."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { TAG_VARIANTS, Tag } from \"@/ui/base/tag\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction FilterListDemo() {\n  const [tags, setTags] = useState([\"indigo\", \"resist\", \"starch\"]);\n  return (\n    <div style={{ display: \"flex\", gap: \"0.5rem\", flexWrap: \"wrap\" }}>\n      {tags.map((tag) => (\n        <Tag\n          key={tag}\n          onRemove={() => setTags((all) => all.filter((t) => t !== tag))}\n        >\n          {tag}\n        </Tag>\n      ))}\n      {tags.length === 0 && (\n        <span style={{ color: \"var(--color-muted)\" }}>No filters</span>\n      )}\n    </div>\n  );\n}",
   "stories": [
     {

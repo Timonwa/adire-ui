@@ -174,6 +174,36 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "popover-trigger",
+      "part": "The wrapper around the trigger, which the panel is placed against."
+    },
+    {
+      "slot": "popover",
+      "part": "The panel, a named group in the top layer."
+    },
+    {
+      "slot": "popover-header",
+      "part": "The row holding the heading and the close button, with `showLabel`."
+    },
+    {
+      "slot": "popover-title",
+      "part": "The heading, which shows `label`."
+    },
+    {
+      "slot": "popover-close",
+      "part": "The close button beside the heading, shown with `showLabel`."
+    },
+    {
+      "slot": "popover-body",
+      "part": "The box holding `children`."
+    },
+    {
+      "slot": "popover-arrow",
+      "part": "The arrow pointing at the trigger, on the edge facing it."
+    }
+  ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { Popover, POPOVER_RADII } from \"@/ui/composites/popover\";\nimport { SIZES, type Size } from \"@/lib/utils/scales\";\nimport {\n  ANCHOR_ALIGNS,\n  ANCHOR_SIDES,\n  type AnchorAlign,\n  type AnchorSide,\n} from \"@/lib/utils/anchor\";",
   "stories": [
     {

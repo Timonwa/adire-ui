@@ -121,6 +121,16 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "badge-indicator",
+      "part": "The dot before the text, with `dot`."
+    },
+    {
+      "slot": "badge",
+      "part": "The label, or the link when it has `href`."
+    }
+  ],
   "setup": "import { BADGE_VARIANTS, Badge } from \"@/ui/base/badge\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nfunction CheckIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n  );\n}\n\nfunction ArrowIcon() {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M5 12h14M13 6l6 6-6 6\" />\n    </svg>\n  );\n}",
   "stories": [
     {

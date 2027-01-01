@@ -162,6 +162,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "time-input",
+      "part": "The `<input type=\"time\">` itself, renamed from Input's slot; the label, description and error keep Input's."
+    }
+  ],
   "setup": "import { TimeInput } from \"@/ui/base/time-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

@@ -61,6 +61,32 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "carousel",
+      "part": "The carousel: the slides and their controls. It takes `className`."
+    },
+    {
+      "slot": "carousel-track",
+      "part": "The row of slides, moved so the current one shows."
+    },
+    {
+      "slot": "carousel-slide",
+      "part": "One slide."
+    },
+    {
+      "slot": "carousel-controls",
+      "part": "The controls under the slides."
+    },
+    {
+      "slot": "carousel-play",
+      "part": "The button that pauses and plays the slides."
+    },
+    {
+      "slot": "carousel-picker",
+      "part": "The buttons that show each slide."
+    }
+  ],
   "setup": "import { Link } from \"@/ui/base/link\";\nimport { Card, CardDescription, CardTitle } from \"@/ui/composites/card\";\nimport { Carousel } from \"@/ui/composites/carousel\";\n\nconst CLOTHS = [\n  { id: \"eleko\", name: \"Eleko\", note: \"Starch resist, drawn by hand\" },\n  { id: \"oniko\", name: \"Oniko\", note: \"Tied with raffia before dyeing\" },\n  { id: \"alabere\", name: \"Alabere\", note: \"Stitched in rows, then dyed\" },\n];\n\nfunction Slide({ name, note }: { name: string; note: string }) {\n  return (\n    <Card className=\"min-h-40 items-center justify-center\">\n      <div className=\"text-center\">\n        <CardTitle>{name}</CardTitle>\n        <CardDescription>{note}</CardDescription>\n      </div>\n      <Link href=\"#\" variant=\"underline\">\n        See the {name} cloth\n      </Link>\n    </Card>\n  );\n}",
   "stories": [
     {

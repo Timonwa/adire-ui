@@ -102,6 +102,20 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "progress-circle",
+      "part": "The progress circle, which screen readers read as progress."
+    },
+    {
+      "slot": "progress-circle-fill",
+      "part": "pathLength 100 makes the dash length the percentage itself."
+    },
+    {
+      "slot": "progress-circle-value",
+      "part": "The value in the middle of the circle, with `showValue`."
+    }
+  ],
   "setup": "import {\n  PROGRESS_CIRCLE_THICKNESSES,\n  PROGRESS_CIRCLE_TONES,\n  ProgressCircle,\n} from \"@/ui/base/progress-circle\";\nimport { SIZES } from \"@/lib/utils/scales\";",
   "stories": [
     {

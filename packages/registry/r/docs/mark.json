@@ -17,6 +17,12 @@
       ]
     }
   ],
+  "slots": [
+    {
+      "slot": "mark",
+      "part": "The highlighted text."
+    }
+  ],
   "setup": "import { Mark } from \"@/ui/base/mark\";",
   "stories": [
     {
