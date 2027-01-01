@@ -1,4 +1,5 @@
 import { Boxes } from "lucide-react";
+import { List, ListItem } from "@/ui/base/list";
 import { TOOL_MARKS } from "@/ui/assets/tool-marks";
 import { CliTabs } from "./CliTabs";
 import { FrameworksHeading } from "./FrameworksHeading";
@@ -31,33 +32,42 @@ export function SetupSection() {
           it&apos;s missing, and asks before it changes anything.
         </p>
       </div>
-      <ul className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
-        {FRAMEWORKS.map(({ name, Mark }) => (
-          <li
-            key={name}
-            className="group flex flex-col items-center justify-center gap-3 bg-surface-raised px-4 py-9"
-          >
-            <Mark
-              aria-hidden="true"
-              strokeWidth={1.6}
-              className="size-[34px] text-muted transition-colors duration-base group-hover:text-heading"
-            />
-            <span className="text-sm text-muted transition-colors duration-base group-hover:text-heading">
-              {name}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-subtle">
-        <span>with</span>
-        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-muted">
-          {MANAGERS.map(({ name, Mark }) => (
-            <li key={name} className="flex items-center gap-2">
-              <Mark className="size-4" />
-              {name}
-            </li>
+      {/* The border color shows through the gaps between the cells as hairlines. */}
+      <div className="mt-14 overflow-hidden rounded-2xl border border-border bg-border">
+        <List
+          marker="none"
+          size="sm"
+          className="grid grid-cols-2 gap-px sm:grid-cols-3 lg:grid-cols-6"
+        >
+          {FRAMEWORKS.map(({ name, Mark }) => (
+            <ListItem key={name}>
+              <div className="group flex h-full flex-col items-center justify-center gap-3 bg-surface-raised px-4 py-9">
+                <Mark
+                  aria-hidden="true"
+                  strokeWidth={1.6}
+                  className="size-[34px] text-muted transition-colors duration-base group-hover:text-heading"
+                />
+                <span className="text-muted transition-colors duration-base group-hover:text-heading">
+                  {name}
+                </span>
+              </div>
+            </ListItem>
           ))}
-        </ul>
+        </List>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
+        <span className="text-subtle">with</span>
+        <List
+          marker="none"
+          size="sm"
+          className="flex-row flex-wrap items-center gap-x-6 gap-y-2"
+        >
+          {MANAGERS.map(({ name, Mark }) => (
+            <ListItem key={name} icon={<Mark />}>
+              {name}
+            </ListItem>
+          ))}
+        </List>
       </div>
       <CliTabs />
     </section>

@@ -1,4 +1,5 @@
 import { Code } from "@/ui/base/code";
+import { List, ListItem } from "@/ui/base/list";
 import { AiChatPicture } from "./AiChatPicture";
 import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 import { SectionHeading } from "./SectionHeading";
@@ -27,14 +28,16 @@ export function AiSection() {
             server, and it looks up the real props, examples and theme colors
             instead of guessing.
           </p>
-          <ul className="grid gap-3 sm:grid-cols-2 text-sm">
+          <List marker="none" size="sm" className="grid gap-3 sm:grid-cols-2">
             {OFFERS.map((offer) => (
-              <Card key={offer.title} as="li" size="sm">
-                <CardTitle>{offer.title}</CardTitle>
-                <CardDescription>{offer.detail}</CardDescription>
-              </Card>
+              <ListItem key={offer.title}>
+                <Card size="sm" className="h-full">
+                  <CardTitle>{offer.title}</CardTitle>
+                  <CardDescription>{offer.detail}</CardDescription>
+                </Card>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </div>
         <AiChatPicture />
       </div>

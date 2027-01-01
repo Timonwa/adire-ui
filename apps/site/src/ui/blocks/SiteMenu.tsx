@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
 import { useThemeMode } from "@/ui/base/theme-mode-provider";
 import { FOOTER_LINK } from "@/ui/blocks/Footer";
 import { Drawer } from "@/ui/composites/drawer";
@@ -49,9 +50,9 @@ export function SiteMenu() {
         className="max-h-dvh"
       >
         <nav aria-label="Site">
-          <ul className="flex flex-col gap-1">
+          <List marker="none" className="gap-1">
             {MAIN_NAV.map((link) => (
-              <li key={link.href}>
+              <ListItem key={link.href}>
                 <Button
                   href={link.href}
                   variant={link.section === section ? "soft" : "ghost"}
@@ -64,9 +65,9 @@ export function SiteMenu() {
                 >
                   {link.title}
                 </Button>
-              </li>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm sm:hidden">
           {/* Closes the menu first: iOS Safari leaves a frame that repaints while inert untouchable. */}

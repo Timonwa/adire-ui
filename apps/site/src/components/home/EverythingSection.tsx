@@ -7,6 +7,7 @@ import {
   SunMoon,
 } from "lucide-react";
 import { IconTile } from "@/ui/base/icon-tile";
+import { List, ListItem } from "@/ui/base/list";
 import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
 
 const POINTS = [
@@ -62,17 +63,23 @@ export function EverythingSection() {
           The everyday things, already taken care of.
         </p>
       </div>
-      <ul className="mt-10 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <List
+        marker="none"
+        size="sm"
+        className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {POINTS.map(({ Icon, title, detail }) => (
-          <Card key={title} as="li" size="lg">
-            <IconTile tone="primary" size="sm">
-              <Icon />
-            </IconTile>
-            <CardTitle>{title}</CardTitle>
-            <CardDescription>{detail}</CardDescription>
-          </Card>
+          <ListItem key={title}>
+            <Card size="lg" className="h-full">
+              <IconTile tone="primary" size="sm">
+                <Icon />
+              </IconTile>
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>{detail}</CardDescription>
+            </Card>
+          </ListItem>
         ))}
-      </ul>
+      </List>
     </section>
   );
 }

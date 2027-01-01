@@ -1,5 +1,6 @@
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
 import { SiteLogo } from "@/ui/assets/SiteLogo";
 import { GitHubMark } from "@/ui/assets/GitHubMark";
 import { XMark } from "@/ui/assets/XMark";
@@ -63,9 +64,9 @@ export function Footer() {
         {FOOTER_COLUMNS.map((column) => (
           <div key={column.title}>
             <h2 className="text-sm font-medium text-heading">{column.title}</h2>
-            <ul className="mt-3 flex flex-col gap-2 text-muted">
+            <List marker="none" size="sm" className="mt-3 gap-2 text-muted">
               {column.links.map((link) => (
-                <li key={link.title}>
+                <ListItem key={link.title}>
                   {link.external ? (
                     <Link
                       external
@@ -81,9 +82,9 @@ export function Footer() {
                       {link.title}
                     </Link>
                   )}
-                </li>
+                </ListItem>
               ))}
-            </ul>
+            </List>
           </div>
         ))}
       </div>
