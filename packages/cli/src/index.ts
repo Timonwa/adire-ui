@@ -14,6 +14,7 @@ import { runTokens } from "./tokens.js";
 import { runUpdate } from "./update.js";
 import { runMcp } from "./mcp.js";
 import { runMcpAdd } from "./mcp-config.js";
+import { runSkill } from "./skill.js";
 import { ignoreClosedPipe } from "./closed-pipe.js";
 import { createTerminalIo, type Io } from "./prompt.js";
 import { offerUpdate, wantsNotice } from "./update-notice.js";
@@ -253,6 +254,12 @@ export const COMMANDS = {
     flags: ["yes", "dry-run"],
     run: ({ cwd, names: [tool], yes, dryRun }, io) =>
       runMcpAdd({ cwd, ...(tool ? { tool } : {}), yes, dryRun }, io),
+  },
+  skill: {
+    summary: "install or update the agent skill, for AI coding tools",
+    flags: ["yes", "dry-run", "registry"],
+    run: ({ cwd, yes, dryRun, text }, io) =>
+      runSkill({ cwd, ...text("registry"), yes, dryRun }, io),
   },
   build: {
     args: "[manifest]",

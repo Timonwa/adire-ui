@@ -27,6 +27,7 @@ import {
   fetchIndex,
   listComponents,
   recordedName,
+  toItemId,
   type RegistryIndex,
   resolveItems,
 } from "./registry.js";
@@ -92,6 +93,9 @@ async function add(options: AddOptions, io: Io): Promise<number> {
     throw new AddError(
       `${style} can't be added on its own: a style is part of a theme. See the themes: npx adire-ui theme`,
     );
+  /* The skill goes into AI tools' folders, which only `adire-ui skill` asks about. */
+  if (options.items.some((name) => toItemId(name) === "@adire-ui/skill"))
+    throw new AddError("Install Adire UI's agent skill: npx adire-ui skill");
   const root = findConfigRoot(options.cwd);
   const existing = root ? readConfig(root) : null;
   if (!root || !existing) {

@@ -5496,6 +5496,18 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "skill",
+      "type": "registry:file",
+      "title": "Agent skill",
+      "description": "Teaches an AI coding tool to build with Adire UI: where to find each component and guide on the website, and the rules that always apply. Install it with npx adire-ui skill, which asks which tools to set it up for.",
+      "files": [
+        {
+          "path": "skills/adire-ui/SKILL.md",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }

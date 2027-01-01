@@ -495,3 +495,37 @@ describe("the two tiers", () => {
     expect(upward).toEqual([]);
   });
 });
+
+describe("the agent skill", () => {
+  const frontmatter = (path: string) => {
+    const text = readFileSync(path, "utf8");
+    return text.startsWith("---\n")
+      ? text.slice(4, text.indexOf("\n---\n", 4))
+      : "";
+  };
+  /* npx skills hides a skill marked internal, so apps get Adire UI's skill and never the maintainers'. */
+  const isInternal = (path: string) =>
+    /^metadata:\n\s+internal:\s*"?(true|1)"?\s*$/m.test(frontmatter(path));
+
+  it("ships every file in its folder", () => {
+    const skill = items.find((item) => item.name === "skill");
+    const listed = (skill?.files ?? []).map((file) => file.path).sort();
+    expect(listed).toEqual(onDisk("skills/adire-ui").sort());
+  });
+
+  it("is offered by npx skills, and the maintainers' skills aren't", () => {
+    const config = JSON.parse(readFileSync("../../skills.sh.json", "utf8")) as {
+      paths: string[];
+    };
+    expect(config.paths).toEqual(["./packages/registry/skills"]);
+    expect(frontmatter("skills/adire-ui/SKILL.md")).toMatch(
+      /^name: adire-ui$/m,
+    );
+    expect(isInternal("skills/adire-ui/SKILL.md")).toBe(false);
+    const maintainers = readdirSync("../../.claude/skills").map(
+      (name) => `../../.claude/skills/${name}/SKILL.md`,
+    );
+    expect(maintainers.length).toBeGreaterThan(0);
+    expect(maintainers.filter((path) => !isInternal(path))).toEqual([]);
+  });
+});
