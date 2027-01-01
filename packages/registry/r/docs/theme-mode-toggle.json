@@ -243,21 +243,6 @@
       "code": "<ThemeModeToggle className=\"w-fit rounded-full bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5 **:data-[slot=segmented-control-item]:rounded-full **:data-[slot=segmented-control-track]:bg-transparent [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\" />"
     },
     {
-      "name": "NamesAndIdsReachTheControl",
-      "kind": "behavior",
-      "description": "Your attributes reach the control in every shape, such as an `id` or a `data-` hook for tests."
-    },
-    {
-      "name": "NamesReadYourOwnWords",
-      "kind": "behavior",
-      "description": "A mode takes its name from the words you pass."
-    },
-    {
-      "name": "NamesIconsByTheirMode",
-      "kind": "behavior",
-      "description": "A mode shown as an icon keeps its name."
-    },
-    {
       "name": "ActionsLetTheAppKeepTheValue",
       "kind": "behavior",
       "description": "The app keeps the mode itself, with `mode` and `onModeChange`."
@@ -283,29 +268,9 @@
       "description": "Two segmented toggles on one page, such as a desktop bar and a mobile menu, are two radio groups, so choosing in one leaves the other alone."
     },
     {
-      "name": "ActionsChoosingAModeSavesIt",
-      "kind": "behavior",
-      "description": "It starts on the device's mode. Choosing another one selects it and saves it."
-    },
-    {
-      "name": "ActionsButtonShowsTheModeAndReportsTheNext",
-      "kind": "behavior",
-      "description": "The button shows the mode in use, and pressing it tells the app the next one."
-    },
-    {
       "name": "ActionsButtonOffersTheNextMode",
       "kind": "behavior",
       "description": "The button shows and names only the mode it moves to, and pressing it tells the app that mode."
-    },
-    {
-      "name": "KeyboardArrowsMoveTheChoice",
-      "kind": "behavior",
-      "description": "Tab lands on the checked option; the arrow keys move the choice without leaving the group."
-    },
-    {
-      "name": "KeyboardPressesTheButton",
-      "kind": "behavior",
-      "description": "The button shape cycles by keyboard through the provider."
     },
     {
       "name": "AnnouncementsSayTheNewMode",
@@ -321,11 +286,6 @@
       "name": "StatesShowTheModeOnScreen",
       "kind": "behavior",
       "description": "A stored \"system\" with only light and dark on offer shows the mode it resolved to, so the control matches the screen rather than naming a choice it doesn't offer."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the first option sits at the right and the icons don't flip. The arrow keys are the native radios' own, which the browser reverses."
     }
   ]
 }

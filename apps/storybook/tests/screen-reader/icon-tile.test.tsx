@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/icon-tile.stories";
 import { cleanup, render } from "./render";
 
-const { Default, NamesOnlyALabeledTile } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,12 +28,13 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads nothing for an unlabeled icon tile, which is decoration", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([""]);
-});
-
-it("reads a labeled icon tile as an image with that name", async () => {
-  await expect(readStory(<NamesOnlyALabeledTile />)).resolves.toEqual([
-    "image, Fast delivery",
-  ]);
+it("reads a labeled icon tile as an image with that name, and nothing for an unlabeled one", async () => {
+  await expect(
+    readStory(
+      <>
+        <Default />
+        <Default label="Fast delivery" />
+      </>,
+    ),
+  ).resolves.toEqual(["image, Fast delivery"]);
 });

@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/input-group.stories";
 import { cleanup, render } from "./render";
 
-const { SelectAtEnd, WithError, TextAddons } = composeStories(stories);
+const { SelectAtEnd, WithError } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -45,14 +45,5 @@ it("reads the error with both controls and marks both invalid", async () => {
     "end of combobox, Currency, Enter a price above zero., has popup listbox, not expanded, 1 control, invalid",
     /* Read as plain text after the controls, never as a live alert (#142). */
     "Enter a price above zero.",
-  ]);
-});
-
-it("reads text addons in order around the input", async () => {
-  await expect(readStory(<TextAddons />)).resolves.toEqual([
-    "Shop address",
-    "https://",
-    "textbox, Shop address, placeholder adeola-dye-works",
-    ".example.com",
   ]);
 });

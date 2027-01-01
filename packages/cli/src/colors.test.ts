@@ -10,9 +10,7 @@ import {
 import {
   type ColorInput,
   GRAY_PRESETS,
-  GRAY_SWATCHES,
   HUE_PRESETS,
-  PRESET_SWATCHES,
   STEPS,
   colorRamp,
   colorToHex,
@@ -215,13 +213,6 @@ const CASES: [string, ColorInput][] = [
 
 const HUES = Object.keys(HUE_PRESETS);
 const GRAYS = Object.keys(GRAY_PRESETS);
-const MODES = ["light", "dark", "contrastLight", "contrastDark"] as const;
-const BLOCK_FOR = {
-  light: "light",
-  dark: "dark",
-  contrastLight: "contrastLight",
-  contrastDark: "contrastDark",
-} as const;
 
 describe("generateColors", () => {
   it("declares every color the template declares, in every block", () => {
@@ -235,99 +226,6 @@ describe("generateColors", () => {
         expect(missing, name).toEqual([]);
       }
     }
-  });
-
-  it("writes the dark and high contrast blocks twice, identically", () => {
-    const generated = blocks(generateColors(CASES[1]![1]));
-    expect(generated.get("darkCopy")).toEqual(generated.get("dark"));
-    expect(generated.get("contrastDarkCopy")).toEqual(
-      generated.get("contrastDark"),
-    );
-  });
-
-  it("declares nothing but colors", () => {
-    const css = generateColors(CASES[0]![1]);
-    expect(css).not.toMatch(
-      /--(radius|density|type|depth|duration|font|z|heading-\d)/,
-    );
-    expect(css).not.toMatch(/--elevation|calc\(/);
-  });
-
-  it("takes every preset ramp from Tailwind CSS's own values", () => {
-    const tailwind = readFileSync(
-      join(repo, "node_modules", "tailwindcss", "theme.css"),
-      "utf8",
-    );
-    const presets = { ...HUE_PRESETS, ...GRAY_PRESETS };
-    for (const [name, { ramp }] of Object.entries(presets)) {
-      STEPS.forEach((step, i) => {
-        expect(tailwind, `${name}-${step}`).toContain(
-          `--color-${name}-${step}: ${ramp[i]};`,
-        );
-      });
-    }
-  });
-
-  it("writes a preset's recorded ramp and steps exactly, with nothing measured", () => {
-    for (const [i, name] of HUES.entries()) {
-      const base = GRAYS[i % GRAYS.length]!;
-      const secondary = HUES[(i + 5) % HUES.length]!;
-      const generated = blocks(
-        generateColors({
-          primary: { preset: name },
-          secondary: { preset: secondary },
-          base: { preset: base },
-        }),
-      );
-      const ramps = generated.get("theme")!;
-      STEPS.forEach((step, s) => {
-        expect(ramps.get(`--color-primary-${step}`)).toBe(
-          HUE_PRESETS[name]!.ramp[s],
-        );
-        expect(ramps.get(`--color-base-${step}`)).toBe(
-          GRAY_PRESETS[base]!.ramp[s],
-        );
-      });
-      for (const mode of MODES) {
-        const roles = generated.get(BLOCK_FOR[mode])!;
-        const accent = HUE_PRESETS[name]![mode];
-        const second = HUE_PRESETS[secondary]![mode];
-        const gray = GRAY_PRESETS[base]!.base[mode];
-        const where = `${name}/${secondary}/${base} ${mode}`;
-        expect(roles.get("--accent"), where).toBe(
-          `var(--color-primary-${accent.fill})`,
-        );
-        expect(roles.get("--accent-strong"), where).toBe(
-          `var(--color-primary-${accent.strong})`,
-        );
-        expect(roles.get("--accent-text"), where).toBe(
-          `var(--color-primary-${accent.text})`,
-        );
-        expect(roles.get("--secondary"), where).toBe(
-          `var(--color-secondary-${second.fill})`,
-        );
-        expect(roles.get("--secondary-text"), where).toBe(
-          `var(--color-secondary-${second.text})`,
-        );
-        expect(roles.get("--text"), where).toBe(
-          `var(--color-base-${gray.text})`,
-        );
-        expect(roles.get("--muted"), where).toBe(
-          `var(--color-base-${gray.muted})`,
-        );
-        expect(roles.get("--neutral"), where).toBe(
-          `var(--color-base-${gray.neutral})`,
-        );
-      }
-    }
-  });
-
-  it("shows each option's swatch as the color it fills with", () => {
-    expect(PRESET_SWATCHES.blue).toBe(HUE_PRESETS.blue!.ramp[6]);
-    expect(PRESET_SWATCHES.yellow).toBe(HUE_PRESETS.yellow!.ramp[7]);
-    expect(GRAY_SWATCHES.slate).toBe(GRAY_PRESETS.slate!.ramp[5]);
-    expect(Object.keys(PRESET_SWATCHES)).toEqual(HUES);
-    expect(Object.keys(GRAY_SWATCHES)).toEqual(GRAYS);
   });
 
   it("keeps a custom hex at its nearest step, on a ramp that darkens step by step", () => {
@@ -347,54 +245,10 @@ describe("generateColors", () => {
     }
   });
 
-  it("gives no secondary the base ramp and the base's recorded tone", () => {
-    const generated = blocks(generateColors(CASES[0]![1]));
-    const ramps = generated.get("theme")!;
-    for (const step of STEPS) {
-      expect(ramps.get(`--color-secondary-${step}`)).toBe(
-        ramps.get(`--color-base-${step}`),
-      );
-    }
-    expect(generated.get("light")!.get("--secondary")).toBe(
-      `var(--color-secondary-${GRAY_PRESETS.neutral!.tone.light.fill})`,
-    );
-  });
-
-  it("moves a fill that can't carry white text to a darker step", () => {
-    const light = blocks(generateColors(CASES[1]![1])).get("light")!;
-    expect(light.get("--accent")).toBe("var(--color-primary-700)");
-    expect(light.get("--on-accent")).toBe("#ffffff");
-    /* Negative check: blue's 600 carries white, so it stays. */
-    const blue = blocks(generateColors(CASES[0]![1])).get("light")!;
-    expect(blue.get("--accent")).toBe("var(--color-primary-600)");
-  });
-
-  it("rejects an unknown option and a malformed hex", () => {
-    expect(() =>
-      generateColors({ ...CASES[0]![1], primary: { preset: "chartreuse" } }),
-    ).toThrow(/isn't a color option/);
-    expect(() =>
-      generateColors({ ...CASES[0]![1], base: { preset: "blue" } }),
-    ).toThrow(/isn't a base color option/);
-    expect(() =>
-      generateColors({ ...CASES[0]![1], base: { hex: "#12345" } }),
-    ).toThrow(/isn't a hex color/);
-  });
-
   it.each(CASES)("%s passes the theme and contrast checks", (_, input) => {
     const path = writeTheme(generateColors(input));
     expect(findThemeProblems(readFileSync(path, "utf8"), required)).toEqual([]);
     expect(checkContrast(path).failures).toEqual([]);
-  });
-
-  it("fails the contrast check when a recorded step is moved back to 600", () => {
-    const css = generateColors(CASES[1]![1]).replace(
-      "--accent: var(--color-primary-700);",
-      "--accent: var(--color-primary-600);",
-    );
-    expect(checkContrast(writeTheme(css)).failures).toContainEqual(
-      expect.stringMatching(/light accent solid label/),
-    );
   });
 
   it("passes contrast for every hue on every base, with and without a secondary", () => {

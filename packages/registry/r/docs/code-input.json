@@ -263,11 +263,6 @@
       "description": "A click on a later empty box lands on the first empty one, so the code has no gaps."
     },
     {
-      "name": "FormsSendTheCode",
-      "kind": "behavior",
-      "description": "The whole code submits under `name`."
-    },
-    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
@@ -275,7 +270,7 @@
     {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right to left the label starts at the right, but the boxes still read left to right, as codes do."
+      "description": "In right to left the boxes still run left to right, as codes do."
     }
   ]
 }

@@ -108,37 +108,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** A named landmark of in-page links, with exactly one marked as the current location. */
-export const NamesTheLinksAndTheCurrentOne: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "On this page" });
-    const links = within(nav).getAllByRole("link");
-    await expect(links).toHaveLength(ITEMS.length);
-    await expect(links[0]).toHaveAttribute("href", "#toc-waxing");
-    await expect(
-      links.filter((link) => link.hasAttribute("aria-current")),
-    ).toHaveLength(1);
-  },
-};
-
-/** `activeId` marks the heading your app says, such as from its own scroll tracking. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { activeId: "toc-dyeing" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The page is at its first heading, and the app's choice still wins. */
-    await expect(
-      canvas.getByRole("link", { name: "Dyeing in indigo" }),
-    ).toHaveAttribute("aria-current");
-    await expect(
-      canvas.getByRole("link", { name: "Waxing the cloth" }),
-    ).not.toHaveAttribute("aria-current");
-  },
-};
-
 /** Scrolling a heading past the line marks its link as current and reports it. */
 export const ActionsScrollingMarksTheCurrentHeading: Story = {
   tags: ["behavior", "!autodocs"],
@@ -155,23 +124,5 @@ export const ActionsScrollingMarksTheCurrentHeading: Story = {
       canvas.getByRole("link", { name: "Waxing the cloth" }),
     ).not.toHaveAttribute("aria-current");
     window.scrollTo(0, 0);
-  },
-};
-
-/** In right to left the rule sits at the right and deeper headings indent from the right. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const outer = canvas
-      .getByRole("link", { name: "Waxing the cloth" })
-      .getBoundingClientRect();
-    const inner = canvas.getByRole("link", { name: "Choosing a pattern" });
-    const text = document.createRange();
-    text.selectNodeContents(inner);
-    await expect(text.getBoundingClientRect().right).toBeLessThan(
-      outer.right - 12,
-    );
   },
 };

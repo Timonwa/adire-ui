@@ -186,11 +186,6 @@
       "code": "<ContextMenu\n  items={ITEMS}\n  label=\"Pattern actions\"\n  className=\"overflow-hidden rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n>\n  <Area />\n</ContextMenu>"
     },
     {
-      "name": "ActionsChoosingRunsAndCloses",
-      "kind": "behavior",
-      "description": "Choosing an item runs it and closes the menu."
-    },
-    {
       "name": "ActionsRightClickOpensAtThePointer",
       "kind": "behavior",
       "description": "A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own."
@@ -208,12 +203,7 @@
     {
       "name": "KeyboardShiftF10OpensIt",
       "kind": "behavior",
-      "description": "Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back."
-    },
-    {
-      "name": "KeyboardMenuKeyOpensIt",
-      "kind": "behavior",
-      "description": "The keyboard's menu key opens it too, and other keys pass through to what's focused."
+      "description": "Shift+F10 and the menu key open the menu from the keyboard, and other keys don't; Escape closes it and focus goes back."
     },
     {
       "name": "StatesDisabledLeavesTheBrowsersMenu",

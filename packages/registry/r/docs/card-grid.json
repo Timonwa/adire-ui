@@ -411,51 +411,6 @@
       "code": "<CardGrid\n  items={PATTERNS}\n  itemKey={(pattern: Pattern) => pattern.id}\n  renderItem={PatternCard}\n  label=\"Patterns\"\n  className=\"rounded-3xl border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
     },
     {
-      "name": "NamesTheList",
-      "kind": "behavior",
-      "description": "A real list with a name, so a screen reader says \"list, 5 items\" and can jump between them. The cards inside are the app's, but the collection around them is a list either way."
-    },
-    {
-      "name": "NamesTheEmptyStateInYourOwnWords",
-      "kind": "behavior",
-      "description": "`labels` puts the empty state in your own words, for an app that translates its copy."
-    },
-    {
-      "name": "NamesEachCardInTheList",
-      "kind": "behavior",
-      "description": "Every card is an item in the named list, and each card's title is a heading a screen reader can jump to."
-    },
-    {
-      "name": "ActionsPageOnTheServer",
-      "kind": "behavior",
-      "description": "Given one page of items, the page and `totalCount`, the grid shows them as they are and asks your app for the next."
-    },
-    {
-      "name": "ActionsPageWithoutATotal",
-      "kind": "behavior",
-      "description": "With `hasNextPage` in place of a total, the line of numbers leaves the total out."
-    },
-    {
-      "name": "ActionsPageToTheLastItems",
-      "kind": "behavior",
-      "description": "Pressing Next page moves through the items, and the range line follows to the last page."
-    },
-    {
-      "name": "ActionsLoadMoreAddsCards",
-      "kind": "behavior",
-      "description": "Pressing the `loadMore` button adds the remaining cards to the grid. An unpaged grid shows no range line."
-    },
-    {
-      "name": "ActionsPageAndSearchTheList",
-      "kind": "behavior",
-      "description": "The last page shows only the item left over. A search that matches nothing offers a button to clear it and keeps the search box."
-    },
-    {
-      "name": "KeyboardReachesThePages",
-      "kind": "behavior",
-      "description": "The page bar is reachable and operable by keyboard, like the table's own."
-    },
-    {
       "name": "AnnouncementsSayWhichItemsShow",
       "kind": "behavior",
       "description": "Moving to another page or page size says which items show now, through a region that was there, silent, before the move: the cards change with no other word."
@@ -474,26 +429,6 @@
       "name": "StatesBusyKeepsTheCards",
       "kind": "behavior",
       "description": "While new items load, the cards stay on screen and can't be used, and \"Updating…\" says why."
-    },
-    {
-      "name": "StatesEmptyLeavesNoList",
-      "kind": "behavior",
-      "description": "With no items, a line says so and no empty list is left behind."
-    },
-    {
-      "name": "StatesYourOwnEmptyStateLeavesNoList",
-      "kind": "behavior",
-      "description": "Your own `empty` content takes the list's place, with no empty list left behind for a screen reader."
-    },
-    {
-      "name": "LayoutUnpagedShowsEveryItem",
-      "kind": "behavior",
-      "description": "With `paged={false}`, every item shows even when a page size is set, and there are no page controls."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the first card sits at the right, and the pages at the left end of the bar."
     }
   ]
 }

@@ -176,19 +176,9 @@
       "code": "function Example() {\n  const [toasts, setToasts] = useState<Toast[]>(SAMPLE);\n  return (\n    <Toaster\n      duration={0}\n      className=\"max-w-md *:data-[slot=toast]:rounded-3xl *:data-[slot=toast]:bg-linear-to-r *:data-[slot=toast]:from-violet-100 *:data-[slot=toast]:to-fuchsia-100 dark:*:data-[slot=toast]:from-violet-950 dark:*:data-[slot=toast]:to-fuchsia-950\"\n      toasts={toasts}\n      onDismiss={(id) =>\n        setToasts((shown) => shown.filter((item) => item.id !== id))\n      }\n    />\n  );\n}"
     },
     {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the toasts itself, with `toasts` and `onDismiss`. These two stay until they're closed."
-    },
-    {
       "name": "ActionsReportAClosedToast",
       "kind": "behavior",
       "description": "Closing a toast tells the app, which takes it off its list."
-    },
-    {
-      "name": "ActionsLeaveWhenTimeIsUp",
-      "kind": "behavior",
-      "description": "A toast with no button in it leaves once its time is up."
     },
     {
       "name": "ActionsNextOneStillLeaves",
@@ -199,11 +189,6 @@
       "name": "ActionsSendingItAgainRestartsTheTime",
       "kind": "behavior",
       "description": "Showing a toast again with the same id restarts its time, so a repeated \"Saved\" doesn't vanish at once."
-    },
-    {
-      "name": "ActionsDismissPlaysTheExit",
-      "kind": "behavior",
-      "description": "`toast.dismiss` plays the exit before the toast goes, as the close button does."
     },
     {
       "name": "ActionsPromiseFollowsTheTask",
@@ -219,16 +204,6 @@
       "name": "ActionsPromiseSaysWhatFailed",
       "kind": "behavior",
       "description": "When the task fails, the toast says so, in words made from the error, and the other toasts stay as they were."
-    },
-    {
-      "name": "ActionsShowAndClose",
-      "kind": "behavior",
-      "description": "Pressing the button sends a toast, and its close button takes it away."
-    },
-    {
-      "name": "KeyboardCloses",
-      "kind": "behavior",
-      "description": "Every toast is dismissible by keyboard alone."
     },
     {
       "name": "KeyboardEscapeClosesTheFocusedToast",
@@ -249,11 +224,6 @@
       "name": "FocusMovesOnWhenItCloses",
       "kind": "behavior",
       "description": "Closing a toast by keyboard moves focus to the next toast's close button, and closing the last returns it to where it was before the stack, never to the page."
-    },
-    {
-      "name": "FocusHoldsTheTimers",
-      "kind": "behavior",
-      "description": "Timers hold while focus is inside the stack, so nothing vanishes mid-tab."
     },
     {
       "name": "FocusMovingAwayLetsTheRestLeave",
@@ -279,21 +249,6 @@
       "name": "StatesCapKeepsTheNewest",
       "kind": "behavior",
       "description": "Only as many toasts as the cap allows are on screen, with the newest among them."
-    },
-    {
-      "name": "LayoutShowsItsAction",
-      "kind": "behavior",
-      "description": "The toast shows the button you give it."
-    },
-    {
-      "name": "LayoutEachPositionSitsInItsPlace",
-      "kind": "behavior",
-      "description": "Each position puts the stack at its own edge and side of the screen."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left `bottom-end` sits at the left of the screen, with the close button at each toast's left."
     }
   ]
 }

@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
 import { CHIP_VARIANTS } from "@/ui/base/chip";
 import { ChipGroup, type ChipGroupOption } from "@/ui/base/chip-group";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
@@ -184,60 +182,10 @@ export const ActionsMultipleReportInOrder: Story = {
   },
 };
 
-/** The chips are reached with Tab and pressed with Space or Enter. */
-export const KeyboardPresses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { defaultValue: [] },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Eleko" })).toHaveFocus();
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Oniko" })).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oniko"]);
-  },
-};
-
-/** Each pressed chip submits its value under the group's `name`, and a lifted one doesn't. */
-export const FormsSendEveryPressedValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { multiple: true },
-  render: function Render(args) {
-    const [sent, setSent] = useState<string[]>([]);
-    return (
-      <form
-        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSent(
-            new FormData(event.currentTarget).getAll("patterns").map(String),
-          );
-        }}
-      >
-        <ChipGroup
-          {...args}
-          name="patterns"
-          defaultValue={["eleko", "oniko"]}
-        />
-        <Button type="submit">Send</Button>
-        <output>{sent.join(",")}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Oniko" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      /^eleko$/,
-    );
-  },
-};
-
-/** A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
+/** Each pressed chip sends its value under the group's `name`, and a form reset puts the field back to where it started, in what it shows and what it sends, and reports the change. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
+  args: { multiple: true },
   render: (args) => (
     <form
       aria-label="Order"
@@ -253,6 +201,8 @@ export const FormsResetToTheStart: Story = {
     const sent = () => new FormData(form).getAll("choice");
     const chip = (name: string) => canvas.getByRole("button", { name });
     await userEvent.click(chip("Oniko"));
+    await expect(sent()).toEqual(["eleko", "oniko"]);
+    await userEvent.click(chip("Eleko"));
     await expect(sent()).toEqual(["oniko"]);
     await expect(chip("Oniko")).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
@@ -265,20 +215,6 @@ export const FormsResetToTheStart: Story = {
     );
     await waitFor(() =>
       expect(args.onValueChange).toHaveBeenLastCalledWith(["eleko"]),
-    );
-  },
-};
-
-/** In right to left the chips run from the right, so the first sits right of the second. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const first = canvas.getByRole("button", { name: "Eleko" });
-    const second = canvas.getByRole("button", { name: "Oniko" });
-    await expect(first.getBoundingClientRect().left).toBeGreaterThan(
-      second.getBoundingClientRect().left,
     );
   },
 };

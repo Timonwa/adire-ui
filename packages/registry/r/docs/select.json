@@ -350,26 +350,6 @@
       "code": "<Select\n  options={DYES}\n  label=\"Dye\"\n  className=\"rounded-full border-violet-500 px-5 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n/>"
     },
     {
-      "name": "NamesLeaveOutTheHint",
-      "kind": "behavior",
-      "description": "The field is named by its label alone, and the hint is read as its description."
-    },
-    {
-      "name": "NamesTheField",
-      "kind": "behavior",
-      "description": "The label names the field, which is announced as closed."
-    },
-    {
-      "name": "NamesReadTheDescription",
-      "kind": "behavior",
-      "description": "The description is read with the field."
-    },
-    {
-      "name": "NamesItWithoutAVisibleLabel",
-      "kind": "behavior",
-      "description": "The field takes its name from `aria-label`."
-    },
-    {
       "name": "NamesItByASeparateLabel",
       "kind": "behavior",
       "description": "A Label placed on its own names the field through its `id`, and the list with it."
@@ -378,21 +358,6 @@
       "name": "NamesEachGroupByItsHeading",
       "kind": "behavior",
       "description": "In the open list, a heading names the group of options under it."
-    },
-    {
-      "name": "NamesItAsRequired",
-      "kind": "behavior",
-      "description": "The field is announced as required."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the choice, with `value` and `onValueChange`."
-    },
-    {
-      "name": "ActionsChoosingReportsAndCloses",
-      "kind": "behavior",
-      "description": "Choosing an option tells the app, shows it in the field and closes the list."
     },
     {
       "name": "ActionsPressingOutsideCloses",
@@ -425,14 +390,9 @@
       "description": "The select-only combobox pattern: focus never leaves the field, which points at the active option through `aria-activedescendant`."
     },
     {
-      "name": "KeyboardJumpsToEnds",
-      "kind": "behavior",
-      "description": "Home and End jump to the ends of the list."
-    },
-    {
       "name": "KeyboardHomeAndEndOpenIt",
       "kind": "behavior",
-      "description": "Home and End open a closed field on its first and last option, as on a native select."
+      "description": "Home and End open a closed field on its first and last option, as on a native select, and jump to them in an open list."
     },
     {
       "name": "KeyboardChooses",
@@ -460,14 +420,9 @@
       "description": "Page Down and Page Up jump ten options at a time, stopping at the ends."
     },
     {
-      "name": "KeyboardTypingFindsAnOption",
-      "kind": "behavior",
-      "description": "Typing in the open list jumps to a label."
-    },
-    {
       "name": "KeyboardTypingOpensOnTheMatch",
       "kind": "behavior",
-      "description": "Typing on the closed field opens the list on the first match, without choosing it."
+      "description": "Typing jumps to a match in the open list, and opens a closed one on it, without choosing it."
     },
     {
       "name": "KeyboardTypingMatchesTextValue",
@@ -483,11 +438,6 @@
       "name": "KeyboardKeepsTheActiveOptionInView",
       "kind": "behavior",
       "description": "The keyboard keeps the active option in view by scrolling the list itself."
-    },
-    {
-      "name": "FocusReachesItThroughARef",
-      "kind": "behavior",
-      "description": "A ref reaches the field, and Escape still hands focus back to it."
     },
     {
       "name": "FocusRingsTheActiveOption",
@@ -508,16 +458,6 @@
       "name": "StatesErrorWithoutAMessage",
       "kind": "behavior",
       "description": "`error={true}` marks the field invalid with no empty message to point at."
-    },
-    {
-      "name": "StatesDisabledWithoutALabelDims",
-      "kind": "behavior",
-      "description": "A disabled field with no label still dims, through the forms layer, so it reads as off."
-    },
-    {
-      "name": "StatesErrorMarksTheField",
-      "kind": "behavior",
-      "description": "The field is marked invalid and the message is read with it."
     },
     {
       "name": "StatesLoadingStaysClosed",
@@ -570,34 +510,9 @@
       "description": "React resets a form once its `action` is done. With the sent choice passed back as `defaultValue`, the field still shows that choice and sends it again."
     },
     {
-      "name": "LayoutListIsAsWideAsTheField",
-      "kind": "behavior",
-      "description": "The list opens under the field and is at least as wide as it."
-    },
-    {
-      "name": "LayoutMatchesTheNativeSelect",
-      "kind": "behavior",
-      "description": "Beside a NativeSelect at the same size: same height, border, surface, label and chevron, so the two can sit in one form row."
-    },
-    {
       "name": "LayoutOptionsAreAtLeast24Pixels",
       "kind": "behavior",
       "description": "Every option is at least 24px tall at the smallest step, at any density (2.5.8)."
-    },
-    {
-      "name": "LayoutShowsEachOptionsDescription",
-      "kind": "behavior",
-      "description": "In the open list, an option shows its second line."
-    },
-    {
-      "name": "LayoutLongListScrolls",
-      "kind": "behavior",
-      "description": "A long list stops at the height you set and scrolls."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the value starts at the right and the chevron sits at the left, and the list's right edge meets the field's."
     }
   ]
 }

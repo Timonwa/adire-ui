@@ -117,26 +117,6 @@
       "kind": "example",
       "description": "`className` on the component reaches the markers inside it, here for a gradient.",
       "code": "<Timeline\n  aria-label=\"Dye a cloth\"\n  className=\"**:data-[slot=timeline-marker]:border-0 **:data-[slot=timeline-marker]:bg-linear-to-r **:data-[slot=timeline-marker]:from-violet-700 **:data-[slot=timeline-marker]:to-fuchsia-700 **:data-[slot=timeline-marker]:text-white\"\n>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Draw the pattern\n    </h3>\n    <p className=\"text-muted\">\n      Paint the design onto the cloth with cassava paste and let it dry.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Dip in indigo\n    </h3>\n    <p className=\"text-muted\">\n      Lower the cloth into the dye, lift it into the air, and dip again until\n      the blue is as deep as you want.\n    </p>\n  </TimelineItem>\n  <TimelineItem>\n    <h3 className=\"text-xl font-semibold tracking-tight text-heading\">\n      Wash out the paste\n    </h3>\n    <p className=\"text-muted\">\n      Scrape and rinse the paste away, and the pattern shows pale against the\n      blue.\n    </p>\n  </TimelineItem>\n</Timeline>"
-    },
-    {
-      "name": "NamesAPlainList",
-      "kind": "behavior",
-      "description": "A plain list of three with real headings inside. The markers are hidden, since the list gives the count, a number marker counts its item, and the rule stops at the last."
-    },
-    {
-      "name": "StatesDotsHaveNoNumber",
-      "kind": "behavior",
-      "description": "With dots, the marker shows no number and shrinks to a dot."
-    },
-    {
-      "name": "LayoutToneColorsTheMarker",
-      "kind": "behavior",
-      "description": "A marker with a tone has a different color from a plain one."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left each marker sits at the right of its content."
     }
   ]
 }

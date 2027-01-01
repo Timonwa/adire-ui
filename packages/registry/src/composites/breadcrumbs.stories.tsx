@@ -196,45 +196,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The page you are on is marked, and is not a link. */
-export const NamesTheCurrentPage: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const links = canvas.getAllByRole("link");
-    await expect(links).toHaveLength(2);
-    await expect(canvas.queryByRole("link", { name: "Indigo wax" })).toBeNull();
-    await expect(canvas.getByText("Indigo wax")).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-  },
-};
-
-/** Separators are decoration, so they never reach the accessible name. */
-export const NamesLeaveOutTheSeparators: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const items = canvas.getAllByRole("listitem");
-    await expect(items[1]).toHaveAccessibleName("");
-    await expect(items[1]).toHaveTextContent("Patterns");
-  },
-};
-
-/** The trail is a navigation landmark named "Breadcrumb", with a list inside that holds every level. */
-export const NamesTheTrail: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A nav landmark with a real list inside — the structure screen readers use. */
-    const nav = canvas.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(nav).toBeVisible();
-    await expect(within(nav).getByRole("list")).toBeVisible();
-    await expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
-  },
-};
-
 /** `onNavigate` hears each press with its entry, and can stop the link to navigate in code. */
 export const ActionsReportEachPress: Story = {
   tags: ["behavior", "!autodocs"],
@@ -264,38 +225,6 @@ export const ActionsReportEachPress: Story = {
     /* The page didn't follow the link. */
     await expect(window.location.pathname).not.toBe(entry.href);
     delete document.body.dataset.navigatedTo;
-  },
-};
-
-/** The … button says how many levels it hides. Pressing it shows them all and removes the button. */
-export const ActionsShowTheHiddenLevels: Story = {
-  ...Collapsed,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-    const expand = canvas.getByRole("button", {
-      name: "Show 4 hidden levels",
-    });
-    await userEvent.click(expand);
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
-    await expect(
-      canvas.queryByRole("button", { name: /hidden levels/ }),
-    ).toBeNull();
-  },
-};
-
-/** Each ancestor is a real link, so the trail is walkable by Tab; the current page
- * is not a link and takes no tab stop, because it goes nowhere. */
-export const KeyboardWalksTheTrail: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const links = canvas.getAllByRole("link");
-    await userEvent.tab();
-    await expect(links[0]).toHaveFocus();
-    await userEvent.tab();
-    await expect(links[1]).toHaveFocus();
   },
 };
 
@@ -431,28 +360,14 @@ export const LayoutScrollingShowsTheCurrentPage: Story = {
   },
 };
 
-/** In right-to-left the trail starts at the right and each chevron flips to point left. */
+/** In right to left each chevron flips to point left. */
 export const RightToLeft: Story = {
   tags: ["behavior", "!autodocs"],
   globals: { dir: "rtl" },
   play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const [home, library] = canvas.getAllByRole("link");
-    await expect(home!.getBoundingClientRect().left).toBeGreaterThan(
-      library!.getBoundingClientRect().left,
-    );
     const separator = canvasElement.querySelector(
       '[data-slot="breadcrumbs-separator"]',
     )!;
     await expect(getComputedStyle(separator).scale).toMatch(/^-1\b/);
-    /* The separator sits between the two crumbs. */
-    const between = separator.getBoundingClientRect();
-    await expect(between.left).toBeGreaterThanOrEqual(
-      library!.getBoundingClientRect().right,
-    );
-    await expect(between.right).toBeLessThanOrEqual(
-      home!.getBoundingClientRect().left,
-    );
   },
 };

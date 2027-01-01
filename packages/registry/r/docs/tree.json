@@ -136,11 +136,6 @@
       "description": "Enter selects an item and a click does too; a disabled item can't be selected."
     },
     {
-      "name": "KeyboardStopsOnceInTheTree",
-      "kind": "behavior",
-      "description": "One Tab stop: only the item focused last is in the Tab order."
-    },
-    {
       "name": "KeyboardArrowsMoveOpenAndClose",
       "kind": "behavior",
       "description": "Up and Down move through the open items; Right opens then goes in, Left closes then goes up."
@@ -148,12 +143,7 @@
     {
       "name": "KeyboardReachesTheEndsAndFindsALabel",
       "kind": "behavior",
-      "description": "Home and End jump to the first and last open item, and typing jumps to a label."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the items indent from the right, and the left arrow opens a folder."
+      "description": "The tree is one Tab stop. Home and End jump to the first and last open item, and typing jumps to a label."
     }
   ]
 }

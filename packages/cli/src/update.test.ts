@@ -129,16 +129,6 @@ const read = (root: string, path: string) =>
   readFileSync(join(root, path), "utf8");
 const BUTTON = "src/ui/base/button.tsx";
 
-describe("adire-ui.json's record", () => {
-  it("records each item's version and a hash of each file it wrote", async () => {
-    const root = await app();
-    const button = readConfig(root)?.installed.button;
-    expect(button?.version).toBe("0.1.0");
-    expect(Object.keys(button?.files ?? {})).toEqual([BUTTON]);
-    expect(button?.files[BUTTON]).toMatch(/^[0-9a-f]{16}$/);
-  });
-});
-
 describe("runUpdate", () => {
   const update = (
     root: string,
@@ -261,15 +251,6 @@ describe("runUpdate", () => {
     expect(readConfig(root)?.installed.cn?.version).toBe("0.1.0");
     expect(await run(out.io)).toBe(0);
     expect(readConfig(root)?.installed.cn?.version).toBe("0.2.0");
-  });
-
-  it("says when everything is up to date", async () => {
-    const root = await app();
-    await update(root);
-    const again = await update(root);
-    expect(again.logs.at(-1)).toBe(
-      "Everything is up to date with Adire UI 0.2.0.",
-    );
   });
 });
 

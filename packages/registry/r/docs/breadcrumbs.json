@@ -186,34 +186,9 @@
       "code": "<Breadcrumbs\n  items={ITEMS}\n  className={\n    \"[&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-gradient dark:[&_[aria-current=page]]:from-violet-300 dark:[&_[aria-current=page]]:to-fuchsia-300\"\n  }\n/>"
     },
     {
-      "name": "NamesTheCurrentPage",
-      "kind": "behavior",
-      "description": "The page you are on is marked, and is not a link."
-    },
-    {
-      "name": "NamesLeaveOutTheSeparators",
-      "kind": "behavior",
-      "description": "Separators are decoration, so they never reach the accessible name."
-    },
-    {
-      "name": "NamesTheTrail",
-      "kind": "behavior",
-      "description": "The trail is a navigation landmark named \"Breadcrumb\", with a list inside that holds every level."
-    },
-    {
       "name": "ActionsReportEachPress",
       "kind": "behavior",
       "description": "`onNavigate` hears each press with its entry, and can stop the link to navigate in code."
-    },
-    {
-      "name": "ActionsShowTheHiddenLevels",
-      "kind": "behavior",
-      "description": "The … button says how many levels it hides. Pressing it shows them all and removes the button."
-    },
-    {
-      "name": "KeyboardWalksTheTrail",
-      "kind": "behavior",
-      "description": "Each ancestor is a real link, so the trail is walkable by Tab; the current page is not a link and takes no tab stop, because it goes nowhere."
     },
     {
       "name": "FocusMovesToTheFirstShownLevel",
@@ -238,7 +213,7 @@
     {
       "name": "RightToLeft",
       "kind": "behavior",
-      "description": "In right-to-left the trail starts at the right and each chevron flips to point left."
+      "description": "In right to left each chevron flips to point left."
     }
   ]
 }

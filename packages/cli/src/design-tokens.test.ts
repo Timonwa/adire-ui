@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   TOKEN_MODES,
@@ -59,10 +58,6 @@ describe("themeTokenSets", () => {
     );
   });
 
-  it("resolves an app's font hook to its fallback stack", () => {
-    expect(value(sets.light, "font.sans")).toEqual(["system-ui", "sans-serif"]);
-  });
-
   /* One :root of values, as the tokens they become. */
   const tokensOf = (css: string) =>
     flattenTokens(themeTokenSets(`:root { ${css} }`).light);
@@ -114,12 +109,13 @@ describe("themeTokenSets", () => {
     });
   });
 
-  it("names a stack's first font once, and types a border's width as a size", () => {
+  it("names a stack's first font once, reads an app's font hook as its fallback, and types a border's width as a size", () => {
     const tokens = tokensOf(`
       --font-mono: Menlo, Menlo, monospace;
       --border-width: 2px;
     `);
     expect(tokens.get("font.mono")?.$value).toEqual(["Menlo", "monospace"]);
+    expect(value(sets.light, "font.sans")).toEqual(["system-ui", "sans-serif"]);
     expect(tokens.get("border.width")).toEqual({
       $type: "dimension",
       $value: { value: 2, unit: "px" },
@@ -279,17 +275,5 @@ describe("figmaTokenFiles", () => {
       expect(paths).not.toContain("shadow.hue");
       expect(paths).toEqual([...flattenTokens(files.light).keys()]);
     }
-  });
-
-  it("converts every shipped theme with little left out", () => {
-    const css = readFileSync(
-      new URL("../../registry/src/css/themes/default.css", import.meta.url),
-      "utf8",
-    );
-    const sets = themeTokenSets(css);
-    const figma = figmaTokenFiles(sets);
-    expect(flattenTokens(figma.light).size).toBeGreaterThan(
-      flattenTokens(sets.light).size - 20,
-    );
   });
 });

@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/timeline.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDates } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -36,15 +36,7 @@ it("reads a named list with each item's position and content, and no marker", as
   await expect(phrases).toContain("listitem, level 1, position 3, set size 3");
   /* The circled numbers are hidden: the list already gives the position. */
   await expect(phrases.filter((phrase) => /^[123]$/.test(phrase))).toEqual([]);
-});
-
-it("reads dated events with their time element", async () => {
-  const phrases = await readStory(<WithDates />);
-  await expect(phrases.slice(0, 5)).toEqual([
-    "list, Order 1042",
-    "listitem, level 1, position 1, set size 3",
-    "time",
-    "2 March",
-    "end of time",
-  ]);
+  /* The virtual reader skips CSS counters, which real ones read, so check the attribute too. */
+  const marker = document.querySelector('[data-slot="timeline-marker"]');
+  await expect(marker?.getAttribute("aria-hidden")).toBe("true");
 });

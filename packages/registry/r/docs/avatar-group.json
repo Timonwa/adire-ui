@@ -191,16 +191,6 @@
       "code": "<AvatarGroup\n  people={PEOPLE}\n  label=\"Attendees\"\n  className=\"w-fit rounded-full border border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-1.5\"\n/>"
     },
     {
-      "name": "NamesReadEveryoneShown",
-      "kind": "behavior",
-      "description": "Every visible name is announced: the overlap is decoration, not a cost."
-    },
-    {
-      "name": "NamesSayHowManyMore",
-      "kind": "behavior",
-      "description": "The circle showing \"+2\" is announced as \"2 more\": a plus sign read aloud is punctuation, and the number of people left out is information."
-    },
-    {
       "name": "NamesListTheHiddenPeople",
       "kind": "behavior",
       "description": "With `showRemainingNames`, the count names the hidden people; without it, it doesn't."
@@ -219,21 +209,6 @@
       "name": "StatesNegativeMaxShowsNone",
       "kind": "behavior",
       "description": "A negative `maxVisible` shows no faces and counts everyone, rather than hiding only the last."
-    },
-    {
-      "name": "LayoutFacesAndACount",
-      "kind": "behavior",
-      "description": "The named list holds four faces and the count, each as an item of its own."
-    },
-    {
-      "name": "LayoutNoCountWhenEveryoneFits",
-      "kind": "behavior",
-      "description": "When everyone fits, the list holds only the faces and no count."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the first face is rightmost and each next one overlaps it from the left, since the overlap is a logical margin."
     }
   ]
 }

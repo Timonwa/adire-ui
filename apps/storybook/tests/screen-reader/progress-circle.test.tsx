@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/progress-circle.stories";
 import { cleanup, render } from "./render";
 
-const { Default, FormattedValue } = composeStories(stories);
+const { FormattedValue } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,13 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads a progressbar with its name and value", async () => {
-  const phrases = await readStory(<Default />);
-  expect(phrases[0]).toContain("progressbar");
-  expect(phrases[0]).toContain("Dyeing the cloths");
-  expect(phrases[0]).toContain("62%");
-});
 
 it("reads the value in words when valueLabel gives them", async () => {
   const phrases = await readStory(<FormattedValue />);

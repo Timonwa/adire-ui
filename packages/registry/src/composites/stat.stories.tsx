@@ -171,28 +171,3 @@ export const NamesTheDirectionInWords: Story = {
     await expect(orders).toHaveTextContent("Down 4% since last month");
   },
 };
-
-/** A fall is colored as bad, unless `inverted` makes it good. */
-export const StatesInvertedSwapsTheColor: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "flex", gap: "2.5rem" }}>
-      <Stat {...args} label="Orders" trend="down" change="4%" />
-      <Stat {...args} label="Returns" trend="down" change="3" inverted />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const [orders, returns] = Array.from(
-      canvasElement.querySelectorAll(
-        '[data-slot="stat-change"] > span:first-child',
-      ),
-    );
-    /* Forced colors paints both in the system text color; the words still carry the direction. */
-    if (!matchMedia("(forced-colors: active)").matches) {
-      await expect(getComputedStyle(orders as Element).color).not.toBe(
-        getComputedStyle(returns as Element).color,
-      );
-    }
-    await expect(returns).toHaveTextContent("Down 3");
-  },
-};

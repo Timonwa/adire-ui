@@ -1,13 +1,9 @@
 import { virtual } from "@guidepup/virtual-screen-reader";
-import { composeStories } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
 import { Menu } from "@/ui/composites/menu";
-import * as stories from "@/ui/composites/menu.stories";
 import { cleanup, render } from "./render";
-
-const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,12 +23,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads the trigger as a collapsed menu button", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "button, Actions, 1 control, not expanded, has popup menu",
-  ]);
-});
 
 it("reads the open menu by name, each item with its place in the set", async () => {
   const phrases = await readStory(

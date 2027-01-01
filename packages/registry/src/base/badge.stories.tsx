@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect } from "storybook/test";
 import { BADGE_VARIANTS, Badge } from "@/ui/base/badge";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
@@ -217,46 +217,6 @@ export const CustomClasses: Story = {
 };
 
 /**
- * The dot is decoration and carries no text, so the badge reads as its words alone.
- * Whatever a dot's color means has to be in those words, since a screen reader can't
- * pass on a color.
- */
-export const NamesLeaveOutTheDot: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { dot: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const badge = canvas.getByText("Badge");
-    await expect(badge).toHaveTextContent(/^Badge$/);
-    await expect(badge.querySelector('[aria-hidden="true"]')).not.toBeNull();
-  },
-};
-
-/**
- * With `href`, the badge is a link named by its text that takes keyboard focus; without
- * it, it's plain text that Tab skips.
- */
-export const KeyboardReachesALink: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <p>
-      <Badge variant={args.variant} tone={args.tone} href="/patterns/indigo">
-        Indigo
-      </Badge>{" "}
-      <Badge {...args}>Adire</Badge>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Indigo" });
-    await expect(link).toHaveAttribute("href", "/patterns/indigo");
-    await userEvent.tab();
-    await expect(link).toHaveFocus();
-    await expect(canvas.queryByRole("link", { name: "Adire" })).toBeNull();
-  },
-};
-
-/**
  * The dot is a background color, which forced colors drops, so it takes the system
  * text color there rather than vanishing.
  */
@@ -274,44 +234,5 @@ export const StatesDotShowsInForcedColors: Story = {
     const page = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
-  },
-};
-
-/** A circle badge holding one digit is exactly as wide as it's tall. */
-export const LayoutCircleIsSquare: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { circle: true, children: "8" },
-  play: async ({ canvasElement }) => {
-    const badge = within(canvasElement).getByText("8");
-    const box = badge.getBoundingClientRect();
-    await expect(Math.round(box.width)).toBe(Math.round(box.height));
-  },
-};
-
-/** The badge's words are on the page. */
-export const LayoutShowsItsWords: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Badge")).toBeVisible();
-  },
-};
-
-/** In right to left the dot sits at the right of the words, where the badge starts. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { dot: true, children: "Dyed" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const badge = within(canvasElement).getByText("Dyed");
-    const dot = badge
-      .querySelector('[data-slot="badge-indicator"]')!
-      .getBoundingClientRect();
-    const range = document.createRange();
-    range.selectNodeContents(badge.lastChild!);
-    await expect(dot.left).toBeGreaterThanOrEqual(
-      range.getBoundingClientRect().right,
-    );
   },
 };

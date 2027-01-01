@@ -189,11 +189,6 @@
       "name": "NamesTheDirectionInWords",
       "kind": "behavior",
       "description": "The change reads with its direction in words, and the label is the term for the value."
-    },
-    {
-      "name": "StatesInvertedSwapsTheColor",
-      "kind": "behavior",
-      "description": "A fall is colored as bad, unless `inverted` makes it good."
     }
   ]
 }

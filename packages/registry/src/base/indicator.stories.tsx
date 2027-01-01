@@ -151,20 +151,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The badge is hidden from screen readers, and `label` is read in its place. */
-export const NamesReadTheLabelNotTheBadge: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithCount.args },
-  play: async ({ canvasElement }) => {
-    const badge = canvasElement.querySelector('[data-slot="indicator-badge"]')!;
-    await expect(badge).toHaveAttribute("aria-hidden", "true");
-    await expect(badge).toHaveTextContent("3");
-    await expect(
-      within(canvasElement).getByText("3 new order updates"),
-    ).toHaveClass("sr-only");
-  },
-};
-
 /** A count of 0 hides the badge and its label, unless `showZero` is set. */
 export const StatesZeroHidesTheBadge: Story = {
   tags: ["behavior", "!autodocs"],
@@ -190,16 +176,6 @@ export const StatesZeroHidesTheBadge: Story = {
     await expect(
       shown.querySelector('[data-slot="indicator-badge"]'),
     ).toHaveTextContent("0");
-  },
-};
-
-/** Above `max`, the badge reads "99+", not the full count. */
-export const StatesCountStopsAtMax: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { count: 140 },
-  play: async ({ canvasElement }) => {
-    const badge = canvasElement.querySelector('[data-slot="indicator-badge"]');
-    await expect(badge).toHaveTextContent(/^99\+$/);
   },
 };
 

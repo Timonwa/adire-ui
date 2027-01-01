@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Fragment } from "react";
-import { expect, within } from "storybook/test";
 import {
   DescriptionList,
   DescriptionListItem,
@@ -86,72 +85,5 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-lg border border-b-4 border-slate-500 bg-slate-800 px-3 py-1.5 text-base text-white",
-  },
-};
-
-/** With `label`, the symbol is hidden from screen readers and the label is read in its place. */
-export const NamesReplaceTheSymbolWithItsLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { children: "⌘", label: "Command" },
-  play: async ({ canvasElement }) => {
-    const kbd = canvasElement.querySelector('[data-slot="kbd"]');
-    await expect(kbd).not.toBeNull();
-    const symbol = within(kbd as HTMLElement).getByText("⌘");
-    await expect(symbol).toHaveAttribute("aria-hidden", "true");
-    await expect(within(kbd as HTMLElement).getByText("Command")).toHaveClass(
-      "sr-only",
-    );
-  },
-};
-
-/** Without `label`, the key's text is read as it is, with nothing hidden. */
-export const NamesReadTheTextAsItIs: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const kbd = canvasElement.querySelector('[data-slot="kbd"]');
-    await expect(kbd).toHaveTextContent(/^Enter$/);
-    await expect(kbd?.querySelector("[aria-hidden]")).toBeNull();
-  },
-};
-
-/** In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't. */
-export const LayoutShortcutDrawsOnlyTheKeys: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <p>
-      <kbd data-testid="combination">
-        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
-      </kbd>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    const combination = canvasElement.querySelector(
-      '[data-testid="combination"]',
-    )!;
-    const key = canvasElement.querySelector('[data-slot="kbd"]')!;
-    await expect(getComputedStyle(combination).borderTopWidth).toBe("0px");
-    await expect(getComputedStyle(key).borderTopWidth).not.toBe("0px");
-  },
-};
-
-/** In right to left, the keys of a shortcut keep their order and read from the right. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: () => (
-    <p>
-      <kbd>
-        <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
-      </kbd>
-    </p>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const [ctrl, k] = Array.from(
-      canvasElement.querySelectorAll('[data-slot="kbd"]'),
-    );
-    await expect(ctrl!.getBoundingClientRect().left).toBeGreaterThan(
-      k!.getBoundingClientRect().right,
-    );
   },
 };

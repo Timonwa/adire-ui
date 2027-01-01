@@ -151,12 +151,7 @@
     {
       "name": "KeyboardMovesAlongTheBar",
       "kind": "behavior",
-      "description": "One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap."
-    },
-    {
-      "name": "KeyboardJumpsToEnds",
-      "kind": "behavior",
-      "description": "Home and End go to the first and last menu the reader can open, and Enter opens it."
+      "description": "One Tab stop: the arrows move along the bar, skipping a disabled menu, and wrap; Home and End go to its ends, and Enter opens a menu."
     },
     {
       "name": "KeyboardMovesTheOpenMenu",
@@ -167,11 +162,6 @@
       "name": "FocusReturnsToTheBarAfterAChoice",
       "kind": "behavior",
       "description": "Choosing an item runs it, closes the menu and returns focus to the bar."
-    },
-    {
-      "name": "StatesBarFollowsTheRadius",
-      "kind": "behavior",
-      "description": "The bar and the menus' names in it follow `radius`, as the open menu does."
     },
     {
       "name": "RightToLeft",

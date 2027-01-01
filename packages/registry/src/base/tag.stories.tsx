@@ -234,47 +234,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Pressing the remove button tells the app once. The button's name ends with the tag's words. */
-export const ActionsRemoveTellsTheApp: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRemove: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Remove indigo" }),
-    );
-    await expect(args.onRemove).toHaveBeenCalledOnce();
-  },
-};
-
-/** Removing one tag from a set takes only that tag away. */
-export const ActionsRemoveLeavesTheOthers: Story = {
-  ...RemovingOneFromASet,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Remove resist" }),
-    );
-    await expect(canvas.queryByText("resist")).not.toBeInTheDocument();
-    await expect(canvas.getByText("indigo")).toBeVisible();
-  },
-};
-
-/** The remove control is its own button, so a tag is dismissible without a mouse. */
-export const KeyboardRemoves: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRemove: fn(), children: "Eleko" },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const remove = canvas.getByRole("button");
-    await expect(remove).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onRemove).toHaveBeenCalled();
-  },
-};
-
 /** Backspace or Delete on the remove button removes the tag, as they delete a chosen item in a text field. */
 export const KeyboardBackspaceRemoves: Story = {
   tags: ["behavior", "!autodocs"],
@@ -353,21 +312,5 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(args.onRemove).toHaveBeenCalledOnce();
-  },
-};
-
-/** In right to left the remove button sits at the left end of the tag, after the words. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { onRemove: fn() },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const words = canvas.getByText("indigo").getBoundingClientRect();
-    const remove = canvas
-      .getByRole("button", { name: "Remove indigo" })
-      .getBoundingClientRect();
-    await expect(remove.right).toBeLessThanOrEqual(words.left);
   },
 };

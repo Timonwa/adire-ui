@@ -325,54 +325,9 @@
       "code": "<Card className=\"max-w-sm rounded-3xl border-0 bg-linear-to-br from-violet-800 to-fuchsia-700 text-white **:data-[slot=card-description]:text-white\">\n  <WorkshopParts />\n</Card>"
     },
     {
-      "name": "NamesTheArticleItsHeadingAndImage",
-      "kind": "behavior",
-      "description": "A composed card is a real article, with a heading for its title and a name for its image."
-    },
-    {
-      "name": "NamesTheElementYouPick",
-      "kind": "behavior",
-      "description": "`as=\"article\"` makes the card an article for a screen reader."
-    },
-    {
-      "name": "NamesOneLinkForTheCard",
-      "kind": "behavior",
-      "description": "With `href`, the whole card is one link to that address, with no other link inside."
-    },
-    {
-      "name": "KeyboardFollowsALinkedCard",
-      "kind": "behavior",
-      "description": "A linked card is one link, not a clickable box: one tab stop, followed by Enter, with the focus ring drawn around the whole card."
-    },
-    {
       "name": "StatesLiftHoldsThroughAViewTransition",
       "kind": "behavior",
       "description": "During a view transition the browser's overlay takes the pointer, so a hovered card loses `:hover`. Its lift holds until the transition ends, so it doesn't dip and rise under a still cursor."
-    },
-    {
-      "name": "StatesBothVariantsAreOpaque",
-      "kind": "behavior",
-      "description": "Both variants are opaque, so a colored page never shows through, and only a raised card has a shadow."
-    },
-    {
-      "name": "LayoutHorizontalImageBesideTheBody",
-      "kind": "behavior",
-      "description": "In a horizontal card the image sits beside the body, from the card's top to its bottom edge."
-    },
-    {
-      "name": "LayoutShowsItsContent",
-      "kind": "behavior",
-      "description": "The content passed as children shows in the card."
-    },
-    {
-      "name": "LayoutLinkKeepsTheGaps",
-      "kind": "behavior",
-      "description": "A composed card that's a link is still a single link and keeps the space between its sections."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left a header's action sits at the card's left, after the title."
     }
   ]
 }

@@ -307,24 +307,9 @@
       "description": "The shortcut opens a named dialog with focus in the search field."
     },
     {
-      "name": "AnnouncementsSayWhenNothingMatches",
-      "kind": "behavior",
-      "description": "With nothing matching, the menu says so."
-    },
-    {
       "name": "AnnouncementsSayHowManyMatch",
       "kind": "behavior",
-      "description": "Typing says how many commands match, and nothing is said before that."
-    },
-    {
-      "name": "LayoutFooterStaysAsTheCommandsScroll",
-      "kind": "behavior",
-      "description": "The footer stays in view under the commands as they scroll."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the search text starts at the right and a shortcut sits at the left."
+      "description": "Typing says how many commands match, or that none do, and nothing is said before that."
     }
   ]
 }

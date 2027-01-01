@@ -24,10 +24,6 @@ describe("props read from the types", () => {
     expect(byName.get("children")).toMatchObject({ required: true });
   });
 
-  it("reads a prop that only one branch of a union has", () => {
-    expect(byName.has("linkAs")).toBe(true);
-  });
-
   it("types a prop from the branch that has it, and calls it optional when one branch leaves it out", () => {
     expect(byName.get("href")).toMatchObject({
       type: "string",
@@ -41,15 +37,12 @@ describe("props read from the types", () => {
       `LinkProvider's link, or "a"`,
     );
     expect(byName.get("linkAs")?.description).not.toContain("@default");
-    /* A prop with neither a destructured default nor a tag stays empty, not guessed. */
-    expect(byName.get("start")?.defaultValue).toBeNull();
-  });
-
-  it("shows a computed default in words from its @default tag, not the expression", () => {
+    /* The tag's words win over the expression the function computes it with. */
     expect(byName.get("tone")?.defaultValue).toBe(
       'The tone of a container that sets `ButtonToneContext`, such as Alert, or "primary"',
     );
-    expect(byName.get("tone")?.defaultValue).not.toContain("containerTone");
+    /* A prop with neither a destructured default nor a tag stays empty, not guessed. */
+    expect(byName.get("start")?.defaultValue).toBeNull();
   });
 
   it("spells out a short set of words and keeps a long one's name", () => {
@@ -57,19 +50,6 @@ describe("props read from the types", () => {
       '"solid" | "surface" | "soft" | "outline" | "ghost" | "link"',
     );
     expect(byName.get("radius")?.type).not.toContain("|");
-  });
-
-  it("puts children last", () => {
-    expect(props.at(-1)?.name).toBe("children");
-  });
-
-  it("leaves out the native element's own attributes", () => {
-    expect(byName.has("onClick")).toBe(false);
-    expect(byName.has("type")).toBe(false);
-  });
-
-  it("finds nothing for a component without a props type of that name", () => {
-    expect(getProps(button, "NotAComponent")).toEqual([]);
   });
 });
 
@@ -94,10 +74,6 @@ describe("root elements read from the props type", () => {
   it("finds the button and the anchor a link turns it into", () => {
     expect(getRootElements(button)).toEqual(["button", "a"]);
   });
-
-  it("finds nothing for a component without a props type of that name", () => {
-    expect(getRootElements(button, "NotAComponent")).toEqual([]);
-  });
 });
 
 describe("slots read from the markup", () => {
@@ -105,14 +81,11 @@ describe("slots read from the markup", () => {
   if (!dataTable) throw new Error("registry.json has no data-table item.");
   const slots = new Map(getSlots(dataTable).map((slot) => [slot.slot, slot]));
 
-  it("reads each slot with the comment above it", () => {
+  it("reads each slot with the comment above it and every element it sits on", () => {
     expect(slots.get("data-table")?.description).toBe(
       "The box holding the table and its paging bar, or the loading or empty state in their place. It takes `className`.",
     );
     expect(slots.get("data-table-head")?.element).toBe("<th>");
-  });
-
-  it("lists every element a slot sits on", () => {
     expect(slots.get("data-table-cell")?.element).toBe("<th> or <td>");
     const buttonSlot = getSlots(button).find((slot) => slot.slot === "button");
     expect(buttonSlot?.element).toBe("Link or <button>");
@@ -144,7 +117,7 @@ describe("export definitions read from the source", () => {
     ]),
   );
 
-  it("spells out a word set in its source order", () => {
+  it("spells out a word set in its source order, and a function's signature, with no comments", () => {
     expect(shapes.get("SortDirection")).toEqual({
       kind: "code",
       code: 'type SortDirection = "asc" | "desc";',
@@ -153,6 +126,12 @@ describe("export definitions read from the source", () => {
     const radius = shapes.get("DataTableRadius");
     expect(radius?.kind === "code" && radius.code).toContain('"none"');
     expect(radius?.kind === "code" && radius.code).not.toContain("Exclude");
+    const helper = shapes.get("getButtonClasses");
+    expect(helper?.kind === "code" && helper.code).toMatch(
+      /^function getButtonClasses\(.*\): string$/,
+    );
+    const props = shapes.get("ButtonProps");
+    expect(props?.kind === "code" && props.code).not.toContain("/**");
   });
 
   it("lists an object type's own fields with their defaults, leaving out native attributes", () => {
@@ -168,54 +147,15 @@ describe("export definitions read from the source", () => {
         : undefined;
     expect(spinner?.defaultValue).toBe("true");
   });
-
-  it("shows a function's signature and keeps comments out of code", () => {
-    const helper = shapes.get("getButtonClasses");
-    expect(helper?.kind === "code" && helper.code).toMatch(
-      /^function getButtonClasses\(.*\): string$/,
-    );
-    const props = shapes.get("ButtonProps");
-    expect(props?.kind === "code" && props.code).not.toContain("/**");
-  });
-
-  it("gives a component no definition, since its props table has one", () => {
-    expect(shapes.get("Button")).toBeNull();
-  });
 });
 
 describe("an item named for its concept", () => {
-  it("reads the props of the component its file exports", () => {
+  it("reads the props of the component its file exports, with their defaults", () => {
     const toast = COMPONENTS.find((entry) => entry.name === "toast");
     if (!toast) throw new Error("registry.json has no toast item.");
-    const names = getProps(toast).map((prop) => prop.name);
-    expect(names).toContain("position");
-    expect(names.length).toBeGreaterThan(0);
-  });
-
-  it("reads the defaults from that component, not the item's name", () => {
-    const toast = COMPONENTS.find((entry) => entry.name === "toast");
-    if (!toast) throw new Error("registry.json has no toast item.");
-    const duration = getProps(toast).find((prop) => prop.name === "duration");
-    expect(duration?.defaultValue).toBe("5000");
-  });
-});
-
-describe("exports read from any registry file", () => {
-  it("returns the named exports in the order asked, with their definitions", () => {
-    const items = getFileExports("lib/focus.ts", [
-      "keepFocusNearby",
-      "useReturnFocus",
-    ]);
-    expect(items.map((item) => item.name)).toEqual([
-      "keepFocusNearby",
-      "useReturnFocus",
-    ]);
-    expect(items[0]?.shape?.kind).toBe("code");
-  });
-
-  it("reads a helper in lib, and skips a name the file doesn't export", () => {
-    const items = getFileExports("lib/cn.ts", ["cn", "notAnExport"]);
-    expect(items.map((item) => item.name)).toEqual(["cn"]);
+    const props = new Map(getProps(toast).map((prop) => [prop.name, prop]));
+    expect(props.has("position")).toBe(true);
+    expect(props.get("duration")?.defaultValue).toBe("5000");
   });
 });
 

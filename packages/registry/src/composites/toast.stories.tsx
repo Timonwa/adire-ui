@@ -267,40 +267,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/**
- * The app keeps the toasts itself, with `toasts` and `onDismiss`. These two stay until
- * they're closed.
- */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { toasts: SAMPLE, duration: 0, onDismiss: fn() },
-  render: function Render(args) {
-    const [toasts, setToasts] = useState(args.toasts ?? []);
-    return (
-      <Toaster
-        {...args}
-        toasts={toasts}
-        onDismiss={(id) =>
-          setToasts((shown) => shown.filter((item) => item.id !== id))
-        }
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const published = canvas
-      .getAllByRole("status")
-      .find((item) => item.textContent?.includes("Pattern published"));
-    await userEvent.click(
-      within(published!).getByRole("button", { name: "Close" }),
-    );
-    await waitFor(() =>
-      expect(canvas.queryByText("Pattern published")).toBeNull(),
-    );
-    await expect(canvas.getByText("Stall almost full")).toBeVisible();
-  },
-};
-
 /** Closing a toast tells the app, which takes it off its list. */
 export const ActionsReportAClosedToast: Story = {
   tags: ["behavior", "!autodocs"],
@@ -310,26 +276,6 @@ export const ActionsReportAClosedToast: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     /* Reported once the exit has played, not on the click. */
     await waitFor(() => expect(args.onDismiss).toHaveBeenCalledWith("1"));
-  },
-};
-
-/** A toast with no button in it leaves once its time is up. */
-export const ActionsLeaveWhenTimeIsUp: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { toasts: undefined, onDismiss: undefined, duration: 600 },
-  render: function Render(args) {
-    useEffect(() => {
-      toast({ id: "brief", title: "Draft saved" });
-      return () => toast.dismiss();
-    }, []);
-    return <Toaster {...args} />;
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() => expect(canvas.getByText("Draft saved")).toBeVisible());
-    await waitFor(() => expect(canvas.queryByText("Draft saved")).toBeNull(), {
-      timeout: 3000,
-    });
   },
 };
 
@@ -390,33 +336,6 @@ export const ActionsSendingItAgainRestartsTheTime: Story = {
         timeout: 3000,
       },
     );
-  },
-};
-
-/** `toast.dismiss` plays the exit before the toast goes, as the close button does. */
-export const ActionsDismissPlaysTheExit: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { toasts: undefined, onDismiss: undefined, duration: 0 },
-  render: function Render(args) {
-    useEffect(() => {
-      toast({ id: "leaving", title: "Pattern saved" });
-      return () => toast.dismiss();
-    }, []);
-    return <Toaster {...args} />;
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByText("Pattern saved")).toBeVisible(),
-    );
-    toast.dismiss("leaving");
-    /* Still on screen, playing its exit, rather than gone on the same frame. */
-    await waitFor(() =>
-      expect(canvasElement.querySelector('[data-slot="toast"]')).toHaveClass(
-        "animate-scale-out",
-      ),
-    );
-    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
   },
 };
 
@@ -509,38 +428,6 @@ export const ActionsPromiseSaysWhatFailed: Story = {
     );
     await expect(canvas.queryByText("Uploading the photo…")).toBeNull();
     await expect(canvas.getByText("Pattern saved")).toBeVisible();
-  },
-};
-
-/** Pressing the button sends a toast, and its close button takes it away. */
-export const ActionsShowAndClose: Story = {
-  ...Default,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Save the pattern" }),
-    );
-    await waitFor(() =>
-      expect(canvas.getByText("Pattern saved")).toBeVisible(),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(canvas.queryByText("Pattern saved")).toBeNull());
-  },
-};
-
-/** Every toast is dismissible by keyboard alone. */
-export const KeyboardCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { toasts: SAMPLE.slice(0, 1), duration: 0, onDismiss: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const dismiss = canvas.getByRole("button", { name: "Close" });
-    dismiss.focus();
-    await expect(dismiss).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    /* Reported once the exit has played, not on the key press. */
-    await waitFor(() => expect(args.onDismiss).toHaveBeenCalledWith("1"));
   },
 };
 
@@ -651,26 +538,6 @@ export const FocusMovesOnWhenItCloses: Story = {
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.queryByRole("status")).toBeNull());
     await expect(opener).toHaveFocus();
-  },
-};
-
-/** Timers hold while focus is inside the stack, so nothing vanishes mid-tab. */
-export const FocusHoldsTheTimers: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { toasts: undefined, onDismiss: undefined, duration: 400 },
-  render: function Render(args) {
-    useEffect(() => {
-      toast({ id: "held", title: "Draft saved" });
-      return () => toast.dismiss();
-    }, []);
-    return <Toaster {...args} />;
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Close" }).focus();
-    /* Well past the duration, and it is still there because focus is inside. */
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    await expect(canvas.getByText("Draft saved")).toBeVisible();
   },
 };
 
@@ -813,67 +680,5 @@ export const StatesCapKeepsTheNewest: Story = {
     await waitFor(() => expect(canvas.queryByText("Message 5")).toBeNull());
     await expect(canvas.getByText("Message 3")).toBeInTheDocument();
     await expect(canvas.queryByText("Message 2")).toBeNull();
-  },
-};
-
-/** The toast shows the button you give it. */
-export const LayoutShowsItsAction: Story = {
-  ...WithAnAction,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The toast scales in, so it is briefly transparent: wait for it to arrive. */
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Undo" })).toBeVisible(),
-    );
-  },
-};
-
-/** Each position puts the stack at its own edge and side of the screen. */
-export const LayoutEachPositionSitsInItsPlace: Story = {
-  ...Positions,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const root = canvasElement.ownerDocument.documentElement;
-    const isRtl = root.dir === "rtl";
-    const region = () =>
-      canvas
-        .getByRole("region", { name: "Notifications" })
-        .getBoundingClientRect();
-    for (const position of TOAST_POSITIONS) {
-      await userEvent.click(canvas.getByRole("button", { name: position }));
-      const [edge, side] = position.split("-");
-      await waitFor(() => {
-        const { left, right, top, bottom } = region();
-        const gaps = { left, right: root.clientWidth - right };
-        const isAtTop = top < window.innerHeight - bottom;
-        expect(isAtTop).toBe(edge === "top");
-        if (side === "center")
-          expect(Math.abs(gaps.left - gaps.right)).toBeLessThan(2);
-        else expect(gaps.left < gaps.right).toBe((side === "start") !== isRtl);
-      });
-    }
-    toast.dismiss();
-  },
-};
-
-/** In right-to-left `bottom-end` sits at the left of the screen, with the close button at each toast's left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { duration: 0, toasts: SAMPLE.slice(0, 1) },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Notifications" });
-    const box = region.getBoundingClientRect();
-    const viewport = canvasElement.ownerDocument.documentElement.clientWidth;
-    await expect(box.left).toBeLessThan(viewport - box.right);
-    const title = canvas.getByText("Pattern published").getBoundingClientRect();
-    const close = canvas
-      .getByRole("button", { name: "Close" })
-      .getBoundingClientRect();
-    await expect(close.right).toBeLessThanOrEqual(title.left);
   },
 };

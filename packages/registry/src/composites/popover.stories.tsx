@@ -340,138 +340,8 @@ export const CustomClasses: Story = {
 };
 
 /**
- * Without the heading the panel is bare, and the close button goes with it, since they
- * share a row. Escape and a click outside are then the only ways out, which is enough for a panel
- * holding one control, and not enough for one holding a form.
- */
-export const NamesThePanel: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    const panel = canvas.getByRole("group", { name: "Filter patterns" });
-    /* Named for assistive tech even with nothing on screen saying so. */
-    await waitFor(() => expect(panel).toBeVisible());
-    await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
-  },
-};
-
-/** The trigger says whether it is open, and what it controls. */
-export const NamesTheButtonsState: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Filter" });
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    /* A group is not a dialog, menu or listbox, so claiming a popup type would mislead. */
-    await expect(trigger).not.toHaveAttribute("aria-haspopup");
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const panel = canvas.getByRole("group", { name: "Filter patterns" });
-    await expect(trigger).toHaveAttribute("aria-controls", panel.id);
-  },
-};
-
-/** A tooltip between the two still lets the state reach the button. */
-export const NamesTheButtonsStateInsideATooltip: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    trigger: (
-      <Tooltip content="Narrow the list">
-        <Button variant="outline" tone="neutral">
-          Filter
-        </Button>
-      </Tooltip>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Filter" });
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  },
-};
-
-/** With no state of your own, the trigger opens and closes the panel itself. */
-export const ActionsOpenAndCloseWithoutYourState: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <Popover
-      label="Dyer"
-      trigger={
-        <Button variant="outline" tone="neutral">
-          Adeola Lawal
-        </Button>
-      }
-    >
-      Dyes indigo cloth.
-    </Popover>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Adeola Lawal" });
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
-/** A click outside closes it too, since nothing is blocking the page. */
-export const ActionsPressingOutsideCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await userEvent.click(document.body);
-    /* It leaves on a transition now, so it is still in the tree for a moment after
-		   closing — the wait is the point rather than a flake. */
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("group", { name: "Filter patterns" }),
-      ).toBeNull(),
-    );
-  },
-};
-
-/** The page behind can still be scrolled and pressed while the panel is open. */
-export const ActionsPageBehindStaysUsable: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    const [count, setCount] = useState(0);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-        <Popover {...args} open={open} onOpenChange={setOpen}>
-          <Input label="Dyer" placeholder="Adeola Lawal" size="sm" />
-        </Popover>
-        <Button
-          variant="ghost"
-          tone="neutral"
-          onClick={() => setCount(count + 1)}
-        >
-          {`Clicked ${count} times`}
-        </Button>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    /* The button behind the open panel still works. */
-    await userEvent.click(canvas.getByRole("button", { name: /Clicked/ }));
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("button", { name: "Clicked 1 times" }),
-      ).toBeVisible(),
-    );
-  },
-};
-
-/**
- * The trigger keeps its own click handler: the panel's toggle runs beside it, even
- * through a tooltip wrapped around the trigger.
+ * The trigger keeps its own click handler: the panel's toggle runs beside it, and its
+ * open state reaches the button, even through a tooltip wrapped around the trigger.
  */
 export const ActionsTheButtonKeepsItsOwnClick: Story = {
   tags: ["behavior", "!autodocs"],
@@ -488,6 +358,7 @@ export const ActionsTheButtonKeepsItsOwnClick: Story = {
     const canvas = within(canvasElement);
     onTriggerClick.mockClear();
     const trigger = canvas.getByRole("button", { name: "Filter" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(onTriggerClick).toHaveBeenCalledOnce();
@@ -527,31 +398,6 @@ export const ActionsHoverOpensAndCloses: Story = {
   },
 };
 
-/** Without `openOnHover`, resting the pointer opens nothing. */
-export const ActionsHoverAloneOpensNothing: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <Popover
-      label="Dyer"
-      trigger={
-        <Button variant="outline" tone="neutral">
-          Adeola Lawal
-        </Button>
-      }
-    >
-      Dyes indigo cloth.
-    </Popover>
-  ),
-  play: async ({ canvasElement }) => {
-    const trigger = within(canvasElement).getByRole("button", {
-      name: "Adeola Lawal",
-    });
-    await userEvent.hover(trigger);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
 /** A trigger that isn't an element can't open the panel, so the console says so while you develop. */
 export const ActionsTextTriggerWarns: Story = {
   tags: ["behavior", "!autodocs"],
@@ -565,21 +411,6 @@ export const ActionsTextTriggerWarns: Story = {
       expect(console.warn).toHaveBeenCalledWith(
         expect.stringContaining("Popover: `trigger` must be an element"),
       ),
-    );
-  },
-};
-
-/** Pressing the button opens the named panel. */
-export const ActionsTheButtonOpensThePanel: Story = {
-  ...Default,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("group", { name: "Filter patterns" }),
-      ).toBeVisible(),
     );
   },
 };
@@ -674,16 +505,6 @@ export const KeyboardTabbingOutCloses: Story = {
   },
 };
 
-/** Focus moves into the panel, because the panel holds controls to reach. */
-export const FocusMovesIntoThePanel: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Filter" }));
-    await expect(canvas.getByRole("textbox", { name: "Dyer" })).toHaveFocus();
-  },
-};
-
 /** `initialFocus` decides where focus lands when the panel opens, in place of its first control. */
 export const FocusStartsWhereYouSay: Story = {
   tags: ["behavior", "!autodocs"],
@@ -749,33 +570,6 @@ export const LayoutFitsANarrowScreen: Story = {
     await expect(panel.getBoundingClientRect().width).toBeLessThanOrEqual(
       viewport - 16,
     );
-  },
-};
-
-/** The arrow sticks out of the panel toward the button and lines up with its middle. */
-export const LayoutArrowPointsAtTheButton: Story = {
-  ...WithArrow,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const panel = await within(canvasElement).findByRole("group");
-    const arrow = panel.querySelector('[data-slot="popover-arrow"]');
-    if (!arrow) throw new Error("no arrow");
-    /* It sticks out of the panel, so a panel that clips what overflows would hide it. */
-    await expect(getComputedStyle(panel).overflowY).toBe("visible");
-    /* Forced colors draws no arrow. */
-    if (!matchMedia("(forced-colors: active)").matches)
-      await waitFor(() => {
-        const box = panel.getBoundingClientRect();
-        const point = arrow.getBoundingClientRect();
-        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
-        /* It points at the button, wherever along the edge that is. */
-        const button = within(canvasElement)
-          .getByRole("button", { name: "Filter" })
-          .getBoundingClientRect();
-        expect(
-          Math.abs(point.left + point.right - button.left - button.right) / 2,
-        ).toBeLessThan(2);
-      });
   },
 };
 

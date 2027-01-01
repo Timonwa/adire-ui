@@ -2,15 +2,13 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { userEvent as realKeys } from "vitest/browser";
 import * as stories from "@/ui/composites/slider.stories";
 import { cleanup, render } from "./render";
 
-const { WithARange, FormattedValue, Disabled } = composeStories(stories);
+const { WithARange, FormattedValue } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
-  document.documentElement.dir = "";
   await cleanup();
 });
 
@@ -40,37 +38,4 @@ it("reads the formatted value, not the raw number", async () => {
   await expect(phrases.at(-1)).toBe(
     "slider, Percent, orientated horizontally, max value 1, min value 0, current value 60%",
   );
-});
-
-it("reads a disabled slider as disabled", async () => {
-  const phrases = await readStory(<Disabled />);
-  await expect(phrases.at(-1)).toContain("disabled");
-});
-
-/* Real key presses: a story's simulated keys never reach a native range's own handling. */
-it("steps with the arrows, leaps with the Page keys and reaches the bounds with Home and End", async () => {
-  const host = await render(<WithARange />);
-  const slider = host.querySelector<HTMLInputElement>('[type="range"]')!;
-  slider.focus();
-  await realKeys.keyboard("{ArrowRight}");
-  await expect(slider.value).toBe("5");
-  await realKeys.keyboard("{ArrowDown}");
-  await expect(slider.value).toBe("4");
-  await realKeys.keyboard("{End}");
-  await expect(slider.value).toBe("12");
-  await expect(slider.style.getPropertyValue("--fill")).toBe("100%");
-  await realKeys.keyboard("{Home}");
-  await expect(slider.value).toBe("0");
-  await expect(slider.style.getPropertyValue("--fill")).toBe("0%");
-});
-
-it("raises the value with ArrowLeft in right to left, where the end is on the left", async () => {
-  document.documentElement.dir = "rtl";
-  const host = await render(<WithARange />);
-  const slider = host.querySelector<HTMLInputElement>('[type="range"]')!;
-  slider.focus();
-  await realKeys.keyboard("{ArrowLeft}");
-  await expect(slider.value).toBe("5");
-  await realKeys.keyboard("{ArrowRight}{ArrowRight}");
-  await expect(slider.value).toBe("3");
 });

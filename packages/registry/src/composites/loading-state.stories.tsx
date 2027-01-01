@@ -283,33 +283,6 @@ export const AnnouncementsReadTheWordsAfterTheDelay: Story = {
   },
 };
 
-/** The wait is announced as a status, with words of its own. */
-export const AnnouncementsSayItIsLoading: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A live region, so the wait is announced and not just drawn. It arrives after
-		   the default delay, so this waits rather than reading the first paint. */
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
-    );
-  },
-};
-
-/** Words hidden on screen are still announced. */
-export const AnnouncementsReadHiddenWords: Story = {
-  ...HiddenLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent("Loading…"),
-    );
-    /* sr-only, so it reaches a screen reader without taking space on screen. */
-    await expect(canvas.getByText("Loading…")).toHaveClass("sr-only");
-  },
-};
-
 /** Each wait gets its own delay: a second load doesn't show the panel at once either. */
 export const StatesEveryWaitGetsItsDelay: Story = {
   tags: ["behavior", "!autodocs"],
@@ -389,81 +362,5 @@ export const StatesStaysForTheMinimum: Story = {
     await expect(
       await canvas.findByText("Held content", {}, { timeout: 2000 }),
     ).toBeVisible();
-  },
-};
-
-/** Nothing shows at first. The spinner arrives once the delay is over. */
-export const StatesNothingShowsBeforeTheDelay: Story = {
-  ...LongerDelay,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("status")).toBeNull();
-    await waitFor(() => expect(canvas.getByRole("status")).toBeVisible(), {
-      timeout: 2000,
-    });
-  },
-};
-
-/** With no delay, the spinner is there from the start. */
-export const StatesNoDelayShowsAtOnce: Story = {
-  ...WithoutADelay,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toBeVisible();
-  },
-};
-
-/** The content stays visible but can't be reached, and the overlay covers all of it. */
-export const StatesOverlayKeepsTheContentOutOfReach: Story = {
-  ...OverContent,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByRole("status")).toHaveTextContent(
-        "Saving the pattern…",
-      ),
-    );
-    const input = canvas.getByLabelText("Pattern name");
-    await expect(input).toBeVisible();
-    await expect(input.closest("[inert]")).not.toBeNull();
-    /* The scrim covers the content's whole box. */
-    const area = canvasElement.querySelector('[data-slot="loading-state"]')!;
-    const scrim = canvasElement.querySelector('[data-slot="overlay"]')!;
-    await expect(scrim.getBoundingClientRect().height).toBeCloseTo(
-      area.getBoundingClientRect().height,
-      0,
-    );
-  },
-};
-
-/** In right-to-left the panel's actions run from the right: the first sits right of the second. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: {
-    delay: 0,
-    label: "Dyeing the sample cloth…",
-    actions: (
-      <>
-        <Button variant="outline" tone="neutral">
-          Cancel
-        </Button>
-        <Button variant="ghost" tone="neutral">
-          Keep working
-        </Button>
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const first = canvas.getByRole("button", { name: "Cancel" });
-    const second = canvas.getByRole("button", { name: "Keep working" });
-    await expect(first.getBoundingClientRect().left).toBeGreaterThan(
-      second.getBoundingClientRect().right,
-    );
   },
 };

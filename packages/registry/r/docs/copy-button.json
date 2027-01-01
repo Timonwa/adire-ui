@@ -154,11 +154,6 @@
       "name": "ActionsRefusedClipboardChangesNothing",
       "kind": "behavior",
       "description": "A refused clipboard leaves the button as it was and reports nothing."
-    },
-    {
-      "name": "KeyboardCopies",
-      "kind": "behavior",
-      "description": "Tab reaches it and Enter copies."
     }
   ]
 }

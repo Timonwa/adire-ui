@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/textarea.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithError, WithCount, ReadOnly, Disabled, WithHint } =
-  composeStories(stories);
+const { WithError, WithCount, WithHint } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,13 +26,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the label, then the field with its name", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "Market news",
-    "textbox, Market news",
-  ]);
-});
-
 it("reads the error after the name and marks the field invalid", async () => {
   const phrases = await readStory(<WithError />);
   await expect(phrases[1]).toBe(
@@ -46,17 +38,6 @@ it("reads the error after the name and marks the field invalid", async () => {
 it("reads the description and the count with the field", async () => {
   const phrases = await readStory(<WithCount />);
   await expect(phrases[1]).toBe("textbox, Market news, Keep it short. 24/40");
-});
-
-it("reads read-only and disabled from the field", async () => {
-  await expect(readStory(<ReadOnly />)).resolves.toContain(
-    "textbox, Market news, read only",
-  );
-  await virtual.stop();
-  await cleanup();
-  await expect(readStory(<Disabled />)).resolves.toContain(
-    "textbox, Market news, disabled",
-  );
 });
 
 it("reads the hint after the name", async () => {

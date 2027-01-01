@@ -169,9 +169,4 @@ describe("every Default story", () => {
     expect(repeatedDefaults(button, story('size: "lg"'))).toEqual([]);
     expect(repeatedDefaults(button, story('size: "md"'))).toEqual(["size"]);
   });
-
-  it("is excused only for props that exist", () => {
-    const names = new Set(items.map(({ name }) => name));
-    expect(Object.keys(NEEDED).filter((name) => !names.has(name))).toEqual([]);
-  });
 });

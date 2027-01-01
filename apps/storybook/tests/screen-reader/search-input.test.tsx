@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/search-input.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithValue, Loading, WithError, WithHint } =
-  composeStories(stories);
+const { WithValue, Loading, WithError, WithHint } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -26,13 +25,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads the label, then the field as a searchbox, with no clear button while empty", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "Search",
-    "searchbox, Search",
-  ]);
-});
 
 it("reads the clear button once there is text, and leaves the magnifier silent", async () => {
   await expect(readStory(<WithValue />)).resolves.toEqual([

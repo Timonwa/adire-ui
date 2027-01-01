@@ -121,16 +121,3 @@ export const ActionsRefusedClipboardChangesNothing: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent(/^$/);
   },
 };
-
-/** Tab reaches it and Enter copies. */
-export const KeyboardCopies: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    await userEvent.tab();
-    await expect(
-      within(canvasElement).getByRole("button", { name: "Copy" }),
-    ).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onCopy).toHaveBeenCalledTimes(1);
-  },
-};

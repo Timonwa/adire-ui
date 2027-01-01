@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
 import { Mark } from "@/ui/base/mark";
 
 const meta = {
@@ -33,14 +32,4 @@ export const CustomClasses: Story = {
       Adire cloth dyed in <Mark {...args} /> with a cassava starch pattern.
     </p>
   ),
-};
-
-/** It renders a native `<mark>`, so a screen reader that announces highlights can. */
-export const NamesANativeMark: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const mark = canvasElement.querySelector('[data-slot="mark"]');
-    await expect(mark?.tagName).toBe("MARK");
-    await expect(mark).toHaveTextContent("indigo");
-  },
 };

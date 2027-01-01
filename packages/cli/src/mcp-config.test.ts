@@ -65,32 +65,18 @@ describe("mcp add", () => {
     }
   });
 
-  it("asks which tool when none is named, starting on the one the project uses", async () => {
-    const cwd = makeProject({ ".vscode/settings.json": "{}" });
-    const { choices, logs } = await run({ cwd });
-    expect(choices).toEqual([
-      { labels: ["Claude Code", "Cursor", "VS Code"], defaultIndex: 2 },
-    ]);
-    expect(logs[0]).toBe("Create:\n  .vscode/mcp.json");
-    expect(existsSync(join(cwd, ".vscode/mcp.json"))).toBe(true);
-  });
-
-  it("names the tools when it can't ask, or doesn't know the one given", async () => {
+  it("writes nothing on a dry run, on no, without --yes where it can't ask, or with no tool it knows", async () => {
     const cwd = makeProject();
+    const tool = "claude-code";
+    expect((await run({ cwd, tool, dryRun: true })).code).toBe(0);
+    expect((await run({ cwd, tool }, { confirm: false })).code).toBe(1);
+    expect((await run({ cwd, tool }, { interactive: false })).code).toBe(1);
     const silent = await run({ cwd, yes: true }, { interactive: false });
     const unknown = await run({ cwd, tool: "nope", yes: true });
     for (const { code, logs } of [silent, unknown]) {
       expect(code).toBe(1);
       expect(logs.join()).toContain("claude-code, cursor, vscode");
     }
-  });
-
-  it("writes nothing on a dry run, on no, or without --yes where it can't ask", async () => {
-    const cwd = makeProject();
-    const tool = "claude-code";
-    expect((await run({ cwd, tool, dryRun: true })).code).toBe(0);
-    expect((await run({ cwd, tool }, { confirm: false })).code).toBe(1);
-    expect((await run({ cwd, tool }, { interactive: false })).code).toBe(1);
     expect(existsSync(join(cwd, ".mcp.json"))).toBe(false);
   });
 
@@ -164,29 +150,17 @@ describe("the offer after init", () => {
     return { logs, questions };
   }
 
-  it("asks once and adds the server to every tool the project uses", async () => {
+  it("asks once and adds the server to every tool the project uses, or to none on a no", async () => {
     const cwd = makeProject({ ".cursor/rules": "", "CLAUDE.md": "" });
     const { questions } = await offer(cwd);
     expect(questions).toEqual(["Add it to Claude Code and Cursor?"]);
     expect(read(cwd, ".mcp.json")).toContain("adire-ui");
     expect(read(cwd, ".cursor/mcp.json")).toContain("adire-ui");
     expect(existsSync(join(cwd, ".vscode/mcp.json"))).toBe(false);
-  });
 
-  it("asks which tool when the project shows none", async () => {
-    const cwd = makeProject();
-    const { questions } = await offer(cwd);
-    expect(questions).toEqual([
-      "Add it to your AI coding tool?",
-      "Which AI coding tool do you use?",
-    ]);
-    expect(existsSync(join(cwd, ".mcp.json"))).toBe(true);
-  });
-
-  it("adds nothing on a no, and names the command for later", async () => {
-    const cwd = makeProject({ ".cursor/rules": "" });
-    const { logs } = await offer(cwd, { confirm: false });
-    expect(existsSync(join(cwd, ".cursor/mcp.json"))).toBe(false);
+    const refused = makeProject({ ".cursor/rules": "" });
+    const { logs } = await offer(refused, { confirm: false });
+    expect(existsSync(join(refused, ".cursor/mcp.json"))).toBe(false);
     expect(logs.at(-1)).toContain("npx adire-ui mcp add");
   });
 

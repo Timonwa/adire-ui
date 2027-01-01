@@ -325,11 +325,6 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open dialog</Button>\n      <AlertDialog\n        title=\"Publish the “Indigo Wax” pattern?\"\n        className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n        open={open}\n        onOpenChange={(next) => {\n          setOpen(next);\n        }}\n        onConfirm={() => {\n          setOpen(false);\n        }}\n      />\n    </>\n  );\n}"
     },
     {
-      "name": "NamesItByItsQuestion",
-      "kind": "behavior",
-      "description": "Named by its own heading and described by its consequence, so a screen reader reads the question and what confirming does, without hunting for either."
-    },
-    {
       "name": "ActionsCancelReportsItsReason",
       "kind": "behavior",
       "description": "Cancel closes with the reason `cancel`, so the app can tell it from Escape or the close button."
@@ -340,44 +335,9 @@
       "description": "A press on the panel's own padding, such as starting to select the title, is not the backdrop, so the dialog stays open."
     },
     {
-      "name": "ActionsRefReachesTheDialog",
-      "kind": "behavior",
-      "description": "A ref reaches the `<dialog>` element, and the panel's own ref still opens it."
-    },
-    {
-      "name": "ActionsOpenShowsTheQuestion",
-      "kind": "behavior",
-      "description": "Pressing the button opens the dialog, named by its question."
-    },
-    {
-      "name": "ActionsPressOutsideClosesWithoutACloseButton",
-      "kind": "behavior",
-      "description": "`hideClose` takes away only the close button, so a press outside still closes the dialog."
-    },
-    {
-      "name": "ActionsPressOutsideKeepsItOpen",
-      "kind": "behavior",
-      "description": "With `closeOnBackdrop` off, a press outside leaves the dialog open with its close button in place."
-    },
-    {
-      "name": "KeyboardEscapeKeepsItOpen",
-      "kind": "behavior",
-      "description": "With `dismissible` off, Escape leaves the dialog open. There's no close button, and the browser is told to take no close request."
-    },
-    {
       "name": "FocusStartsOnTheSafeAnswer",
       "kind": "behavior",
       "description": "Focus starts on cancel, so pressing Enter on open dismisses rather than confirms. Mark another control `data-initial-focus` to start somewhere else."
-    },
-    {
-      "name": "FocusReturnsWhenItCloses",
-      "kind": "behavior",
-      "description": "Escape is the platform's: a modal `<dialog>` closes itself, and no JS here duplicates that. What this library owns is keeping React's state in step with it and putting focus back, so the test fires the `close` event the platform would fire, because a synthetic Escape cannot trigger a browser behavior reserved for real input. (Verified with real key input separately: Escape closes and focus returns.)"
-    },
-    {
-      "name": "FocusStaysOutOfThePageBehind",
-      "kind": "behavior",
-      "description": "The page behind is inert while it is open: that is what modal means."
     },
     {
       "name": "AnnouncementsSayItsBusy",
@@ -387,22 +347,7 @@
     {
       "name": "StatesBusyCannotBeClosed",
       "kind": "behavior",
-      "description": "While the action runs, Cancel, the close button, Escape and a press outside all leave the dialog open. Cancel and the close button can still hold focus."
-    },
-    {
-      "name": "StatesConfirmWaitsWhileCancelWorks",
-      "kind": "behavior",
-      "description": "`confirmDisabled` turns off the confirm button and leaves Cancel on."
-    },
-    {
-      "name": "LayoutOnlyOneAnswer",
-      "kind": "behavior",
-      "description": "With no `onConfirm`, the dialog has a single button to close it and nothing to confirm."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the close button sits at the panel's left, and the answers at its left end."
+      "description": "While the action runs, Cancel, the close button, Escape and a press outside all leave the dialog open. Cancel and the close button can still hold focus, and the confirm button can't be pressed again."
     }
   ]
 }

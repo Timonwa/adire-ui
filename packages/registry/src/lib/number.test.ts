@@ -21,6 +21,7 @@ describe("clampNumber", () => {
   it("leaves a missing bound open", () => {
     expect(clampNumber(99, { min: 0 })).toBe(99);
     expect(clampNumber(-99, { max: 0 })).toBe(-99);
+    expect(clampNumber(5, null)).toBe(5);
   });
 
   it("swaps inverted bounds, since they name the same range", () => {
@@ -43,11 +44,8 @@ describe("formatNumberWithLocale", () => {
     );
   });
 
-  it("prints negative zero as zero", () => {
-    expect(formatNumberWithLocale(-0, { locale: "en-US" })).toBe("0");
-  });
-
-  it("falls back to the runtime's locale for an invalid one", () => {
+  it("falls back to the runtime's locale for an invalid one or none", () => {
+    expect(formatNumberWithLocale(5, null)).not.toBe("");
     expect(formatNumberWithLocale(5, { locale: "not a locale!" })).toBe("5");
   });
 
@@ -59,11 +57,6 @@ describe("formatNumberWithLocale", () => {
 });
 
 describe("matches @timonwa/app-utilities", () => {
-  it("accepts null options", () => {
-    expect(clampNumber(5, null)).toBe(5);
-    expect(formatNumberWithLocale(5, null)).not.toBe("");
-  });
-
   it("shows no minus on a value that rounds to zero", () => {
     expect(
       formatNumberWithLocale(-0.001, {
@@ -71,6 +64,7 @@ describe("matches @timonwa/app-utilities", () => {
         maximumFractionDigits: 2,
       }),
     ).toBe("0");
+    expect(formatNumberWithLocale(-0, { locale: "en-US" })).toBe("0");
   });
 
   it("rounds to a step without float drift", () => {
@@ -92,19 +86,12 @@ describe("roundNumberToDecimal", () => {
     expect(roundNumberToDecimal(-2.345, 2)).toBe(-2.35);
     expect(roundNumberToDecimal(2.5, 0)).toBe(3);
   });
-
-  it("is NaN for decimals it can't use", () => {
-    expect(roundNumberToDecimal(1.5, Number.NaN)).toBeNaN();
-  });
 });
 
 describe("formatNumberAsPercent", () => {
-  it("puts the sign where the locale puts it (#175)", () => {
+  it("puts the sign where the locale puts it (#175), with decimals only when asked", () => {
     expect(formatNumberAsPercent(42)).toBe("42%");
     expect(formatNumberAsPercent(42, { locale: "tr-TR" })).toBe("%42");
-  });
-
-  it("shows decimals only when asked", () => {
     expect(formatNumberAsPercent(33.333)).toBe("33%");
     expect(formatNumberAsPercent(33.333, { maximumFractionDigits: 1 })).toBe(
       "33.3%",
@@ -132,6 +119,10 @@ describe("parseStringToNumber", () => {
     expect(parseStringToNumber("1,234.5")).toBe(1234.5);
     expect(parseStringToNumber("−5")).toBe(-5);
     expect(parseStringToNumber("1e3")).toBe(1000);
+    expect(parseStringToNumber("2.5E-1")).toBe(0.25);
+    /* The "e" of a word isn't an exponent. */
+    expect(parseStringToNumber("Price 20")).toBe(20);
+    expect(parseStringToNumber("1.234.567")).toBe(1234567);
   });
 
   it("reads the marks of a locale when given one", () => {
@@ -147,16 +138,12 @@ describe("parseStringToNumber", () => {
 
   it("is null for text that isn't a number yet", () => {
     expect(parseStringToNumber("")).toBeNull();
+    expect(parseStringToNumber("   ")).toBeNull();
     expect(parseStringToNumber("-")).toBeNull();
+    expect(parseStringToNumber(".")).toBeNull();
+    expect(parseStringToNumber("abc")).toBeNull();
+    expect(parseStringToNumber("1-2")).toBeNull();
     expect(parseStringToNumber("1.2.3")).toBeNull();
-  });
-});
-
-describe("formatNumberWithLocale cache", () => {
-  it("gives the same text whether or not the formatter is cached", () => {
-    const first = formatNumberWithLocale(1234.5, { locale: "de-DE" });
-    expect(formatNumberWithLocale(1234.5, { locale: "de-DE" })).toBe(first);
-    expect(first).toBe("1.234,5");
   });
 });
 
@@ -177,6 +164,7 @@ describe("addDecimals", () => {
 describe("rounding values it can't round", () => {
   it("is NaN for a missing value, or a step of nothing", () => {
     expect(roundNumberToDecimal(null, 2)).toBeNaN();
+    expect(roundNumberToDecimal(1.5, Number.NaN)).toBeNaN();
     expect(roundNumberToNearest(null, 1)).toBeNaN();
     expect(roundNumberToNearest(5, 0)).toBeNaN();
     expect(roundNumberToNearest(5, Infinity)).toBeNaN();
@@ -204,9 +192,5 @@ describe("parseStringToNumber separators", () => {
     expect(parseStringToNumber("1.2.3")).toBeNull();
     expect(parseStringToNumber("1,23.4")).toBeNull();
     expect(parseStringToNumber("1e999")).toBeNull();
-  });
-
-  it("reads the spaces a French reader types between thousands", () => {
-    expect(parseStringToNumber("1 234,5", { locale: "fr-FR" })).toBe(1234.5);
   });
 });

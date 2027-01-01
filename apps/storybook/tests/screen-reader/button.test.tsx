@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/button.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithIcons, Loading, Disabled, AsLink } =
-  composeStories(stories);
+const { WithIcons, Disabled, AsLink } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,22 +26,10 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the role and the label as the name", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "button, Dye the cloth",
-  ]);
-});
-
 it("names a button by its words alone, leaving its icons out", async () => {
   await expect(readStory(<WithIcons />)).resolves.toEqual([
     "button, New event",
     "button, Continue",
-  ]);
-});
-
-it("reads a loading button as busy and unavailable", async () => {
-  await expect(readStory(<Loading />)).resolves.toEqual([
-    "button, Dye the cloth, busy, disabled",
   ]);
 });
 

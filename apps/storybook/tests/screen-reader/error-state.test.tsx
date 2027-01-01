@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/error-state.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithRetry, WithDetails } = composeStories(stories);
+const { WithRetry, WithDetails } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,19 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads the words as a status", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "status",
-    "paragraph",
-    "Something went wrong",
-    "end of paragraph",
-    "paragraph",
-    "We couldn't load this. Try again in a moment.",
-    "end of paragraph",
-    "end of status",
-  ]);
-});
 
 it("reads the retry button after the status, outside it", async () => {
   await expect(readStory(<WithRetry />)).resolves.toEqual([

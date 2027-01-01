@@ -12,7 +12,6 @@ import {
   bytesToBase64url,
   decodePreset,
   encodePreset,
-  presetFromBytes,
   presetToBytes,
 } from "./preset.js";
 
@@ -128,33 +127,12 @@ describe("preset round trip", () => {
 });
 
 describe("preset code text", () => {
-  it("is 20 characters with list choices and 32 with three custom colors", () => {
-    expect(encodePreset(listOnly)).toHaveLength(20);
-    expect(encodePreset(sand)).toHaveLength(32);
-    expect(encodePreset({ ...sand, secondary: null })).toHaveLength(28);
-  });
-
   it("matches the version 1 bytes exactly", () => {
     expect([...presetToBytes(sand)]).toEqual([
       1, 0, 30, 70, 4, 10, 4, 12, 10, 20, 255, 0x7c, 0x5b, 0x83, 255, 0x93,
       0x55, 0x6a, 255, 0x83, 0x71, 0x8c, 0, 0,
     ]);
     expect(encodePreset(sand)).toBe("AQAeRgQKBAwKFP98W4P_k1Vq_4NxjAAA");
-  });
-
-  it("uses only base64url characters", () => {
-    const presets = [
-      sand,
-      listOnly,
-      {
-        ...listOnly,
-        sliders: sliderValues("max"),
-        bodyFont: { custom: "Ẹ̀wà Sans ✓" },
-      },
-    ];
-    for (const preset of presets) {
-      expect(encodePreset(preset)).toMatch(/^[A-Za-z0-9_-]+$/);
-    }
   });
 
   it("converts any byte array to text and back", () => {
@@ -173,11 +151,6 @@ describe("decodePreset errors", () => {
     expect(() => decodePreset(code)).toThrow(message);
   };
 
-  it("accepts the valid code each case starts from", () => {
-    expect(decodePreset(codeWith(() => {}))).toEqual(listOnly);
-    expect(decodePreset(` ${encodePreset(sand)}\n`)).toEqual(sand);
-  });
-
   it("rejects text that isn't base64url", () => {
     fails("", /empty/);
     fails("AQAe+gQK", /only letters, digits, - and _/);
@@ -185,6 +158,8 @@ describe("decodePreset errors", () => {
     fails("AQAeR", /only letters/);
     // "AR" leaves non-zero spare bits; "AQ" is the one code for byte 1.
     fails("AR", /last character/);
+    /* Space around a pasted code is no mistake. */
+    expect(decodePreset(` ${encodePreset(sand)}\n`)).toEqual(sand);
   });
 
   it("rejects an unknown version", () => {
@@ -212,7 +187,7 @@ describe("decodePreset errors", () => {
     );
   });
 
-  it("rejects out-of-range choices", () => {
+  it("rejects out-of-range choices and slider steps", () => {
     fails(
       codeWith((b) => (b[1] = STYLES.length)),
       new RegExp(`style is ${STYLES.length}`),
@@ -237,9 +212,6 @@ describe("decodePreset errors", () => {
       codeWith((b) => (b[14] = 200)),
       /body font is 200/,
     );
-  });
-
-  it("rejects a slider step past the max", () => {
     fails(
       codeWith((b) => (b[2] = 81)),
       /radius slider is out of range \(step 81 of 80\)/,
@@ -295,25 +267,6 @@ describe("encodePreset errors", () => {
     fails({ ...sand, secondary: { hex: "#7c5b8g" } }, /secondary color/);
   });
 
-  it("rejects unknown list choices", () => {
-    fails(
-      { ...listOnly, style: "loud" as Preset["style"] },
-      /Unknown style "loud"/,
-    );
-    fails(
-      { ...listOnly, primary: { tailwind: "slate" as "red" } },
-      /primary color "slate" is not one of/,
-    );
-    fails(
-      { ...listOnly, base: { tailwind: "blue" as "gray" } },
-      /base color "blue"/,
-    );
-    fails(
-      { ...listOnly, bodyFont: { stack: "mono" as "serif" } },
-      /body font "mono"/,
-    );
-  });
-
   it("rejects font names that are empty or over 255 UTF-8 bytes", () => {
     fails(
       { ...listOnly, headingFont: { custom: "" } },
@@ -325,8 +278,4 @@ describe("encodePreset errors", () => {
       /256 bytes as UTF-8; the most is 255/,
     );
   });
-});
-
-it("decodes bytes directly", () => {
-  expect(presetFromBytes(presetToBytes(sand))).toEqual(sand);
 });

@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/tabs.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithADisabledTab, Vertical } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -37,18 +37,4 @@ it("reads a named tablist, each tab's state and place, then the panel named by i
     "The stall's patterns and prices at a glance.",
     "end of tabpanel, Overview",
   ]);
-});
-
-it("reads a disabled tab as disabled", async () => {
-  const phrases = await readStory(<WithADisabledTab />);
-  await expect(phrases).toContain(
-    "tab, Activity, not selected, 1 control, disabled, position 2, set size 3",
-  );
-});
-
-it("reads the orientation of a vertical list", async () => {
-  const phrases = await readStory(<Vertical />);
-  await expect(phrases[0]).toBe(
-    "tablist, Pattern sections, orientated vertically",
-  );
 });

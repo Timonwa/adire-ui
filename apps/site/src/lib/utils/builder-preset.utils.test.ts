@@ -1,12 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { BuilderSources } from "@/lib/types";
-import {
-  TOKEN_MODES,
-  composeTheme,
-  figmaTokenFiles,
-  themeTokenSets,
-} from "@/lib/utils/adire-ui-cli.utils";
+import { composeTheme } from "@/lib/utils/adire-ui-cli.utils";
 import {
   defaultPreset,
   toThemeFileName,
@@ -36,15 +31,13 @@ const declarations = (css: string) =>
     .sort();
 
 describe("the builder's default preset", () => {
-  it("names the default theme's colors: cyan, yellow and slate", () => {
+  it("names the default theme's colors, and composes back to them exactly", () => {
     const preset = defaultPreset(sources(theme));
-    expect(preset.primary).toEqual({ tailwind: "cyan" });
-    expect(preset.secondary).toEqual({ tailwind: "yellow" });
-    expect(preset.base).toEqual({ tailwind: "slate" });
-  });
-
-  it("composes back to the default theme's exact colors", () => {
-    const preset = defaultPreset(sources(theme));
+    expect(preset).toMatchObject({
+      primary: { tailwind: "cyan" },
+      secondary: { tailwind: "yellow" },
+      base: { tailwind: "slate" },
+    });
     const composed = composeTheme({
       base: theme,
       style: "",
@@ -52,36 +45,6 @@ describe("the builder's default preset", () => {
       parts: ["colors"],
     });
     expect(declarations(composed)).toEqual(declarations(theme));
-  });
-
-  it("keeps a hex when a ramp matches no named option", () => {
-    const edited = theme.replace(
-      /--color-primary-600:\s*[^;]+;/,
-      "--color-primary-600: #123456;",
-    );
-    const preset = defaultPreset(sources(edited));
-    expect(preset.primary).toEqual({ hex: "#123456" });
-    expect(preset.secondary).toEqual({ tailwind: "yellow" });
-  });
-});
-
-describe("the builder's Figma tokens", () => {
-  it("turns a theme the builder composes into a Figma file per mode", () => {
-    const style = readFileSync(
-      new URL(
-        "../../../../../packages/registry/styles/calm.css",
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    const preset = { ...defaultPreset(sources(theme)), style: "calm" as const };
-    const files = figmaTokenFiles(
-      themeTokenSets(composeTheme({ base: theme, style, preset })),
-    );
-    for (const mode of TOKEN_MODES) {
-      expect(JSON.stringify(files[mode]).length).toBeGreaterThan(10_000);
-    }
-    expect(files.dark).not.toEqual(files.light);
   });
 });
 

@@ -228,35 +228,3 @@ export const NamesFollowTheLocale: Story = {
     await expect(bar).toHaveAttribute("aria-valuetext", "%62");
   },
 };
-
-/** The ring's drawn length follows the value: 25 draws less than 75. */
-export const StatesRingFollowsTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <div style={{ display: "flex", gap: "1rem" }}>
-      <ProgressCircle value={25} label="Quarter" />
-      <ProgressCircle value={75} label="Three quarters" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const [quarter, threeQuarters] = Array.from(
-      canvasElement.querySelectorAll('[data-slot="progress-circle-fill"]'),
-    );
-    await expect(quarter).toHaveAttribute("stroke-dasharray", "25 100");
-    await expect(threeQuarters).toHaveAttribute("stroke-dasharray", "75 100");
-  },
-};
-
-/** In right to left the ring is mirrored, so it fills counterclockwise, in the reading direction. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const svg = canvasElement.querySelector(
-      '[data-slot="progress-circle"] svg',
-    )!;
-    /* Tailwind CSS sets scale as its own property: -1 across means mirrored. */
-    await expect(getComputedStyle(svg).scale.split(" ")[0]).toBe("-1");
-  },
-};

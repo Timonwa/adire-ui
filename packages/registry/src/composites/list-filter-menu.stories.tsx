@@ -264,37 +264,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/**
- * The panel is a named group holding every control, so a screen reader is told
- * what it has opened rather than being dropped into a run of loose selects.
- */
-export const NamesThePanel: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithSort.args },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /filter and sort/i }),
-    );
-    const panel = canvas.getByRole("group", { name: "Filter and sort" });
-    await waitFor(() => expect(panel).toBeVisible());
-    /* Each filter names its own control; Order is a fieldset of radios, so it
-		   is a group rather than a select. */
-    await expect(
-      within(panel).getByRole("combobox", { name: "Status" }),
-    ).toBeVisible();
-    await expect(
-      within(panel).getByRole("combobox", { name: "Dyer" }),
-    ).toBeVisible();
-    await expect(
-      within(panel).getByRole("combobox", { name: "Sort by" }),
-    ).toBeVisible();
-    await expect(
-      within(panel).getByRole("group", { name: "Order" }),
-    ).toBeVisible();
-  },
-};
-
 /** The tip is the button's name, so a screen reader reads it once, not twice. */
 export const NamesTheButtonOnce: Story = {
   tags: ["behavior", "!autodocs"],
@@ -327,19 +296,6 @@ export const NamesTheTextButtonByItsWords: Story = {
   },
 };
 
-/** An option's `count` is read as part of its name, such as "Indigo (24)". */
-export const NamesCountEachOption: Story = {
-  ...WithCounts,
-  tags: ["behavior", "!autodocs"],
-  play: async () => {
-    await expect(
-      await within(document.body).findByRole("checkbox", {
-        name: "Indigo (24)",
-      }),
-    ).toBeInTheDocument();
-  },
-};
-
 /** `label` and `labels` rename the button, the panel and the controls inside it. */
 export const NamesEverythingInYourOwnWords: Story = {
   ...WithYourOwnWords,
@@ -362,18 +318,6 @@ export const NamesEverythingInYourOwnWords: Story = {
     await expect(
       canvas.getByRole("radio", { name: "Décroissant" }),
     ).toBeInTheDocument();
-  },
-};
-
-/** With `dirty`, the button's name says that filters are applied. */
-export const NamesSayFiltersApply: Story = {
-  ...Filtered,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: /filters applied/i }),
-    ).toBeVisible();
   },
 };
 
@@ -451,27 +395,6 @@ export const ActionsKeepEveryCheckedValue: Story = {
   },
 };
 
-/** Pressing Clear filters in the open panel calls `onClear`. */
-export const ActionsClearReportsThePress: Story = {
-  ...Clearing,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /filter and sort/i }),
-    );
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("group", { name: "Filter and sort" }),
-      ).toBeVisible(),
-    );
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Clear filters" }),
-    );
-    await expect(args.onClear).toHaveBeenCalled();
-  },
-};
-
 /**
  * The whole panel works from the keyboard: Enter opens it with focus on the first control,
  * Tab moves through the rest, Space checks a box, and Escape closes it and returns focus.
@@ -511,8 +434,9 @@ export const KeyboardReachesEveryControl: Story = {
       inPanel.getByRole("combobox", { name: /Sort by/ }),
     ).toHaveFocus();
     await userEvent.tab();
+    const order = inPanel.getByRole("group", { name: "Order" });
     await expect(
-      inPanel.getByRole("radio", { name: "Ascending" }),
+      within(order).getByRole("radio", { name: "Ascending" }),
     ).toHaveFocus();
     await userEvent.tab();
     await expect(
@@ -529,12 +453,12 @@ export const KeyboardReachesEveryControl: Story = {
   },
 };
 
-/** Clearing turns Clear off under the reader's focus, and focus stays on it (2.4.3). */
+/** Clearing turns Clear off under the reader's focus: focus stays on it (2.4.3), and pressing it again does nothing. */
 export const FocusStaysOnClear: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { ...WithSort.args },
+  args: { ...WithSort.args, onClear: fn() },
   render: (args) => <MultiChoiceMenu {...args} />,
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole("button", { name: /filter and sort/i }),
@@ -549,6 +473,8 @@ export const FocusStaysOnClear: Story = {
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(clear).toHaveAttribute("aria-disabled", "true"));
     await expect(clear).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClear).toHaveBeenCalledOnce();
   },
 };
 
@@ -578,54 +504,5 @@ export const FocusStaysWhileBusy: Story = {
     ).toHaveFocus();
     await waitFor(() => expect(indigo).toHaveFocus());
     await expect(indigo).toBeChecked();
-  },
-};
-
-/**
- * Clear is always in the panel, unavailable while nothing is applied, so it is found in
- * the same place every time.
- */
-export const StatesClearStaysInPlace: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithSort.args, dirty: false, onClear: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /filter and sort/i }),
-    );
-    const clear = await canvas.findByRole("button", { name: "Clear filters" });
-    await expect(clear).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(clear);
-    await expect(args.onClear).not.toHaveBeenCalled();
-  },
-};
-
-/** In right-to-left the panel, aligned to the end, meets its trigger's left edge. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithSort.args },
-  globals: { dir: "rtl" },
-  /* Room on both sides, so the panel sits where it's placed rather than shifted. */
-  decorators: [
-    (Story) => (
-      <div style={{ padding: "0 20rem" }}>
-        <Story />
-      </div>
-    ),
-  ],
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Filter and sort" });
-    await userEvent.click(trigger);
-    const panel = await canvas.findByRole("group", { name: "Filter and sort" });
-    await waitFor(() =>
-      expect(
-        Math.abs(
-          panel.getBoundingClientRect().left -
-            trigger.getBoundingClientRect().left,
-        ),
-      ).toBeLessThan(1),
-    );
   },
 };

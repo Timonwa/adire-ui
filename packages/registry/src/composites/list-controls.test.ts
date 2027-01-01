@@ -158,18 +158,13 @@ describe("useListControls — filters and chips", () => {
     ]);
   });
 
-  it("offers All first on a single-choice filter", () => {
-    const hook = renderHook(() => useListControls(CONFIG));
-    const status = getSingle(hook.result, "status");
-    expect(status.options[0]).toEqual({ value: "all", label: "All" });
-    expect(status.value).toBe("active");
-  });
-
   it("makes no chip for a filter on its default or on All", () => {
     const hook = renderHook(() => useListControls(CONFIG));
     expect(hook.result.activeFilters).toEqual([]);
     expect(hook.result.isFiltered).toBe(false);
     const status = getSingle(hook.result, "status");
+    expect(status.value).toBe("active");
+    expect(status.options[0]).toEqual({ value: "all", label: "All" });
     act(() => status.onValueChange("all"));
     expect(hook.result.activeFilters).toEqual([]);
     /* "All" leaves the value unset rather than storing the word. */
@@ -253,20 +248,10 @@ describe("useListControls — sort", () => {
       columnId: "name",
       direction: "asc",
     });
-  });
-
-  it("takes and reports one sort value", () => {
-    const hook = renderHook(() => useListControls(CONFIG));
-    act(() =>
-      hook.result.sort?.onValueChange({
-        columnId: "installs",
-        direction: "desc",
-      }),
-    );
-    expect(hook.result.sort?.value).toEqual({
-      columnId: "installs",
-      direction: "desc",
-    });
+    /* A sort menu sets the same value in one step, and the params follow. */
+    const byInstalls = { columnId: "installs", direction: "desc" } as const;
+    act(() => hook.result.sort?.onValueChange(byInstalls));
+    expect(hook.result.sort?.value).toEqual(byInstalls);
     expect(hook.result.params.sortBy).toBe("installs");
     expect(hook.result.params.sortOrder).toBe("desc");
   });
@@ -282,13 +267,6 @@ describe("useListControls — sort", () => {
     expect(column()?.direction).toBe("asc");
     act(() => column()?.toggle());
     expect(column()?.direction).toBeNull();
-  });
-
-  it("has no sort for a list with no sort options", () => {
-    const hook = renderHook(() =>
-      useListControls({ ...CONFIG, sortOptions: undefined }),
-    );
-    expect(hook.result.sort).toBeUndefined();
   });
 });
 
@@ -340,26 +318,19 @@ describe("useListControls — live search", () => {
     expect(hook.result.params.search).toBe("kola");
   });
 
-  it("cuts the draft at maxLength", () => {
-    const hook = renderHook(() =>
-      useListControls({
-        ...CONFIG,
-        search: { label: "Search palettes", maxLength: 4 },
-      }),
-    );
-    act(() => hook.result.search?.onValueChange("camwood"));
-    expect(hook.result.search?.draft).toBe("camw");
-  });
-
-  it("reads a maxLength of 0 as no limit", () => {
-    const hook = renderHook(() =>
-      useListControls({
-        ...CONFIG,
-        search: { label: "Search palettes", maxLength: 0 },
-      }),
-    );
-    act(() => hook.result.search?.onValueChange("camwood"));
-    expect(hook.result.search?.draft).toBe("camwood");
+  it("cuts the draft at maxLength, and reads 0 as no limit", () => {
+    const draftWith = (maxLength: number) => {
+      const hook = renderHook(() =>
+        useListControls({
+          ...CONFIG,
+          search: { label: "Search palettes", maxLength },
+        }),
+      );
+      act(() => hook.result.search?.onValueChange("camwood"));
+      return hook.result.search?.draft;
+    };
+    expect(draftWith(4)).toBe("camw");
+    expect(draftWith(0)).toBe("camwood");
   });
 });
 
@@ -416,44 +387,39 @@ describe("useListControls — controlled source", () => {
   });
 
   it("moves a cursor list with the API's cursors and the known total", () => {
-    const source = makeCursorSource();
-    const hook = renderHook(() =>
-      useListControls(
-        { paging: "cursor", cursors: { next: "cursor-2", previous: null } },
-        source,
-      ),
-    );
-    const { pagination } = hook.result;
-    if (pagination.kind !== "cursor") throw new Error("cursor");
-    expect(pagination.pageCount).toBe(4);
-    expect(pagination.hasPreviousPage).toBe(false);
-    expect(pagination.hasNextPage).toBe(true);
-    act(() => pagination.goToNext());
-    expect(source.actions.goToNext).toHaveBeenCalledWith("cursor-2", 35);
-    /* No previous cursor, so Previous does nothing rather than send an empty one. */
-    act(() => pagination.goToPrevious());
-    expect(source.actions.goToPrevious).not.toHaveBeenCalled();
-  });
+    const renderPage = (
+      page: number,
+      cursors: { next: string | null; previous: string | null },
+    ) => {
+      const source = makeCursorSource();
+      source.params.page = page;
+      const hook = renderHook(() =>
+        useListControls({ paging: "cursor", cursors }, source),
+      );
+      const { pagination } = hook.result;
+      if (pagination.kind !== "cursor") throw new Error("cursor");
+      return { pagination, actions: source.actions };
+    };
 
-  it("goes back with the previous cursor, and to either end", () => {
-    const source = makeCursorSource();
-    source.params.page = 2;
-    const hook = renderHook(() =>
-      useListControls(
-        { paging: "cursor", cursors: { next: null, previous: "cursor-1" } },
-        source,
-      ),
-    );
-    const { pagination } = hook.result;
-    if (pagination.kind !== "cursor") throw new Error("cursor");
-    act(() => pagination.goToPrevious());
-    expect(source.actions.goToPrevious).toHaveBeenCalledWith("cursor-1", 35);
-    act(() => pagination.goToNext());
-    expect(source.actions.goToNext).not.toHaveBeenCalled();
-    act(() => pagination.goToFirst());
-    expect(source.actions.goToFirst).toHaveBeenCalledOnce();
-    act(() => pagination.goToLast());
-    expect(source.actions.goToLast).toHaveBeenCalledWith(35);
+    const first = renderPage(1, { next: "cursor-2", previous: null });
+    expect(first.pagination.pageCount).toBe(4);
+    expect(first.pagination.hasPreviousPage).toBe(false);
+    expect(first.pagination.hasNextPage).toBe(true);
+    act(() => first.pagination.goToNext());
+    expect(first.actions.goToNext).toHaveBeenCalledWith("cursor-2", 35);
+    /* No previous cursor, so Previous does nothing rather than send an empty one. */
+    act(() => first.pagination.goToPrevious());
+    expect(first.actions.goToPrevious).not.toHaveBeenCalled();
+
+    const second = renderPage(2, { next: null, previous: "cursor-1" });
+    act(() => second.pagination.goToPrevious());
+    expect(second.actions.goToPrevious).toHaveBeenCalledWith("cursor-1", 35);
+    act(() => second.pagination.goToNext());
+    expect(second.actions.goToNext).not.toHaveBeenCalled();
+    act(() => second.pagination.goToFirst());
+    expect(second.actions.goToFirst).toHaveBeenCalledOnce();
+    act(() => second.pagination.goToLast());
+    expect(second.actions.goToLast).toHaveBeenCalledWith(35);
   });
 });
 

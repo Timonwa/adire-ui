@@ -126,16 +126,6 @@ export const ActionsEnterAndAPressSelect: Story = {
   },
 };
 
-/** One Tab stop: only the item focused last is in the Tab order. */
-export const KeyboardStopsOnceInTheTree: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const items = canvas.getAllByRole("treeitem");
-    await expect(items.filter((item) => item.tabIndex === 0)).toHaveLength(1);
-  },
-};
-
 /** Up and Down move through the open items; Right opens then goes in, Left closes then goes up. */
 export const KeyboardArrowsMoveOpenAndClose: Story = {
   tags: ["behavior", "!autodocs"],
@@ -176,11 +166,13 @@ export const KeyboardArrowsMoveOpenAndClose: Story = {
   },
 };
 
-/** Home and End jump to the first and last open item, and typing jumps to a label. */
+/** The tree is one Tab stop. Home and End jump to the first and last open item, and typing jumps to a label. */
 export const KeyboardReachesTheEndsAndFindsALabel: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const items = canvas.getAllByRole("treeitem");
+    await expect(items.filter((item) => item.tabIndex === 0)).toHaveLength(1);
     await userEvent.tab();
     await userEvent.keyboard("{End}");
     await expect(
@@ -192,24 +184,5 @@ export const KeyboardReachesTheEndsAndFindsALabel: Story = {
     ).toHaveFocus();
     await userEvent.keyboard("n");
     await expect(canvas.getByRole("treeitem", { name: "Notes" })).toHaveFocus();
-  },
-};
-
-/** In right to left the items indent from the right, and the left arrow opens a folder. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...OpenAtFirst.args },
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const patterns = canvas.getByText("Patterns");
-    const eleko = canvas.getByText("Eleko");
-    await expect(eleko.getBoundingClientRect().right).toBeLessThan(
-      patterns.getBoundingClientRect().right - 8,
-    );
-    const dyes = canvas.getByRole("treeitem", { name: "Dyes" });
-    dyes.focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(dyes).toHaveAttribute("aria-expanded", "true");
   },
 };

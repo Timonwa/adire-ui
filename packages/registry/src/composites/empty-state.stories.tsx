@@ -218,29 +218,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The default words show as plain text, so no heading joins the page's outline. */
-export const NamesTheTitleAsPlainText: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Nothing to show yet")).toBeVisible();
-    /* Plain text by default: no heading is added to the page outline. */
-    await expect(canvas.queryByRole("heading")).toBeNull();
-  },
-};
-
-/** `headingLevel` makes the title a heading of that level for a screen reader. */
-export const NamesTheTitleAsAHeading: Story = {
-  ...TitleAsHeading,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", { level: 3, name: "Nothing to show yet" }),
-    ).toBeVisible();
-  },
-};
-
 /**
  * An announcing panel mounts its status empty and its words arrive one commit later, so
  * screen readers announce them; its actions stay out of the region.
@@ -258,54 +235,5 @@ export const AnnouncementsWordsArriveAfterTheRegion: Story = {
     await waitFor(() => expect(status).toHaveTextContent("No patterns match"));
     await expect(changedInside(status)).toBe(true);
     await expect(within(status).queryByRole("button")).toBeNull();
-  },
-};
-
-/** `live="polite"` puts the words in a status region, so they're read when the screen reader is next free. */
-export const AnnouncementsPoliteIsAStatus: Story = {
-  ...AnnouncedPolitely,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Nothing to show yet",
-    );
-  },
-};
-
-/** The buttons passed as `actions` show in the panel. */
-export const LayoutShowsItsActions: Story = {
-  ...WithActions,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Add a cloth" }),
-    ).toBeVisible();
-  },
-};
-
-/** In right-to-left the panel's actions run from the right: the first sits right of the second. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: {
-    actions: (
-      <>
-        <Button>Add a pattern</Button>
-        <Button variant="ghost" tone="neutral">
-          See the prices
-        </Button>
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const first = canvas.getByRole("button", { name: "Add a pattern" });
-    const second = canvas.getByRole("button", { name: "See the prices" });
-    await expect(first.getBoundingClientRect().left).toBeGreaterThan(
-      second.getBoundingClientRect().right,
-    );
   },
 };

@@ -72,47 +72,32 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Kept in your state, such as to open it from a link elsewhere on the page. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
-        <button type="button" onClick={() => setOpen(true)}>
-          Open the steps
-        </button>
-        <Collapsible
-          {...args}
-          open={open}
-          onOpenChange={(next) => {
-            args.onOpenChange?.(next);
-            setOpen(next);
-          }}
-        />
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const details = canvasElement.querySelector("details");
-    await expect(details).not.toHaveAttribute("open");
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open the steps" }),
-    );
-    await waitFor(() => expect(details).toHaveAttribute("open"));
-    await userEvent.click(canvas.getByText("Show the dyeing steps"));
-    await waitFor(() => expect(details).not.toHaveAttribute("open"));
-  },
-};
-
 /**
  * A press on the trigger opens the content and reports it, and a second press closes it.
+ * With `open` in your state, the app can open it from elsewhere on the page.
  * Enter and Space toggle a `<details>` natively; a simulated key doesn't, so this presses
  * with the pointer, and the keys are checked by hand.
  */
 export const ActionsOpenAndReport: Story = {
   tags: ["behavior", "!autodocs"],
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+    return (
+      <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>
+        <Collapsible {...args} />
+        <button type="button" onClick={() => setOpen(true)}>
+          Open the washing steps
+        </button>
+        <Collapsible
+          trigger="Show the washing steps"
+          open={open}
+          onOpenChange={setOpen}
+        >
+          Rinse the cloth until the water runs clear.
+        </Collapsible>
+      </div>
+    );
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const details = canvasElement.querySelector("details");
@@ -125,21 +110,11 @@ export const ActionsOpenAndReport: Story = {
     await userEvent.click(trigger);
     await expect(details).not.toHaveAttribute("open");
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-  },
-};
-
-/** In right to left the chevron sits at the trigger's left, after its words. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const trigger = within(canvasElement).getByText("Show the dyeing steps");
-    const chevron = trigger.querySelector("svg");
-    await expect(chevron).not.toBeNull();
-    const words = document.createRange();
-    words.selectNodeContents(trigger.firstChild as Node);
-    await expect(
-      (chevron as SVGElement).getBoundingClientRect().right,
-    ).toBeLessThanOrEqual(words.getBoundingClientRect().left + 1);
+    const held = canvas.getByText("Show the washing steps").closest("details");
+    await expect(held).not.toHaveAttribute("open");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Open the washing steps" }),
+    );
+    await waitFor(() => expect(held).toHaveAttribute("open"));
   },
 };

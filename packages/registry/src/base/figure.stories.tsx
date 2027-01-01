@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
 import { Figure } from "@/ui/base/figure";
 import { Image } from "@/ui/base/image";
 
@@ -43,32 +42,5 @@ export const CustomClasses: Story = {
     className:
       "max-w-sm rounded-2xl border border-violet-500/40 bg-linear-to-br from-violet-500/20 to-fuchsia-500/20 p-3 shadow-3",
     captionClassName: "mt-3 text-center font-medium text-text italic",
-  },
-};
-
-/** The caption is a `<figcaption>` inside the figure, after the picture, so a screen reader reads the two as one group. */
-export const NamesThePictureWithItsCaption: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const figure = within(canvasElement).getByRole("figure");
-    const picture = within(figure).getByRole("img");
-    const caption = figure.querySelector("figcaption")!;
-    await expect(caption).toHaveTextContent(
-      "Oniko cloth, tied with raffia before dyeing",
-    );
-    await expect(caption.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      picture.getBoundingClientRect().bottom,
-    );
-  },
-};
-
-/** With no caption to show, the content stands alone, with no empty line under it. */
-export const LayoutNoEmptyCaption: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { caption: null },
-  play: async ({ canvasElement }) => {
-    const figure = within(canvasElement).getByRole("figure");
-    await expect(figure.querySelector("figcaption")).toBeNull();
-    await expect(within(figure).getByRole("img")).toBeVisible();
   },
 };

@@ -51,30 +51,17 @@ export const CustomClasses: Story = {
 };
 
 /**
- * It points at the main content and comes before the navigation in the Tab order.
- * Following it navigates the page, which would end the test run, so Enter moving focus to
- * `<main>` is checked by hand in a browser.
+ * Hidden at first, it's the first Tab stop, shows while it has focus and points at the main
+ * content. Following it navigates the page, which would end the test run, so Enter moving
+ * focus to `<main>` is checked by hand in a browser.
  */
-export const KeyboardReachesItBeforeTheMenu: Story = {
+export const FocusShowsTheLink: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link", { name: "Skip to main content" });
     const main = canvas.getByRole("main");
-    await expect(link.getAttribute("href")).toBe(`#${main.id}`);
-    await userEvent.tab();
-    await expect(link).toHaveFocus();
-    await expect(canvas.getByRole("link", { name: "Dyers" })).not.toHaveFocus();
-  },
-};
-
-/** Hidden at first, it's the first Tab stop and shows while it has focus. */
-export const FocusShowsTheLink: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link", {
-      name: "Skip to main content",
-    });
+    await expect(link).toHaveAttribute("href", `#${main.id}`);
     await expect(link.getBoundingClientRect().width).toBeLessThanOrEqual(1);
     await userEvent.tab();
     await expect(link).toHaveFocus();
@@ -82,21 +69,5 @@ export const FocusShowsTheLink: Story = {
     /* Moving on hides it again. */
     await userEvent.tab();
     await expect(link.getBoundingClientRect().width).toBeLessThanOrEqual(1);
-  },
-};
-
-/** In right to left, the focused link shows at the top right, where the page starts. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    await userEvent.tab();
-    const link = within(canvasElement).getByRole("link", {
-      name: "Skip to main content",
-    });
-    await expect(link.getBoundingClientRect().right).toBeGreaterThan(
-      window.innerWidth / 2,
-    );
   },
 };

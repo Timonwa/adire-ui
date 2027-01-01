@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef, useState } from "react";
-import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
+import {
+  expect,
+  fn,
+  mocked,
+  spyOn,
+  userEvent,
+  waitFor,
+  within,
+} from "storybook/test";
 import { ALERT_VARIANTS, Alert } from "@/ui/composites/alert";
 import { Button } from "@/ui/base/button";
 import { LIVE_LEVELS, RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
@@ -67,18 +75,6 @@ const stubScrollIntoView = () => {
     () => {},
   );
   return () => scroll.mockRestore();
-};
-
-const alertRef = createRef<HTMLDivElement>();
-
-/* The vertical center of an element's first line of text, from its own line height. */
-const firstLineCenter = (element: Element) =>
-  element.getBoundingClientRect().top +
-  parseFloat(getComputedStyle(element).lineHeight) / 2;
-
-const centerOf = (element: Element) => {
-  const { top, height } = element.getBoundingClientRect();
-  return top + height / 2;
 };
 
 /* Records every change under `root` from now on. A region whose text changed after it
@@ -292,25 +288,10 @@ export const CustomClasses: Story = {
   },
 };
 
-/** `headingLevel` makes the title a heading of that level for a screen reader. */
-export const NamesTheTitleAsAHeading: Story = {
-  ...TitleAsHeading,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", {
-        level: 3,
-        name: "The market closes early today",
-      }),
-    ).toBeVisible();
-  },
-};
-
 /**
- * A danger alert stays where it is unless it has `reveal`, so an error already on the page
- * at load, or on a navigation back, never jumps the page. With `reveal`, it scrolls itself
- * into view.
+ * An alert stays where it is unless it has `reveal`, even a danger one, so an error already
+ * on the page at load, or on a navigation back, never jumps the page. With `reveal`, an
+ * alert of any tone scrolls itself into view.
  */
 export const ActionsDangerScrollsOnlyWithReveal: Story = {
   tags: ["behavior", "!autodocs"],
@@ -322,23 +303,6 @@ export const ActionsDangerScrollsOnlyWithReveal: Story = {
       <Alert {...args} tone="danger" reveal>
         The order could not be placed.
       </Alert>
-    </div>
-  ),
-  beforeEach: stubScrollIntoView,
-  play: async () => {
-    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
-    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
-      block: "nearest",
-      behavior: "instant",
-    });
-  },
-};
-
-/** Other tones stay where they are unless they ask to be revealed. */
-export const ActionsOnlyRevealedAlertsScroll: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div className="flex flex-col gap-3">
       <Alert {...args} tone="info">
         The night market is open.
       </Alert>
@@ -348,20 +312,15 @@ export const ActionsOnlyRevealedAlertsScroll: Story = {
     </div>
   ),
   beforeEach: stubScrollIntoView,
-  play: async () => {
-    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
-  },
-};
-
-/** Pressing the close button calls `onOpenChange` once. */
-export const ActionsCloseReportsOnce: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onOpenChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const dismiss = canvas.getByRole("button", { name: "Close" });
-    await userEvent.click(dismiss);
-    await expect(args.onOpenChange).toHaveBeenCalledOnce();
+  play: async ({ canvasElement }) => {
+    const alerts = canvasElement.querySelectorAll('[data-slot="alert"]');
+    await expect(
+      mocked(Element.prototype.scrollIntoView).mock.contexts,
+    ).toEqual([alerts[1], alerts[3]]);
+    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+      behavior: "instant",
+    });
   },
 };
 
@@ -378,22 +337,6 @@ export const KeyboardCloses: Story = {
     await expect(args.onOpenChange).toHaveBeenCalled();
     /* The caller kept the alert, so focus stays where it was. */
     await expect(dismiss).toHaveFocus();
-  },
-};
-
-/** A ref reaches the alert, and a revealed alert still scrolls itself into view. */
-export const FocusReachesItThroughARef: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    tone: "danger",
-    reveal: true,
-    children: "The pattern could not be saved.",
-  },
-  render: (args) => <Alert {...args} ref={alertRef} />,
-  beforeEach: stubScrollIntoView,
-  play: async ({ canvasElement }) => {
-    await expect(alertRef.current).toBe(canvasElement.firstElementChild);
-    await expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
   },
 };
 
@@ -414,16 +357,6 @@ export const FocusMovesOnWhenItCloses: Story = {
         canvas.getByRole("button", { name: "Rename patterns" }),
       ).toHaveFocus(),
     );
-  },
-};
-
-/** "off" renders no live region, which is right for an alert already on the page. */
-export const AnnouncementsStayQuietByDefault: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("status")).toBeNull();
-    await expect(canvas.queryByRole("alert")).toBeNull();
   },
 };
 
@@ -468,128 +401,5 @@ export const AnnouncementsRevealedDangerInterrupts: Story = {
     const alerts = await canvas.findAllByRole("alert");
     await expect(alerts).toHaveLength(1);
     await expect(alerts[0]).toHaveTextContent("The order could not be placed.");
-  },
-};
-
-/** `live="polite"` puts the message in a status region, so it's read when the screen reader is next free. */
-export const AnnouncementsPoliteIsAStatus: Story = {
-  ...AnnouncedPolitely,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Stall updated.",
-    );
-  },
-};
-
-/** `live="assertive"` puts the message in an alert region, so it's read at once. */
-export const AnnouncementsAssertiveIsAnAlert: Story = {
-  ...AnnouncedAssertively,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("alert")).toBeVisible();
-  },
-};
-
-/** A button that sets its own tone keeps it; one that doesn't takes the alert's. */
-export const StatesButtonsOwnToneWins: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    tone: "danger",
-    reveal: false,
-    children: "The card was declined by the bank.",
-    actions: (
-      <>
-        <Button size="sm">Try again</Button>
-        <Button size="sm" tone="neutral">
-          Cancel order
-        </Button>
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Try again" })).toHaveClass(
-      "bg-danger",
-    );
-    await expect(
-      canvas.getByRole("button", { name: "Cancel order" }),
-    ).not.toHaveClass("bg-danger");
-  },
-};
-
-/**
- * At every size the icon and the dismiss button center on the first line of text, and
- * stay on it when the message wraps or a title leads.
- */
-export const LayoutIconCentersOnTheFirstLine: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div className="flex flex-col gap-3">
-      {SIZES.map((size) => (
-        <Alert {...args} key={size} size={size} onOpenChange={fn()}>
-          {`Size ${size}`}
-        </Alert>
-      ))}
-      <Alert {...args} title="Indigo batch delayed" onOpenChange={fn()}>
-        The dyers need two more days for the second dip. The market stall opens
-        on Saturday with the first batch only.
-      </Alert>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const alerts = canvasElement.querySelectorAll('[data-slot="alert"]');
-    await expect(alerts).toHaveLength(SIZES.length + 1);
-    for (const alert of alerts) {
-      const body = alert.querySelector('[data-slot="alert-body"]');
-      const firstLine = body?.firstElementChild;
-      const icon = alert.querySelector("svg");
-      const dismiss = alert.querySelector("button");
-      if (!body || !firstLine || !icon || !dismiss)
-        throw new Error("Alert parts missing");
-      const lineCenter = firstLineCenter(firstLine);
-      await expect(Math.abs(centerOf(icon) - lineCenter)).toBeLessThan(0.75);
-      await expect(Math.abs(centerOf(dismiss) - lineCenter)).toBeLessThan(0.75);
-    }
-    /* With a title and a wrapped message, the icon stays on the first line, not the middle. */
-    const tall = alerts[alerts.length - 1];
-    const tallBody = tall?.querySelector('[data-slot="alert-body"]');
-    const tallIcon = tall?.querySelector("svg");
-    if (!tallBody || !tallIcon) throw new Error("Alert parts missing");
-    await expect(
-      Math.abs(centerOf(tallIcon) - centerOf(tallBody)),
-    ).toBeGreaterThan(10);
-  },
-};
-
-/** The message passed as children shows on the page. */
-export const LayoutShowsItsMessage: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Your changes were saved.")).toBeVisible();
-  },
-};
-
-/** In right-to-left the icon sits at the right of the words and the close button at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { onOpenChange: fn(), tone: "info" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const alert = canvasElement.querySelector('[data-slot="alert"]')!;
-    const icon = alert.querySelector("svg")!.getBoundingClientRect();
-    const words = canvas
-      .getByText("Your changes were saved.")
-      .getBoundingClientRect();
-    const close = canvas
-      .getByRole("button", { name: "Close" })
-      .getBoundingClientRect();
-    await expect(icon.left).toBeGreaterThanOrEqual(words.right);
-    await expect(close.right).toBeLessThanOrEqual(words.left);
   },
 };

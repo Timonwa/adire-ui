@@ -1,12 +1,8 @@
 import { virtual } from "@guidepup/virtual-screen-reader";
-import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { Modal } from "@/ui/composites/modal";
-import * as stories from "@/ui/composites/modal.stories";
 import { cleanup, render } from "./render";
-
-const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,19 +23,16 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the trigger while the modal is shut", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual(["button, Open modal"]);
-});
-
-it("reads the modal by its name, then the close button and the region that scrolls", async () => {
+it("reads the modal by its title, then the close button and the region that scrolls", async () => {
   await expect(
     readStory(
-      <Modal open label="Edit pattern" onOpenChange={() => {}}>
+      <Modal open title="Edit pattern" onOpenChange={() => {}}>
         <p>Indigo Wax, twelve yards.</p>
       </Modal>,
     ),
   ).resolves.toEqual([
     "dialog, Edit pattern",
+    "heading, Edit pattern, level 2",
     "button, Close",
     "region, Edit pattern",
     "paragraph",

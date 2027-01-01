@@ -36,4 +36,8 @@ it("reads the picture and then its caption, inside one figure", async () => {
   expect(text.lastIndexOf("Oniko cloth")).toBeGreaterThan(
     text.indexOf("Rows of pale rings"),
   );
+  /* The reader says nothing of a caption, so check the element that ties it to the picture. */
+  expect(document.querySelector("figure > figcaption")?.textContent).toContain(
+    "Oniko cloth",
+  );
 });

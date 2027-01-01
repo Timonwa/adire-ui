@@ -368,39 +368,9 @@
       "description": "The field is named by its label alone, and the hint is read as its description."
     },
     {
-      "name": "NamesTheInputAndTheSelect",
-      "kind": "behavior",
-      "description": "The input and the select each have a name of their own. Typing an amount leaves the chosen currency as it was."
-    },
-    {
-      "name": "ActionsTypingFillsTheField",
-      "kind": "behavior",
-      "description": "What's typed into the input stays in it."
-    },
-    {
-      "name": "KeyboardReachesEachPart",
-      "kind": "behavior",
-      "description": "Tab reaches the input, then each part inside the frame, in reading order."
-    },
-    {
       "name": "FocusStaysWhenAnErrorAppears",
       "kind": "behavior",
       "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
-    },
-    {
-      "name": "StatesInvalidFollowsTheAttribute",
-      "kind": "behavior",
-      "description": "The danger border follows `aria-invalid` on the input, so a form library that sets only the attribute gets it."
-    },
-    {
-      "name": "StatesDisabledDimsWithoutALabel",
-      "kind": "behavior",
-      "description": "A disabled group with no label still dims its frame, so the whole field reads as off."
-    },
-    {
-      "name": "StatesErrorMarksEachPart",
-      "kind": "behavior",
-      "description": "The error marks both the input and the select as invalid, and describes both."
     },
     {
       "name": "StatesDisabledReachesEachPart",
@@ -411,16 +381,6 @@
       "name": "FormsSendBothValues",
       "kind": "behavior",
       "description": "A form submits the input's value and the select's, each under its own name."
-    },
-    {
-      "name": "LayoutSoftSwapsTheBorderForATint",
-      "kind": "behavior",
-      "description": "The soft look has a tint and no line on any edge, and the outline look has a border. Both share the same corners."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left, the start addon sits at the right and the end addon at the left."
     }
   ]
 }

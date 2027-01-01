@@ -191,35 +191,27 @@ export const NamesTheNewTabInYourOwnWords: Story = {
   },
 };
 
-/** Set once in the app's layout, and every Link inside renders through your router. */
+/** A link renders through your router, set for the whole app or for one link with `as`, and stays in the same tab. */
 export const ActionsFollowYourRouter: Story = {
   tags: ["behavior", "!autodocs"],
-  decorators: [
-    (Story) => (
+  render: (args) => (
+    <>
       <LinkProvider component={FakeRouterLink}>
-        <Story />
-      </LinkProvider>
-    ),
-  ],
+        <Link {...args}>From the provider</Link>
+      </LinkProvider>{" "}
+      <Link {...args} as={FakeRouterLink}>
+        From as
+      </Link>
+    </>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Price list" });
-    await expect(link).toHaveAttribute("data-router", "true");
-    await expect(link).toHaveAttribute("href", "/price-list");
-  },
-};
-
-/** A link inside the app is a plain anchor to its address, with no `target` and no arrow. */
-export const ActionsStayInTheSameTab: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Price list" });
-    await expect(link.tagName).toBe("A");
-    await expect(link).toHaveAttribute("href", "/price-list");
-    /* Internal: same tab, no arrow. */
-    await expect(link).not.toHaveAttribute("target");
-    await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
+    for (const name of ["From the provider", "From as"]) {
+      const link = canvas.getByRole("link", { name });
+      await expect(link).toHaveAttribute("data-router", "true");
+      await expect(link).toHaveAttribute("href", "/price-list");
+      await expect(link).not.toHaveAttribute("target");
+    }
   },
 };
 
@@ -239,56 +231,32 @@ export const ActionsOpenAnotherSiteInANewTab: Story = {
   },
 };
 
-/** Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays. */
+/**
+ * Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays.
+ * Your `rel` alone leaves the link opening a new tab.
+ */
 export const ActionsUseYourTargetAndRel: Story = {
   ...ExternalInTheSameTab,
   tags: ["behavior", "!autodocs"],
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Link {...args} />
+      <Link {...args} target={undefined} rel="noopener">
+        Dye archive
+      </Link>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link");
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: /Pattern archive/ });
     await expect(link).toHaveAttribute("target", "_self");
     await expect(link).toHaveAttribute("rel", "nofollow");
     await expect(link).not.toHaveAccessibleName(/new tab/);
     await expect(link.querySelector('[data-slot="link-icon"]')).not.toBeNull();
-  },
-};
-
-/** Your `rel` replaces the default, while the link still opens a new tab and says so. */
-export const ActionsUseYourRelAlone: Story = {
-  ...ExternalWithReferrer,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link");
-    await expect(link).toHaveAttribute("rel", "noopener");
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAccessibleName(/new tab/);
-  },
-};
-
-/** The link renders through the component passed to `as`, which receives its address. */
-export const ActionsUseARouterForOneLink: Story = {
-  ...WithRouterComponent,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Price list" });
-    await expect(link).toHaveAttribute("data-router", "true");
-    await expect(link).toHaveAttribute("href", "/price-list");
-  },
-};
-
-/**
- * Tab reaches it and it announces as a link, because it is one: an anchor with an
- * href, never a div with a click handler. That is also what gives it Enter, the
- * context menu, and open-in-new-tab for free.
- */
-export const KeyboardReachesTheLink: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole("link", { name: "Price list" }),
-    ).toHaveFocus();
+    const relAlone = canvas.getByRole("link", { name: /Dye archive/ });
+    await expect(relAlone).toHaveAttribute("rel", "noopener");
+    await expect(relAlone).toHaveAttribute("target", "_blank");
+    await expect(relAlone).toHaveAccessibleName(/new tab/);
   },
 };
 
@@ -307,99 +275,5 @@ export const StatesDisabledGoesNowhere: Story = {
     await expect(link.tagName).toBe("SPAN");
     await userEvent.click(link);
     await expect(args.onClick).not.toHaveBeenCalled();
-  },
-};
-
-/**
- * The current page's link is set apart by weight as well as color, so it isn't marked by
- * color alone, while its neighbor keeps the link look.
- */
-export const StatesCurrentPageStandsApart: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: CurrentPage.render,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const current = canvas.getByRole("link", { name: "Lagos" });
-    const other = canvas.getByRole("link", { name: "Abeokuta" });
-    await expect(Number(getComputedStyle(current).fontWeight)).toBeGreaterThan(
-      Number(getComputedStyle(other).fontWeight),
-    );
-    await expect(getComputedStyle(other).textDecorationLine).toContain(
-      "underline",
-    );
-    await expect(getComputedStyle(current).textDecorationLine).not.toContain(
-      "underline",
-    );
-  },
-};
-
-/** The plain link has no underline and takes the color of the text around it. The underline look has a line and, outside forced colors, a color of its own. */
-export const LayoutUnderlineStandsApart: Story = {
-  ...Variants,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const links = within(canvasElement).getAllByRole("link");
-    const plain = links[LINK_VARIANTS.indexOf("plain")]!;
-    const underline = links[LINK_VARIANTS.indexOf("underline")]!;
-    await expect(getComputedStyle(plain).textDecorationLine).toBe("none");
-    await expect(getComputedStyle(underline).textDecorationLine).toBe(
-      "underline",
-    );
-    /* Forced colors paints every link in the system's link color. */
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    const text = getComputedStyle(plain.parentElement!).color;
-    await expect(getComputedStyle(plain).color).toBe(text);
-    await expect(getComputedStyle(underline).color).not.toBe(text);
-  },
-};
-
-/** With `externalIcon` set to `null` there's no arrow, and the name still says the link opens a new tab. */
-export const LayoutLeavesOutTheArrow: Story = {
-  ...ExternalWithoutIcon,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const link = within(canvasElement).getByRole("link", {
-      name: "Pattern archive (opens in new tab)",
-    });
-    await expect(link.querySelector('[data-slot="link-icon"]')).toBeNull();
-  },
-};
-
-/**
- * In right-to-left the text starts at the right edge of its line, and an external link's
- * arrow trails at the left of its text, flipped to point outward.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <>
-      <p style={{ inlineSize: "20rem" }}>
-        <Link {...args} variant="underline" />
-      </p>
-      {/* Its own line: two English runs in one paragraph join into one left-to-right run. */}
-      <p>
-        <Link href="https://example.com/patterns" external>
-          Pattern archive
-        </Link>
-      </p>
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Price list" });
-    const line = link.parentElement!.getBoundingClientRect();
-    const text = document.createRange();
-    text.selectNodeContents(link);
-    await expect(text.getBoundingClientRect().right).toBeCloseTo(line.right, 0);
-    const external = canvas.getByRole("link", { name: /Pattern archive/ });
-    const icon = external.querySelector('[data-slot="link-icon"] svg')!;
-    const words = document.createRange();
-    words.selectNodeContents(external.firstChild!);
-    await expect(icon.getBoundingClientRect().right).toBeLessThanOrEqual(
-      words.getBoundingClientRect().left,
-    );
-    await expect(getComputedStyle(icon).scale).toMatch(/^-1\b/);
   },
 };

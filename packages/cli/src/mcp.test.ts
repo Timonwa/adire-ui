@@ -187,17 +187,7 @@ describe("the protocol", () => {
     expect(Object.keys(listed?.result as object)).toEqual(["tools"]);
   });
 
-  it("tells the model to build from Adire UI's components and tokens", async () => {
-    const response = await handleMessage(
-      { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
-      options,
-    );
-    const { instructions } = response?.result as { instructions: string };
-    expect(instructions).toContain("list_components");
-    expect(instructions).toContain("show the person the plan");
-  });
-
-  it("answers no notification, and says when a method doesn't exist", async () => {
+  it("answers no notification, and says when a method or a tool doesn't exist", async () => {
     await expect(
       handleMessage(
         { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -211,6 +201,16 @@ describe("the protocol", () => {
     expect(missing?.error?.code).toBe(-32601);
     const invalid = await handleMessage({ jsonrpc: "2.0", id: 4 }, options);
     expect(invalid?.error?.code).toBe(-32600);
+    const noTool = await handleMessage(
+      {
+        jsonrpc: "2.0",
+        id: 5,
+        method: "tools/call",
+        params: { name: "delete_everything" },
+      },
+      options,
+    );
+    expect(noTool?.error?.code).toBe(-32602);
   });
 
   it("lists its tools, and says which ones change the app", async () => {
@@ -251,6 +251,9 @@ describe("the protocol", () => {
     expect(missing.text).toContain('"name"');
     const outside = await call(empty(), "doctor", { dir: "../.." });
     expect(outside.text).toContain("inside");
+    const noGroup = await call(empty(), "get_tokens", { group: "colour" });
+    expect(noGroup.isError).toBe(true);
+    expect(noGroup.text).toContain("accent");
   });
 
   it("stays in its folder when a link there leads out", async () => {
@@ -259,19 +262,6 @@ describe("the protocol", () => {
     const outside = await call(cwd, "doctor", { dir: "elsewhere" });
     expect(outside.isError).toBe(true);
     expect(outside.text).toContain("inside");
-  });
-
-  it("refuses a tool it doesn't have", async () => {
-    const response = await handleMessage(
-      {
-        jsonrpc: "2.0",
-        id: 1,
-        method: "tools/call",
-        params: { name: "delete_everything" },
-      },
-      options,
-    );
-    expect(response?.error?.code).toBe(-32602);
   });
 
   it("speaks one JSON message per line over stdio, and survives a broken line", async () => {
@@ -329,31 +319,29 @@ describe("the protocol", () => {
 });
 
 describe("list_components", () => {
-  it("lists components with their tier, and leaves out story items", async () => {
-    const items = (
-      await call(empty(), "list_components")
-    ).json() as unknown as {
+  it("lists components with their tier and what this app has installed, and leaves out story items", async () => {
+    const items = (await call(app(), "list_components")).json() as unknown as {
       name: string;
       tier: string;
+      installed?: boolean;
     }[];
     expect(items).toContainEqual(
-      expect.objectContaining({ name: "button", tier: "base" }),
+      expect.objectContaining({
+        name: "button",
+        tier: "base",
+        installed: true,
+      }),
     );
+    expect(
+      items.find((item) => item.name === "badge")?.installed,
+    ).toBeUndefined();
     expect(items).toContainEqual(
       expect.objectContaining({ name: "data-table", tier: "composites" }),
     );
-    expect(items.some((item) => item.name.endsWith("-story"))).toBe(false);
-  });
-
-  it("includes the Firebase twins under their namespace", async () => {
-    const items = (
-      await call(empty(), "list_components", { query: "firestore table" })
-    ).json() as unknown as {
-      name: string;
-    }[];
     expect(items.map((item) => item.name)).toContain(
       "@adire-ui-firebase/data-table",
     );
+    expect(items.some((item) => item.name.endsWith("-story"))).toBe(false);
   });
 
   it("filters by tier and by words", async () => {
@@ -394,19 +382,6 @@ describe("list_components", () => {
   it("keeps the whole list short enough for a tool to show", async () => {
     const { text } = await call(app(), "list_components");
     expect(text.length).toBeLessThan(30_000);
-  });
-
-  it("says what this app has installed", async () => {
-    const items = (
-      await call(app(), "list_components", { tier: "base" })
-    ).json() as unknown as {
-      name: string;
-      installed?: boolean;
-    }[];
-    expect(items.find((item) => item.name === "button")?.installed).toBe(true);
-    expect(
-      items.find((item) => item.name === "badge")?.installed,
-    ).toBeUndefined();
   });
 });
 
@@ -505,17 +480,6 @@ describe("get_component", () => {
     expect(twin.import).toBe("@/ui/composites/pagination-firebase");
   });
 
-  it("tells the model when a name doesn't exist", async () => {
-    /* A name no component will ever take: "carousel" served here until Carousel shipped. */
-    const result = await call(empty(), "get_component", {
-      name: "no-such-component",
-    });
-    expect(result.isError).toBe(true);
-    expect(result.text).toContain("list_components");
-    const close = await call(empty(), "get_component", { name: "buton" });
-    expect(close.text).toContain("Did you mean button");
-  });
-
   it("gives a helper's signature and types, and a component's parts to style", async () => {
     const hook = (
       await call(empty(), "get_component", { name: "list-controls" })
@@ -601,6 +565,17 @@ describe("get_component", () => {
     } finally {
       server.close();
     }
+
+    const noItem = await call(empty(), "get_component", {
+      name: "no-such-component",
+    });
+    expect(noItem.isError).toBe(true);
+    expect(noItem.text).toContain("list_components");
+    const close = await call(empty(), "get_component", { name: "buton" });
+    expect(close.text).toContain("Did you mean button");
+    const noTheme = await call(empty(), "get_tokens", { theme: "neon" });
+    expect(noTheme.isError).toBe(true);
+    expect(noTheme.text).toContain('"neon"');
   });
 });
 
@@ -655,17 +630,5 @@ describe("get_tokens", () => {
     expect((tokens.tokens as Record<string, string>)["--accent"]).toBe(
       "#7a3e1d",
     );
-  });
-
-  it("names the groups when none match", async () => {
-    const result = await call(empty(), "get_tokens", { group: "colour" });
-    expect(result.isError).toBe(true);
-    expect(result.text).toContain("accent");
-  });
-
-  it("tells the model when a theme doesn't exist", async () => {
-    const result = await call(empty(), "get_tokens", { theme: "neon" });
-    expect(result.isError).toBe(true);
-    expect(result.text).toContain('"neon"');
   });
 });

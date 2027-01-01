@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/progress-bar.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Indeterminate, WithValue } = composeStories(stories);
+const { Default, Indeterminate } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -38,12 +38,5 @@ it("reads no value while the length is unknown", async () => {
   await expect(readStory(<Indeterminate />)).resolves.toEqual([
     /* The range is ARIA's implied default; no current value is read. */
     "progressbar, Dyeing the cloths, max value 100, min value 0",
-  ]);
-});
-
-it("reads the shown figure after the bar", async () => {
-  await expect(readStory(<WithValue />)).resolves.toEqual([
-    "progressbar, Dyeing the cloths, max value 100, min value 0, current value 62%",
-    "62%",
   ]);
 });

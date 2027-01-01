@@ -40,17 +40,6 @@ function value(style: string, token: string): string | undefined {
 }
 
 describe("the generated style stylesheet", () => {
-  it("scopes every style", () => {
-    expect(styles).toContain("soft");
-    expect(styles.length).toBeGreaterThanOrEqual(2);
-    for (const style of styles) {
-      expect(scope(style), style).not.toBe("");
-    }
-    /* Nothing but style scopes: the per-theme scopes served a picker that is gone. */
-    expect(css).not.toContain("[data-theme");
-    expect(css.match(/\[data-style="/g)?.length).toBe(styles.length);
-  });
-
   it("re-declares every token each style owns inside that style's scope", () => {
     const missing: string[] = [];
     for (const style of styles) {
@@ -71,6 +60,8 @@ describe("the generated style stylesheet", () => {
     }
     /* Two styles with one radius would mean the scopes were copied, not generated. */
     expect(value("soft", "--radius")).not.toBe(value("bold", "--radius"));
+    /* A literal here would mean one style's radius was frozen into every scope. */
+    expect(value(styles[0] ?? "", "--radius-md")).toBe("var(--radius)");
   });
 
   it("re-declares the theme tokens built from style seeds", () => {
@@ -81,11 +72,5 @@ describe("the generated style stylesheet", () => {
       expect(value(style, "--elevation-2"), style).toContain("var(--depth-y)");
       expect(value(style, "--shadow-2"), style).toBe("var(--elevation-2)");
     }
-  });
-
-  it("leaves derived steps as indirections rather than resolved values", () => {
-    /* A literal here would mean the generator had flattened the value and frozen
-		   one style's radius into every scope. */
-    expect(value(styles[0] ?? "", "--radius-md")).toBe("var(--radius)");
   });
 });

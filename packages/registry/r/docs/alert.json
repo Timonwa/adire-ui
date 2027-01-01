@@ -255,24 +255,9 @@
       "code": "<Alert className=\"max-w-md rounded-none border-0 border-s-4 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 text-violet-800 dark:text-violet-200\">\n  Your changes were saved.\n</Alert>"
     },
     {
-      "name": "NamesTheTitleAsAHeading",
-      "kind": "behavior",
-      "description": "`headingLevel` makes the title a heading of that level for a screen reader."
-    },
-    {
       "name": "ActionsDangerScrollsOnlyWithReveal",
       "kind": "behavior",
-      "description": "A danger alert stays where it is unless it has `reveal`, so an error already on the page at load, or on a navigation back, never jumps the page. With `reveal`, it scrolls itself into view."
-    },
-    {
-      "name": "ActionsOnlyRevealedAlertsScroll",
-      "kind": "behavior",
-      "description": "Other tones stay where they are unless they ask to be revealed."
-    },
-    {
-      "name": "ActionsCloseReportsOnce",
-      "kind": "behavior",
-      "description": "Pressing the close button calls `onOpenChange` once."
+      "description": "An alert stays where it is unless it has `reveal`, even a danger one, so an error already on the page at load, or on a navigation back, never jumps the page. With `reveal`, an alert of any tone scrolls itself into view."
     },
     {
       "name": "KeyboardCloses",
@@ -280,19 +265,9 @@
       "description": "The dismiss control is reachable and fires from the keyboard, not just a click."
     },
     {
-      "name": "FocusReachesItThroughARef",
-      "kind": "behavior",
-      "description": "A ref reaches the alert, and a revealed alert still scrolls itself into view."
-    },
-    {
       "name": "FocusMovesOnWhenItCloses",
       "kind": "behavior",
       "description": "Closing the alert takes its focused button with it, so focus moves to the next control after it rather than falling to the page."
-    },
-    {
-      "name": "AnnouncementsStayQuietByDefault",
-      "kind": "behavior",
-      "description": "\"off\" renders no live region, which is right for an alert already on the page."
     },
     {
       "name": "AnnouncementsWordsArriveAfterTheRegion",
@@ -303,36 +278,6 @@
       "name": "AnnouncementsRevealedDangerInterrupts",
       "kind": "behavior",
       "description": "A danger alert with `reveal` and no `live` set interrupts, as an error after a submit should; without `reveal` it stays quiet, like any alert already on the page."
-    },
-    {
-      "name": "AnnouncementsPoliteIsAStatus",
-      "kind": "behavior",
-      "description": "`live=\"polite\"` puts the message in a status region, so it's read when the screen reader is next free."
-    },
-    {
-      "name": "AnnouncementsAssertiveIsAnAlert",
-      "kind": "behavior",
-      "description": "`live=\"assertive\"` puts the message in an alert region, so it's read at once."
-    },
-    {
-      "name": "StatesButtonsOwnToneWins",
-      "kind": "behavior",
-      "description": "A button that sets its own tone keeps it; one that doesn't takes the alert's."
-    },
-    {
-      "name": "LayoutIconCentersOnTheFirstLine",
-      "kind": "behavior",
-      "description": "At every size the icon and the dismiss button center on the first line of text, and stay on it when the message wraps or a title leads."
-    },
-    {
-      "name": "LayoutShowsItsMessage",
-      "kind": "behavior",
-      "description": "The message passed as children shows on the page."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the icon sits at the right of the words and the close button at the left."
     }
   ]
 }

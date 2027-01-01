@@ -219,11 +219,6 @@
       "name": "FormsPutTheAppsErrorFirst",
       "kind": "behavior",
       "description": "The app's own `error` shows in place of the range message."
-    },
-    {
-      "name": "FormsSendTheDate",
-      "kind": "behavior",
-      "description": "The date submits under its `name` as `YYYY-MM-DD`."
     }
   ]
 }

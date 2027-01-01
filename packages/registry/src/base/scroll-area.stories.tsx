@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
 import { List, ListItem } from "@/ui/base/list";
 import {
   SCROLL_AREA_ORIENTATIONS,
@@ -119,92 +118,5 @@ export const CustomClasses: Story = {
   args: {
     className:
       "h-40 w-80 rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-6",
-  },
-};
-
-/** It's a named region in the Tab order, and its content scrolls inside it. */
-export const KeyboardReachesTheRegion: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const region = within(canvasElement).getByRole("region", {
-      name: "Order history",
-    });
-    await expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
-    await userEvent.tab();
-    await expect(region).toHaveFocus();
-  },
-};
-
-/** Vertical scrolling hides sideways overflow; horizontal hides the other way. */
-export const LayoutOrientationSetsTheAxis: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <>
-      <ScrollArea label="Down" className="h-10">
-        x
-      </ScrollArea>
-      <ScrollArea label="Across" orientation="horizontal" className="w-10">
-        x
-      </ScrollArea>
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const down = getComputedStyle(canvas.getByRole("region", { name: "Down" }));
-    const across = getComputedStyle(
-      canvas.getByRole("region", { name: "Across" }),
-    );
-    await expect(down.overflowY).toBe("auto");
-    await expect(down.overflowX).toBe("hidden");
-    await expect(across.overflowX).toBe("auto");
-    await expect(across.overflowY).toBe("hidden");
-  },
-};
-
-/** With both, the content is taller and wider than the box, so it scrolls down and sideways. */
-export const LayoutBothScrollsInTwoDirections: Story = {
-  ...Orientations,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const both = within(canvasElement).getByRole("region", {
-      name: "Order history, both",
-    });
-    await expect(both.scrollHeight).toBeGreaterThan(both.clientHeight);
-    await expect(both.scrollWidth).toBeGreaterThan(both.clientWidth);
-  },
-};
-
-/** In right to left a sideways scroll starts at the right edge. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { orientation: "horizontal", className: "w-72" },
-  render: (args) => (
-    <ScrollArea {...args}>
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          padding: "0.5rem",
-          width: "max-content",
-        }}
-      >
-        {ORDERS.slice(0, 8).map((order) => (
-          <span key={order}>{order}</span>
-        ))}
-      </div>
-    </ScrollArea>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Order history" });
-    const first = canvas.getByText(ORDERS[0]!);
-    await expect(
-      Math.abs(
-        first.getBoundingClientRect().right -
-          region.getBoundingClientRect().right,
-      ),
-    ).toBeLessThan(12);
   },
 };

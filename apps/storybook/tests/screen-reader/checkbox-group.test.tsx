@@ -23,8 +23,7 @@ it("reads the group by its legend, then each checkbox in it", async () => {
   await expect(phrases).toContain("checkbox, Camwood, not checked");
 });
 
-/* The virtual reader reads no invalid state on a fieldset, as with RadioGroup; the
-   play tests check `aria-invalid`. */
+/* The virtual reader reads no invalid state on a fieldset, as with RadioGroup. */
 it("reads the hint and the error with the group's name, never as an alert", async () => {
   await virtual.start({ container: await render(<WithDescriptionAndError />) });
   await expect(await virtual.lastSpokenPhrase()).toBe(

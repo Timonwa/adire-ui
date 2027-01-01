@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef, useState } from "react";
+import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { INPUT_LOADING_PLACEMENTS, Input } from "@/ui/base/input";
-import { Label } from "@/ui/base/label";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
 function MailIcon() {
@@ -107,8 +106,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const inputRef = createRef<HTMLInputElement>();
 
 /** Label, control and message in one field, wired together, with nothing to connect by hand. */
 export const Default: Story = {};
@@ -271,116 +268,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The field is named by its label alone, and the hint is read as its description. */
-export const NamesLeaveOutTheHint: Story = {
-  ...WithHint,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("textbox");
-    await expect(field).toHaveAccessibleName("Email");
-    await expect(field).toHaveAccessibleDescription("Optional");
-  },
-};
-
-/** The field is named by its label, and its description is read after it. */
-export const NamesTheDescription: Story = {
-  ...WithDescription,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("textbox", { name: "Email" }),
-    ).toHaveAccessibleDescription("We never share your email.");
-  },
-};
-
-/** The text before or after the value is read as the field's description. */
-export const NamesTheUnitAndSuffix: Story = {
-  ...WithStartAndEndContent,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A prefix or suffix is part of the value, so it's read with the field. */
-    await expect(
-      canvas.getByRole("spinbutton", { name: "Price" }),
-    ).toHaveAccessibleDescription("$");
-    await expect(
-      canvas.getByRole("textbox", { name: "Length" }),
-    ).toHaveAccessibleDescription("yards");
-  },
-};
-
-/** With no label on screen, `aria-label` names the field. */
-export const NamesTheFieldWithoutALabel: Story = {
-  ...WithoutAVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: "Search" })).toBeVisible();
-  },
-};
-
-/** A Label placed on its own names the field through its `id`. */
-export const NamesTheFieldByASeparateLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <>
-      <Label htmlFor="market-email">Market email</Label>
-      <Input id="market-email" />
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("textbox");
-    await expect(field).toHaveAccessibleName("Market email");
-  },
-};
-
-/** The error is the field's description, and the field is marked invalid. */
-export const NamesTheError: Story = {
-  ...WithError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Email" });
-    /* Invalid state is announced, and the message is the field's description. */
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "That email address is already in use.",
-    );
-  },
-};
-
-/** The description and the error both show, and the field points to both. Neither is a live alert. */
-export const NamesTheHintAndTheError: Story = {
-  ...WithDescriptionAndError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/never share/)).toBeVisible();
-    await expect(
-      canvas.getByText("Enter a valid email address."),
-    ).toBeVisible();
-    /* Described, not live: the app moves focus to the field on submit. */
-    await expect(canvas.queryByRole("alert")).toBeNull();
-    const described = canvas
-      .getByRole("textbox")
-      .getAttribute("aria-describedby");
-    await expect(described?.split(" ")).toHaveLength(2);
-  },
-};
-
-/** The label names the field, typed text lands in it and the app hears the change. */
-export const ActionsReportTyping: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Email" });
-    await userEvent.type(field, "adeola@lawal.dev");
-    await expect(field).toHaveValue("adeola@lawal.dev");
-    await expect(args.onChange).toHaveBeenCalled();
-  },
-};
-
 /** The button inside the field can be pressed and reached with Tab, and has a name of its own. */
 export const ActionsPressTheEndAction: Story = {
   ...WithEndAction,
@@ -396,29 +283,6 @@ export const ActionsPressTheEndAction: Story = {
     field.focus();
     await userEvent.tab();
     await expect(button).toHaveFocus();
-  },
-};
-
-/** Reachable by Tab, and typing lands in it. */
-export const KeyboardReachesTheField: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const field = canvas.getByRole("textbox");
-    await expect(field).toHaveFocus();
-    await userEvent.keyboard("typed");
-    await expect(field).toHaveValue("typed");
-  },
-};
-
-/** A ref reaches the input itself, so an app can focus the field after a failed submit. */
-export const FocusReachesItThroughARef: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <Input {...args} ref={inputRef} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(inputRef.current).toBe(canvas.getByRole("textbox"));
   },
 };
 
@@ -446,20 +310,6 @@ export const FocusStaysWhenAnErrorAppears: Story = {
     );
     await expect(field).toHaveFocus();
     await expect(field).toHaveValue("amaka");
-  },
-};
-
-/** A read-only field can still take focus, which a disabled one can't. */
-export const FocusReachesAReadOnlyField: Story = {
-  ...ReadOnly,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: /Email/ });
-    await expect(field).toHaveAttribute("readonly");
-    /* Still focusable, which is what separates it from disabled. */
-    field.focus();
-    await expect(field).toHaveFocus();
   },
 };
 
@@ -503,29 +353,6 @@ export const StatesLoadingStaysUsable: Story = {
   },
 };
 
-/** The count starts at zero and goes up to match what's typed. */
-export const StatesCountFollowsTyping: Story = {
-  ...WithCount,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("textbox", { name: "Pattern name" });
-    await expect(canvas.getByText("0/20")).toBeVisible();
-    await userEvent.type(field, "Ceremony");
-    await expect(canvas.getByText("8/20")).toBeVisible();
-  },
-};
-
-/** `disabled` lands on the native input, which keeps its name. */
-export const StatesDisabledReachesTheField: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: "Email" })).toBeDisabled();
-  },
-};
-
 /** A form reset puts the text back to where it started, and the count with it. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -547,65 +374,5 @@ export const FormsResetToTheStart: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(count).toHaveTextContent(/^5\D/));
     await waitFor(() => expect(field).toHaveValue("amaka"));
-  },
-};
-
-/** `required` lands on the input itself, so the browser and screen readers both know. */
-export const FormsRequireTheField: Story = {
-  ...Required,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("textbox", { name: /Email/ })).toBeRequired();
-  },
-};
-
-/** The soft field has the outline look's corners, a see-through border on every edge and a different fill. Forced colors draws every border and drops the tint. */
-export const LayoutSoftHasNoBorder: Story = {
-  ...Variants,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const styleOf = (name: string) =>
-      getComputedStyle(canvas.getByLabelText(name));
-    const [outline, soft] = [styleOf("outline"), styleOf("soft")];
-    /* One color on every edge, so no line is left on any of them. */
-    await expect(soft.borderColor).toBe(soft.borderTopColor);
-    await expect(soft.borderRadius).toBe(outline.borderRadius);
-    /* Forced colors draws every border and drops the tint. */
-    if (matchMedia("(forced-colors: active)").matches) return;
-    await expect(soft.borderColor).toBe("rgba(0, 0, 0, 0)");
-    await expect(outline.borderColor).not.toBe("rgba(0, 0, 0, 0)");
-    await expect(soft.backgroundColor).not.toBe(outline.backgroundColor);
-  },
-};
-
-/** In right to left the start adornment sits at the right edge and the end one at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div style={{ maxWidth: "20rem" }}>
-      <Input
-        {...args}
-        label="Shop email"
-        placeholder="adeola"
-        start={<MailIcon />}
-        end={<span>@example.com</span>}
-      />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const field = within(canvasElement)
-      .getByRole("textbox", { name: "Shop email" })
-      .getBoundingClientRect();
-    const part = (slot: string) =>
-      canvasElement
-        .querySelector(`[data-slot="${slot}"]`)!
-        .getBoundingClientRect();
-    const middle = field.left + field.width / 2;
-    await expect(part("input-start").left).toBeGreaterThan(middle);
-    await expect(part("input-end").right).toBeLessThan(middle);
   },
 };

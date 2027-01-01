@@ -273,39 +273,9 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <Popover\n      label=\"Filter patterns\"\n      trigger={<Button>Filter</Button>}\n      className=\"rounded-3xl border-violet-500 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 [--accent:var(--color-violet-700)] [--accent-strong:var(--color-violet-800)] dark:[--accent:var(--color-violet-400)] dark:[--accent-strong:var(--color-violet-300)]\"\n      open={open}\n      onOpenChange={setOpen}\n    >\n      <div className=\"flex flex-col gap-2\">\n        <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" size=\"sm\" />\n        <Button size=\"sm\" onClick={() => setOpen(false)}>\n          Apply\n        </Button>\n      </div>\n    </Popover>\n  );\n}"
     },
     {
-      "name": "NamesThePanel",
-      "kind": "behavior",
-      "description": "Without the heading the panel is bare, and the close button goes with it, since they share a row. Escape and a click outside are then the only ways out, which is enough for a panel holding one control, and not enough for one holding a form."
-    },
-    {
-      "name": "NamesTheButtonsState",
-      "kind": "behavior",
-      "description": "The trigger says whether it is open, and what it controls."
-    },
-    {
-      "name": "NamesTheButtonsStateInsideATooltip",
-      "kind": "behavior",
-      "description": "A tooltip between the two still lets the state reach the button."
-    },
-    {
-      "name": "ActionsOpenAndCloseWithoutYourState",
-      "kind": "behavior",
-      "description": "With no state of your own, the trigger opens and closes the panel itself."
-    },
-    {
-      "name": "ActionsPressingOutsideCloses",
-      "kind": "behavior",
-      "description": "A click outside closes it too, since nothing is blocking the page."
-    },
-    {
-      "name": "ActionsPageBehindStaysUsable",
-      "kind": "behavior",
-      "description": "The page behind can still be scrolled and pressed while the panel is open."
-    },
-    {
       "name": "ActionsTheButtonKeepsItsOwnClick",
       "kind": "behavior",
-      "description": "The trigger keeps its own click handler: the panel's toggle runs beside it, even through a tooltip wrapped around the trigger."
+      "description": "The trigger keeps its own click handler: the panel's toggle runs beside it, and its open state reaches the button, even through a tooltip wrapped around the trigger."
     },
     {
       "name": "ActionsHoverOpensAndCloses",
@@ -313,19 +283,9 @@
       "description": "Resting the pointer on the trigger opens the panel after the delay, and leaving closes it."
     },
     {
-      "name": "ActionsHoverAloneOpensNothing",
-      "kind": "behavior",
-      "description": "Without `openOnHover`, resting the pointer opens nothing."
-    },
-    {
       "name": "ActionsTextTriggerWarns",
       "kind": "behavior",
       "description": "A trigger that isn't an element can't open the panel, so the console says so while you develop."
-    },
-    {
-      "name": "ActionsTheButtonOpensThePanel",
-      "kind": "behavior",
-      "description": "Pressing the button opens the named panel."
     },
     {
       "name": "KeyboardEscapeCloses",
@@ -343,11 +303,6 @@
       "description": "Tabbing out closes it, so it never stays open behind the reader's focus. Focus stays where they moved it rather than jumping back to the trigger."
     },
     {
-      "name": "FocusMovesIntoThePanel",
-      "kind": "behavior",
-      "description": "Focus moves into the panel, because the panel holds controls to reach."
-    },
-    {
       "name": "FocusStartsWhereYouSay",
       "kind": "behavior",
       "description": "`initialFocus` decides where focus lands when the panel opens, in place of its first control."
@@ -356,11 +311,6 @@
       "name": "LayoutFitsANarrowScreen",
       "kind": "behavior",
       "description": "However wide its step, the panel stays inside a narrow screen, short of each edge by the 8px the placement keeps, so at 320px nothing scrolls sideways (1.4.10)."
-    },
-    {
-      "name": "LayoutArrowPointsAtTheButton",
-      "kind": "behavior",
-      "description": "The arrow sticks out of the panel toward the button and lines up with its middle."
     },
     {
       "name": "RightToLeft",

@@ -45,11 +45,6 @@
       "code": "<VisuallyHidden focusable>\n  <Link href=\"#price-list\">Skip to the price list</Link>\n</VisuallyHidden>"
     },
     {
-      "name": "NamesTheControl",
-      "kind": "behavior",
-      "description": "The hidden words name the button, and take no space on screen."
-    },
-    {
       "name": "FocusShowsIt",
       "kind": "behavior",
       "description": "A focusable one shows on keyboard focus and hides again once focus leaves."

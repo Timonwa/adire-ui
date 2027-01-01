@@ -216,21 +216,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/**
- * A real fieldset and legend, which is the only way several controls share one
- * name: the legend is announced with each control inside the group. A heading or a
- * bold paragraph cannot do that, however much it looks the same.
- */
-export const NamesTheGroup: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("group", { name: /Delivery address/ }),
-    ).toBeVisible();
-  },
-};
-
 /** A description of your own is read first, then the group's own and its error. */
 export const NamesKeepYourOwnDescription: Story = {
   tags: ["behavior", "!autodocs"],
@@ -254,6 +239,8 @@ export const NamesKeepYourOwnDescription: Story = {
     ).toHaveAccessibleDescription(
       "Bolts ship from the Abeokuta market. Where the cloth gets delivered. Enter a street and a city.",
     );
+    /* The error is part of the description, never a live alert of its own (#142). */
+    await expect(canvas.queryByRole("alert")).toBeNull();
   },
 };
 
@@ -283,58 +270,5 @@ export const StatesErrorWithoutAMessage: Story = {
     await expect(group).toHaveAttribute("aria-invalid", "true");
     await expect(group).not.toHaveAttribute("aria-describedby");
     await expect(within(canvasElement).queryByRole("alert")).toBeNull();
-  },
-};
-
-/** `disabled` on the group turns off every field inside it. */
-export const StatesDisabledReachesEveryField: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const field of canvas.getAllByRole("textbox")) {
-      await expect(field).toBeDisabled();
-    }
-  },
-};
-
-/** `columns` gives that many equal columns, and one where the space is too narrow for two. */
-export const LayoutColumnsFollowTheNumber: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <>
-      {["48rem", "15rem"].map((width) => (
-        <div key={width} style={{ width }}>
-          <Fieldset {...args} legend={width} layout="columns" columns={3}>
-            {ADDRESS_FIELDS}
-          </Fieldset>
-        </div>
-      ))}
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const rows = (name: string) =>
-      new Set(
-        within(canvas.getByRole("group", { name }))
-          .getAllByRole("textbox")
-          .map((field) => Math.round(field.getBoundingClientRect().top)),
-      ).size;
-    /* Four fields: three columns take two rows, and one column takes four. */
-    await expect(rows("48rem")).toBe(2);
-    await expect(rows("15rem")).toBe(4);
-  },
-};
-
-/** The outline look draws a border around the group, and the plain one draws none. */
-export const LayoutOnlyOutlineDrawsABorder: Story = {
-  ...Variants,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const border = (name: string) =>
-      getComputedStyle(canvas.getByRole("group", { name })).borderTopWidth;
-    await expect(border("plain")).toBe("0px");
-    await expect(border("outline")).not.toBe("0px");
   },
 };

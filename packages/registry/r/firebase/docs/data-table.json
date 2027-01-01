@@ -924,34 +924,9 @@
       "code": "<DataTable\n  columns={COLUMNS}\n  rows={PATTERNS}\n  rowKey={(pattern: Pattern) => pattern.id}\n  caption=\"Recent patterns\"\n  className=\"rounded-2xl border border-violet-500\"\n  tableClassName={\n    \"[&_thead]:bg-linear-to-r [&_thead]:from-violet-700 [&_thead]:to-fuchsia-700 [&_thead_th]:bg-transparent [&_thead_th]:text-white\"\n  }\n/>"
     },
     {
-      "name": "NamesTheTable",
-      "kind": "behavior",
-      "description": "The caption names the table for a screen reader, whether or not it shows."
-    },
-    {
-      "name": "NamesEachRow",
-      "kind": "behavior",
-      "description": "The first cell names its row, so a screen reader can say which row it's in."
-    },
-    {
-      "name": "NamesNoSortOnAPlainColumn",
-      "kind": "behavior",
-      "description": "A column that can't be sorted says nothing about sorting."
-    },
-    {
-      "name": "NamesEachLandmarkOnce",
-      "kind": "behavior",
-      "description": "The scroll region, the search form and the pages are each one landmark with a name of its own."
-    },
-    {
       "name": "NamesPagingInYourOwnWords",
       "kind": "behavior",
       "description": "`labels` replaces the paging's words, such as for an app in French."
-    },
-    {
-      "name": "NamesTheEmptyStateInYourOwnWords",
-      "kind": "behavior",
-      "description": "`labels` replaces the empty state's words."
     },
     {
       "name": "NamesNumbersInTheLocale",
@@ -959,29 +934,9 @@
       "description": "`locale` writes the range line's numbers in the reader's language, here German."
     },
     {
-      "name": "NamesEachColumn",
-      "kind": "behavior",
-      "description": "The named table has a real header for each column and a row for each pattern."
-    },
-    {
-      "name": "NamesNothingInTheSkeleton",
-      "kind": "behavior",
-      "description": "The skeleton shows no column names, and a screen reader finds no table in it."
-    },
-    {
-      "name": "NamesTheActionsColumn",
-      "kind": "behavior",
-      "description": "The column of row actions is named \"Actions\" though its header shows nothing, and each button names its row."
-    },
-    {
       "name": "ActionsSortDescendingFirst",
       "kind": "behavior",
       "description": "A column with `sortDescFirst` sorts from the highest on its first press."
-    },
-    {
-      "name": "ActionsSortAndPageThroughTheList",
-      "kind": "behavior",
-      "description": "Sorting and paging go through the list's state, so the app fetches what was asked for."
     },
     {
       "name": "ActionsClearASortOnTheThirdPress",
@@ -989,29 +944,14 @@
       "description": "A third press on a header clears its sort, back to the list's default order."
     },
     {
-      "name": "ActionsSortFromItsOwnButton",
-      "kind": "behavior",
-      "description": "The sort on its own button reorders the rows, and has nothing to clear."
-    },
-    {
       "name": "ActionsFilterFromItsOwnButton",
       "kind": "behavior",
       "description": "A filter on its own button opens just that filter, and clears just that filter."
     },
     {
-      "name": "ActionsRemoveFiltersFromTheirChips",
-      "kind": "behavior",
-      "description": "Each applied filter shows as a chip, and Clear all removes them together."
-    },
-    {
-      "name": "ActionsComeBackFromNoMatches",
-      "kind": "behavior",
-      "description": "A search that matches nothing offers a button that clears it."
-    },
-    {
       "name": "ActionsTakeRowsOffTheSelection",
       "kind": "behavior",
-      "description": "A selected row's checkbox takes it off, and select-all takes every row off once all are on."
+      "description": "A selected row's checkbox takes it off. Select-all shows as partly checked while only some rows are on, and takes every row off once all are."
     },
     {
       "name": "ActionsSkipRowsThatCannotBeSelected",
@@ -1019,29 +959,9 @@
       "description": "A row that can't be selected keeps its checkbox, turned off and named with the reason, and selecting all passes over it."
     },
     {
-      "name": "ActionsRunFromARowPress",
-      "kind": "behavior",
-      "description": "A press on a row, or Enter on its button, runs the action with that row."
-    },
-    {
-      "name": "ActionsHideAColumn",
-      "kind": "behavior",
-      "description": "The columns menu hides a column, and never offers the one that names the rows."
-    },
-    {
-      "name": "ActionsShowAHiddenColumn",
-      "kind": "behavior",
-      "description": "Choosing a hidden column in the columns menu brings it back."
-    },
-    {
       "name": "ActionsDragAColumnWider",
       "kind": "behavior",
       "description": "Dragging a column's handle resizes it until the pointer lets go."
-    },
-    {
-      "name": "ActionsFollowYourPageSize",
-      "kind": "behavior",
-      "description": "A `pageSize` your app changes takes effect at once."
     },
     {
       "name": "ActionsRowsPerPageStartOver",
@@ -1064,21 +984,6 @@
       "description": "Each press on a header reports the next sort, from descending to none to ascending. Only the sorted column says which way it runs."
     },
     {
-      "name": "ActionsSelectARowThenAll",
-      "kind": "behavior",
-      "description": "Each checkbox says which row it selects. Select all shows as partly checked while some rows are selected, and pressing it selects the rest."
-    },
-    {
-      "name": "ActionsPageThroughTheRows",
-      "kind": "behavior",
-      "description": "Pressing Next page shows the next rows, and the range line follows."
-    },
-    {
-      "name": "KeyboardSortsAndSelects",
-      "kind": "behavior",
-      "description": "Enter sorts from a header, and Space selects a row."
-    },
-    {
       "name": "KeyboardResizesAColumn",
       "kind": "behavior",
       "description": "The arrow keys on a column's handle widen it toward the end of the row and narrow it back."
@@ -1086,12 +991,7 @@
     {
       "name": "FocusReachesATableThatScrolls",
       "kind": "behavior",
-      "description": "A table wider than its container is a Tab stop, so the keyboard can scroll it."
-    },
-    {
-      "name": "FocusSkipsATableThatFits",
-      "kind": "behavior",
-      "description": "A table that fits is no Tab stop, since there's nothing to scroll."
+      "description": "A table wider than its container is a Tab stop, so the keyboard can scroll it. One that fits isn't, since there's nothing to scroll."
     },
     {
       "name": "FocusShowsOnTheWholeRow",
@@ -1109,16 +1009,6 @@
       "description": "A control that takes focus behind a frozen column scrolls out from under it."
     },
     {
-      "name": "AnnouncementsCountTheSelection",
-      "kind": "behavior",
-      "description": "The number of selected rows is read aloud."
-    },
-    {
-      "name": "AnnouncementsCountTheResults",
-      "kind": "behavior",
-      "description": "Searching narrows the rows and reads out how many are left."
-    },
-    {
       "name": "AnnouncementsSayASearchOnce",
       "kind": "behavior",
       "description": "Only the result count is read after a search, since the reader never moved a page."
@@ -1131,27 +1021,12 @@
     {
       "name": "AnnouncementsSayRowsAreLoading",
       "kind": "behavior",
-      "description": "`loading=\"skeleton\"` draws the table's shape and reads out that the rows are loading."
-    },
-    {
-      "name": "AnnouncementsSayTheFirstLoad",
-      "kind": "behavior",
-      "description": "The first load says \"Loading rows…\" in a status region, with no table for a screen reader to find."
+      "description": "Both looks of a first load read out that the rows are loading, with no table for a screen reader to find."
     },
     {
       "name": "StatesLoadingKeepsTheToolbar",
       "kind": "behavior",
       "description": "Only the rows are replaced while they load, so a search can go on."
-    },
-    {
-      "name": "StatesEmptyKeepsYourClasses",
-      "kind": "behavior",
-      "description": "`className` reaches the same box when the table is empty."
-    },
-    {
-      "name": "StatesPlainRowsTakeNoHover",
-      "kind": "behavior",
-      "description": "Rows that do nothing take no hover tint, so a tint never promises a press."
     },
     {
       "name": "StatesWarnWithoutARowHeader",
@@ -1164,74 +1039,14 @@
       "description": "While new data loads, the rows stay on screen and can't be used, and \"Updating…\" says why."
     },
     {
-      "name": "StatesEmptyLeavesNoTable",
-      "kind": "behavior",
-      "description": "With no rows, a line says so and no empty table is left behind."
-    },
-    {
-      "name": "LayoutColumnsHoldTheirWidth",
-      "kind": "behavior",
-      "description": "Columns with a width stay put from page to page, whatever the rows hold."
-    },
-    {
-      "name": "LayoutWideColumnsScroll",
-      "kind": "behavior",
-      "description": "Columns wider together than the screen keep their widths and scroll, rather than squeezing."
-    },
-    {
       "name": "LayoutFrozenColumnsSitSideBySide",
       "kind": "behavior",
       "description": "Several frozen columns rest side by side, after the checkboxes, and the header's corner stays put both ways."
     },
     {
-      "name": "LayoutPageBarCanBeDropped",
-      "kind": "behavior",
-      "description": "`pageBar={false}` leaves out the range and the pages, and nothing else."
-    },
-    {
-      "name": "LayoutToolbarCanBeDropped",
-      "kind": "behavior",
-      "description": "`toolbar={false}` leaves out the toolbar, and nothing else."
-    },
-    {
-      "name": "LayoutFrameFollowsTheVariant",
-      "kind": "behavior",
-      "description": "Only the outline and bordered looks draw a frame around the table."
-    },
-    {
-      "name": "LayoutFooterAddsUpTheRows",
-      "kind": "behavior",
-      "description": "Each column's `footer` gets the rows, so the footer shows their count and total."
-    },
-    {
       "name": "LayoutLinkCoversTheRow",
       "kind": "behavior",
       "description": "A press at either end of a row lands on its link, and the link never makes the page scroll sideways."
-    },
-    {
-      "name": "LayoutHeaderStaysWhileRowsScroll",
-      "kind": "behavior",
-      "description": "The header holds its place while the rows scroll, and the line under it stays with it."
-    },
-    {
-      "name": "LayoutFrozenColumnsHoldTheirPlace",
-      "kind": "behavior",
-      "description": "Scrolling sideways moves the other columns, while the frozen ones stay where they are."
-    },
-    {
-      "name": "LayoutClassesReachTheirElements",
-      "kind": "behavior",
-      "description": "`className` lands on the frame and `tableClassName` on the table alone."
-    },
-    {
-      "name": "LayoutRefsReachEachPart",
-      "kind": "behavior",
-      "description": "Each part takes a `ref` and its element's own props, so an app can focus, measure or label it."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the first column is rightmost, end-aligned numbers hug the left, and the pages sit at the left end of the bar."
     }
   ]
 }

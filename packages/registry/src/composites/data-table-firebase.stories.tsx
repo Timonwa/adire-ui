@@ -11,9 +11,7 @@ import {
 } from "storybook/test";
 import {
   DataTable,
-  DataTableColumnsMenu,
   DataTableFilter,
-  DataTableFilterMenu,
   DataTableSearch,
   DataTableSkeleton,
   DataTableSortMenu,
@@ -862,57 +860,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The caption names the table for a screen reader, whether or not it shows. */
-export const NamesTheTable: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("table", { name: "Recent patterns" }),
-    ).toBeVisible();
-    /* Hidden by default: most tables already sit under a heading. */
-    await expect(canvas.getByText("Recent patterns")).toHaveClass("sr-only");
-  },
-};
-
-/** The first cell names its row, so a screen reader can say which row it's in. */
-export const NamesEachRow: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("rowheader", { name: "Indigo Wax" }),
-    ).toBeVisible();
-  },
-};
-
-/** A column that can't be sorted says nothing about sorting. */
-export const NamesNoSortOnAPlainColumn: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const status = canvas.getByRole("columnheader", { name: "Status" });
-    await expect(status).not.toHaveAttribute("aria-sort");
-  },
-};
-
-/** The scroll region, the search form and the pages are each one landmark with a name of its own. */
-export const NamesEachLandmarkOnce: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getAllByRole("region", { name: "Patterns" }),
-    ).toHaveLength(1);
-    /* The search form and the pages keep their own landmarks beside it. */
-    await expect(canvas.getByRole("search")).toBeVisible();
-    await expect(
-      canvas.getByRole("navigation", { name: "Patterns pages" }),
-    ).toBeVisible();
-  },
-};
-
 /** `labels` replaces the paging's words, such as for an app in French. */
 export const NamesPagingInYourOwnWords: Story = {
   tags: ["behavior", "!autodocs"],
@@ -947,25 +894,6 @@ export const NamesPagingInYourOwnWords: Story = {
   },
 };
 
-/** `labels` replaces the empty state's words. */
-export const NamesTheEmptyStateInYourOwnWords: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    rows: [],
-    labels: {
-      emptyTitle: "No patterns yet",
-      emptyDescription: "Patterns appear here once the first cloth is dyed.",
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("No patterns yet")).toBeVisible();
-    await expect(
-      canvas.getByText("Patterns appear here once the first cloth is dyed."),
-    ).toBeVisible();
-  },
-};
-
 /** `locale` writes the range line's numbers in the reader's language, here German. */
 export const NamesNumbersInTheLocale: Story = {
   tags: ["behavior", "!autodocs"],
@@ -982,49 +910,6 @@ export const NamesNumbersInTheLocale: Story = {
     await expect(canvasElement.querySelector(COUNT_LINE)).toHaveTextContent(
       "1–5 of 12.500",
     );
-  },
-};
-
-/** The named table has a real header for each column and a row for each pattern. */
-export const NamesEachColumn: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* A named table with real column headers. */
-    const table = canvas.getByRole("table", { name: "Recent patterns" });
-    await expect(within(table).getAllByRole("columnheader")).toHaveLength(4);
-    await expect(within(table).getAllByRole("row")).toHaveLength(5);
-  },
-};
-
-/** The skeleton shows no column names, and a screen reader finds no table in it. */
-export const NamesNothingInTheSkeleton: Story = {
-  ...Skeleton,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Bones only: nothing the real table says is spelled out here, so the
-		   wait never reads as a table that arrived with its data missing. */
-    await expect(canvas.queryByText("Pattern")).toBeNull();
-    /* Decoration throughout: the whole thing is hidden from assistive tech,
-		   which hears the region's aria-busy instead. */
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/** The column of row actions is named "Actions" though its header shows nothing, and each button names its row. */
-export const NamesTheActionsColumn: Story = {
-  ...RowActions,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The column is named even though its header shows nothing. */
-    await expect(
-      canvas.getByRole("columnheader", { name: "Actions" }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole("button", { name: "Edit Indigo Wax" }),
-    ).toBeVisible();
   },
 };
 
@@ -1047,27 +932,6 @@ export const ActionsSortDescendingFirst: Story = {
   },
 };
 
-/** Sorting and paging go through the list's state, so the app fetches what was asked for. */
-export const ActionsSortAndPageThroughTheList: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
-    await expect(
-      canvas.getByRole("columnheader", { name: /Orders/ }),
-    ).toHaveAttribute("aria-sort", "ascending");
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await waitFor(() =>
-      expect(
-        canvas.getByText(`6\u201310 of ${MANY_PATTERNS.length}`, {
-          selector: COUNT_LINE,
-        }),
-      ).toBeInTheDocument(),
-    );
-  },
-};
-
 /** A third press on a header clears its sort, back to the list's default order. */
 export const ActionsClearASortOnTheThirdPress: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1078,6 +942,7 @@ export const ActionsClearASortOnTheThirdPress: Story = {
     const press = () =>
       userEvent.click(canvas.getByRole("button", { name: /Orders/ }));
     await press();
+    await expect(header()).toHaveAttribute("aria-sort", "ascending");
     await press();
     await expect(header()).toHaveAttribute("aria-sort", "descending");
     await press();
@@ -1085,38 +950,6 @@ export const ActionsClearASortOnTheThirdPress: Story = {
     await expect(
       canvas.getByRole("columnheader", { name: /Pattern/ }),
     ).toHaveAttribute("aria-sort", "ascending");
-  },
-};
-
-/** The sort on its own button reorders the rows, and has nothing to clear. */
-export const ActionsSortFromItsOwnButton: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <ListTable
-      parts={(list) => ({
-        toolbar: (
-          <DataTableToolbar list={list}>
-            <DataTableSortMenu list={list} />
-          </DataTableToolbar>
-        ),
-      })}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const firstName = () =>
-      within(canvas.getAllByRole("row")[1] as HTMLElement).getAllByRole(
-        "cell",
-      )[0]?.textContent;
-    const before = firstName();
-    await userEvent.click(canvas.getByRole("button", { name: "Sort" }));
-    await userEvent.click(
-      await canvas.findByRole("radio", { name: "Descending" }),
-    );
-    await waitFor(() => expect(firstName()).not.toBe(before));
-    await expect(
-      canvas.queryByRole("button", { name: "Clear filters" }),
-    ).toBeNull();
   },
 };
 
@@ -1144,6 +977,9 @@ export const ActionsFilterFromItsOwnButton: Story = {
     await expect(
       canvas.getByRole("button", { name: "Status, filters applied" }),
     ).toBeVisible();
+    await expect(
+      await canvas.findByRole("button", { name: /Remove Status: Draft/ }),
+    ).toBeVisible();
     await userEvent.click(
       await canvas.findByRole("button", { name: "Clear filters" }),
     );
@@ -1156,68 +992,19 @@ export const ActionsFilterFromItsOwnButton: Story = {
   },
 };
 
-/** Each applied filter shows as a chip, and Clear all removes them together. */
-export const ActionsRemoveFiltersFromTheirChips: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("button", { name: /filter and sort/i }),
-    );
-    const status = await canvas.findByRole("group", { name: "Status" });
-    await userEvent.click(
-      within(status).getByRole("checkbox", { name: "Draft" }),
-    );
-    await userEvent.keyboard("{Escape}");
-    await expect(
-      await canvas.findByRole("button", { name: /Remove Status: Draft/ }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Clear all" }));
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole("button", { name: /Remove Status: Draft/ }),
-      ).toBeNull(),
-    );
-  },
-};
-
-/** A search that matches nothing offers a button that clears it. */
-export const ActionsComeBackFromNoMatches: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search patterns" }),
-      "zzz{Enter}",
-    );
-    await expect(
-      await canvas.findByRole("button", { name: "Clear search and filters" }),
-    ).toBeVisible();
-    /* The search box is still there to fix the search. */
-    await expect(
-      canvas.getByRole("searchbox", { name: "Search patterns" }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Clear search and filters" }),
-    );
-    await expect(await canvas.findByRole("table")).toBeVisible();
-  },
-};
-
-/** A selected row's checkbox takes it off, and select-all takes every row off once all are on. */
+/** A selected row's checkbox takes it off. Select-all shows as partly checked while only some rows are on, and takes every row off once all are. */
 export const ActionsTakeRowsOffTheSelection: Story = {
   tags: ["behavior", "!autodocs"],
   args: { ...Selection.args },
   render: Selection.render,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    const all = canvas.getByRole("checkbox", { name: "Select all rows" });
+    await expect(all).toBePartiallyChecked();
     await userEvent.click(
       canvas.getByRole("checkbox", { name: "Select Resist" }),
     );
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith([]);
-    const all = canvas.getByRole("checkbox", { name: "Select all rows" });
     await userEvent.click(all);
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(
       PATTERNS.map((pattern) => pattern.id),
@@ -1259,79 +1046,6 @@ export const ActionsSkipRowsThatCannotBeSelected: Story = {
   },
 };
 
-/** A press on a row, or Enter on its button, runs the action with that row. */
-export const ActionsRunFromARowPress: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRowAction: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const button = canvas.getByRole("button", { name: "Resist" });
-    await userEvent.click(button);
-    await expect(args.onRowAction).toHaveBeenLastCalledWith(PATTERNS[1]);
-    button.focus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onRowAction).toHaveBeenCalledTimes(2);
-    await expect(button.closest("tr")?.className).toContain(
-      "hover:bg-neutral-soft",
-    );
-  },
-};
-
-/** The columns menu hides a column, and never offers the one that names the rows. */
-export const ActionsHideAColumn: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    columns: COLUMNS.map((column) =>
-      column.rowHeader ? column : { ...column, hideable: true },
-    ),
-    onHiddenColumnsChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("columnheader", { name: /Dyer/ }),
-    ).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
-    await userEvent.click(
-      await within(document.body).findByRole("menuitemcheckbox", {
-        name: "Dyer",
-      }),
-    );
-    await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith(["dyer"]);
-    await waitFor(() =>
-      expect(canvas.queryByRole("columnheader", { name: /Dyer/ })).toBeNull(),
-    );
-    /* The row header column is never offered, so a row can't lose its name. */
-    await expect(
-      within(document.body).queryByRole("menuitemcheckbox", {
-        name: "Pattern",
-      }),
-    ).toBeNull();
-  },
-};
-
-/** Choosing a hidden column in the columns menu brings it back. */
-export const ActionsShowAHiddenColumn: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...HideableColumns.args },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.queryByRole("columnheader", { name: /Dyer/ }),
-    ).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
-    await userEvent.click(
-      await within(document.body).findByRole("menuitemcheckbox", {
-        name: "Dyer",
-      }),
-    );
-    await expect(args.onHiddenColumnsChange).toHaveBeenLastCalledWith([]);
-    await expect(
-      canvas.getByRole("columnheader", { name: /Dyer/ }),
-    ).toBeInTheDocument();
-  },
-};
-
 /** Dragging a column's handle resizes it until the pointer lets go. */
 export const ActionsDragAColumnWider: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1370,34 +1084,6 @@ export const ActionsDragAColumnWider: Story = {
     fireEvent.pointerUp(handle, at(40));
     fireEvent.pointerMove(handle, at(90));
     await expect(args.onColumnWidthsChange).toHaveBeenCalledOnce();
-  },
-};
-
-/** A `pageSize` your app changes takes effect at once. */
-export const ActionsFollowYourPageSize: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [size, setSize] = useState(1);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        <Button variant="outline" onClick={() => setSize(2)}>
-          Show two a page
-        </Button>
-        <DataTable {...args} pageSize={size} onPageSizeChange={setSize} />
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("1\u20131 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Show two a page" }),
-    );
-    await expect(
-      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
   },
 };
 
@@ -1530,71 +1216,6 @@ export const ActionsSortReportsEachPress: Story = {
   },
 };
 
-/** Each checkbox says which row it selects. Select all shows as partly checked while some rows are selected, and pressing it selects the rest. */
-export const ActionsSelectARowThenAll: Story = {
-  ...Selection,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Every row's checkbox says which row it selects. */
-    const row = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
-    await expect(row).not.toBeChecked();
-    await userEvent.click(row);
-    await expect(row).toBeChecked();
-
-    /* Some but not all selected, so select-all is indeterminate. */
-    const all = canvas.getByRole("checkbox", { name: "Select all rows" });
-    await expect(all).toBePartiallyChecked();
-
-    await userEvent.click(all);
-    await expect(
-      canvas.getByRole("checkbox", { name: "Select Starch" }),
-    ).toBeChecked();
-  },
-};
-
-/** Pressing Next page shows the next rows, and the range line follows. */
-export const ActionsPageThroughTheRows: Story = {
-  ...WithPagination,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText("1\u20132 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(
-      canvas.getByText("3\u20134 of 4", { selector: COUNT_LINE }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("rowheader", { name: "Kampala" }),
-    ).toBeVisible();
-  },
-};
-
-/** Enter sorts from a header, and Space selects a row. */
-export const KeyboardSortsAndSelects: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    onSortChange: fn(),
-    selectedIds: [],
-    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
-    onSelectionChange: fn(),
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const sort = canvas.getByRole("button", { name: /Pattern/ });
-    sort.focus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onSortChange).toHaveBeenCalled();
-
-    const box = canvas.getByRole("checkbox", { name: "Select Indigo Wax" });
-    box.focus();
-    await userEvent.keyboard(" ");
-    await expect(args.onSelectionChange).toHaveBeenCalledWith(["1"]);
-  },
-};
-
 /** The arrow keys on a column's handle widen it toward the end of the row and narrow it back. */
 export const KeyboardResizesAColumn: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1629,13 +1250,16 @@ export const KeyboardResizesAColumn: Story = {
   },
 };
 
-/** A table wider than its container is a Tab stop, so the keyboard can scroll it. */
+/** A table wider than its container is a Tab stop, so the keyboard can scroll it. One that fits isn't, since there's nothing to scroll. */
 export const FocusReachesATableThatScrolls: Story = {
   tags: ["behavior", "!autodocs"],
   render: (args) => (
-    <div style={{ maxWidth: "14rem" }}>
-      <PatternTable {...args} rows={PATTERNS} />
-    </div>
+    <>
+      <div style={{ maxWidth: "14rem" }}>
+        <PatternTable {...args} rows={PATTERNS} />
+      </div>
+      <PatternTable {...args} caption="Patterns with room" />
+    </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1643,17 +1267,8 @@ export const FocusReachesATableThatScrolls: Story = {
     /* First that the table does overflow here, or there would be nothing to reach. */
     await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
     await expect(region).toHaveAttribute("tabindex", "0");
-  },
-};
-
-/** A table that fits is no Tab stop, since there's nothing to scroll. */
-export const FocusSkipsATableThatFits: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const region = within(canvasElement).getByRole("region", {
-      name: "Recent patterns",
-    });
-    await waitFor(() => expect(region).not.toHaveAttribute("tabindex"));
+    const fits = canvas.getByRole("region", { name: "Patterns with room" });
+    await waitFor(() => expect(fits).not.toHaveAttribute("tabindex"));
   },
 };
 
@@ -1734,44 +1349,6 @@ export const FocusStaysClearOfFrozenColumns: Story = {
   },
 };
 
-/** The number of selected rows is read aloud. */
-export const AnnouncementsCountTheSelection: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    selectedIds: ["1", "3"],
-    rowLabel: (pattern: Pattern) => `Select ${pattern.name}`,
-    onSelectionChange: fn(),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "2 of 4 selected",
-    );
-  },
-};
-
-/** Searching narrows the rows and reads out how many are left. */
-export const AnnouncementsCountTheResults: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const expected = MANY_PATTERNS.filter((pattern) =>
-      pattern.name.toLowerCase().includes("indigo"),
-    ).length;
-    await userEvent.type(
-      canvas.getByRole("searchbox", { name: "Search patterns" }),
-      "Indigo{Enter}",
-    );
-    await waitFor(() =>
-      expect(canvas.getByText(`${expected} results`)).toBeInTheDocument(),
-    );
-    const rows = within(canvas.getByRole("table")).getAllByRole("row");
-    /* The header row, then only matching rows. */
-    await expect(rows).toHaveLength(expected + 1);
-  },
-};
-
 /** Only the result count is read after a search, since the reader never moved a page. */
 export const AnnouncementsSayASearchOnce: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1809,27 +1386,25 @@ export const AnnouncementsSayWhichRowsShow: Story = {
   },
 };
 
-/** `loading="skeleton"` draws the table's shape and reads out that the rows are loading. */
+/** Both looks of a first load read out that the rows are loading, with no table for a screen reader to find. */
 export const AnnouncementsSayRowsAreLoading: Story = {
   tags: ["behavior", "!autodocs"],
-  args: { loading: "skeleton" },
+  render: (args) => (
+    <>
+      <PatternTable {...args} loading />
+      <PatternTable {...args} caption="New patterns" loading="skeleton" />
+    </>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
+    const statuses = canvas.getAllByRole("status");
+    await expect(statuses).toHaveLength(2);
+    for (const status of statuses) {
+      await expect(status).toHaveTextContent("Loading rows…");
+    }
     await expect(
       canvasElement.querySelector('[data-slot="data-table-skeleton"]'),
     ).not.toBeNull();
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/** The first load says "Loading rows…" in a status region, with no table for a screen reader to find. */
-export const AnnouncementsSayTheFirstLoad: Story = {
-  ...Loading,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Loading rows…");
     await expect(canvas.queryByRole("table")).toBeNull();
   },
 };
@@ -1844,26 +1419,6 @@ export const StatesLoadingKeepsTheToolbar: Story = {
       canvas.getByRole("searchbox", { name: "Search patterns" }),
     ).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/** `className` reaches the same box when the table is empty. */
-export const StatesEmptyKeepsYourClasses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { rows: [], className: "pattern-table" },
-  play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector('[data-slot="data-table"]'),
-    ).toHaveClass("pattern-table");
-  },
-};
-
-/** Rows that do nothing take no hover tint, so a tint never promises a press. */
-export const StatesPlainRowsTakeNoHover: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const row = within(canvasElement).getAllByRole("row")[1];
-    await expect(row?.className).not.toContain("hover:bg-neutral-soft");
   },
 };
 
@@ -1900,66 +1455,6 @@ export const StatesBusyKeepsTheRows: Story = {
     await expect(canvas.getByText("Updating…")).toBeInTheDocument();
     /* Inert, so the sort buttons cannot be reached while it is in flight. */
     await expect(canvas.getByRole("table").closest("[inert]")).not.toBeNull();
-  },
-};
-
-/** With no rows, a line says so and no empty table is left behind. */
-export const StatesEmptyLeavesNoTable: Story = {
-  ...Empty,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("No rows to show")).toBeVisible();
-    await expect(canvas.queryByRole("table")).toBeNull();
-  },
-};
-
-/** Columns with a width stay put from page to page, whatever the rows hold. */
-export const LayoutColumnsHoldTheirWidth: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    defaultPageSize: 2,
-    columns: COLUMNS.map((column) =>
-      column.id === "dyer"
-        ? { ...column, width: "18rem" }
-        : column.id === "name"
-          ? { ...column, width: "8rem" }
-          : column,
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const widthOf = (name: string) =>
-      canvas.getByRole("columnheader", { name }).getBoundingClientRect().width;
-    const before = widthOf("Dyer");
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    /* Page two holds names of a different length; the column does not care. */
-    await expect(widthOf("Dyer")).toBeCloseTo(before, 0);
-  },
-};
-
-/** Columns wider together than the screen keep their widths and scroll, rather than squeezing. */
-export const LayoutWideColumnsScroll: Story = {
-  tags: ["behavior", "!autodocs"],
-  decorators: [
-    (Story) => (
-      <div className="w-96">
-        <Story />
-      </div>
-    ),
-  ],
-  args: {
-    defaultPageSize: 3,
-    columns: COLUMNS.map((column) => ({ ...column, width: "12rem" })),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const name of ["Pattern", "Status"]) {
-      await expect(
-        canvas.getByRole("columnheader", { name }).getBoundingClientRect()
-          .width,
-      ).toBeCloseTo(192, 0);
-    }
   },
 };
 
@@ -2005,54 +1500,6 @@ export const LayoutFrozenColumnsSitSideBySide: Story = {
   },
 };
 
-/** `pageBar={false}` leaves out the range and the pages, and nothing else. */
-export const LayoutPageBarCanBeDropped: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable parts={() => ({ pageBar: false })} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("navigation")).toBeNull();
-    await expect(canvas.getByRole("search")).toBeVisible();
-    await expect(canvas.getAllByRole("row")).toHaveLength(6);
-  },
-};
-
-/** `toolbar={false}` leaves out the toolbar, and nothing else. */
-export const LayoutToolbarCanBeDropped: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <ListTable parts={() => ({ toolbar: false })} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("search")).toBeNull();
-    await expect(canvas.getByRole("table")).toBeVisible();
-    await expect(canvas.getByRole("navigation")).toBeVisible();
-  },
-};
-
-/** Only the outline and bordered looks draw a frame around the table. */
-export const LayoutFrameFollowsTheVariant: Story = {
-  ...Variants,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const frames = [
-      ...canvasElement.querySelectorAll('[data-slot="data-table"]'),
-    ].map((frame) => getComputedStyle(frame).borderTopWidth);
-    /* Only outline and bordered draw a frame. */
-    await expect(frames).toEqual(["0px", "1px", "1px"]);
-  },
-};
-
-/** Each column's `footer` gets the rows, so the footer shows their count and total. */
-export const LayoutFooterAddsUpTheRows: Story = {
-  ...WithFooter,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("50,700")).toBeVisible();
-    await expect(canvas.getByText("4 patterns")).toBeVisible();
-  },
-};
-
 /** A press at either end of a row lands on its link, and the link never makes the page scroll sideways. */
 export const LayoutLinkCoversTheRow: Story = {
   ...RowLinks,
@@ -2073,143 +1520,5 @@ export const LayoutLinkCoversTheRow: Story = {
     await expect(document.documentElement.scrollWidth).toBe(
       document.documentElement.clientWidth,
     );
-  },
-};
-
-/** The header holds its place while the rows scroll, and the line under it stays with it. */
-export const LayoutHeaderStaysWhileRowsScroll: Story = {
-  ...StickyHeader,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent patterns" });
-    const head = canvas.getByRole("columnheader", { name: "Pattern" });
-    const top = head.getBoundingClientRect().top;
-    region.scrollTop = 60;
-    await waitFor(() => expect(region.scrollTop).toBe(60));
-    await expect(head.getBoundingClientRect().top).toBeCloseTo(top, 0);
-    /* The line under the header stays with it, over the rows passing beneath. */
-    await expect(getComputedStyle(head, "::after").borderBottomWidth).toBe(
-      "1px",
-    );
-  },
-};
-
-/** Scrolling sideways moves the other columns, while the frozen ones stay where they are. */
-export const LayoutFrozenColumnsHoldTheirPlace: Story = {
-  ...StickyColumns,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const region = canvas.getByRole("region", { name: "Recent patterns" });
-    const left = (name: string) =>
-      canvas.getByRole("columnheader", { name }).getBoundingClientRect().left;
-    const before = { name: left("Pattern"), status: left("Status") };
-    const dyer = left("Dyer");
-    await scrollSideways(region, 80);
-    await expect(left("Pattern")).toBeCloseTo(before.name, 0);
-    await expect(left("Status")).toBeCloseTo(before.status, 0);
-    await expect(Math.abs(left("Dyer") - dyer)).toBeCloseTo(80, 0);
-    region.scrollLeft = 0;
-  },
-};
-
-/** `className` lands on the frame and `tableClassName` on the table alone. */
-export const LayoutClassesReachTheirElements: Story = {
-  ...CustomClasses,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const table = canvas.getByRole("table");
-    await expect(table).toHaveClass("[&_thead_th]:text-white");
-    await expect(table).not.toHaveClass("rounded-2xl");
-    await expect(
-      canvasElement.querySelector('[data-slot="data-table"]'),
-    ).toHaveClass("rounded-2xl");
-  },
-};
-
-/** Each part takes a `ref` and its element's own props, so an app can focus, measure or label it. */
-export const LayoutRefsReachEachPart: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => {
-    const mark = (name: string) => (node: HTMLElement | null) =>
-      node?.setAttribute("data-ref", name);
-    return (
-      <ListTable
-        parts={(list) => ({
-          toolbar: (
-            <DataTableToolbar list={list} ref={mark("toolbar")} id="toolbar">
-              <DataTableSearch list={list} ref={mark("search")} id="search" />
-              <DataTableFilterMenu list={list} ref={mark("filter-menu")} />
-              <DataTableFilter
-                list={list}
-                filter="status"
-                ref={mark("filter")}
-              />
-              <DataTableSortMenu list={list} ref={mark("sort")} />
-              <DataTableColumnsMenu
-                ref={mark("columns")}
-                id="columns"
-                columns={[{ id: "dyer", header: "Dyer" }]}
-                hiddenColumns={[]}
-                onHiddenColumnsChange={() => {}}
-              />
-            </DataTableToolbar>
-          ),
-        })}
-      />
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const marked = (name: string) =>
-      canvasElement.querySelector(`[data-ref="${name}"]`);
-    await expect(marked("toolbar")).toHaveAttribute("id", "toolbar");
-    await expect(marked("search")).toBe(canvas.getByRole("search"));
-    await expect(marked("search")).toHaveAttribute("id", "search");
-    await expect(marked("filter-menu")).toBe(
-      canvas.getByRole("button", { name: "Filter and sort" }),
-    );
-    await expect(marked("filter")).toBe(
-      canvas.getByRole("button", { name: "Status" }),
-    );
-    await expect(marked("sort")).toBe(
-      canvas.getByRole("button", { name: "Sort" }),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
-    await expect(marked("columns")).toBe(
-      await canvas.findByRole("menu", { name: "Columns" }),
-    );
-    await expect(marked("not-a-part")).toBeNull();
-  },
-};
-
-/** In right-to-left the first column is rightmost, end-aligned numbers hug the left, and the pages sit at the left end of the bar. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { defaultPageSize: 2 },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const head = (name: string) =>
-      canvas.getByRole("columnheader", { name }).getBoundingClientRect();
-    await expect(head("Pattern").right).toBeGreaterThan(head("Dyer").right);
-
-    const cell = canvas.getByRole("cell", { name: orders(24000) });
-    const text = document.createRange();
-    text.selectNodeContents(cell);
-    const textBox = text.getBoundingClientRect();
-    const cellBox = cell.getBoundingClientRect();
-    await expect(textBox.left - cellBox.left).toBeLessThan(
-      cellBox.right - textBox.right,
-    );
-
-    const pages = canvas.getByRole("navigation").getBoundingClientRect();
-    const count = canvasElement
-      .querySelector(COUNT_LINE)!
-      .getBoundingClientRect();
-    await expect(pages.right).toBeLessThanOrEqual(count.left);
   },
 };

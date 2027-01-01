@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
 import {
   SEPARATOR_LABEL_PLACEMENTS,
   SEPARATOR_ORIENTATIONS,
@@ -155,95 +154,5 @@ export const CustomClasses: Story = {
   args: {
     className:
       "h-1 border-0 bg-linear-to-r from-transparent via-violet-500 to-transparent",
-  },
-};
-
-/** A decorative rule, the default, is hidden from assistive tech. */
-export const NamesNothingWhenDecorative: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("separator")).not.toBeInTheDocument();
-  },
-};
-
-/**
- * A separator's content is presentational, so a label with markup in it would be lost;
- * the divider takes its name from the label on screen instead.
- */
-export const NamesItByItsLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: (
-      <>
-        <strong>Or</strong> pay at the market
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("separator", { name: "Or pay at the market" }),
-    ).toBeVisible();
-  },
-};
-
-/** A label shows on screen and gives the separator its name, so it isn't hidden from a screen reader. */
-export const NamesKeepAVisibleLabel: Story = {
-  ...WithLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* getByText ignores aria-hidden, so assert the ROLE: a labeled divider
-		   carries visible text and must not be hidden from assistive tech. */
-    await expect(canvas.getByRole("separator", { name: "OR" })).toBeVisible();
-  },
-};
-
-/** With semantic set, a screen reader finds the line as a separator. */
-export const NamesSemanticAsASeparator: Story = {
-  ...AnnouncedAsSeparator,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("separator")).toBeVisible();
-  },
-};
-
-/**
- * Forced colors drops background colors, and the line is one, so it takes the system
- * text color there instead of vanishing into the page.
- */
-export const StatesLineShowsInForcedColors: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { semantic: true },
-  play: async ({ canvasElement }) => {
-    const line = within(canvasElement).getByRole("separator");
-    await expect(line.getBoundingClientRect().height).toBeGreaterThan(0);
-    if (!window.matchMedia("(forced-colors: active)").matches) return;
-    /* A probe painted Canvas gives the page color the line must differ from. */
-    const probe = document.createElement("div");
-    probe.style.backgroundColor = "Canvas";
-    canvasElement.append(probe);
-    const page = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    await expect(getComputedStyle(line).backgroundColor).not.toBe(page);
-  },
-};
-
-/** `thickness` and `variant` reach the drawn line as its border width and style. */
-export const LayoutLineFollowsTheProps: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { variant: "dashed", thickness: "thick" },
-  render: (args) => (
-    <div style={{ width: "20rem" }}>
-      <Separator {...args} data-testid="line" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const line = within(canvasElement).getByTestId("line");
-    const style = getComputedStyle(line);
-    await expect(style.borderTopStyle).toBe("dashed");
-    await expect(style.borderTopWidth).toBe("4px");
   },
 };

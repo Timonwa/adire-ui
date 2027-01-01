@@ -198,24 +198,9 @@
       "description": "Select-all ticks every changeable box, shows mixed while some are ticked, and leaves a disabled one alone."
     },
     {
-      "name": "StatesErrorOutlinesEveryBox",
-      "kind": "behavior",
-      "description": "With an error on the group, every box in it has a solid outline."
-    },
-    {
-      "name": "FormsSendEveryTickedValue",
-      "kind": "behavior",
-      "description": "Every ticked box submits its value under the group's `name`."
-    },
-    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left each box sits at the right of its label."
     }
   ]
 }

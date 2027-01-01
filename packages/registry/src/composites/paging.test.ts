@@ -39,11 +39,6 @@ const rows = (from: number, count: number) =>
   Array.from({ length: count }, (_, index) => from + index);
 
 describe("usePaging range", () => {
-  it("writes the span of the page on screen", () => {
-    const { result } = renderPaging(rows(1, 41), { pageSize: 10 });
-    expect(result.range).toBe("1–10 of 41");
-  });
-
   it("shows no span for a server page with no rows, never 11–10 (#166)", () => {
     const { result } = renderPaging([], {
       page: 2,

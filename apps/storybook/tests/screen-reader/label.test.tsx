@@ -2,11 +2,11 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
+import { Label } from "@/ui/base/label";
 import * as stories from "@/ui/base/label.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithHint, NamesLeaveOutTheRequiredMarker } =
-  composeStories(stories);
+const { WithHint } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,13 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the caption, then names the field with it", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "Cloth name",
-    "textbox, Cloth name",
-  ]);
-});
-
 it("reads the hint as the field's description, never its name", async () => {
   await expect(readStory(<WithHint />)).resolves.toEqual([
     "Cloth name",
@@ -43,8 +36,14 @@ it("reads the hint as the field's description, never its name", async () => {
 });
 
 it("leaves the asterisk unread and reads required from the field", async () => {
-  await expect(readStory(<NamesLeaveOutTheRequiredMarker />)).resolves.toEqual([
-    "Cloth name",
-    "textbox, Cloth name, required",
-  ]);
+  await expect(
+    readStory(
+      <>
+        <Label htmlFor="cloth-name" required>
+          Cloth name
+        </Label>
+        <input id="cloth-name" required />
+      </>,
+    ),
+  ).resolves.toEqual(["Cloth name", "textbox, Cloth name, required"]);
 });

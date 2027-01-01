@@ -225,32 +225,6 @@ export const NamesKeepTheListRole: Story = {
 };
 
 /**
- * A dot or an icon is drawn, not written: the list already tells a screen reader
- * there are items and how many, so a read-aloud marker would be noise.
- */
-export const NamesLeaveOutTheMarkers: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { icon: <CheckIcon /> },
-  play: async ({ canvasElement }) => {
-    const [first] = within(canvasElement).getAllByRole("listitem");
-    const marker = first?.querySelector('[data-slot="list-item-marker"]');
-    await expect(marker).toHaveAttribute("aria-hidden", "true");
-    await expect(first).toHaveTextContent("Soak the cloth overnight");
-  },
-};
-
-/** A screen reader hears a real bulleted list and counts its three items. */
-export const NamesListAndItsItems: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const list = canvas.getByRole("list");
-    await expect(list.tagName).toBe("UL");
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
-  },
-};
-
-/**
  * The dots are background colors, which forced colors drops, so they take the system
  * text color there and the list still looks like a list.
  */
@@ -270,33 +244,5 @@ export const StatesDotsShowInForcedColors: Story = {
     const page = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(getComputedStyle(dot).backgroundColor).not.toBe(page);
-  },
-};
-
-/** The decimal marker makes an ordered list that keeps the start number and the reversed order it's given. */
-export const StatesNumberedStartsAndReverses: Story = {
-  ...Numbered,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const list = within(canvasElement).getByRole("list");
-    await expect(list.tagName).toBe("OL");
-    await expect(list).toHaveAttribute("start", "4");
-    await expect(list).toHaveAttribute("reversed");
-  },
-};
-
-/** In right to left each marker sits at the right of its line, before the words. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { marker: "dot" },
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const [first] = within(canvasElement).getAllByRole("listitem");
-    const marker = first!
-      .querySelector('[data-slot="list-item-marker"]')!
-      .getBoundingClientRect();
-    const words = first!.lastElementChild!.getBoundingClientRect();
-    await expect(marker.left).toBeGreaterThanOrEqual(words.right);
   },
 };

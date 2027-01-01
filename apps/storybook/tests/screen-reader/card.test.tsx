@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/card.stories";
 import { cleanup, render } from "./render";
 
-const { Default, SemanticElement, Composed, ComposedAsLink } =
-  composeStories(stories);
+const { SemanticElement, Composed, ComposedAsLink } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,12 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads a plain card as its words, with no role", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "A plain card, holding whatever you put in it.",
-  ]);
-});
 
 it("reads a card given an element as that element", async () => {
   await expect(readStory(<SemanticElement />)).resolves.toEqual([

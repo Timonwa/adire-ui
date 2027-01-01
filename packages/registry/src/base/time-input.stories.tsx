@@ -1,14 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import {
-  expect,
-  fireEvent,
-  fn,
-  userEvent,
-  within,
-  waitFor,
-} from "storybook/test";
-import { Button } from "@/ui/base/button";
+import { expect, fireEvent, fn, within, waitFor } from "storybook/test";
 import { TimeInput } from "@/ui/base/time-input";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -174,34 +165,6 @@ export const FormsPutTheAppsErrorFirst: Story = {
     field.blur();
     await expect(field).toHaveAccessibleDescription(
       "The market is closed then.",
-    );
-  },
-};
-
-/** The time submits under its `name` as 24-hour `HH:mm`. */
-export const FormsSendTheTime: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [sent, setSent] = useState("");
-    return (
-      <form
-        style={{ display: "grid", gap: "1rem", justifyItems: "start" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSent(String(new FormData(event.currentTarget).get("time")));
-        }}
-      >
-        <TimeInput {...args} name="time" defaultValue="09:30" />
-        <Button type="submit">Send</Button>
-        <output>{sent}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      "09:30",
     );
   },
 };

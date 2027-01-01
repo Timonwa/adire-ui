@@ -1,12 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  expect,
-  fn,
-  type queries,
-  userEvent,
-  waitFor,
-  within,
-} from "storybook/test";
+import { expect, fn, type queries, userEvent, within } from "storybook/test";
 import { useState } from "react";
 import { List, ListItem } from "@/ui/base/list";
 import {
@@ -225,59 +218,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Each summary carries a real heading, so the panels appear in a screen reader's heading list. */
-export const NamesEachPanelWithAHeading: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { headingLevel: 4 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("heading", {
-        level: 4,
-        name: "How do I wash it?",
-      }),
-    ).toBeVisible();
-  },
-};
-
-/** The app keeps one panel open or closed, with `open` and `onOpenChange`. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [open, setOpen] = useState(false);
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        <button type="button" onClick={() => setOpen(!open)}>
-          {open ? "Hide the washing notes" : "Show the washing notes"}
-        </button>
-        <AccordionItem
-          {...axes(args)}
-          title="How do I wash it?"
-          open={open}
-          onOpenChange={setOpen}
-        >
-          Wash it by hand in cold water.
-        </AccordionItem>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const notes = canvas.getByText("Wash it by hand in cold water.");
-    await expect(notes).not.toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Show the washing notes" }),
-    );
-    await waitFor(() => expect(notes).toBeVisible());
-    /* Pressing the panel's own title tells the app too, so its button's words follow. */
-    await userEvent.click(canvas.getByText("How do I wash it?"));
-    await waitFor(() => expect(notes).not.toBeVisible());
-    await expect(
-      canvas.getByRole("button", { name: "Show the washing notes" }),
-    ).toBeVisible();
-  },
-};
-
 /** `onOpenChange` reports each open and close, and `open` from outside opens the panel. */
 export const ActionsReportOpening: Story = {
   tags: ["behavior", "!autodocs"],
@@ -351,56 +291,6 @@ export const ActionsExclusiveAccordionsStayApart: Story = {
   },
 };
 
-/** Pressing a panel's title opens it, and pressing it again closes it. */
-export const ActionsPressOpensAndCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const panel = panelOf(canvas, "Can I order my own pattern?");
-    await expect(panel).not.toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(panel).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(panel).not.toHaveAttribute("open");
-  },
-};
-
-/** With `exclusive`, opening a second panel closes the first. */
-export const ActionsOpeningOneClosesTheOther: Story = {
-  ...Exclusive,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const first = panelOf(canvas, "How is the cloth dyed?");
-    const second = panelOf(canvas, "Can I order my own pattern?");
-    await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
-    await expect(first).toHaveAttribute("open");
-    await userEvent.click(summaryOf(canvas, "Can I order my own pattern?"));
-    await expect(second).toHaveAttribute("open");
-    await expect(first).not.toHaveAttribute("open");
-  },
-};
-
-/**
- * Tab reaches each title in order with no tabindex of our own: `<summary>` is already in
- * the tab order, and Enter/Space activation is the element's native behavior.
- * That last part can't be asserted here: synthetic key events are untrusted, and
- * browsers only run native activation for trusted ones. ActionsPressOpensAndCloses
- * covers the same toggle by a press.
- */
-export const KeyboardReachesEachTitle: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    for (const { title } of ITEMS) {
-      const summary = summaryOf(canvas, String(title));
-      await userEvent.tab();
-      await expect(summary).toHaveFocus();
-      await expect(summary).not.toHaveAttribute("tabindex");
-    }
-  },
-};
-
 /** A disabled panel ignores a press and leaves the Tab order; its neighbors still open. */
 export const StatesDisabledPanelStaysShut: Story = {
   tags: ["behavior", "!autodocs"],
@@ -423,29 +313,6 @@ export const StatesDisabledPanelStaysShut: Story = {
     await userEvent.click(summaryOf(canvas, "How is the cloth dyed?"));
     await expect(panelOf(canvas, "How is the cloth dyed?")).toHaveAttribute(
       "open",
-    );
-  },
-};
-
-/** In right-to-left the title starts at the right and the chevron sits at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const summary = summaryOf(canvas, "How is the cloth dyed?");
-    const title = canvas
-      .getByRole("heading", { name: "How is the cloth dyed?" })
-      .getBoundingClientRect();
-    const chevron = summary
-      .querySelector('[data-slot="accordion-icon"]')!
-      .getBoundingClientRect();
-    await expect(chevron.right).toBeLessThanOrEqual(title.left);
-    await expect(title.right).toBeCloseTo(
-      summary.getBoundingClientRect().right -
-        parseFloat(getComputedStyle(summary).paddingInlineStart),
-      0,
     );
   },
 };

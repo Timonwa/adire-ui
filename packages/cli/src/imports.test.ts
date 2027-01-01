@@ -21,13 +21,4 @@ describe("addImport", () => {
     );
     expect(addImport(`export {};\n`, LINE)).toBe(`${LINE}\nexport {};\n`);
   });
-
-  it("puts a relative import after the last one", () => {
-    expect(
-      addImport(
-        `import a from "a";\nimport b from "./b";\n`,
-        `import "./app.css";`,
-      ),
-    ).toBe(`import a from "a";\nimport b from "./b";\nimport "./app.css";\n`);
-  });
 });

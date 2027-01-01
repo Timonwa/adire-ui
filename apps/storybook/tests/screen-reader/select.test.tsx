@@ -7,7 +7,7 @@ import { cleanup, render } from "./render";
 
 const {
   Preselected,
-  WithPlaceholder,
+
   WithDescription,
   WithError,
   Required,
@@ -43,12 +43,6 @@ it("reads the label, then a collapsed combobox showing the chosen value", async 
     "Indigo",
     "end of combobox, Dye, has popup listbox, not expanded, 1 control",
   ]);
-});
-
-it("reads the placeholder where the value would be", async () => {
-  await expect(readStory(<WithPlaceholder />)).resolves.toContain(
-    "Choose a dye…",
-  );
 });
 
 it("reads the description after the name", async () => {

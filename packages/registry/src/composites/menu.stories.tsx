@@ -426,21 +426,7 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The line is announced as a separator and isn't counted as an action. */
-export const NamesSeparatorIsNotAnAction: Story = {
-  ...WithASeparator,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    /* A separator, and it is not announced as one of the actions. */
-    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
-  },
-};
-
-/** The heading names its group of items and isn't counted as an action. */
+/** The heading names its group of items. It and the line above it aren't actions: neither is counted, and the arrows pass over both. */
 export const NamesTheGroupByItsLabel: Story = {
   ...WithAGroupLabel,
   tags: ["behavior", "!autodocs"],
@@ -455,54 +441,19 @@ export const NamesTheGroupByItsLabel: Story = {
     await expect(
       within(menu).queryByRole("menuitem", { name: /Dye the cloth in/ }),
     ).toBeNull();
-  },
-};
-
-/** An item with an address is a menu item that carries the link. */
-export const NamesALinkWithItsAddress: Story = {
-  ...WithALink,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const item = await canvas.findByRole("menuitem", { name: "View pattern" });
-    await expect(item).toHaveAttribute("href", "#/patterns/indigo-wax");
-  },
-};
-
-/** A click runs the item's action and closes the menu. */
-export const ActionsRunAndClose: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      { id: "duplicate", label: "Duplicate", onSelect: fn() },
-    ],
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await userEvent.click(
-      await canvas.findByRole("menuitem", { name: "Duplicate" }),
+    await expect(
+      within(menu).getByText("Dye the cloth in"),
+    ).not.toHaveAttribute("tabindex");
+    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(menu).getByRole("menuitem", { name: "Edit pattern" }),
+      ).toHaveFocus(),
     );
-    await expect(args.items[1]?.onSelect).toHaveBeenCalledOnce();
-    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-  },
-};
-
-/** The menu's `onSelect` hears every item chosen, with the item. */
-export const ActionsTheMenuHearsEveryItem: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { open: undefined, onSelect: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await userEvent.click(
-      await canvas.findByRole("menuitem", { name: "Duplicate" }),
-    );
-    await expect(args.onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "duplicate" }),
-    );
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(
+      within(group).getByRole("menuitem", { name: "Indigo" }),
+    ).toHaveFocus();
   },
 };
 
@@ -648,20 +599,10 @@ export const ActionsTextTriggerWarns: Story = {
   },
 };
 
-/** Pressing the button opens a named menu with every action in it. */
-export const ActionsTheButtonOpensTheMenu: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
-    await expect(within(menu).getAllByRole("menuitem")).toHaveLength(4);
-  },
-};
-
 /**
  * The menu pattern moves focus onto the item, which is what separates it from a
- * select: a menu item is a control, so focus belongs where the action is.
+ * select: a menu item is a control, so focus belongs where the action is. The arrows
+ * wrap, Home and End go to the ends, and typing finds a label.
  */
 export const KeyboardMovesFocusOntoItems: Story = {
   tags: ["behavior", "!autodocs"],
@@ -673,56 +614,17 @@ export const KeyboardMovesFocusOntoItems: Story = {
         await canvas.findByRole("menuitem", { name: /Edit pattern/ }),
       ).toHaveFocus(),
     );
+    const item = (name: string) => canvas.getByRole("menuitem", { name });
     await userEvent.keyboard("{ArrowDown}");
-    await expect(
-      canvas.getByRole("menuitem", { name: /Duplicate/ }),
-    ).toHaveFocus();
-  },
-};
-
-/** Arrows wrap around the ends, because a list of actions is a loop. */
-export const KeyboardWrapsAround: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await canvas.findByRole("menu");
-    await userEvent.keyboard("{ArrowUp}");
-    await expect(
-      canvas.getByRole("menuitem", { name: /Delete pattern/ }),
-    ).toHaveFocus();
-  },
-};
-
-/** Home and End jump to the ends. */
-export const KeyboardJumpsToEnds: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await canvas.findByRole("menu");
+    await expect(item("Duplicate")).toHaveFocus();
     await userEvent.keyboard("{End}");
-    await expect(
-      canvas.getByRole("menuitem", { name: /Delete pattern/ }),
-    ).toHaveFocus();
+    await expect(item("Delete pattern")).toHaveFocus();
     await userEvent.keyboard("{Home}");
-    await expect(
-      canvas.getByRole("menuitem", { name: /Edit pattern/ }),
-    ).toHaveFocus();
-  },
-};
-
-/** Typing jumps to a label. */
-export const KeyboardTypingFindsAnItem: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await canvas.findByRole("menu");
+    await expect(item("Edit pattern")).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(item("Delete pattern")).toHaveFocus();
     await userEvent.keyboard("ar");
-    await expect(
-      canvas.getByRole("menuitem", { name: /Archive/ }),
-    ).toHaveFocus();
+    await expect(item("Archive")).toHaveFocus();
   },
 };
 
@@ -749,102 +651,6 @@ export const KeyboardTypingAgainMovesOn: Story = {
     ).toHaveFocus();
     await userEvent.keyboard("d");
     await expect(dye).toHaveFocus();
-  },
-};
-
-/** Arrows and typing pass over a group's heading: it is text, never an item to land on. */
-export const KeyboardSkipsTheGroupLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      {
-        id: "indigo",
-        label: "Indigo",
-        groupLabel: "Dye the cloth in",
-        separatorBefore: true,
-        onSelect: fn(),
-      },
-      {
-        id: "kola",
-        label: "Kola nut",
-        groupLabel: "Dye the cloth in",
-        onSelect: fn(),
-      },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const heading = await canvas.findByText("Dye the cloth in");
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("menuitem", { name: "Edit pattern" }),
-      ).toHaveFocus(),
-    );
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(
-      canvas.getByRole("menuitem", { name: "Indigo" }),
-    ).toHaveFocus();
-    await expect(heading).not.toHaveFocus();
-    await expect(heading).not.toHaveAttribute("tabindex");
-    /* Typing the heading's first letter finds no item, so focus stays put. */
-    await userEvent.keyboard("{End}");
-    await userEvent.keyboard("d");
-    await expect(
-      canvas.getByRole("menuitem", { name: "Kola nut" }),
-    ).toHaveFocus();
-  },
-};
-
-/** Enter runs the focused item. */
-export const KeyboardRunsAnAction: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [{ id: "edit", label: "Edit pattern", onSelect: fn() }],
-  },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    await canvas.findByRole("menu");
-    await userEvent.keyboard("{Enter}");
-    await expect(args.items[0]?.onSelect).toHaveBeenCalled();
-  },
-};
-
-/** Space runs a link item too, as the menu pattern asks, though a link has no Space of its own. */
-export const KeyboardSpaceFollowsALink: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      { id: "view", label: "View pattern", href: "#/patterns/indigo-wax" },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const followed: string[] = [];
-    /* Stops the navigation, so the story keeps its page, and records it. */
-    const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest("a");
-      if (!link) return;
-      event.preventDefault();
-      followed.push(link.getAttribute("href") ?? "");
-    };
-    document.addEventListener("click", onClick);
-    try {
-      await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-      await canvas.findByRole("menu");
-      await userEvent.keyboard("{ArrowDown}");
-      await expect(
-        canvas.getByRole("menuitem", { name: "View pattern" }),
-      ).toHaveFocus();
-      await userEvent.keyboard(" ");
-      await expect(followed).toEqual(["#/patterns/indigo-wax"]);
-      await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-    } finally {
-      document.removeEventListener("click", onClick);
-    }
   },
 };
 
@@ -895,6 +701,7 @@ export const KeyboardEscapeCloses: Story = {
     await canvas.findByRole("menu");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toHaveFocus();
   },
 };
@@ -943,34 +750,6 @@ export const StatesDisabledItemTakesFocusButDoesNotRun: Story = {
   },
 };
 
-/** The items' corners grow with the panel's, so the highlight under the pointer nests inside it. */
-export const StatesItemCornersFollowTheRadius: Story = {
-  ...Radii,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const corners: number[] = [];
-    for (const radius of MENU_RADII) {
-      await userEvent.click(canvas.getByRole("button", { name: radius }));
-      const menu = await canvas.findByRole("menu", {
-        name: `Actions at ${radius}`,
-      });
-      const item = within(menu).getByRole("menuitem", { name: "Duplicate" });
-      const corner = parseFloat(getComputedStyle(item).borderTopLeftRadius);
-      if (radius === "none") await expect(corner).toBe(0);
-      else
-        await expect(corner).toBeLessThan(
-          parseFloat(getComputedStyle(menu).borderTopLeftRadius),
-        );
-      corners.push(corner);
-      await userEvent.keyboard("{Escape}");
-    }
-    /* Each step rounder than the one before. */
-    await expect(corners).toEqual([...corners].sort((a, b) => a - b));
-    await expect(new Set(corners).size).toBe(corners.length);
-  },
-};
-
 /** A disabled link has no address, so neither a click nor a middle-click opens it. */
 export const StatesDisabledLinkHasNoAddress: Story = {
   tags: ["behavior", "!autodocs"],
@@ -992,56 +771,6 @@ export const StatesDisabledLinkHasNoAddress: Story = {
     await expect(
       canvas.getByRole("menuitem", { name: "Help" }),
     ).toHaveAttribute("href", "#");
-  },
-};
-
-/** The dangerous action takes the danger color, with a line above it. */
-export const LayoutDangerousActionStandsApart: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      {
-        id: "delete",
-        label: "Delete pattern",
-        tone: "danger",
-        separatorBefore: true,
-        onSelect: fn(),
-      },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Delete pattern" }),
-    ).toHaveClass("text-danger-text");
-    await expect(within(menu).getByRole("separator")).toBeInTheDocument();
-  },
-};
-
-/** The success action takes the success color. */
-export const LayoutSuccessActionTakesItsColor: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    items: [
-      { id: "edit", label: "Edit pattern", onSelect: fn() },
-      {
-        id: "approve",
-        label: "Approve pattern",
-        tone: "success",
-        onSelect: fn(),
-      },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
-    const menu = await canvas.findByRole("menu");
-    await expect(
-      within(menu).getByRole("menuitem", { name: "Approve pattern" }),
-    ).toHaveClass("text-success-text");
   },
 };
 

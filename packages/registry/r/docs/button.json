@@ -206,7 +206,7 @@
       "part": "The button, or the link when it has `href`."
     }
   ],
-  "setup": "import { useState } from \"react\";\nimport { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  type ButtonVariant,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nlet saves = 0;\n\nconst savePattern = () => {\n  saves += 1;\n  return new Promise<void>((resolve) => setTimeout(resolve, 1500));\n};\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}\n\nconst PRESSED_VARIANTS = INTERACTIVE_VARIANTS.filter(\n  (variant) => variant !== \"link\",\n);",
+  "setup": "import { useState } from \"react\";\nimport { useFormStatus } from \"react-dom\";\nimport {\n  BUTTON_JUSTIFY,\n  Button,\n  type ButtonVariant,\n  getButtonClasses,\n  INTERACTIVE_VARIANTS,\n} from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { RADIUS_STEPS, SIZES, TONES } from \"@/lib/utils/scales\";\n\nconst PlusIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 5v14M5 12h14\" />\n  </svg>\n);\n\nconst ChevronIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"m9 18 6-6-6-6\" />\n  </svg>\n);\n\nconst DownloadIcon = () => (\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    strokeWidth=\"2\"\n    aria-hidden=\"true\"\n  >\n    <path d=\"M12 4v11m-5-5 5 5 5-5M5 20h14\" />\n  </svg>\n);\n\nconst savePattern = () =>\n  new Promise<void>((resolve) => setTimeout(resolve, 1500));\n\nfunction SavePatternButton() {\n  const { pending } = useFormStatus();\n  return (\n    <Button type=\"submit\" loading={pending}>\n      Save the pattern\n    </Button>\n  );\n}\n\nconst PRESSED_VARIANTS = INTERACTIVE_VARIANTS.filter(\n  (variant) => variant !== \"link\",\n);",
   "stories": [
     {
       "name": "Default",
@@ -337,32 +337,7 @@
     {
       "name": "NamesStayWhileLoading",
       "kind": "behavior",
-      "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs."
-    },
-    {
-      "name": "ActionsReportAPress",
-      "kind": "behavior",
-      "description": "Pressing the button tells the app once."
-    },
-    {
-      "name": "ActionsGoToTheAddress",
-      "kind": "behavior",
-      "description": "With `href` it's a link named by its text that points to the address."
-    },
-    {
-      "name": "ActionsDownloadTheFile",
-      "kind": "behavior",
-      "description": "The plain anchor keeps the file's address and the `download` attribute."
-    },
-    {
-      "name": "KeyboardPresses",
-      "kind": "behavior",
-      "description": "Operable from the keyboard alone, by the platform's own rules: a button takes focus in document order and fires on both Enter and Space."
-    },
-    {
-      "name": "FocusReachesItThroughARef",
-      "kind": "behavior",
-      "description": "A ref reaches the button element."
+      "description": "A centered spinner keeps the button's width and its accessible name, and `loadingText` replaces the label while the work runs. The spinner stands in for a start icon."
     },
     {
       "name": "FocusReachesItWhileDisabled",
@@ -370,59 +345,14 @@
       "description": "Tab reaches the disabled button, which is marked `aria-disabled` and ignores a press."
     },
     {
-      "name": "StatesPressedLooksPushedIn",
+      "name": "StatesPressedIsAnnounced",
       "kind": "behavior",
-      "description": "A toggle that's on sets `aria-pressed` and looks pushed in, without changing its width."
-    },
-    {
-      "name": "StatesLinkIgnoresPressed",
-      "kind": "behavior",
-      "description": "The `link` variant can't be a toggle: `pressed` neither sets `aria-pressed` nor changes how it looks."
-    },
-    {
-      "name": "StatesSpinnerReplacesTheStartIcon",
-      "kind": "behavior",
-      "description": "Loading puts the spinner where the start icon was, so the button keeps its width and the label does not jump when a click starts work."
+      "description": "A toggle says whether it's on with `aria-pressed`. The `link` variant can't be a toggle, so it sets nothing."
     },
     {
       "name": "StatesLoadingIgnoresAPress",
       "kind": "behavior",
       "description": "A loading button is marked busy and unavailable but isn't natively disabled, so it can keep focus. A press doesn't reach the app."
-    },
-    {
-      "name": "StatesDisabledReachesTheButton",
-      "kind": "behavior",
-      "description": "`disabled` lands on the native button, so the browser and screen readers both know."
-    },
-    {
-      "name": "FormsRunTheAction",
-      "kind": "behavior",
-      "description": "Pressing the submit button runs the form's action once."
-    },
-    {
-      "name": "LayoutIconsGrowWithTheButton",
-      "kind": "behavior",
-      "description": "The glyph grows with the label, rather than holding one hard-coded size."
-    },
-    {
-      "name": "LayoutCornersMatchAField",
-      "kind": "behavior",
-      "description": "With no `radius` set, the button's corners are rounded exactly as much as the field's."
-    },
-    {
-      "name": "LayoutClassesDressALabel",
-      "kind": "behavior",
-      "description": "The label takes the soft button look and still names its file input."
-    },
-    {
-      "name": "LayoutYourClassesWin",
-      "kind": "behavior",
-      "description": "Your padding class replaces the size's own, so only one of the two is on the button."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the start icon sits right of the label and the end icon left of it."
     }
   ]
 }

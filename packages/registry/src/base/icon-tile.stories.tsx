@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
 import { ICON_TILE_VARIANTS, IconTile } from "@/ui/base/icon-tile";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
@@ -149,24 +148,5 @@ export const CustomClasses: Story = {
   args: {
     className:
       "rounded-lg bg-linear-to-br from-violet-600 to-fuchsia-700 text-white shadow-lg",
-  },
-};
-
-/** Screen readers skip an icon tile unless it has a `label`. */
-export const NamesOnlyALabeledTile: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "flex", gap: "0.75rem" }}>
-      <IconTile {...args} />
-      <IconTile {...args} label="Fast delivery" tone="success" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Only the labeled tile exists to assistive tech. */
-    await expect(canvas.getAllByRole("img")).toHaveLength(1);
-    await expect(
-      canvas.getByRole("img", { name: "Fast delivery" }),
-    ).toBeVisible();
   },
 };

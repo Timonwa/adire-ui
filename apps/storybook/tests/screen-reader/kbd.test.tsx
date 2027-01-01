@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/kbd.stories";
 import { cleanup, render } from "./render";
 
-const { Default, NamesReplaceTheSymbolWithItsLabel } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -33,7 +33,7 @@ it("reads a key's name", async () => {
 });
 
 it("reads a symbol's label in place of the symbol", async () => {
-  const phrases = await readStory(<NamesReplaceTheSymbolWithItsLabel />);
+  const phrases = await readStory(<Default label="Command">⌘</Default>);
   expect(phrases).toEqual(["Command"]);
   expect(phrases.join(" ")).not.toContain("⌘");
 });

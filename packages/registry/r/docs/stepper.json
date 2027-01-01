@@ -226,36 +226,6 @@
       "code": "<Stepper\n  steps={STEPS}\n  current={1}\n  className={\n    \"[&_[data-slot=stepper-indicator]:has(svg)]:bg-linear-to-r [&_[data-slot=stepper-indicator]:has(svg)]:from-violet-700 [&_[data-slot=stepper-indicator]:has(svg)]:to-fuchsia-700 [&_[data-slot=stepper-indicator]:has(svg)]:text-white [--accent:var(--color-violet-600)] dark:[--accent:var(--color-violet-400)] [--accent-text:var(--color-violet-700)] dark:[--accent-text:var(--color-violet-300)]\"\n  }\n/>"
     },
     {
-      "name": "NamesEachStepsState",
-      "kind": "behavior",
-      "description": "No state rides on color alone: a finished step says \"completed\" in words, since no ARIA state means done, and the current step carries `aria-current=\"step\"`, which a screen reader announces in its own language."
-    },
-    {
-      "name": "NamesAPlainList",
-      "kind": "behavior",
-      "description": "The steps are a named list. With nothing to press, it isn't a navigation landmark."
-    },
-    {
-      "name": "NamesRealLinksWithTheirAddress",
-      "kind": "behavior",
-      "description": "A finished step is a link to its own address."
-    },
-    {
-      "name": "NamesEveryStepAsCompleted",
-      "kind": "behavior",
-      "description": "Every step is announced as completed, and none as the current one."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the step, here with its own Back and Continue buttons."
-    },
-    {
-      "name": "ActionsGoBackToAFinishedStep",
-      "kind": "behavior",
-      "description": "Pressing a finished step tells the app which one. The step you're on and the ones ahead aren't buttons, and every marker sits on one line."
-    },
-    {
       "name": "KeyboardGoesBack",
       "kind": "behavior",
       "description": "Tab stops at each finished step and nowhere else, and Enter and Space both go back to the one in focus."
@@ -264,11 +234,6 @@
       "name": "LayoutStepsAheadAreButtons",
       "kind": "behavior",
       "description": "A step that's still ahead is a button too."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the first step sits at the right; stacked, each rule runs down from the middle of its marker, at the right beside the words."
     }
   ]
 }

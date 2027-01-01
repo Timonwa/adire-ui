@@ -160,34 +160,14 @@
       "code": "<TabsNav\n  items={ITEMS}\n  label=\"Pattern sections\"\n  current=\"colors\"\n  variant=\"pills\"\n  className={\n    \"*:data-[slot=tabs-nav-list]:rounded-full *:data-[slot=tabs-nav-list]:bg-linear-to-r *:data-[slot=tabs-nav-list]:from-violet-500/20 *:data-[slot=tabs-nav-list]:to-fuchsia-500/20 *:data-[slot=tabs-nav-list]:p-1.5 **:data-[slot=tabs-nav-item]:rounded-full **:data-[slot=tabs-nav-item]:px-5 [&_[aria-current=page]]:bg-linear-to-r [&_[aria-current=page]]:from-violet-700 [&_[aria-current=page]]:to-fuchsia-700 [&_[aria-current=page]]:text-white\"\n  }\n/>"
     },
     {
-      "name": "NamesOnlyTheCurrentPage",
-      "kind": "behavior",
-      "description": "Only the open route is marked; every other tab is an ordinary link."
-    },
-    {
       "name": "NamesReadTheBadge",
       "kind": "behavior",
       "description": "The badge joins the link's name with a space, so a screen reader says \"Dyers 2\"."
     },
     {
-      "name": "NamesLinksAndNotTabs",
-      "kind": "behavior",
-      "description": "The links sit in a named navigation landmark, with the current page marked. None is announced as a tab."
-    },
-    {
-      "name": "KeyboardWalksTheLinks",
-      "kind": "behavior",
-      "description": "Links, not tabs: each takes its own tab stop and Enter follows it. Arrow keys do nothing, since they belong to a tablist. Use `tabs` for panels on one page, and this for navigation between routes."
-    },
-    {
       "name": "StatesDisabledLinkHasNoAddress",
       "kind": "behavior",
       "description": "The link is announced as disabled, with no address and no hover fill. The others stay as they were."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the first link sits at the right, and the row runs leftward."
     }
   ]
 }

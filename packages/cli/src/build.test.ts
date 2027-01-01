@@ -137,7 +137,7 @@ describe("buildRegistry", () => {
     ).toThrow("holds your project's own files");
   });
 
-  it("records the version of the package.json nearest the manifest", () => {
+  it("records the version of the package.json nearest the manifest, or none without one", () => {
     const root = makeRegistry({
       ...sources,
       "package.json": JSON.stringify({ version: "0.2.0" }),
@@ -157,15 +157,13 @@ describe("buildRegistry", () => {
     expect(readJson(join(root, "r/firebase/registry.json"))).toMatchObject({
       version: "0.2.0",
     });
-  });
 
-  it("records no version when the registry has no package.json", () => {
-    const root = makeRegistry({
+    const bare = makeRegistry({
       ...sources,
       "registry.json": manifest([item("button")]),
     });
-    buildRegistry({ root, manifest: "registry.json", output: "r" });
-    expect(readJson(join(root, "r/registry.json"))).not.toHaveProperty(
+    buildRegistry({ root: bare, manifest: "registry.json", output: "r" });
+    expect(readJson(join(bare, "r/registry.json"))).not.toHaveProperty(
       "version",
     );
   });
@@ -187,10 +185,6 @@ describe("validateManifest", () => {
   const problemsFor = (items: unknown[]) =>
     validateManifest(JSON.parse(manifest(items)), root);
 
-  it("accepts a valid manifest", () => {
-    expect(problemsFor([item("button")])).toEqual([]);
-  });
-
   it("reports every problem at once", () => {
     const problems = problemsFor([
       item("button"),
@@ -205,6 +199,11 @@ describe("validateManifest", () => {
         files: [{ path: "../outside.tsx", type: "registry:ui" }],
       },
       { ...item("odd"), type: "registry:widget", files: [] },
+      {
+        ...item("needy"),
+        files: [{ path: "src/base/button.tsx", type: "registry:ui" }],
+        registryDependencies: ["cn", "@adire-ui/missing", "@other/thing"],
+      },
     ]);
     expect(problems).toEqual([
       `"button" is listed twice.`,
@@ -215,19 +214,8 @@ describe("validateManifest", () => {
       `"escape": ../outside.tsx is outside the registry.`,
       `"odd": unknown "type" "registry:widget".`,
       `"odd": "files" must list at least one file.`,
-    ]);
-  });
-
-  it("requires namespaced dependencies, and resolves the registry's own", () => {
-    expect(
-      problemsFor([
-        item("button", {
-          registryDependencies: ["cn", "@adire-ui/missing", "@other/thing"],
-        }),
-      ]),
-    ).toEqual([
-      `"button": dependency "cn" must be namespaced, like "@adire-ui/cn".`,
-      `"button": dependency "@adire-ui/missing" isn't in this registry.`,
+      `"needy": dependency "cn" must be namespaced, like "@adire-ui/cn".`,
+      `"needy": dependency "@adire-ui/missing" isn't in this registry.`,
     ]);
   });
 });

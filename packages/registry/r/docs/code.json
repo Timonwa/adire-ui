@@ -55,11 +55,6 @@
       "code": "<Code className=\"rounded-lg border-0 px-3 py-1.5 bg-linear-to-r from-violet-700 to-fuchsia-700 text-white\">\n  npx adire-ui add tag\n</Code>"
     },
     {
-      "name": "StatesPlainHasNoBox",
-      "kind": "behavior",
-      "description": "`plain` drops the box: no background and no border, unlike the default."
-    },
-    {
       "name": "LayoutLongCodeWraps",
       "kind": "behavior",
       "description": "A long token wraps inside a narrow column rather than overflowing it."

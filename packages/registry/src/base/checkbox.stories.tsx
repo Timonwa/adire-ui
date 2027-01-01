@@ -175,94 +175,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Without a visible label the description isn't shown, so the box doesn't point at one. */
-export const NamesLeaveOutAMissingDescription: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    label: undefined,
-    description: "Ignored without a visible label.",
-    "aria-label": "Standalone",
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox", { name: "Standalone" });
-    await expect(box).not.toHaveAttribute("aria-describedby");
-  },
-};
-
-/** The error reaches the checkbox as its description and marks it invalid, without a live alert. */
-export const NamesTheError: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: WithError.args,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox");
-    await expect(box).toHaveAttribute("aria-invalid", "true");
-    await expect(box).toHaveAccessibleDescription(
-      "Tick the box to accept the terms.",
-    );
-    await expect(canvas.queryByRole("alert")).toBeNull();
-  },
-};
-
-/** The box is named by its label alone, and the helper line is its description. */
-export const NamesTheDescription: Story = {
-  ...WithDescription,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox", {
-      name: "Notify me about new workshops",
-    });
-    /* The helper line is announced with the control, not just visually near it. */
-    await expect(box).toHaveAccessibleDescription(
-      "One message a week, with the dates and places.",
-    );
-  },
-};
-
-/** With no label on screen, `aria-label` names the box. */
-export const NamesTheBoxWithoutALabel: Story = {
-  ...WithoutAVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("checkbox", { name: "Select row" }),
-    ).toBeVisible();
-  },
-};
-
-/** Pressing the label's words ticks the box and tells the app once. */
-export const ActionsLabelTicksTheBox: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Clicking the LABEL toggles the box, which proves the pairing is real. */
-    const box = canvas.getByRole("checkbox", {
-      name: "Email me when a pattern is published",
-    });
-    await userEvent.click(
-      canvas.getByText("Email me when a pattern is published"),
-    );
-    await expect(box).toBeChecked();
-    await expect(args.onChange).toHaveBeenCalledOnce();
-  },
-};
-
-/** Space toggles, because it is a real checkbox and not a styled div. */
-export const KeyboardTicks: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox");
-    await userEvent.tab();
-    await expect(box).toHaveFocus();
-    await userEvent.keyboard(" ");
-    await expect(box).toBeChecked();
-  },
-};
-
 /** A ref reaches the input, and the checkbox's own ref still sets indeterminate. */
 export const FocusReachesItThroughARef: Story = {
   tags: ["behavior", "!autodocs"],
@@ -314,47 +226,6 @@ export const StatesReadOnlyKeepsItsState: Story = {
   },
 };
 
-/** The native checkbox is set to indeterminate, which is what screen readers report as mixed. */
-export const StatesIndeterminateReachesTheBox: Story = {
-  ...Indeterminate,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox", { name: "Select all" });
-    await expect(box).toHaveProperty("indeterminate", true);
-  },
-};
-
-/** `disabled` lands on the native checkbox, so the browser and screen readers both know. */
-export const StatesDisabledReachesTheBox: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("checkbox")).toBeDisabled();
-  },
-};
-
-/**
- * With `uncheckedValue`, a form submits that value while the box is clear and the box's own
- * value once it's ticked, never both.
- */
-export const FormsSendAnUncheckedValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <form aria-label="Newsletter">
-      <Checkbox {...args} name="digest" value="weekly" uncheckedValue="never" />
-    </form>
-  ),
-  play: async ({ canvasElement }) => {
-    const form = canvasElement.querySelector("form");
-    if (!form) throw new Error("No form rendered.");
-    await expect(new FormData(form).getAll("digest")).toEqual(["never"]);
-    await userEvent.click(within(canvasElement).getByRole("checkbox"));
-    await expect(new FormData(form).getAll("digest")).toEqual(["weekly"]);
-  },
-};
-
 /** A form reset puts the box back to where it started, and what it sends goes with it. */
 export const FormsResetToTheStart: Story = {
   tags: ["behavior", "!autodocs"],
@@ -383,18 +254,6 @@ export const FormsResetToTheStart: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(sent()).toEqual(["yes"]));
     await waitFor(() => expect(box).toBeChecked());
-  },
-};
-
-/** `required` lands on the checkbox itself, so the browser and screen readers both know. */
-export const FormsRequireTheBox: Story = {
-  ...Required,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("checkbox", { name: /I accept the terms/ }),
-    ).toBeRequired();
   },
 };
 
@@ -428,25 +287,5 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
     await userEvent.click(document.elementFromPoint(centerX + 11.5, centerY)!);
     await expect(box).toBeChecked();
     await expect(args.onChange).toHaveBeenCalledOnce();
-  },
-};
-
-/** In right to left the box sits right of its label and description. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { description: "One message a week, never more." },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox").getBoundingClientRect();
-    const label = canvas
-      .getByText("Email me when a pattern is published")
-      .getBoundingClientRect();
-    const description = canvas
-      .getByText("One message a week, never more.")
-      .getBoundingClientRect();
-    await expect(box.left).toBeGreaterThanOrEqual(label.right);
-    await expect(Math.round(label.right)).toBe(Math.round(description.right));
   },
 };

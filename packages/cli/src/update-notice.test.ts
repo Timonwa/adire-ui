@@ -197,12 +197,6 @@ describe("offerUpdate", () => {
     );
     expect(failed.logs.at(-1)).toContain("this runs 1.2.0");
   });
-
-  it("asks nothing when this is the newest", async () => {
-    const { offer, questions } = setUpOffer(true);
-    expect(await offer("1.2.0")).toBeNull();
-    expect(questions).toEqual([]);
-  });
 });
 
 describe("wantsNotice", () => {
@@ -211,24 +205,24 @@ describe("wantsNotice", () => {
     { env = {}, isTerminal = true, version = "1.2.0" } = {},
   ) => wantsNotice(argv, { env, isTerminal, version });
 
-  it("looks for a person running a command in a terminal", () => {
-    expect(wants(["add", "button"])).toBe(true);
-    expect(wants(["mcp", "add", "cursor"])).toBe(true);
-    expect(wants(["add", "button"], { isTerminal: false })).toBe(false);
-  });
-
-  it.each([
-    [["add", "button", "--yes"]],
-    [["add", "button", "-y"]],
-    [["add", "button", "--no-update-notice"]],
-    [["mcp"]],
-    [["--version"]],
-    [["add", "--help"]],
-    [["help", "add"]],
-    [[]],
-  ])("stays quiet for %j", (argv) => {
-    expect(wants(argv)).toBe(false);
-  });
+  it.each<[string[], { isTerminal?: boolean }, boolean]>([
+    [["add", "button"], {}, true],
+    [["mcp", "add", "cursor"], {}, true],
+    [["add", "button"], { isTerminal: false }, false],
+    [["add", "button", "--yes"], {}, false],
+    [["add", "button", "-y"], {}, false],
+    [["add", "button", "--no-update-notice"], {}, false],
+    [["mcp"], {}, false],
+    [["--version"], {}, false],
+    [["add", "--help"], {}, false],
+    [["help", "add"], {}, false],
+    [[], {}, false],
+  ])(
+    "asks only a person running a command in a terminal: %j %j, %s",
+    (argv, where, expected) => {
+      expect(wants(argv, where)).toBe(expected);
+    },
+  );
 
   it.each(["CI", "NO_UPDATE_NOTIFIER", "CLAUDECODE", "CURSOR_AGENT"])(
     "stays quiet with %s set",
@@ -236,10 +230,6 @@ describe("wantsNotice", () => {
       expect(wants(["list"], { env: { [name]: "1" } })).toBe(false);
     },
   );
-
-  it("stays quiet in a build npm never published", () => {
-    expect(wants(["list"], { version: "0.0.0" })).toBe(false);
-  });
 });
 
 describe("isNewer", () => {

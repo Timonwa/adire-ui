@@ -267,29 +267,9 @@
       "code": "<Pagination\n  page={4}\n  pageCount={20}\n  onPageChange={() => {}}\n  className={\n    \"**:data-[slot=pagination-item]:border-violet-500 **:data-[slot=pagination-item]:bg-linear-to-r **:data-[slot=pagination-item]:from-violet-500/20 **:data-[slot=pagination-item]:to-fuchsia-500/20 [&_[data-slot=pagination-item][aria-current]]:from-violet-700 [&_[data-slot=pagination-item][aria-current]]:to-fuchsia-700 [&_[data-slot=pagination-item][aria-current]]:text-white\"\n  }\n/>"
     },
     {
-      "name": "NamesThePageBetweenTheArrows",
-      "kind": "behavior",
-      "description": "The `summary` look says which page this is, and offers no page numbers."
-    },
-    {
       "name": "NamesRealLinksWithTheirAddress",
       "kind": "behavior",
       "description": "With an address for each page, Next is a link to the one after."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the page and picks the items. Pagination only says which page was asked for."
-    },
-    {
-      "name": "ActionsJumpToTheEnds",
-      "kind": "behavior",
-      "description": "With `showEdges`, the outer arrows go to the first and last pages."
-    },
-    {
-      "name": "ActionsNextReportsThePage",
-      "kind": "behavior",
-      "description": "Pressing Next tells the app the page to go to. The controls are a named landmark that says which page this is."
     },
     {
       "name": "KeyboardReachesEveryControl",
@@ -320,31 +300,6 @@
       "name": "StatesNoPagesShowNothing",
       "kind": "behavior",
       "description": "With no pages, nothing renders, rather than \"Page 1 of 0\"."
-    },
-    {
-      "name": "StatesPreviousIsOffOnTheFirstPage",
-      "kind": "behavior",
-      "description": "On the first page, Previous is announced as disabled and pressing it does nothing."
-    },
-    {
-      "name": "StatesNextIsOffOnTheLastPage",
-      "kind": "behavior",
-      "description": "On the last page, Next is announced as disabled."
-    },
-    {
-      "name": "LayoutPagesAreSpacedForPointers",
-      "kind": "behavior",
-      "description": "Even at the smallest size and density, neighboring pages are 24px apart center to center, which meets the spacing exception for a control under 24px."
-    },
-    {
-      "name": "LayoutHidesTheSummary",
-      "kind": "behavior",
-      "description": "The page count is gone and the buttons stay."
-    },
-    {
-      "name": "LayoutShowsEveryPageThatFits",
-      "kind": "behavior",
-      "description": "With few pages, every number shows between Previous and Next."
     },
     {
       "name": "LayoutWrapsWhereItCantFit",

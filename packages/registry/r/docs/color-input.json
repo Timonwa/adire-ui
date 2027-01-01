@@ -162,39 +162,9 @@
       "code": "<ColorInput\n  label=\"Cloth color\"\n  className={\n    \"size-16 rounded-full border-4 border-violet-500 [&::-moz-color-swatch]:rounded-full [&::-webkit-color-swatch]:rounded-full\"\n  }\n  wrapperClassName=\"w-fit rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-5\"\n/>"
     },
     {
-      "name": "NamesTheError",
-      "kind": "behavior",
-      "description": "The error reaches the field as its description, and marks it invalid."
-    },
-    {
-      "name": "NamesTheFieldWithoutALabel",
-      "kind": "behavior",
-      "description": "With no label on screen, `aria-label` names the field."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the color, such as to show its code beside the field."
-    },
-    {
       "name": "ActionsReportTheColor",
       "kind": "behavior",
       "description": "The field is a native color input, and reports the color as lowercase `#rrggbb`."
-    },
-    {
-      "name": "KeyboardReachesTheField",
-      "kind": "behavior",
-      "description": "Tab reaches the field. The browser's own picker opens outside the page, so its keys are checked by hand."
-    },
-    {
-      "name": "FormsSendTheColor",
-      "kind": "behavior",
-      "description": "The color submits under its `name`, and a disabled field's is left out."
-    },
-    {
-      "name": "LayoutSoftHasEvenEdges",
-      "kind": "behavior",
-      "description": "The soft field has the same corners at the top and bottom and one border color on both edges. Outside forced colors, that color differs from the outline look's."
     }
   ]
 }

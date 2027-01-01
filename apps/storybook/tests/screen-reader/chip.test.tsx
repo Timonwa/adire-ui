@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/chip.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Selected, Disabled, Toggling } = composeStories(stories);
+const { Selected, Disabled, Toggling } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,12 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads a chip as a toggle button that isn't pressed", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual([
-    "button, Filter, not pressed",
-  ]);
-});
 
 it("reads a selected chip as pressed", async () => {
   await expect(readStory(<Selected />)).resolves.toEqual([

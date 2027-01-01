@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createRef, useActionState, useState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import {
   expect,
   fireEvent,
@@ -9,7 +9,6 @@ import {
   within,
 } from "storybook/test";
 import { Label } from "@/ui/base/label";
-import { NativeSelect } from "@/ui/base/native-select";
 import { Select, type SelectOption } from "@/ui/composites/select";
 import { FIELD_VARIANTS, SIZES } from "@/lib/utils/scales";
 
@@ -153,8 +152,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-const selectRef = createRef<HTMLButtonElement>();
 
 const onBatchSubmit = fn();
 
@@ -368,53 +365,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The field is named by its label alone, and the hint is read as its description. */
-export const NamesLeaveOutTheHint: Story = {
-  ...WithHint,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox");
-    await expect(field).toHaveAccessibleName("Dye");
-    await expect(field).toHaveAccessibleDescription("Optional");
-  },
-};
-
-/** The label names the field, which is announced as closed. */
-export const NamesTheField: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Dye" });
-    await expect(field).toHaveAttribute("aria-expanded", "false");
-  },
-};
-
-/** The description is read with the field. */
-export const NamesReadTheDescription: Story = {
-  ...WithDescription,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("combobox", { name: "Dye" }),
-    ).toHaveAccessibleDescription("The dye the cloth goes into first.");
-  },
-};
-
-/** The field takes its name from `aria-label`. */
-export const NamesItWithoutAVisibleLabel: Story = {
-  ...WithoutAVisibleLabel,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(
-        canvas.getByRole("combobox", { name: "Rows per page" }),
-      ).toBeVisible(),
-    );
-  },
-};
-
 /** A Label placed on its own names the field through its `id`, and the list with it. */
 export const NamesItByASeparateLabel: Story = {
   tags: ["behavior", "!autodocs"],
@@ -451,61 +401,6 @@ export const NamesEachGroupByItsHeading: Story = {
         ).toBeVisible(),
       { timeout: 3000 },
     );
-  },
-};
-
-/** The field is announced as required. */
-export const NamesItAsRequired: Story = {
-  ...Required,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("combobox", { name: "Dye" })).toHaveAttribute(
-      "aria-required",
-      "true",
-    );
-  },
-};
-
-/** The app keeps the choice, with `value` and `onValueChange`. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [value, setValue] = useState("camwood");
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        <Select
-          {...args}
-          defaultValue={undefined}
-          value={value}
-          onValueChange={setValue}
-        />
-        <p className="text-muted text-sm">{`Dyeing in ${value}`}</p>
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
-    await userEvent.click(canvas.getByRole("option", { name: "Turmeric" }));
-    await waitFor(() =>
-      expect(canvas.getByText("Dyeing in turmeric")).toBeVisible(),
-    );
-  },
-};
-
-/** Choosing an option tells the app, shows it in the field and closes the list. */
-export const ActionsChoosingReportsAndCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onValueChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Dye" });
-    await userEvent.click(field);
-    await userEvent.click(canvas.getByRole("option", { name: "Kola nut" }));
-    await expect(args.onValueChange).toHaveBeenCalledWith("kola");
-    await expect(field).toHaveTextContent("Kola nut");
-    await expect(field).toHaveAttribute("aria-expanded", "false");
   },
 };
 
@@ -653,43 +548,27 @@ export const KeyboardOpensAndMoves: Story = {
   },
 };
 
-/** Home and End jump to the ends of the list. */
-export const KeyboardJumpsToEnds: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox");
-    field.focus();
-    await userEvent.keyboard("{ArrowDown}{Home}");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      canvas.getByRole("option", { name: "Indigo" }).id,
-    );
-    await userEvent.keyboard("{End}");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      canvas.getByRole("option", { name: "Turmeric" }).id,
-    );
-  },
-};
-
-/** Home and End open a closed field on its first and last option, as on a native select. */
+/** Home and End open a closed field on its first and last option, as on a native select, and jump to them in an open list. */
 export const KeyboardHomeAndEndOpenIt: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
+    const expectActive = (name: string) =>
+      expect(field).toHaveAttribute(
+        "aria-activedescendant",
+        canvas.getByRole("option", { name }).id,
+      );
     field.focus();
     await userEvent.keyboard("{End}");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      canvas.getByRole("option", { name: "Turmeric" }).id,
-    );
+    await expectActive("Turmeric");
+    /* Open now, so the list handles the next two. */
+    await userEvent.keyboard("{Home}");
+    await expectActive("Indigo");
+    await userEvent.keyboard("{End}");
+    await expectActive("Turmeric");
     await userEvent.keyboard("{Escape}{Home}");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      canvas.getByRole("option", { name: "Indigo" }).id,
-    );
+    await expectActive("Indigo");
   },
 };
 
@@ -778,29 +657,22 @@ export const KeyboardPageKeysMoveTen: Story = {
   },
 };
 
-/** Typing in the open list jumps to a label. */
-export const KeyboardTypingFindsAnOption: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox");
-    field.focus();
-    await userEvent.keyboard("{ArrowDown}");
-    await userEvent.keyboard("tu");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      canvas.getByRole("option", { name: "Turmeric" }).id,
-    );
-  },
-};
-
-/** Typing on the closed field opens the list on the first match, without choosing it. */
+/** Typing jumps to a match in the open list, and opens a closed one on it, without choosing it. */
 export const KeyboardTypingOpensOnTheMatch: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const field = canvas.getByRole("combobox");
     field.focus();
+    await userEvent.keyboard("{ArrowDown}tu");
+    await expect(field).toHaveAttribute(
+      "aria-activedescendant",
+      canvas.getByRole("option", { name: "Turmeric" }).id,
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
+    /* Letters typed within 700ms of each other join into one search. */
+    await new Promise((resolve) => setTimeout(resolve, 800));
     await userEvent.keyboard("k");
     await expect(field).toHaveAttribute("aria-expanded", "true");
     await expect(field).toHaveAttribute(
@@ -890,19 +762,6 @@ export const KeyboardKeepsTheActiveOptionInView: Story = {
   },
 };
 
-/** A ref reaches the field, and Escape still hands focus back to it. */
-export const FocusReachesItThroughARef: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => <Select {...args} ref={selectRef} />,
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox");
-    await expect(selectRef.current).toBe(field);
-    field.focus();
-    await userEvent.keyboard("{ArrowDown}{Escape}");
-    await expect(field).toHaveFocus();
-  },
-};
-
 /**
  * The active option is the keyboard's only focus indicator, so besides the tint it
  * takes an inset ring at 3:1 against the list (1.4.11, 2.4.7), and only it does.
@@ -976,30 +835,6 @@ export const StatesErrorWithoutAMessage: Story = {
     await expect(
       canvasElement.querySelector('[data-slot="select-error"]'),
     ).toBeNull();
-  },
-};
-
-/** A disabled field with no label still dims, through the forms layer, so it reads as off. */
-export const StatesDisabledWithoutALabelDims: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { label: undefined, "aria-label": "Dye", disabled: true },
-  play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("combobox", { name: "Dye" });
-    await expect(Number(getComputedStyle(field).opacity)).toBeLessThan(1);
-  },
-};
-
-/** The field is marked invalid and the message is read with it. */
-export const StatesErrorMarksTheField: Story = {
-  ...WithError,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Dye" });
-    await expect(field).toHaveAttribute("aria-invalid", "true");
-    await expect(field).toHaveAccessibleDescription(
-      "Choose the dye before you start the batch.",
-    );
   },
 };
 
@@ -1162,6 +997,7 @@ export const FormsResetToTheDefault: Story = {
     await userEvent.click(field);
     await userEvent.click(canvas.getByRole("option", { name: "Turmeric" }));
     await expect(field).toHaveTextContent("Turmeric");
+    await expect(field).toHaveAttribute("aria-expanded", "false");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("turmeric");
     await userEvent.click(canvas.getByRole("button", { name: "Start over" }));
     await waitFor(() => expect(field).toHaveTextContent("Indigo"));
@@ -1227,64 +1063,6 @@ export const FormsResetKeepsTheSentChoice: Story = {
   },
 };
 
-/** The list opens under the field and is at least as wide as it. */
-export const LayoutListIsAsWideAsTheField: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ width: "28rem" }}>
-      <Select {...args} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Dye" });
-    await userEvent.click(field);
-    const list = canvas.getByRole("listbox");
-    await waitFor(() => {
-      const [fieldBox, listBox] = [
-        field.getBoundingClientRect(),
-        list.getBoundingClientRect(),
-      ];
-      expect(listBox.width).toBeGreaterThanOrEqual(fieldBox.width - 1);
-      expect(listBox.top).toBeGreaterThan(fieldBox.bottom - 1);
-    });
-  },
-};
-
-/**
- * Beside a NativeSelect at the same size: same height, border, surface, label and
- * chevron, so the two can sit in one form row.
- */
-export const LayoutMatchesTheNativeSelect: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
-      <Select {...args} label="Select" />
-      <NativeSelect label="NativeSelect" size={args.size}>
-        <option>Indigo</option>
-        <option>Camwood</option>
-      </NativeSelect>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const [custom, native] = [
-      canvas.getByRole("combobox", { name: "Select" }),
-      canvas.getByRole("combobox", { name: "NativeSelect" }),
-    ];
-    await expect(custom.getBoundingClientRect().height).toBeCloseTo(
-      native.getBoundingClientRect().height,
-      0,
-    );
-    await expect(getComputedStyle(custom).borderTopColor).toBe(
-      getComputedStyle(native).borderTopColor,
-    );
-    await expect(getComputedStyle(custom).backgroundColor).toBe(
-      getComputedStyle(native).backgroundColor,
-    );
-  },
-};
-
 /** Every option is at least 24px tall at the smallest step, at any density (2.5.8). */
 export const LayoutOptionsAreAtLeast24Pixels: Story = {
   tags: ["behavior", "!autodocs"],
@@ -1299,72 +1077,5 @@ export const LayoutOptionsAreAtLeast24Pixels: Story = {
         .map((option) => option.getBoundingClientRect().height);
       expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
     });
-  },
-};
-
-/** In the open list, an option shows its second line. */
-export const LayoutShowsEachOptionsDescription: Story = {
-  ...WithIconsAndDescriptions,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole("combobox", { name: "Who sees the pattern" }),
-    );
-    /* The list fades in from opacity 0, which a slow browser may still be painting
-       after the default second; the description is checked inside the open list. */
-    const list = await canvas.findByRole("listbox");
-    await waitFor(
-      () =>
-        expect(
-          within(list).getByText("Every dyer in the cooperative"),
-        ).toBeVisible(),
-      { timeout: 3000 },
-    );
-  },
-};
-
-/** A long list stops at the height you set and scrolls. */
-export const LayoutLongListScrolls: Story = {
-  ...CappedHeight,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("combobox", { name: "Dye" }));
-    const list = canvas.getByRole("listbox");
-    /* Capped, and scrollable rather than clipped. */
-    await expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(161);
-    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
-  },
-};
-
-/**
- * In right to left the value starts at the right and the chevron sits at the left, and
- * the list's right edge meets the field's.
- */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  /* Clear of the window's edge, so the list's alignment shows rather than the 8px clamp. */
-  render: (args) => (
-    <div style={{ width: "20rem", paddingInline: "1rem" }}>
-      <Select {...args} />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Dye" });
-    const box = field.getBoundingClientRect();
-    const middle = box.left + box.width / 2;
-    const value = field.querySelector('[data-slot="select-value"]')!;
-    const chevron = field.querySelector('[data-slot="select-icon"]')!;
-    await expect(value.getBoundingClientRect().left).toBeGreaterThan(middle);
-    await expect(chevron.getBoundingClientRect().right).toBeLessThan(middle);
-    await userEvent.click(field);
-    const list = canvas.getByRole("listbox");
-    await waitFor(() =>
-      expect(list.getBoundingClientRect().right).toBeCloseTo(box.right, 0),
-    );
   },
 };

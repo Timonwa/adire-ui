@@ -230,21 +230,6 @@
       "code": "<Tooltip\n  content=\"Orders you have not shipped yet\"\n  defaultOpen\n  className=\"rounded-full bg-linear-to-r from-violet-700 to-fuchsia-700 px-4 text-white\"\n  wrapperClassName=\"rounded-2xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-3\"\n>\n  <Button>Pending</Button>\n</Tooltip>"
     },
     {
-      "name": "NamesReadTheTipAfterTheControl",
-      "kind": "behavior",
-      "description": "It describes the control, so a screen reader reads the name and then the tip."
-    },
-    {
-      "name": "NamesReadTheTipWhileItIsShut",
-      "kind": "behavior",
-      "description": "The tip is wired while it is shut too: a control whose only name is the tip is never nameless, and a described control reads its description in browse mode (4.1.2)."
-    },
-    {
-      "name": "NamesTheControlByItsTip",
-      "kind": "behavior",
-      "description": "When the control has focus, it takes its name from the tip."
-    },
-    {
       "name": "ActionsReportOpenAndClose",
       "kind": "behavior",
       "description": "`onOpenChange` reports the tip opening on focus and closing on blur."
@@ -270,34 +255,9 @@
       "description": "Escape dismisses it without moving the pointer, so a tip covering the text under it can be cleared. WCAG 1.4.13 requires this of any hover-triggered content."
     },
     {
-      "name": "FocusShowsItAtOnce",
-      "kind": "behavior",
-      "description": "Focus shows it at once: a reader who tabbed here has already asked for it."
-    },
-    {
-      "name": "StatesDisabledNeverShows",
-      "kind": "behavior",
-      "description": "A disabled tip never shows, even on focus; an enabled one does."
-    },
-    {
       "name": "StatesEdgeShowsInForcedColors",
       "kind": "behavior",
       "description": "Forced colors drop the tip's fill, so a border keeps its edge there."
-    },
-    {
-      "name": "LayoutArrowPointsAtTheControl",
-      "kind": "behavior",
-      "description": "The arrow sticks out of the tip toward the button and lines up with its middle."
-    },
-    {
-      "name": "LayoutFillsItsShareOfARow",
-      "kind": "behavior",
-      "description": "A button with a tooltip is as wide as the one beside it without."
-    },
-    {
-      "name": "LayoutRefReachesTheTip",
-      "kind": "behavior",
-      "description": "A `ref` reaches the tip, not the control, so an app can measure it."
     },
     {
       "name": "RightToLeft",

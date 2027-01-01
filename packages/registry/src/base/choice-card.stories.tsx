@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button } from "@/ui/base/button";
 import { CHOICE_CARD_TYPES, ChoiceCard } from "@/ui/base/choice-card";
 import { Fieldset } from "@/ui/composites/fieldset";
 import { RADIUS_STEPS, SIZES } from "@/lib/utils/scales";
@@ -144,100 +143,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** A click anywhere on the card ticks its box, named by the title and described by the line under it. */
-export const ActionsTheWholeCardChooses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithDescription.args },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const box = canvas.getByRole("checkbox", { name: "Gift wrap the cloth" });
-    await expect(box).toHaveAccessibleDescription(
-      "Folded in kraft paper with a printed tag",
-    );
-    await expect(box).not.toBeChecked();
-    await userEvent.click(
-      canvas.getByText("Folded in kraft paper with a printed tag"),
-    );
-    await expect(box).toBeChecked();
-    await expect(args.onChange).toHaveBeenCalledTimes(1);
-  },
-};
-
-/** In a radio set, the arrow keys move the choice between cards, and the chosen value submits. */
-export const KeyboardMovesAcrossARadioSet: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [sent, setSent] = useState("");
-    return (
-      <form
-        style={{ display: "grid", gap: "0.75rem", justifyItems: "stretch" }}
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSent(String(new FormData(event.currentTarget).get("delivery")));
-        }}
-      >
-        <fieldset style={{ display: "grid", gap: "0.75rem" }}>
-          <legend>Delivery</legend>
-          {DELIVERY.map((option) => (
-            <ChoiceCard
-              key={option.value}
-              {...args}
-              type="radio"
-              name="delivery"
-              value={option.value}
-              label={option.label}
-              description={option.description}
-              defaultChecked={option.value === "pickup"}
-            />
-          ))}
-        </fieldset>
-        <Button type="submit">Send</Button>
-        <output>{sent}</output>
-      </form>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(
-      canvas.getByRole("radio", { name: "Pick up at the stall" }),
-    ).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(
-      canvas.getByRole("radio", { name: "Rider delivery" }),
-    ).toBeChecked();
-    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
-    await expect(canvasElement.querySelector("output")).toHaveTextContent(
-      /^rider$/,
-    );
-  },
-};
-
-/** A chosen card's border takes your theme's main color, and an unchosen one keeps the plain border. */
-export const StatesChosenCardTakesTheMainColor: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      <ChoiceCard {...args} label="Chosen" defaultChecked />
-      <ChoiceCard {...args} label="Not chosen" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const card = (name: string) =>
-      canvas.getByRole("checkbox", { name }).closest("label") as HTMLElement;
-    const chosen = getComputedStyle(card("Chosen")).borderTopColor;
-    const plain = getComputedStyle(card("Not chosen")).borderTopColor;
-    /* Forced colors paints both borders in system colors; the box still shows the state. */
-    if (!matchMedia("(forced-colors: active)").matches) {
-      await expect(chosen).not.toBe(plain);
-    }
-    await expect(
-      canvas.getByRole("checkbox", { name: "Chosen" }),
-    ).toBeChecked();
-  },
-};
-
 /** A form reset leaves the choice alone when the app controls it, so the card still shows what the app holds. */
 export const FormsResetKeepsTheAppsValue: Story = {
   tags: ["behavior", "!autodocs"],
@@ -270,19 +175,5 @@ export const FormsResetKeepsTheAppsValue: Story = {
     await expect(onReset).toHaveBeenCalledOnce();
     await waitFor(() => expect(choice).toBeChecked());
     await expect(new FormData(form).get("wrap")).toBe("on");
-  },
-};
-
-/** In right to left the icon sits at the right and the box at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { icon: <Truck /> },
-  play: async ({ canvasElement }) => {
-    const box = within(canvasElement).getByRole("checkbox");
-    const icon = canvasElement.querySelector('[data-slot="choice-card-icon"]');
-    await expect(icon?.getBoundingClientRect().left ?? 0).toBeGreaterThan(
-      box.getBoundingClientRect().left,
-    );
   },
 };

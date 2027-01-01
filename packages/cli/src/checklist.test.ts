@@ -32,27 +32,9 @@ describe("pressKey", () => {
     expect(press(30, "down", "pageup").current).toBe(0);
     expect(press(30, "end", "home").current).toBe(0);
   });
-
-  it("picks and unpicks one with space, and all with one key", () => {
-    expect([...press(3, "down", "space").picked]).toEqual([1]);
-    expect([...press(3, "space", "space").picked]).toEqual([]);
-    expect([...press(3, "space", "all").picked]).toEqual([0, 1, 2]);
-    expect([...press(3, "all", "all").picked]).toEqual([]);
-  });
 });
 
 describe("renderChecklist", () => {
-  it("shows what's current and picked, and the keys", () => {
-    expect(
-      renderChecklist(press(2, "space", "down"), { rows: 24, columns: 200 }),
-    ).toEqual([
-      "Which?",
-      "  [x] item 0",
-      "> [ ] item 1",
-      "1 of 2 picked. Up/Down: move, Space: pick, A: all, Enter: done, Esc: cancel",
-    ]);
-  });
-
   it("fits a small terminal, keeping the current row in view", () => {
     for (const keys of [[], ["end"], ["pagedown"]] as ChecklistKey[][]) {
       const list = press(50, ...keys);

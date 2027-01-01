@@ -191,11 +191,6 @@
       "code": "<Fieldset\n  legend=\"Delivery address\"\n  className=\"max-w-sm **:data-[slot=fieldset-legend]:text-2xl **:data-[slot=fieldset-legend]:bg-linear-to-r **:data-[slot=fieldset-legend]:from-violet-700 **:data-[slot=fieldset-legend]:to-fuchsia-700 **:data-[slot=fieldset-legend]:text-gradient dark:**:data-[slot=fieldset-legend]:from-violet-300 dark:**:data-[slot=fieldset-legend]:to-fuchsia-300\"\n>\n  <Input label=\"Street\" />\n  <Input label=\"City\" />\n</Fieldset>"
     },
     {
-      "name": "NamesTheGroup",
-      "kind": "behavior",
-      "description": "A real fieldset and legend, which is the only way several controls share one name: the legend is announced with each control inside the group. A heading or a bold paragraph cannot do that, however much it looks the same."
-    },
-    {
       "name": "NamesKeepYourOwnDescription",
       "kind": "behavior",
       "description": "A description of your own is read first, then the group's own and its error."
@@ -209,21 +204,6 @@
       "name": "StatesErrorWithoutAMessage",
       "kind": "behavior",
       "description": "`error={true}` marks the group invalid with no empty message to point at."
-    },
-    {
-      "name": "StatesDisabledReachesEveryField",
-      "kind": "behavior",
-      "description": "`disabled` on the group turns off every field inside it."
-    },
-    {
-      "name": "LayoutColumnsFollowTheNumber",
-      "kind": "behavior",
-      "description": "`columns` gives that many equal columns, and one where the space is too narrow for two."
-    },
-    {
-      "name": "LayoutOnlyOutlineDrawsABorder",
-      "kind": "behavior",
-      "description": "The outline look draws a border around the group, and the plain one draws none."
     }
   ]
 }

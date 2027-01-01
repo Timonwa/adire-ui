@@ -181,12 +181,7 @@
     {
       "name": "ActionsFollowYourRouter",
       "kind": "behavior",
-      "description": "Set once in the app's layout, and every Link inside renders through your router."
-    },
-    {
-      "name": "ActionsStayInTheSameTab",
-      "kind": "behavior",
-      "description": "A link inside the app is a plain anchor to its address, with no `target` and no arrow."
+      "description": "A link renders through your router, set for the whole app or for one link with `as`, and stays in the same tab."
     },
     {
       "name": "ActionsOpenAnotherSiteInANewTab",
@@ -196,47 +191,12 @@
     {
       "name": "ActionsUseYourTargetAndRel",
       "kind": "behavior",
-      "description": "Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays."
-    },
-    {
-      "name": "ActionsUseYourRelAlone",
-      "kind": "behavior",
-      "description": "Your `rel` replaces the default, while the link still opens a new tab and says so."
-    },
-    {
-      "name": "ActionsUseARouterForOneLink",
-      "kind": "behavior",
-      "description": "The link renders through the component passed to `as`, which receives its address."
-    },
-    {
-      "name": "KeyboardReachesTheLink",
-      "kind": "behavior",
-      "description": "Tab reaches it and it announces as a link, because it is one: an anchor with an href, never a div with a click handler. That is also what gives it Enter, the context menu, and open-in-new-tab for free."
+      "description": "Your `target` and `rel` replace the defaults. The new-tab note goes and the arrow stays. Your `rel` alone leaves the link opening a new tab."
     },
     {
       "name": "StatesDisabledGoesNowhere",
       "kind": "behavior",
       "description": "A disabled link has the link role and `aria-disabled`, keeps no address and ignores a click, so it neither navigates nor runs a handler."
-    },
-    {
-      "name": "StatesCurrentPageStandsApart",
-      "kind": "behavior",
-      "description": "The current page's link is set apart by weight as well as color, so it isn't marked by color alone, while its neighbor keeps the link look."
-    },
-    {
-      "name": "LayoutUnderlineStandsApart",
-      "kind": "behavior",
-      "description": "The plain link has no underline and takes the color of the text around it. The underline look has a line and, outside forced colors, a color of its own."
-    },
-    {
-      "name": "LayoutLeavesOutTheArrow",
-      "kind": "behavior",
-      "description": "With `externalIcon` set to `null` there's no arrow, and the name still says the link opens a new tab."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left the text starts at the right edge of its line, and an external link's arrow trails at the left of its text, flipped to point outward."
     }
   ]
 }

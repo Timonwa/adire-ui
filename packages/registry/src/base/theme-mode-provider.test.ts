@@ -97,21 +97,18 @@ describe("ThemeModeProvider", () => {
     expect(context!.mode).toBe("light");
   });
 
-  it("toggles to the opposite of the mode on screen", () => {
-    render({ defaultMode: "light" });
-    act(() => context!.toggleMode());
-    expect(context!.mode).toBe("dark");
-    expect(document.documentElement.dataset.mode).toBe("dark");
-    act(() => context!.toggleMode());
-    expect(context!.mode).toBe("light");
-  });
-
   /* The test browser reports a light system setting, so the toggle picks dark. */
   it("toggles from system to the opposite of what the OS shows", () => {
     render();
     expect(context!.resolvedMode).toBe("light");
     act(() => context!.toggleMode());
     expect(context!.mode).toBe("dark");
+    expect(document.documentElement.dataset.mode).toBe("dark");
+    /* The system setting is reported whatever the reader chose. */
+    expect(context!.systemMode).toBe("light");
+    act(() => context!.toggleMode());
+    expect(context!.mode).toBe("light");
+    expect(document.documentElement.dataset.mode).toBe("light");
   });
 
   it("resetMode forgets the saved choice and goes back to defaultMode", () => {
@@ -134,16 +131,6 @@ describe("ThemeModeProvider", () => {
     act(() => context!.resetMode());
     expect(sessionStorage.getItem(MODE_STORAGE_KEY)).toBeNull();
     sessionStorage.clear();
-  });
-
-  it("reports the system setting as systemMode, whatever the reader chose", () => {
-    render({ defaultMode: "dark" });
-    expect(context!.mode).toBe("dark");
-    expect(context!.systemMode).toBe(
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light",
-    );
   });
 
   it("shows forcedMode while keeping the reader's saved choice", () => {
@@ -171,12 +158,10 @@ describe("ThemeModeProvider", () => {
     expect(document.documentElement.hasAttribute("data-mode-changing")).toBe(
       false,
     );
-  });
-
-  it("without suppressTransitions, leaves transitions alone", () => {
+    /* Without the prop, a change leaves transitions alone. */
     render({ defaultMode: "light" });
-    act(() => context!.setMode("dark"));
-    expect(document.documentElement.dataset.mode).toBe("dark");
+    act(() => context!.setMode("light"));
+    expect(document.documentElement.dataset.mode).toBe("light");
     expect(document.documentElement.hasAttribute("data-mode-changing")).toBe(
       false,
     );

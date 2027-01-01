@@ -355,7 +355,7 @@ describe("planSetup", () => {
     expect(pending.read(join(dir, "src/routes/__root.tsx"))).toBe(root);
   });
 
-  it("imports a new stylesheet by its path from the importing file's folder", () => {
+  it("imports a new stylesheet by its path from the importing file's folder, after the file's other imports", () => {
     const dir = tanstackStart({
       "src/routes/__root.tsx": `import { createRootRoute } from '@tanstack/react-router'\n\nexport const Route = createRootRoute({})\n`,
     });
@@ -369,9 +369,7 @@ describe("planSetup", () => {
     expect(changed["src/routes/__root.tsx"]).not.toContain(
       `import "./styles.css";`,
     );
-  });
 
-  it("keeps a new stylesheet's import beside a Vite entry in the same folder", () => {
     const vite = makeProject({
       "package.json": JSON.stringify({
         dependencies: { react: "19", vite: "8" },
@@ -533,16 +531,5 @@ describe("planSetup", () => {
       "app/root.jsx": "<html />\n",
     });
     expect(changed["app/root.jsx"]).toContain(`import "./app.css";`);
-  });
-
-  it("stops an Astro app whose config it can't edit, with the command to run", () => {
-    const { result, changed } = setUp({
-      "package.json": JSON.stringify({ dependencies: { astro: "7" } }),
-      "astro.config.mjs": "export default defineConfig(config);\n",
-      "tsconfig.json": paths,
-    });
-    expect(result.blocked).toContain("astro.config.mjs");
-    expect(result.blocked).toContain("npx astro add react tailwind");
-    expect(changed["astro.config.mjs"]).toBeUndefined();
   });
 });

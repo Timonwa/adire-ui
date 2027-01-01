@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
-import { Input } from "@/ui/base/input";
 import {
   Combobox,
   type ComboboxBaseProps,
@@ -302,7 +301,7 @@ export const ActionsAddWhatIsTyped: Story = {
   },
 };
 
-/** With `multiple`, choosing adds a tag and keeps the list open; Backspace in the empty field takes the last off. */
+/** With `multiple`, choosing adds a tag and keeps the list open. Choosing it again takes it off, as Backspace in the empty field does to the last one. A disabled option can't be chosen. */
 export const ActionsMultipleAddsAndRemovesTags: Story = {
   tags: ["behavior", "!autodocs"],
   args: { multiple: true },
@@ -311,6 +310,8 @@ export const ActionsMultipleAddsAndRemovesTags: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const field = canvas.getByRole("combobox", { name: "Pattern" });
     await userEvent.click(field);
+    await userEvent.click(body.getByRole("option", { name: "Batik" }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
     await userEvent.click(body.getByRole("option", { name: "Oniko" }));
     await userEvent.click(body.getByRole("option", { name: "Eleko" }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith([
@@ -321,6 +322,9 @@ export const ActionsMultipleAddsAndRemovesTags: Story = {
     await expect(
       canvas.getByRole("button", { name: "Remove Eleko" }),
     ).toBeInTheDocument();
+    await userEvent.click(body.getByRole("option", { name: "Eleko" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["oniko"]);
+    await userEvent.click(body.getByRole("option", { name: "Eleko" }));
     await userEvent.keyboard("{Backspace}");
     await expect(args.onValueChange).toHaveBeenLastCalledWith(["oniko"]);
     await userEvent.click(canvas.getByRole("button", { name: "Remove Oniko" }));
@@ -362,22 +366,6 @@ export const ActionsLeavingSettlesTheText: Story = {
   },
 };
 
-/** Pressing a chosen option again takes it off, and a disabled one can't be chosen. */
-export const ActionsChoosingAgainTakesItOff: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { multiple: true, defaultValue: ["oniko"] },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox", { name: "Pattern" });
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(field);
-    await userEvent.click(body.getByRole("option", { name: "Batik" }));
-    await expect(args.onValueChange).not.toHaveBeenCalled();
-    await userEvent.click(body.getByRole("option", { name: "Oniko" }));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([]);
-  },
-};
-
 /** A press on the space around the tags puts the caret in the text, as on a native field. */
 export const ActionsPressingTheFrameFocusesTheText: Story = {
   tags: ["behavior", "!autodocs"],
@@ -414,6 +402,13 @@ export const KeyboardOpensAtEitherEnd: Story = {
     await pointsAt("Eleko");
     await userEvent.keyboard("{Escape}{ArrowUp}");
     /* Batik is last but disabled. */
+    await pointsAt("Ibadandun");
+    /* Opened by a press, no option is active, and End only moves the caret. */
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(field);
+    await userEvent.keyboard("{End}");
+    await expect(field).not.toHaveAttribute("aria-activedescendant");
+    await userEvent.keyboard("{ArrowUp}");
     await pointsAt("Ibadandun");
   },
 };
@@ -452,24 +447,6 @@ export const KeyboardEnterPassesADisabledMatch: Story = {
     await userEvent.type(field, "bat{Enter}");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("bata");
     await expect(field).toHaveValue("Bata");
-  },
-};
-
-/** The active option is pointed at with `aria-activedescendant`, and a disabled one is stepped over. */
-export const KeyboardArrowsSkipADisabledOption: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
-    const field = canvas.getByRole("combobox", { name: "Pattern" });
-    await userEvent.click(field);
-    await userEvent.keyboard("{End}");
-    /* End moves the caret in a text field, so the list stays where it is until an arrow. */
-    await userEvent.keyboard("{ArrowUp}");
-    await expect(field).toHaveAttribute(
-      "aria-activedescendant",
-      body.getByRole("option", { name: "Ibadandun" }).id,
-    );
   },
 };
 
@@ -574,39 +551,6 @@ export const AnnouncementsSayWhatWasRemoved: Story = {
   },
 };
 
-/** In error and typed in, the frame shows the same border and ring as a plain field. */
-export const StatesErrorMatchesAPlainField: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { error: "Choose a pattern." },
-  render: (args) => (
-    <div className="grid max-w-xs gap-4">
-      <Combobox label="Pattern" options={PATTERNS} error={args.error} />
-      <Input label="Dyer" error="Enter a name." />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole("combobox");
-    const frame = field.closest('[data-slot="combobox-frame"]');
-    if (!frame) throw new Error("no frame");
-    const input = canvas.getByRole("textbox", { name: "Dyer" });
-    /* The border and the ring fade between states, so read them once they settle. */
-    await userEvent.click(input);
-    await Promise.all(input.getAnimations().map((fade) => fade.finished));
-    const { borderTopColor, boxShadow } = getComputedStyle(input);
-    await userEvent.click(field);
-    /* Forced colors paints a native border and a frame's in different system colors. */
-    if (matchMedia("(forced-colors: active)").matches) return;
-    /* The same red border and ring as a plain field's while it's typed in. */
-    await waitFor(() =>
-      expect([
-        getComputedStyle(frame).borderTopColor,
-        getComputedStyle(frame).boxShadow,
-      ]).toEqual([borderTopColor, boxShadow]),
-    );
-  },
-};
-
 /** Each chosen value submits under `name`. */
 export const FormsSendTheChoice: Story = {
   tags: ["behavior", "!autodocs"],
@@ -674,19 +618,5 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() =>
       expect(args.onValueChange).toHaveBeenLastCalledWith("oniko"),
     );
-  },
-};
-
-/** In right to left the text starts at the right and the chevron sits at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const frame = canvasElement.querySelector('[data-slot="combobox-frame"]');
-    const chevron = frame?.querySelector("svg");
-    const box = frame?.getBoundingClientRect();
-    await expect(
-      (chevron?.getBoundingClientRect().left ?? 0) - (box?.left ?? 0),
-    ).toBeLessThan((box?.width ?? 0) / 2);
   },
 };

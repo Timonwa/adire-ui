@@ -309,34 +309,9 @@
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Details</Button>\n      <Drawer\n        title=\"Indigo Wax\"\n        className=\"border-s-8 border-violet-600 bg-linear-to-br from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950\"\n        open={open}\n        onOpenChange={setOpen}\n      >\n        <Details />\n      </Drawer>\n    </>\n  );\n}"
     },
     {
-      "name": "NamesItByItsHeading",
-      "kind": "behavior",
-      "description": "Named by its own heading, so the name and the visible title cannot drift apart."
-    },
-    {
-      "name": "NamesReadTheDescription",
-      "kind": "behavior",
-      "description": "The description is read with the heading when the drawer opens."
-    },
-    {
       "name": "ActionsSwipeDownCloses",
       "kind": "behavior",
       "description": "A swipe down on a bottom drawer's header closes it, with the reason `swipe`; a short drag springs back."
-    },
-    {
-      "name": "ActionsOpenShowsThePanel",
-      "kind": "behavior",
-      "description": "Pressing the button opens the drawer, named by its heading."
-    },
-    {
-      "name": "ActionsPressOutsideClosesWithoutACloseButton",
-      "kind": "behavior",
-      "description": "`hideClose` takes away only the close button, so a press outside still closes the drawer."
-    },
-    {
-      "name": "ActionsPressOutsideKeepsItOpen",
-      "kind": "behavior",
-      "description": "With `closeOnBackdrop` off, a press outside leaves the drawer open with its close button in place."
     },
     {
       "name": "KeyboardScrollsTheBody",
@@ -344,49 +319,14 @@
       "description": "The body is a named region that takes focus, so a keyboard reader can scroll a body with nothing focusable in it (2.1.1)."
     },
     {
-      "name": "KeyboardEscapeKeepsItOpen",
-      "kind": "behavior",
-      "description": "With `dismissible` off, Escape leaves the drawer open. There's no close button, and the footer's buttons still show."
-    },
-    {
-      "name": "FocusStartsOnTheCloseButton",
-      "kind": "behavior",
-      "description": "Focus starts on the close button, which is the way out of a panel."
-    },
-    {
       "name": "FocusStartsInsideADrawerOpenAtFirst",
       "kind": "behavior",
       "description": "A drawer that's open as the page loads puts focus on its close button too."
     },
     {
-      "name": "FocusReturnsWhenItCloses",
-      "kind": "behavior",
-      "description": "Closing syncs React's state and hands focus back. Escape is the platform's own and answers real key input only, so the test fires the `close` event it would fire."
-    },
-    {
       "name": "FocusStaysWhenWorkStarts",
       "kind": "behavior",
       "description": "Pressing Apply makes the body and footer inert, which would drop focus to the page. It waits on the blocked area instead and goes back to Apply when the work ends (2.4.3)."
-    },
-    {
-      "name": "FocusStaysOutOfThePageBehind",
-      "kind": "behavior",
-      "description": "The page behind is inert while it is open: the platform's doing, not ours."
-    },
-    {
-      "name": "StatesBusyCannotBeClosed",
-      "kind": "behavior",
-      "description": "While something runs, the close button and Escape leave the drawer open, and the footer's buttons can't be used."
-    },
-    {
-      "name": "LayoutFooterShowsWithoutScrolling",
-      "kind": "behavior",
-      "description": "The footer's buttons show as soon as the drawer opens, with no need to scroll the form."
-    },
-    {
-      "name": "LayoutBodyMeetsTheHeader",
-      "kind": "behavior",
-      "description": "With `padded={false}`, the body has no space above its content."
     },
     {
       "name": "RightToLeft",

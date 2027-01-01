@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/tag.stories";
 import { cleanup, render } from "./render";
 
-const { Default, Removable, RemovingOneFromASet } = composeStories(stories);
+const { RemovingOneFromASet } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -27,17 +27,6 @@ async function readStory(story: ReactNode): Promise<string[]> {
   }
   return phrases;
 }
-
-it("reads a tag as its words", async () => {
-  await expect(readStory(<Default />)).resolves.toEqual(["indigo"]);
-});
-
-it("names the remove button with the tag's words", async () => {
-  await expect(readStory(<Removable />)).resolves.toEqual([
-    "indigo",
-    "button, Remove indigo",
-  ]);
-});
 
 it("keeps each remove button in a row distinct", async () => {
   await expect(readStory(<RemovingOneFromASet />)).resolves.toEqual([

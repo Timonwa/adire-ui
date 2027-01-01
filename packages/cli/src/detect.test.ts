@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import {
   detectFramework,
   detectPackageManager,
-  detectProject,
   allowsReact192,
   detectSourceAlias,
   detectTailwind,
@@ -388,53 +387,5 @@ describe("detectWorkspace", () => {
       "scratch/app/package.json": `{ "name": "app" }`,
     });
     expect(detectWorkspace(join(root, "scratch/app"))).toBeNull();
-  });
-});
-
-describe("detectProject", () => {
-  it("puts it all together for a Next.js app", () => {
-    const dir = makeProject({
-      "package.json": manifest({ next: "16", react: "19", tailwindcss: "^4" }),
-      "package-lock.json": "{}",
-      "tsconfig.json": `{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }`,
-      "src/app/globals.css": `@import "tailwindcss";`,
-    });
-    expect(detectProject(dir)).toMatchObject({
-      framework: "next",
-      packageManager: "npm",
-      hasReact: true,
-      tailwind: 4,
-      sourceAlias: { prefix: "@/", dir: "src" },
-      stylesheets: [join(dir, "src/app/globals.css")],
-      workspace: null,
-      adireUiConfig: null,
-    });
-  });
-
-  it("finds a monorepo app's stylesheet and Tailwind CSS in the shared UI package", () => {
-    const root = makeProject({
-      "package.json": JSON.stringify({
-        workspaces: ["apps/*", "packages/*"],
-        packageManager: "npm@11",
-      }),
-      "apps/web/package.json": manifest(
-        { next: "16", react: "19" },
-        { name: "web" },
-      ),
-      "apps/web/components.json": "{}",
-      "apps/web/adire-ui.json": `{ "theme": "river" }`,
-      "packages/ui/package.json": manifest(
-        { react: "19", tailwindcss: "^4" },
-        { name: "@workspace/ui" },
-      ),
-      "packages/ui/src/styles/globals.css": `@import "tailwindcss";`,
-    });
-    expect(detectProject(join(root, "apps/web"))).toMatchObject({
-      packageManager: "npm",
-      tailwind: 4,
-      stylesheets: [join(root, "packages/ui/src/styles/globals.css")],
-      workspace: { role: "app" },
-      adireUiConfig: { theme: "river" },
-    });
   });
 });

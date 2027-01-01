@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/password-input.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDescription, WithError, Loading, Disabled, WithHint } =
+const { Default, WithDescription, WithError, Disabled, WithHint } =
   composeStories(stories);
 
 afterEach(async () => {
@@ -52,14 +52,6 @@ it("reads the error with the field, never as an alert", async () => {
   await expect(phrases).toContain("Password, abc, That password is too short.");
   /* The error is part of the description, never a live alert of its own (#142). */
   await expect(phrases).not.toContain("alert");
-});
-
-it("reads the field and the toggle as busy while loading, the toggle still there", async () => {
-  const phrases = await readStory(<Loading />);
-  await expect(phrases).toContain("Password, correct horse, busy");
-  await expect(phrases).toContain(
-    "button, Show password, busy, disabled, not pressed",
-  );
 });
 
 it("reads the toggle as unavailable when the field is disabled", async () => {

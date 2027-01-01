@@ -140,19 +140,9 @@
       "code": "<Indicator\n  label=\"New order updates\"\n  count={3}\n  className=\"**:data-[slot=indicator-badge]:rounded-es-none **:data-[slot=indicator-badge]:bg-linear-to-r **:data-[slot=indicator-badge]:from-violet-700 **:data-[slot=indicator-badge]:to-fuchsia-700 **:data-[slot=indicator-badge]:text-white\"\n>\n  <BellButton />\n</Indicator>"
     },
     {
-      "name": "NamesReadTheLabelNotTheBadge",
-      "kind": "behavior",
-      "description": "The badge is hidden from screen readers, and `label` is read in its place."
-    },
-    {
       "name": "StatesZeroHidesTheBadge",
       "kind": "behavior",
       "description": "A count of 0 hides the badge and its label, unless `showZero` is set."
-    },
-    {
-      "name": "StatesCountStopsAtMax",
-      "kind": "behavior",
-      "description": "Above `max`, the badge reads \"99+\", not the full count."
     },
     {
       "name": "RightToLeft",

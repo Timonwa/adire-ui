@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/toast.stories";
 import { cleanup, render } from "./render";
 
-const { ActionsLetTheAppKeepTheValue, WithAnAction } = composeStories(stories);
+const { CustomClasses, WithAnAction } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -31,7 +31,7 @@ async function readStory(story: ReactNode): Promise<string[]> {
 /* A bottom stack shows the newest toast on top, and the DOM now follows the screen,
    so the newest is read first. */
 it("reads the named stack and a status per toast, each with its words", async () => {
-  await expect(readStory(<ActionsLetTheAppKeepTheValue />)).resolves.toEqual([
+  await expect(readStory(<CustomClasses />)).resolves.toEqual([
     "region, Notifications",
     "status",
     "paragraph",

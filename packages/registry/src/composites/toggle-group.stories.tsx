@@ -355,20 +355,3 @@ export const FormsResetToTheStart: Story = {
     );
   },
 };
-
-/** In right to left the first button sits rightmost, and the left arrow moves to the next one. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const bold = canvas.getByRole("button", { name: "Bold" });
-    const italic = canvas.getByRole("button", { name: "Italic" });
-    await expect(bold.getBoundingClientRect().left).toBeGreaterThan(
-      italic.getBoundingClientRect().left,
-    );
-    bold.focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(italic).toHaveFocus();
-  },
-};

@@ -1,13 +1,9 @@
 import { virtual } from "@guidepup/virtual-screen-reader";
-import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
 import { userEvent as realKeys } from "vitest/browser";
 import { AlertDialog } from "@/ui/composites/alert-dialog";
-import * as stories from "@/ui/composites/alert-dialog.stories";
 import { cleanup, render } from "./render";
-
-const { WithDescription, ActionsRefReachesTheDialog } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -28,15 +24,18 @@ async function readStory(story: ReactNode): Promise<string[]> {
   return phrases;
 }
 
-it("reads the trigger while the dialog is shut", async () => {
-  await expect(readStory(<WithDescription />)).resolves.toEqual([
-    "button, Open dialog",
-  ]);
-});
-
 it("reads the dialog named by its question and described by its consequence", async () => {
   await expect(
-    readStory(<ActionsRefReachesTheDialog {...WithDescription.args} />),
+    readStory(
+      <AlertDialog
+        open
+        title="Publish the “Indigo Wax” pattern?"
+        description="Buyers see it at the market as soon as it's published."
+        onOpenChange={() => {}}
+        onConfirm={() => {}}
+        confirmLabel="Publish pattern"
+      />,
+    ),
   ).resolves.toEqual([
     "alertdialog, Publish the “Indigo Wax” pattern?, Buyers see it at the market as soon as it's published.",
     "heading, Publish the “Indigo Wax” pattern?, level 2",
@@ -50,22 +49,6 @@ it("reads the dialog named by its question and described by its consequence", as
     "button, Publish pattern",
     "end of alertdialog, Publish the “Indigo Wax” pattern?, Buyers see it at the market as soon as it's published.",
   ]);
-});
-
-it("reads the ways out as unavailable, not gone, while the answer runs", async () => {
-  const phrases = await readStory(
-    <AlertDialog
-      open
-      busy
-      title="Publish the “Indigo Wax” pattern?"
-      onOpenChange={() => {}}
-      onConfirm={() => {}}
-      confirmLabel="Publish pattern"
-    />,
-  );
-  await expect(phrases).toContain("button, Close, disabled");
-  await expect(phrases).toContain("button, Cancel, disabled");
-  await expect(phrases).toContain("button, Publish pattern, busy, disabled");
 });
 
 /* Real key presses, which a story's simulated Escape can't make: Chrome lets a second

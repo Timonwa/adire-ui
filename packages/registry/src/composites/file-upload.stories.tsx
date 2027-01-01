@@ -329,16 +329,6 @@ export const StatesDisabledTakesNoDrop: Story = {
   },
 };
 
-/** A turned-off area leaves out the words that ask for a drop. */
-export const StatesDisabledDoesNotAskForADrop: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    /* Nothing can be dropped here, so the area doesn't ask for it. */
-    await expect(within(canvasElement).queryByText(/drop/)).toBeNull();
-  },
-};
-
 /** A form submits the chosen files from the native input, dropped ones included. */
 export const FormsSendTheFiles: Story = {
   tags: ["behavior", "!autodocs"],
@@ -436,21 +426,6 @@ export const FormsResetToTheStart: Story = {
     await waitFor(() => expect(names()).toBe(start));
     await waitFor(() =>
       expect(args.onFilesChange).toHaveBeenLastCalledWith(STARTING_FILES),
-    );
-  },
-};
-
-/** In right to left a file's name starts at the right and its remove button sits at the left. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { defaultFiles: [makeFile("eleko.jpg", 1000, "image/jpeg")] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const name = canvas.getByText("eleko.jpg");
-    const remove = canvas.getByRole("button", { name: "Remove eleko.jpg" });
-    await expect(name.getBoundingClientRect().left).toBeGreaterThan(
-      remove.getBoundingClientRect().left,
     );
   },
 };

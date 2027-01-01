@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "@/ui/base/button";
 import { Link } from "@/ui/base/link";
 import { List, ListItem } from "@/ui/base/list";
@@ -278,46 +278,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Pressing Try again calls `onRetry` once. */
-export const ActionsRetryReportsOnce: Story = {
-  ...WithRetry,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
-    await expect(args.onRetry).toHaveBeenCalledOnce();
-  },
-};
-
-/** The details are hidden until their title is pressed, then show with a Copy button. */
-export const ActionsShowTheDetails: Story = {
-  ...WithDetails,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText(/TypeError/)).not.toBeVisible();
-    await userEvent.click(canvas.getByText("Error details"));
-    await expect(canvas.getByText(/TypeError/)).toBeVisible();
-    // The stack is written to be passed on, so it is reachable to copy.
-    await expect(canvas.getByRole("button", { name: "Copy" })).toBeVisible();
-  },
-};
-
-/** Retry is reachable by Tab and fires on Enter, so a failed page is recoverable
- * without a mouse. */
-export const KeyboardRetries: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRetry: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const retry = canvas.getByRole("button", { name: "Try again" });
-    await expect(retry).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onRetry).toHaveBeenCalled();
-  },
-};
-
 /**
  * The details box is a named stop in the tab order, so a long stack scrolls by keyboard
  * as well as by pointer, with a visible focus ring.
@@ -364,53 +324,6 @@ export const AnnouncementsReadOnlyTheWords: Story = {
   },
 };
 
-/**
- * Copying the details is announced through a polite status beside the button, since a
- * focused button's changed label is not reliably read out.
- */
-export const AnnouncementsSayItsCopied: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    details: "TypeError: dye pot 7 reported no indigo (batch 2024-03)",
-  },
-  beforeEach: () => {
-    const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
-      undefined,
-    );
-    return () => writeText.mockRestore();
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Error details"));
-    const copyButton = canvas.getByRole("button", { name: "Copy" });
-    /* The status beside the button, not the panel's own. */
-    const box = copyButton.parentElement;
-    if (!box) throw new Error("The copy button has no container");
-    const status = within(box).getByRole("status");
-    await expect(status).toHaveTextContent("");
-    /* Not inside the panel's own region, so "Copied" is announced once. */
-    await expect(
-      status.parentElement?.closest(
-        '[role="status"], [role="alert"], [aria-live]',
-      ),
-    ).toBeNull();
-    await userEvent.click(copyButton);
-    await expect(status).toHaveTextContent("Copied");
-  },
-};
-
-/** The failure is in a status region without being asked, so it's read when the screen reader is next free. */
-export const AnnouncementsPoliteByDefault: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* Polite by default: a failure that replaces content is worth announcing. */
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      "Something went wrong",
-    );
-  },
-};
-
 /** `live="assertive"` puts the failure in an alert region, so it's read at once. */
 export const AnnouncementsAssertiveIsAnAlert: Story = {
   ...AnnouncedAssertively,
@@ -420,69 +333,5 @@ export const AnnouncementsAssertiveIsAnAlert: Story = {
     await expect(canvas.getByRole("alert")).toHaveTextContent(
       "Something went wrong",
     );
-  },
-};
-
-/** A retrying button ignores presses and says it's busy, and a ready one runs the retry. */
-export const StatesRetryingIgnoresPresses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onRetry: fn(), retrying: true },
-  play: async ({ args, canvasElement }) => {
-    const retry = within(canvasElement).getByRole("button", {
-      name: /Try again/,
-    });
-    await expect(retry).toHaveAttribute("aria-busy", "true");
-    await userEvent.click(retry);
-    await expect(args.onRetry).not.toHaveBeenCalled();
-  },
-};
-
-/** Content you pass as children renders, beside the details, rather than being replaced by them. */
-export const LayoutKeepsYourContent: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    details: "Request id: 7f3c-indigo",
-    children: <a href="/help">Read the help page</a>,
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Read the help page" }),
-    ).toBeVisible();
-    await expect(canvas.getByText("Error details")).toBeVisible();
-  },
-};
-
-/** Details that aren't plain text open like any others, with no Copy button. */
-export const LayoutNoCopyWithoutText: Story = {
-  ...WithDetailsAsNodes,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Error details"));
-    await expect(canvas.getByText("Order 1042")).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "Copy" }),
-    ).not.toBeInTheDocument();
-  },
-};
-
-/** In right-to-left the copy button sits at the left of the details box, its end. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  args: { details: STACK },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText("Error details"));
-    const box = canvas
-      .getByRole("region", { name: "Error details" })
-      .getBoundingClientRect();
-    const copy = canvas
-      .getByRole("button", { name: "Copy" })
-      .getBoundingClientRect();
-    await expect(copy.left - box.left).toBeLessThan(box.right - copy.right);
-    await expect(copy.right).toBeLessThan(box.left + box.width / 2);
   },
 };

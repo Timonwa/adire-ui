@@ -192,34 +192,9 @@
       "code": "<Spinner\n  size=\"xl\"\n  className=\"rounded-full bg-conic from-transparent via-violet-500 to-fuchsia-600 mask-[radial-gradient(closest-side,transparent_70%,black_72%)] text-transparent\"\n/>"
     },
     {
-      "name": "NamesNothingWithoutALabel",
-      "kind": "behavior",
-      "description": "Without a label it is decoration, hidden from assistive technology, as inside a loading Button."
-    },
-    {
-      "name": "NamesReadAHiddenLabel",
-      "kind": "behavior",
-      "description": "The status region holds the label's words for a screen reader, with no label drawn on screen."
-    },
-    {
       "name": "AnnouncementsLabelArrivesAfterTheRegion",
       "kind": "behavior",
       "description": "A labeled spinner's status region mounts empty and its label arrives one commit later: a region that arrives already full is often read by no screen reader."
-    },
-    {
-      "name": "StatesStandsInForContent",
-      "kind": "behavior",
-      "description": "With children, the spinner stands in until `loading` turns false, then the children show."
-    },
-    {
-      "name": "LayoutLabelSitsUnderTheSpinner",
-      "kind": "behavior",
-      "description": "The visible label reads “Loading…” under the spinner. It's hidden from a screen reader, so the words aren't read twice."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right-to-left, a label placed at the end sits left of the spinner."
     }
   ]
 }

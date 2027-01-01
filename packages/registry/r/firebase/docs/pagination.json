@@ -217,21 +217,6 @@
       "description": "With an address for each page, Next is a link to the one after."
     },
     {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the cursor and picks the items. Pagination only says which direction was asked for."
-    },
-    {
-      "name": "ActionsJumpToTheEnds",
-      "kind": "behavior",
-      "description": "With `showEdges`, the outer arrows ask for the first and last pages."
-    },
-    {
-      "name": "ActionsNextReportsTheDirection",
-      "kind": "behavior",
-      "description": "Pressing Next tells the app to go forward. The controls are a named landmark."
-    },
-    {
       "name": "KeyboardReachesEveryControl",
       "kind": "behavior",
       "description": "Tab reaches each step in order; Enter presses the one with focus."
@@ -245,21 +230,6 @@
       "name": "StatesDisabledGoesNowhere",
       "kind": "behavior",
       "description": "A turned-off control stays focusable, says it's unavailable and asks for no page."
-    },
-    {
-      "name": "StatesPreviousIsOffOnTheFirstPage",
-      "kind": "behavior",
-      "description": "On the first page, Previous is announced as disabled and pressing it does nothing."
-    },
-    {
-      "name": "StatesNextIsOffOnTheLastPage",
-      "kind": "behavior",
-      "description": "On the last page, Next is announced as disabled."
-    },
-    {
-      "name": "LayoutStepsAreSpacedForPointers",
-      "kind": "behavior",
-      "description": "Even at the smallest size and density, neighboring steps are 24px apart center to center, which meets the spacing exception for a control under 24px."
     },
     {
       "name": "RightToLeft",

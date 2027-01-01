@@ -54,26 +54,6 @@
       "kind": "example",
       "description": "`className` styles the key, here with a dark keycap.",
       "code": "<Kbd className=\"rounded-lg border border-b-4 border-slate-500 bg-slate-800 px-3 py-1.5 text-base text-white\">\n  Enter\n</Kbd>"
-    },
-    {
-      "name": "NamesReplaceTheSymbolWithItsLabel",
-      "kind": "behavior",
-      "description": "With `label`, the symbol is hidden from screen readers and the label is read in its place."
-    },
-    {
-      "name": "NamesReadTheTextAsItIs",
-      "kind": "behavior",
-      "description": "Without `label`, the key's text is read as it is, with nothing hidden."
-    },
-    {
-      "name": "LayoutShortcutDrawsOnlyTheKeys",
-      "kind": "behavior",
-      "description": "In a shortcut, only the keys are drawn as keycaps; the outer `<kbd>` that groups them isn't."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left, the keys of a shortcut keep their order and read from the right."
     }
   ]
 }

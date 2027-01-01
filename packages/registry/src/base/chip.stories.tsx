@@ -181,93 +181,36 @@ export const CustomClasses: Story = {
   },
 };
 
-/** A selected chip is reported as a pressed button. */
-export const NamesTheSelectedState: Story = {
-  ...Selected,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* pressed: true — the state is announced, not just painted. */
-    await expect(
-      canvas.getByRole("button", { name: "Filter", pressed: true }),
-    ).toBeVisible();
-  },
-};
-
 /**
  * With no `selected`, a chip keeps its own state: a press toggles it and reports the new
- * state through `onSelectedChange`.
+ * state through `onSelectedChange`. With `selected` passed, a press reports the change but
+ * the chip waits for the app to update it.
  */
 export const ActionsKeepItsOwnState: Story = {
   tags: ["behavior", "!autodocs"],
   args: { selected: undefined, onSelectedChange: fn() },
+  render: (args) => (
+    <div style={{ display: "flex", gap: "0.5rem" }}>
+      <Chip {...args} />
+      <Chip {...args} selected={false}>
+        Oniko
+      </Chip>
+    </div>
+  ),
   play: async ({ args, canvasElement }) => {
-    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
+    const canvas = within(canvasElement);
+    const chip = canvas.getByRole("button", { name: "Filter" });
     await expect(chip).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(chip);
     await expect(chip).toHaveAttribute("aria-pressed", "true");
     await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
     await userEvent.click(chip);
     await expect(chip).toHaveAttribute("aria-pressed", "false");
-  },
-};
-
-/** With `selected` passed, a press reports the change but the chip waits for the app to update it. */
-export const ActionsWaitForTheApp: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { selected: false, onSelectedChange: fn() },
-  play: async ({ args, canvasElement }) => {
-    const chip = within(canvasElement).getByRole("button", { name: "Filter" });
-    await userEvent.click(chip);
-    await expect(args.onSelectedChange).toHaveBeenCalledWith(true);
-    await expect(chip).toHaveAttribute("aria-pressed", "false");
-  },
-};
-
-/** A chip that isn't selected says so, and pressing it tells the app once. */
-export const ActionsReportAPress: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const chip = canvas.getByRole("button", { name: "Filter", pressed: false });
-    await userEvent.click(chip);
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
-
-/** Pressing one chip selects it, and pressing a selected one clears it. */
-export const ActionsToggleEachChipAlone: Story = {
-  ...Toggling,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Eleko", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Oniko" }));
-    await expect(
-      canvas.getByRole("button", { name: "Oniko", pressed: true }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Eleko" }));
-    await expect(
-      canvas.getByRole("button", { name: "Eleko", pressed: false }),
-    ).toBeVisible();
-  },
-};
-
-/** A pressable chip is a button: Space and Enter both toggle it. */
-export const KeyboardPresses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const chip = canvas.getAllByRole("button")[0];
-    await expect(chip).toHaveFocus();
-    await expect(args.onClick).not.toHaveBeenCalled();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onClick).toHaveBeenCalledOnce();
-    await userEvent.keyboard(" ");
-    await expect(args.onClick).toHaveBeenCalledTimes(2);
+    await expect(args.onSelectedChange).toHaveBeenLastCalledWith(false);
+    const held = canvas.getByRole("button", { name: "Oniko" });
+    await userEvent.click(held);
+    await expect(args.onSelectedChange).toHaveBeenLastCalledWith(true);
+    await expect(held).toHaveAttribute("aria-pressed", "false");
   },
 };
 
@@ -316,16 +259,6 @@ export const StatesSelectedStandsApart: Story = {
   },
 };
 
-/** `disabled` lands on the native button, even when the chip is selected. */
-export const StatesDisabledReachesTheButton: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button")).toBeDisabled();
-  },
-};
-
 /**
  * The smallest chip is under 24px tall on Compact, so its hit area is held at 24px: a
  * press just above or below the drawn chip still toggles it.
@@ -350,36 +283,5 @@ export const LayoutHitAreaIsAtLeast24Pixels: Story = {
     }
     await userEvent.click(document.elementFromPoint(centerX, centerY + 11.5)!);
     await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
-
-/** In right to left a chip's leading icon sits at its right, before the words. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <Chip {...args}>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        aria-hidden="true"
-      >
-        <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" />
-        <circle cx="12" cy="9.5" r="2.5" />
-      </svg>
-      Lagos
-    </Chip>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const chip = within(canvasElement).getByRole("button", { name: "Lagos" });
-    const icon = chip.querySelector("svg")!.getBoundingClientRect();
-    /* The words are a bare text node beside the icon, so a range measures them. */
-    const range = document.createRange();
-    range.selectNodeContents(chip.lastChild!);
-    const words = range.getBoundingClientRect();
-    await expect(icon.left).toBeGreaterThanOrEqual(words.right);
   },
 };

@@ -201,22 +201,7 @@
     {
       "name": "ActionsRenderThroughYourImageComponent",
       "kind": "behavior",
-      "description": "Inside an ImageProvider, the picture renders through the app's image component."
-    },
-    {
-      "name": "ActionsSwapTheImageForOneInstance",
-      "kind": "behavior",
-      "description": "`imageAs` swaps the image component for one instance, provider or not."
-    },
-    {
-      "name": "StatesBrokenImageShowsTheFallback",
-      "kind": "behavior",
-      "description": "A dead URL shows the fallback frame, never the browser's broken-image icon."
-    },
-    {
-      "name": "StatesFallbackKeepsAPictureShape",
-      "kind": "behavior",
-      "description": "With no `aspect` and no picture to set the height, the fallback still takes a picture's shape."
+      "description": "The picture renders through the app's image component, set by an ImageProvider or by `imageAs` on one instance."
     },
     {
       "name": "StatesNewSourceReplacesABrokenOne",
@@ -227,11 +212,6 @@
       "name": "StatesLoadsLazilyByDefault",
       "kind": "behavior",
       "description": "With no `loading` set, the image is marked to load lazily."
-    },
-    {
-      "name": "StatesLoadsAtOnceWhenEager",
-      "kind": "behavior",
-      "description": "`loading=\"eager\"` reaches the image, so the browser loads it at once."
     },
     {
       "name": "LayoutFillModeStaysInTheFrame",

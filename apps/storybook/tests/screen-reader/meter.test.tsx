@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/meter.stories";
 import { cleanup, render } from "./render";
 
-const { FormattedValue, NamesItByItsLabel, OverTheLimit, WithDescription } =
-  composeStories(stories);
+const { Default, FormattedValue, WithDescription } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -36,14 +35,18 @@ it("reads a meter with its name, range and the numbers on screen", async () => {
 });
 
 it("names the meter by a label with markup in it", async () => {
-  await expect(readStory(<NamesItByItsLabel />)).resolves.toContain(
-    "meter, Indigo used, min value 0, max value 10, current value 4.2 kg of 10 kg",
-  );
-});
-
-it("reads the overage as the description and the real figure as the value", async () => {
-  await expect(readStory(<OverTheLimit />)).resolves.toContain(
-    "meter, Indigo used, Over by 1.5 kg, min value 0, max value 10, current value 11.5 kg of 10 kg",
+  await expect(
+    readStory(
+      <Default
+        label={
+          <>
+            <strong>Indigo</strong> used
+          </>
+        }
+      />,
+    ),
+  ).resolves.toContain(
+    "meter, Indigo used, min value 0, max value 10, current value 4.2 of 10",
   );
 });
 

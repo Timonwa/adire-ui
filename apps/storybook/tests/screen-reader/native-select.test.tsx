@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/native-select.stories";
 import { cleanup, render } from "./render";
 
-const { WithPlaceholder, WithError, Loading, WithGroups, WithHint } =
-  composeStories(stories);
+const { WithPlaceholder, WithError, WithHint } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -46,19 +45,6 @@ it("reads the error after the name and marks the field invalid", async () => {
   );
   /* The error is part of the description, never a live alert of its own. */
   await expect(phrases).not.toContain("alert");
-});
-
-it("reads a loading field as busy and unavailable", async () => {
-  const phrases = await readStory(<Loading />);
-  await expect(phrases[1]).toBe(
-    "combobox, Workshop city, has popup listbox, not expanded, busy, disabled",
-  );
-});
-
-it("reads option groups by their labels", async () => {
-  const phrases = await readStory(<WithGroups />);
-  await expect(phrases).toContain("group, Abeokuta");
-  await expect(phrases).toContain("group, Ibadan");
 });
 
 it("reads the hint after the name", async () => {

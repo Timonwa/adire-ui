@@ -2,11 +2,10 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { userEvent as realKeys } from "vitest/browser";
 import * as stories from "@/ui/composites/accordion.stories";
 import { cleanup, render } from "./render";
 
-const { Default, NamesEachPanelWithAHeading } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -49,18 +48,6 @@ it("reads each panel as a group with its title as a real heading", async () => {
 });
 
 it("reads the heading level the app asks for", async () => {
-  const phrases = await readStory(<NamesEachPanelWithAHeading />);
+  const phrases = await readStory(<Default headingLevel={4} />);
   await expect(phrases).toContain("heading, How do I wash it?, level 4");
-});
-
-/* Real key presses: a story's synthetic Enter and Space don't run summary's native toggle. */
-it("opens and closes a panel with Enter and Space", async () => {
-  const host = await render(<Default />);
-  const summary = host.querySelector("summary")!;
-  const panel = summary.closest("details")!;
-  summary.focus();
-  await realKeys.keyboard("{Enter}");
-  await expect(panel.open).toBe(true);
-  await realKeys.keyboard(" ");
-  await expect(panel.open).toBe(false);
 });

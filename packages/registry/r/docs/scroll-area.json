@@ -71,26 +71,6 @@
       "kind": "example",
       "description": "`className` sets the box's size, and styles it, here with a gradient.",
       "code": "<ScrollArea\n  label=\"Order history\"\n  className=\"h-40 w-80 rounded-3xl bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 p-6\"\n>\n  <List marker=\"none\" className=\"p-2\">\n    {ORDERS.map((order) => (\n      <ListItem key={order}>{order}</ListItem>\n    ))}\n  </List>\n</ScrollArea>"
-    },
-    {
-      "name": "KeyboardReachesTheRegion",
-      "kind": "behavior",
-      "description": "It's a named region in the Tab order, and its content scrolls inside it."
-    },
-    {
-      "name": "LayoutOrientationSetsTheAxis",
-      "kind": "behavior",
-      "description": "Vertical scrolling hides sideways overflow; horizontal hides the other way."
-    },
-    {
-      "name": "LayoutBothScrollsInTwoDirections",
-      "kind": "behavior",
-      "description": "With both, the content is taller and wider than the box, so it scrolls down and sideways."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left a sideways scroll starts at the right edge."
     }
   ]
 }

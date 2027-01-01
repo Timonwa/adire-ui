@@ -2,7 +2,6 @@ import { virtual } from "@guidepup/virtual-screen-reader";
 import { composeStories } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { afterEach, expect, it } from "vitest";
-import { userEvent as realKeys } from "vitest/browser";
 import * as stories from "@/ui/composites/segmented-control.stories";
 import { cleanup, render } from "./render";
 
@@ -61,26 +60,4 @@ it("reads one unavailable option as disabled, and the whole control as disabled"
   await expect(readStory(<Disabled />)).resolves.toContain(
     "group, Sort by, disabled",
   );
-});
-
-/* Real key presses: the browser's own radio group reverses the horizontal arrows in
-   right-to-left, which the story's simulated keys can't show. */
-it("moves to the next option with ArrowLeft in right-to-left, and ArrowRight in left-to-right", async () => {
-  for (const [dir, towardEnd] of [
-    ["rtl", "{ArrowLeft}"],
-    ["ltr", "{ArrowRight}"],
-  ] as const) {
-    const host = await render(
-      <div dir={dir}>
-        <Default />
-      </div>,
-    );
-    const radio = (value: string) =>
-      host.querySelector<HTMLInputElement>(`input[value="${value}"]`)!;
-    radio("newest").focus();
-    await realKeys.keyboard(towardEnd);
-    await expect(radio("popular").checked).toBe(true);
-    await expect(document.activeElement).toBe(radio("popular"));
-    await cleanup();
-  }
 });

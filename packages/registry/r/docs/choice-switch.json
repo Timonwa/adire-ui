@@ -146,36 +146,6 @@
       "code": "<ChoiceSwitch\n  label=\"View\"\n  options={BILLING}\n  className=\"**:data-[slot=choice-switch-track]:bg-linear-to-r **:data-[slot=choice-switch-track]:from-violet-600 **:data-[slot=choice-switch-track]:to-fuchsia-600\"\n/>"
     },
     {
-      "name": "NamesTheChoice",
-      "kind": "behavior",
-      "description": "It is a choice, not a switch: a named radiogroup with two radios."
-    },
-    {
-      "name": "NamesOptionsWhoseValuesHaveSpaces",
-      "kind": "behavior",
-      "description": "Option values with spaces still tie each label to its radio, since ids come from `useId`."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "The app keeps the value, such as to switch what the page shows."
-    },
-    {
-      "name": "ActionsChooseWithoutTheApp",
-      "kind": "behavior",
-      "description": "Uncontrolled, choosing an option moves the selection and reports it, with no `value` held by the app."
-    },
-    {
-      "name": "ActionsChooseFromEitherLabel",
-      "kind": "behavior",
-      "description": "Pressing either label chooses its option."
-    },
-    {
-      "name": "KeyboardMovesTheChoice",
-      "kind": "behavior",
-      "description": "Arrow keys move between options, like any radio group."
-    },
-    {
       "name": "StatesReadOnlyKeepsTheChoice",
       "kind": "behavior",
       "description": "A read-only switch keeps its choice when the other label or the track is clicked."
@@ -191,19 +161,9 @@
       "description": "The thumb is what shows the choice, so it holds 3:1 against the track (1.4.11) on the neutral track and on the filled one, in each mode the pass renders."
     },
     {
-      "name": "StatesDisabledReachesBothOptions",
-      "kind": "behavior",
-      "description": "Both radios are disabled, so neither can be chosen."
-    },
-    {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset puts the field back to where it started, in what it shows and what it sends, and reports the change."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the first option sits at the right, and the thumb moves left for the second."
     }
   ]
 }

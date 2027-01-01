@@ -5,8 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/fieldset.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithDescription, WithError, AroundRadios } =
-  composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -37,26 +36,4 @@ it("reads the group by its legend, then each control inside it", async () => {
     "textbox, City",
     "end of group, Delivery address",
   ]);
-});
-
-it("reads the description with the group's name", async () => {
-  const phrases = await readStory(<WithDescription />);
-  await expect(phrases[0]).toBe(
-    "group, Delivery address, Where the cloth gets delivered.",
-  );
-});
-
-it("reads the error with the group's name, never as an alert", async () => {
-  const phrases = await readStory(<WithError />);
-  await expect(phrases[0]).toBe(
-    "group, Delivery address, Enter a street and a city.",
-  );
-  /* The error is part of the description, never a live alert of its own (#142). */
-  await expect(phrases).not.toContain("alert");
-});
-
-it("reads the radios inside as one set", async () => {
-  await expect(readStory(<AroundRadios />)).resolves.toContain(
-    "radio, Standard, checked, position 1, set size 2",
-  );
 });

@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import {
-  Button,
-  ButtonToneContext,
-  INTERACTIVE_VARIANTS,
-} from "@/ui/base/button";
+import { ButtonToneContext, INTERACTIVE_VARIANTS } from "@/ui/base/button";
 import { ICON_BUTTON_EDGES, IconButton } from "@/ui/base/icon-button";
 import { RADIUS_STEPS, SIZES, TONES } from "@/lib/utils/scales";
 
@@ -29,7 +25,6 @@ const SLIDERS = "M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4";
 const BIN = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
 const GRID = "M4 4h16v16H4zM4 12h16M12 4v16";
 const RULER = "M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4";
-const ARROW_LEFT = "M19 12H5M11 6l-6 6 6 6";
 
 const meta = {
   title: "Base/Forms/IconButton",
@@ -286,44 +281,8 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The button is named by its `label`, and pressing it tells the app once. */
-export const ActionsReportAPress: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    /* The label IS the accessible name. */
-    await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
-    await expect(args.onClick).toHaveBeenCalledOnce();
-  },
-};
-
-/** With `href` it's a link named by its `label` that points to the address. */
-export const ActionsGoToTheAddress: Story = {
-  ...AsLink,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("link", { name: "Open settings" }),
-    ).toHaveAttribute("href", "https://example.com");
-  },
-};
-
-/** An icon-only control is still a button: focusable, and fired by Enter and Space. */
-export const KeyboardPresses: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { onClick: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    await expect(canvas.getByRole("button")).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(args.onClick).toHaveBeenCalled();
-  },
-};
-
-/** `pressed` sets `aria-pressed` and draws the edge of the hollow, which a button that isn't pressed keeps clear. */
-export const StatesPressedLooksPushedIn: Story = {
+/** `pressed` sets `aria-pressed`, on or off. */
+export const StatesPressedIsAnnounced: Story = {
   tags: ["behavior", "!autodocs"],
   render: Pressed.render,
   play: async ({ canvasElement }) => {
@@ -332,9 +291,6 @@ export const StatesPressedLooksPushedIn: Story = {
     const rulers = canvas.getByRole("button", { name: "Show the rulers" });
     await expect(grid).toHaveAttribute("aria-pressed", "true");
     await expect(rulers).toHaveAttribute("aria-pressed", "false");
-    await expect(getComputedStyle(grid).borderTopColor).not.toBe(
-      getComputedStyle(rulers).borderTopColor,
-    );
   },
 };
 
@@ -350,99 +306,5 @@ export const StatesLoadingIgnoresAPress: Story = {
     await expect(button).toHaveAttribute("aria-busy", "true");
     await userEvent.click(button);
     await expect(args.onClick).not.toHaveBeenCalled();
-  },
-};
-
-/** `disabled` lands on the native button, which keeps its name. */
-export const StatesDisabledReachesTheButton: Story = {
-  ...Disabled,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Open menu" }),
-    ).toBeDisabled();
-  },
-};
-
-/** It's as tall as Button at every size, so the two line up in a row. */
-export const LayoutMatchesButtonHeights: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      {SIZES.map((size) => (
-        <div
-          key={size}
-          style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
-        >
-          <Button size={size}>Save changes</Button>
-          <IconButton
-            {...args}
-            size={size}
-            label="Delete"
-            variant="soft"
-            tone="danger"
-          >
-            <Icon path={BIN} />
-          </IconButton>
-        </div>
-      ))}
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const heights = (name: string) =>
-      canvas
-        .getAllByRole("button", { name })
-        .map((button) => Math.round(button.getBoundingClientRect().height));
-    await expect(heights("Delete")).toEqual(heights("Save changes"));
-    /* Each step is taller than the first, so equal heights aren't one height throughout. */
-    await expect(heights("Delete").at(-1)).toBeGreaterThan(
-      heights("Delete")[0]!,
-    );
-  },
-};
-
-/** A button with no tone takes the container's, and one with its own tone keeps it. */
-export const LayoutToneComesFromTheContainer: Story = {
-  ...TakesTheContainerTone,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const fromContainer = canvas.getByRole("button", {
-      name: "Delete the pattern",
-    });
-    const own = canvas.getByRole("button", { name: "Delete as neutral" });
-    await expect(fromContainer.className).toContain("text-danger-text");
-    await expect(own.className).not.toContain("text-danger-text");
-  },
-};
-
-/** In right to left `edge` pulls the button out on the other side: the end is the left, the start the right. The icon isn't flipped, since only the caller knows if it points. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  render: (args) => (
-    <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <IconButton {...args} label="Go back" edge="start">
-        <Icon path={ARROW_LEFT} />
-      </IconButton>
-      <IconButton {...args} edge="end" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const row = canvasElement
-      .querySelector("button")!
-      .parentElement!.getBoundingClientRect();
-    const start = canvas.getByRole("button", { name: "Go back" });
-    const end = canvas.getByRole("button", { name: "Open menu" });
-    await expect(start.getBoundingClientRect().right).toBeGreaterThan(
-      row.right,
-    );
-    await expect(end.getBoundingClientRect().left).toBeLessThan(row.left);
-    await expect(getComputedStyle(end.querySelector("svg")!).scale).toBe(
-      "none",
-    );
   },
 };

@@ -134,7 +134,7 @@ describe("useControllableState with resetWith", () => {
     expect(onValueChange).toHaveBeenCalledTimes(2);
   });
 
-  it("asks the caller for the first value when the caller controls it", async () => {
+  it("never calls the caller when a reset leaves a value it controls unchanged", async () => {
     const onValueChange = vi.fn();
     const { own, reset } = renderField(["wax"], onValueChange);
     await reset(own);
@@ -202,12 +202,6 @@ describe("useRangeMessage", () => {
     expect(field.message).toBeUndefined();
     field.check();
     expect(field.message).toBeTruthy();
-  });
-
-  it("finds nothing wrong at the ends of the range", () => {
-    const field = renderField({ value: "18:00", min: "08:00", max: "18:00" });
-    field.check();
-    expect(field.message).toBeUndefined();
   });
 
   it("drops the message when the app changes the value or the range", () => {

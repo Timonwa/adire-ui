@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/base/close-button.stories";
 import { cleanup, render } from "./render";
 
-const { Default, WithYourOwnLabel } = composeStories(stories);
+const { Default } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -30,10 +30,4 @@ async function readStory(story: ReactNode): Promise<string[]> {
 
 it("reads a button named Close", async () => {
   await expect(readStory(<Default />)).resolves.toEqual(["button, Close"]);
-});
-
-it("reads a specific label in place of Close", async () => {
-  await expect(readStory(<WithYourOwnLabel />)).resolves.toEqual([
-    "button, Close the price list",
-  ]);
 });

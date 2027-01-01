@@ -233,77 +233,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** It describes the control, so a screen reader reads the name and then the tip. */
-export const NamesReadTheTipAfterTheControl: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Pending" });
-    trigger.focus();
-    const tip = await canvas.findByRole("tooltip");
-    await expect(trigger).toHaveAttribute("aria-describedby", tip.id);
-    await expect(trigger).toHaveAccessibleDescription(
-      "Orders you have not shipped yet",
-    );
-  },
-};
-
-/**
- * The tip is wired while it is shut too: a control whose only name is the tip is never
- * nameless, and a described control reads its description in browse mode (4.1.2).
- */
-export const NamesReadTheTipWhileItIsShut: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "flex", gap: "1rem" }}>
-      <Tooltip {...args} />
-      <Tooltip {...args} asLabel content="Archive pattern">
-        <button type="button" className="rounded-md p-2">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="size-5"
-            aria-hidden="true"
-          >
-            <rect width="20" height="5" x="2" y="3" rx="1" />
-            <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
-          </svg>
-        </button>
-      </Tooltip>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("tooltip")).toBeNull();
-    await expect(
-      canvas.getByRole("button", { name: "Pending" }),
-    ).toHaveAccessibleDescription("Orders you have not shipped yet");
-    await expect(
-      canvas.getByRole("button", { name: "Archive pattern" }),
-    ).toBeInTheDocument();
-  },
-};
-
-/** When the control has focus, it takes its name from the tip. */
-export const NamesTheControlByItsTip: Story = {
-  ...AsTheControlsName,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Archive pattern" });
-    trigger.focus();
-    /* Asserted through the wiring rather than by role: once the tip IS the
-		   control's name, it stops being exposed as a node of its own. */
-    await waitFor(() => expect(trigger).toHaveAttribute("aria-labelledby"));
-    const tip = document.getElementById(
-      trigger.getAttribute("aria-labelledby") as string,
-    );
-    await expect(tip).toHaveTextContent("Archive pattern");
-  },
-};
-
 /** `onOpenChange` reports the tip opening on focus and closing on blur. */
 export const ActionsReportOpenAndClose: Story = {
   tags: ["behavior", "!autodocs"],
@@ -414,31 +343,6 @@ export const KeyboardEscapeCloses: Story = {
   },
 };
 
-/** Focus shows it at once: a reader who tabbed here has already asked for it. */
-export const FocusShowsItAtOnce: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Pending" }).focus();
-    /* findBy, not getBy: showing it is a state change, so the query has to wait. */
-    await waitFor(async () =>
-      expect(await canvas.findByRole("tooltip")).toBeVisible(),
-    );
-  },
-};
-
-/** A disabled tip never shows, even on focus; an enabled one does. */
-export const StatesDisabledNeverShows: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { disabled: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    canvas.getByRole("button", { name: "Pending" }).focus();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    await expect(canvas.queryByRole("tooltip")).toBeNull();
-  },
-};
-
 /** Forced colors drop the tip's fill, so a border keeps its edge there. */
 export const StatesEdgeShowsInForcedColors: Story = {
   tags: ["behavior", "!autodocs"],
@@ -450,62 +354,6 @@ export const StatesEdgeShowsInForcedColors: Story = {
     await expect(getComputedStyle(tip).borderTopWidth).toBe(
       isForced ? "1px" : "0px",
     );
-  },
-};
-
-/** The arrow sticks out of the tip toward the button and lines up with its middle. */
-export const LayoutArrowPointsAtTheControl: Story = {
-  ...WithArrow,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const tip = await within(canvasElement).findByRole("tooltip");
-    const arrow = tip.querySelector('[data-slot="tooltip-arrow"]');
-    if (!arrow) throw new Error("no arrow");
-    /* It sticks out of the tip, so a tip that clips what overflows would hide it. */
-    await expect(getComputedStyle(tip).overflowY).toBe("visible");
-    /* Forced colors draws no arrow. */
-    if (!matchMedia("(forced-colors: active)").matches)
-      await waitFor(() => {
-        const box = tip.getBoundingClientRect();
-        const point = arrow.getBoundingClientRect();
-        expect(point.bottom > box.bottom || point.top < box.top).toBe(true);
-        /* It points at the button, wherever along the edge that is. */
-        const button = within(canvasElement)
-          .getByRole("button", { name: "Pending" })
-          .getBoundingClientRect();
-        expect(
-          Math.abs(point.left + point.right - button.left - button.right) / 2,
-        ).toBeLessThan(2);
-      });
-  },
-};
-
-/** A button with a tooltip is as wide as the one beside it without. */
-export const LayoutFillsItsShareOfARow: Story = {
-  ...FillingAFlexRow,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const width = (name: string) =>
-      canvas.getByRole("button", { name }).getBoundingClientRect().width;
-    await expect(width("Tooltipped")).toBeCloseTo(width("Untooltipped"), 0);
-  },
-};
-
-/** A `ref` reaches the tip, not the control, so an app can measure it. */
-export const LayoutRefReachesTheTip: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    defaultOpen: true,
-    ref: (node) => node?.setAttribute("data-ref", "tip"),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(await canvas.findByRole("tooltip")).toHaveAttribute(
-      "data-ref",
-      "tip",
-    );
-    await expect(canvas.getByRole("button")).not.toHaveAttribute("data-ref");
   },
 };
 

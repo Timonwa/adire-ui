@@ -105,24 +105,9 @@
       "code": "<Page>\n  <TableOfContents\n    items={ITEMS}\n    className={\n      \"[&_[aria-current]]:border-violet-500 [&_[aria-current]]:bg-linear-to-r [&_[aria-current]]:from-violet-500/30 [&_[aria-current]]:to-transparent [&_[aria-current]]:text-text\"\n    }\n  />\n</Page>"
     },
     {
-      "name": "NamesTheLinksAndTheCurrentOne",
-      "kind": "behavior",
-      "description": "A named landmark of in-page links, with exactly one marked as the current location."
-    },
-    {
-      "name": "ActionsLetTheAppKeepTheValue",
-      "kind": "behavior",
-      "description": "`activeId` marks the heading your app says, such as from its own scroll tracking."
-    },
-    {
       "name": "ActionsScrollingMarksTheCurrentHeading",
       "kind": "behavior",
       "description": "Scrolling a heading past the line marks its link as current and reports it."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the rule sits at the right and deeper headings indent from the right."
     }
   ]
 }

@@ -867,7 +867,7 @@
       "type": "registry:item",
       "title": "Kbd — Storybook story",
       "description": "Optional: the Kbd story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/description-list", "@adire-ui/kbd"],
       "files": [
         {
@@ -927,7 +927,7 @@
       "type": "registry:item",
       "title": "Mark — Storybook story",
       "description": "Optional: the Mark story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/mark"],
       "files": [
         {
@@ -1044,11 +1044,7 @@
       "title": "Checkbox group — Storybook story",
       "description": "Optional: the CheckboxGroup story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/checkbox-group",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/checkbox-group", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/base/checkbox-group.stories.tsx",
@@ -1106,7 +1102,6 @@
       "description": "Optional: the ChoiceCard story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
-        "@adire-ui/button",
         "@adire-ui/choice-card",
         "@adire-ui/fieldset",
         "@adire-ui/scales"
@@ -1139,7 +1134,7 @@
       "type": "registry:item",
       "title": "Figure — Storybook story",
       "description": "Optional: the Figure story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/figure", "@adire-ui/image"],
       "files": [
         {
@@ -1174,11 +1169,7 @@
       "title": "File input — Storybook story",
       "description": "Optional: the FileInput story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/file-input",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/file-input", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/base/file-input.stories.tsx",
@@ -1212,11 +1203,7 @@
       "title": "Color input — Storybook story",
       "description": "Optional: the ColorInput story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/color-input",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/color-input", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/base/color-input.stories.tsx",
@@ -1250,11 +1237,7 @@
       "title": "Date input — Storybook story",
       "description": "Optional: the DateInput story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/date-input",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/date-input", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/base/date-input.stories.tsx",
@@ -1288,11 +1271,7 @@
       "title": "Time input — Storybook story",
       "description": "Optional: the TimeInput story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/scales",
-        "@adire-ui/time-input"
-      ],
+      "registryDependencies": ["@adire-ui/scales", "@adire-ui/time-input"],
       "files": [
         {
           "path": "src/base/time-input.stories.tsx",
@@ -1307,7 +1286,6 @@
       "description": "Optional: the ChipGroup story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
-        "@adire-ui/button",
         "@adire-ui/chip",
         "@adire-ui/chip-group",
         "@adire-ui/scales"
@@ -1388,7 +1366,7 @@
       "type": "registry:item",
       "title": "Blockquote — Storybook story",
       "description": "Optional: the Blockquote story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/blockquote"],
       "files": [
         {
@@ -1418,7 +1396,7 @@
       "type": "registry:item",
       "title": "Description list — Storybook story",
       "description": "Optional: the DescriptionList story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/description-list"],
       "files": [
         {
@@ -1576,7 +1554,7 @@
       "type": "registry:item",
       "title": "Button group — Storybook story",
       "description": "Optional: the ButtonGroup story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/button", "@adire-ui/button-group"],
       "files": [
         {
@@ -1606,7 +1584,7 @@
       "type": "registry:item",
       "title": "Scroll area — Storybook story",
       "description": "Optional: the ScrollArea story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/list",
@@ -1927,11 +1905,7 @@
       "title": "Color picker — Storybook story",
       "description": "Optional: the ColorPicker story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/color-picker",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/color-picker", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/composites/color-picker.stories.tsx",
@@ -2200,11 +2174,7 @@
       "title": "Rating — Storybook story",
       "description": "Optional: the Rating story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/rating",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/rating", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/composites/rating.stories.tsx",
@@ -2286,11 +2256,7 @@
       "title": "Code input — Storybook story",
       "description": "Optional: the CodeInput story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/code-input",
-        "@adire-ui/scales"
-      ],
+      "registryDependencies": ["@adire-ui/code-input", "@adire-ui/scales"],
       "files": [
         {
           "path": "src/composites/code-input.stories.tsx",
@@ -3058,7 +3024,6 @@
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/combobox",
-        "@adire-ui/input",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3676,7 +3641,7 @@
       "type": "registry:item",
       "title": "Timeline — Storybook story",
       "description": "Optional: the Timeline story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/timeline"],
       "files": [
         {
@@ -3788,7 +3753,7 @@
       "type": "registry:item",
       "title": "Icon tile — Storybook story",
       "description": "Optional: the IconTile story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/icon-tile", "@adire-ui/scales"],
       "files": [
         {
@@ -3844,7 +3809,6 @@
         "@adire-ui/button",
         "@adire-ui/icon-button",
         "@adire-ui/input",
-        "@adire-ui/label",
         "@adire-ui/scales"
       ],
       "files": [
@@ -3859,7 +3823,7 @@
       "type": "registry:item",
       "title": "Label — Storybook story",
       "description": "Optional: the Label story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": [
         "@adire-ui/input",
         "@adire-ui/label",
@@ -3937,7 +3901,7 @@
       "type": "registry:item",
       "title": "Separator — Storybook story",
       "description": "Optional: the Separator story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/card", "@adire-ui/separator"],
       "files": [
         {
@@ -3951,7 +3915,7 @@
       "type": "registry:item",
       "title": "Skeleton — Storybook story",
       "description": "Optional: the Skeleton story with interaction tests, for projects that run Storybook.",
-      "devDependencies": ["@storybook/react-vite", "storybook"],
+      "devDependencies": ["@storybook/react-vite"],
       "registryDependencies": ["@adire-ui/scales", "@adire-ui/skeleton"],
       "files": [
         {
@@ -4351,11 +4315,7 @@
       "title": "Stepper — Storybook story",
       "description": "Optional: the Stepper story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
-      "registryDependencies": [
-        "@adire-ui/button",
-        "@adire-ui/scales",
-        "@adire-ui/stepper"
-      ],
+      "registryDependencies": ["@adire-ui/scales", "@adire-ui/stepper"],
       "files": [
         {
           "path": "src/composites/stepper.stories.tsx",
@@ -4371,7 +4331,6 @@
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
         "@adire-ui/label",
-        "@adire-ui/native-select",
         "@adire-ui/scales",
         "@adire-ui/select"
       ],
@@ -4437,9 +4396,7 @@
       "description": "Optional: the Field story with interaction tests, for projects that run Storybook.",
       "devDependencies": ["@storybook/react-vite", "storybook"],
       "registryDependencies": [
-        "@adire-ui/button",
         "@adire-ui/field",
-        "@adire-ui/input",
         "@adire-ui/scales",
         "@adire-ui/select"
       ],

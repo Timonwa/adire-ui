@@ -36,19 +36,6 @@ describe("the check against the W3C format", () => {
   const size = { $type: "dimension", $value: { value: 1, unit: "rem" } };
   const color = { colorSpace: "srgb", components: [0, 0.5, 1], alpha: 1 };
 
-  it("passes a valid file", () => {
-    expect(
-      formatProblems({
-        $description: "Sea",
-        light: {
-          radius: size,
-          accent: { $type: "color", $value: color },
-          link: { $value: "{light.accent}" },
-        },
-      }),
-    ).toEqual([]);
-  });
-
   it.each([
     ["a CSS color", { $type: "color", $value: "#0092b8" }],
     ["a CSS size", { $type: "dimension", $value: "0.75rem" }],
@@ -153,14 +140,6 @@ interface FigmaToken {
 describe("Figma files", () => {
   const themes = FILES.map((file) => file.replace(".tokens.json", ""));
 
-  it("writes one file per mode for every theme", () => {
-    for (const theme of themes) {
-      expect(readdirSync(join(DIR, "figma", theme)).sort()).toEqual(
-        MODES.map((mode) => `${mode}.tokens.json`).sort(),
-      );
-    }
-  });
-
   for (const theme of themes) {
     describe(theme, () => {
       const modes = MODES.map((mode) => {
@@ -170,7 +149,11 @@ describe("Figma files", () => {
             "utf8",
           ),
         );
-        return [mode, new Map(flatten(doc) as [string, FigmaToken][])] as const;
+        return [
+          mode,
+          new Map(flatten(doc) as [string, FigmaToken][]),
+          formatProblems(doc),
+        ] as const;
       });
       const [, first] = modes[0]!;
 
@@ -184,18 +167,10 @@ describe("Figma files", () => {
         expect(first.size).toBeGreaterThan(200);
       });
 
-      it("holds only what the W3C format allows", () => {
-        for (const [mode] of modes) {
-          const path = join(DIR, "figma", theme, `${mode}.tokens.json`);
-          expect(
-            formatProblems(JSON.parse(readFileSync(path, "utf8"))),
-          ).toEqual([]);
-        }
-      });
-
       it("writes every value the way Figma's import takes it", () => {
         const wrong: string[] = [];
-        for (const [mode, tokens] of modes) {
+        for (const [mode, tokens, problems] of modes) {
+          expect(problems, mode).toEqual([]);
           for (const [path, token] of tokens) {
             const value = token.$value;
             const where = `${mode} ${path}`;

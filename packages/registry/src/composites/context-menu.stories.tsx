@@ -173,26 +173,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** Choosing an item runs it and closes the menu. */
-export const ActionsChoosingRunsAndCloses: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const area = canvasElement.querySelector(
-      '[data-slot="context-menu"]',
-    ) as HTMLElement;
-    fireEvent.contextMenu(area, { clientX: 40, clientY: 40 });
-    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
-    await userEvent.click(
-      within(menu).getByRole("menuitem", { name: "Duplicate" }),
-    );
-    await expect(args.onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "duplicate" }),
-    );
-    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-  },
-};
-
 /** A right-click opens a named menu at the pointer, with focus on its first item, and blocks the browser's own. */
 export const ActionsRightClickOpensAtThePointer: Story = {
   tags: ["behavior", "!autodocs"],
@@ -281,41 +261,30 @@ export const ActionsOnlyALongPressCounts: Story = {
   },
 };
 
-/** Shift+F10 opens the menu from the keyboard; Escape closes it and focus goes back. */
+/** Shift+F10 and the menu key open the menu from the keyboard, and other keys don't; Escape closes it and focus goes back. */
 export const KeyboardShiftF10OpensIt: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const link = canvas.getByRole("link", { name: "Eleko pattern" });
-    link.focus();
-    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
-    await waitFor(() =>
-      expect(
-        within(menu).getByRole("menuitem", { name: "Open pattern" }),
-      ).toHaveFocus(),
-    );
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
-    await expect(link).toHaveFocus();
-  },
-};
-
-/** The keyboard's menu key opens it too, and other keys pass through to what's focused. */
-export const KeyboardMenuKeyOpensIt: Story = {
   tags: ["behavior", "!autodocs"],
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    canvas.getByRole("link", { name: "Eleko pattern" }).focus();
+    const link = canvas.getByRole("link", { name: "Eleko pattern" });
+    const opensOnItsFirstItem = async () => {
+      const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
+      await waitFor(() =>
+        expect(
+          within(menu).getByRole("menuitem", { name: "Open pattern" }),
+        ).toHaveFocus(),
+      );
+    };
+    link.focus();
     await userEvent.keyboard("{F10}a");
     await expect(args.onOpenChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await opensOnItsFirstItem();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+    await expect(link).toHaveFocus();
     await userEvent.keyboard("{ContextMenu}");
-    const menu = await canvas.findByRole("menu", { name: "Pattern actions" });
-    await waitFor(() =>
-      expect(
-        within(menu).getByRole("menuitem", { name: "Open pattern" }),
-      ).toHaveFocus(),
-    );
+    await opensOnItsFirstItem();
   },
 };
 

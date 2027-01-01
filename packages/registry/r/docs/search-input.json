@@ -192,34 +192,9 @@
       "code": "<div style={{ width: \"20rem\" }}>\n  <SearchInput\n    label=\"Search\"\n    className=\"rounded-full border-2 border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20\"\n  />\n</div>"
     },
     {
-      "name": "NamesLeaveOutTheHint",
-      "kind": "behavior",
-      "description": "The field is named by its label alone, and the hint is read as its description."
-    },
-    {
-      "name": "NamesTheErrorWithoutAVisibleLabel",
-      "kind": "behavior",
-      "description": "Named by `aria-label` alone, the field still shows its error and is marked invalid."
-    },
-    {
-      "name": "NamesReadTheDescription",
-      "kind": "behavior",
-      "description": "The description is read with the field."
-    },
-    {
-      "name": "NamesItWithoutAVisibleLabel",
-      "kind": "behavior",
-      "description": "The field takes its name from `aria-label`."
-    },
-    {
       "name": "ActionsClearWithoutYourState",
       "kind": "behavior",
       "description": "Uncontrolled, the clear button still appears with text and empties the field."
-    },
-    {
-      "name": "ActionsTypingBringsTheClearButton",
-      "kind": "behavior",
-      "description": "Typing tells the app and brings the clear button, which isn't there while the field is empty."
     },
     {
       "name": "KeyboardReachesTheClearButton",
@@ -237,54 +212,14 @@
       "description": "Enter hands the text to `onSubmit`, such as to run the search."
     },
     {
-      "name": "FocusReachesItThroughARef",
-      "kind": "behavior",
-      "description": "A ref reaches the field, and clearing still puts focus back in it."
-    },
-    {
       "name": "FocusStaysWhenLoadingStarts",
       "kind": "behavior",
-      "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page."
-    },
-    {
-      "name": "FocusStaysWhenAnErrorAppears",
-      "kind": "behavior",
-      "description": "An error that appears leaves the field alone, so its focus stays, even with no label."
-    },
-    {
-      "name": "StatesTextShowsTheClearButton",
-      "kind": "behavior",
-      "description": "A field that starts with text shows the clear button."
-    },
-    {
-      "name": "StatesErrorMarksTheField",
-      "kind": "behavior",
-      "description": "The field is marked invalid and the message shows, without being announced as an alert."
-    },
-    {
-      "name": "StatesLoadingKeepsTheText",
-      "kind": "behavior",
-      "description": "While it loads, the field is busy and pressing the clear button leaves the text alone."
-    },
-    {
-      "name": "StatesDisabledCoversTheField",
-      "kind": "behavior",
-      "description": "The field is disabled."
+      "description": "Loading starting while the clear button has focus keeps focus on it: the button stays and shows the spinner, rather than unmounting and dropping focus to the page. Pressing it while it loads leaves the text alone."
     },
     {
       "name": "FormsResetToTheStart",
       "kind": "behavior",
       "description": "A form reset empties the text, and the clear button goes with it."
-    },
-    {
-      "name": "LayoutTextStartsAfterTheIcon",
-      "kind": "behavior",
-      "description": "At every size, the text starts after the icon."
-    },
-    {
-      "name": "RightToLeft",
-      "kind": "behavior",
-      "description": "In right to left the magnifier sits at the field's right end and the clear button at its left, and neither icon flips."
     }
   ]
 }

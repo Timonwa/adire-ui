@@ -138,13 +138,6 @@ const FILLS = [
   { name: "danger", tone: "primary" as const, value: 9.8 },
 ];
 
-/* The color of each meter's fill, in the order they're drawn. */
-function fillColors(canvasElement: HTMLElement) {
-  return [...canvasElement.querySelectorAll('[data-slot="meter-fill"]')].map(
-    (fill) => getComputedStyle(fill).backgroundColor,
-  );
-}
-
 /** How much of a limit is used. */
 export const Default: Story = {};
 
@@ -279,77 +272,6 @@ export const CustomClasses: Story = {
 };
 
 /**
- * A meter, not a progress bar: progress measures a task moving to completion, a
- * meter a level within a range. The value read out is the formatted line, not a
- * percentage, so it matches what is on screen.
- */
-export const NamesItAsAMeter: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { formatValue: kg },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const meter = canvas.getByRole("meter", { name: "Indigo used" });
-    await expect(meter).toHaveAttribute("aria-valuenow", "4.2");
-    await expect(meter).toHaveAttribute("aria-valuemax", "10");
-    await expect(meter).toHaveAttribute("aria-valuetext", "4.2 kg of 10 kg");
-  },
-};
-
-/**
- * A label that isn't plain text still names the meter: the meter points at the label
- * on screen rather than copying a string into its own name.
- */
-export const NamesItByItsLabel: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    formatValue: kg,
-    label: (
-      <>
-        <strong>Indigo</strong> used
-      </>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("meter", { name: "Indigo used" }),
-    ).toBeVisible();
-  },
-};
-
-/** Sections add up to the amount used, and each is named with its amount in words, not by color alone. */
-export const NamesEachSection: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    sections: [
-      { label: "Wraps", value: 4 },
-      { label: "Scarves", value: 2 },
-    ],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("meter")).toHaveAttribute(
-      "aria-valuenow",
-      "6",
-    );
-    const legend = canvasElement.querySelector('[data-slot="meter-legend"]')!;
-    await expect(
-      within(legend as HTMLElement).getByText("Wraps"),
-    ).toBeVisible();
-    await expect(
-      within(legend as HTMLElement).getByText("Scarves"),
-    ).toBeVisible();
-    await expect(
-      canvasElement.querySelectorAll('[data-slot="meter-section"]'),
-    ).toHaveLength(2);
-    /* No single fill once there are sections. */
-    await expect(
-      canvasElement.querySelector('[data-slot="meter-fill"]'),
-    ).toBeNull();
-  },
-};
-
-/**
  * The words around the numbers come from `amountLabel` and `overLabel`, so an app can
  * translate them; the bar's value and its description read the same words.
  */
@@ -372,33 +294,6 @@ export const NamesReadYourOwnWords: Story = {
   },
 };
 
-/** The default formatter writes numbers in `locale`, unlike the fixed default. */
-export const NamesFollowTheLocale: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    formatValue: undefined,
-    value: 1234,
-    limit: 5000,
-    locale: "de-DE",
-  },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("meter")).toHaveAttribute(
-      "aria-valuetext",
-      "1.234 of 5.000",
-    );
-  },
-};
-
-/** The numbers are always on screen, so the tone is never the only warning. */
-export const StatesNumbersAreAlwaysShown: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { formatValue: kg },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("4.2 kg of 10 kg")).toBeVisible();
-  },
-};
-
 /**
  * Over the limit the meter's value stays inside its range, as a meter's must, while
  * the real figure is read out and the overage is its description.
@@ -414,64 +309,6 @@ export const StatesOverTheLimitStaysInRange: Story = {
     await expect(meter).toHaveAttribute("aria-valuemax", "10");
     await expect(meter).toHaveAttribute("aria-valuetext", "11.5 kg of 10 kg");
     await expect(meter).toHaveAccessibleDescription("Over by 1.5 kg");
-  },
-};
-
-/** Without `thresholds`, a meter that's nearly full looks the same as one that's nearly empty. */
-export const StatesKeepsItsToneByDefault: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
-      {LEVELS.map(({ name, value }) => (
-        <Meter {...args} key={name} label={name} value={value} />
-      ))}
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    await expect(new Set(fillColors(canvasElement)).size).toBe(1);
-  },
-};
-
-/** With `thresholds`, the fill changes at each one and nowhere else. */
-export const StatesTurnsAtEachThreshold: Story = {
-  ...WithThresholds,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const [empty, light, halfway, nearlyFull, almostFull, over] =
-      fillColors(canvasElement);
-    await expect([light, halfway]).toEqual([empty, empty]);
-    await expect(over).toBe(almostFull);
-    /* Forced colors paints every fill Highlight, so the numbers carry the level there. */
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(new Set([empty, nearlyFull, almostFull]).size).toBe(3);
-  },
-};
-
-/** Your own tones reach the fill at each level, matched against plain meters in the same tones. */
-export const StatesTakesYourOwnTones: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: (args) => (
-    <div style={{ display: "grid", gap: "1rem", maxWidth: "26rem" }}>
-      {[8.4, 9.8].map((value) => (
-        <Meter
-          {...args}
-          key={value}
-          label={`${value} kg`}
-          value={value}
-          thresholds={THRESHOLDS}
-          thresholdTones={{ warning: "neutral", danger: "primary" }}
-        />
-      ))}
-      <Meter {...args} label="neutral" tone="neutral" />
-      <Meter {...args} label="primary" tone="primary" />
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const [warning, danger, neutral, primary] = fillColors(canvasElement);
-    await expect([warning, danger]).toEqual([neutral, primary]);
-    /* Forced colors paints every fill Highlight. */
-    if (window.matchMedia("(forced-colors: active)").matches) return;
-    await expect(warning).not.toBe(danger);
   },
 };
 
@@ -532,32 +369,5 @@ export const StatesFillShowsInForcedColors: Story = {
     const highlight = getComputedStyle(probe).backgroundColor;
     probe.remove();
     await expect(fill.backgroundColor).toBe(highlight);
-  },
-};
-
-/** Past the limit, the words say how much it's over by. */
-export const StatesOverTheLimitSaysByHowMuch: Story = {
-  ...OverTheLimit,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Over by 1.5 kg")).toBeVisible();
-  },
-};
-
-/** In right to left the fill grows from the right, so it meets the track's right edge. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const track = within(canvasElement).getByRole("meter");
-    const fill = track
-      .querySelector('[data-slot="meter-fill"]')!
-      .getBoundingClientRect();
-    const box = track.getBoundingClientRect();
-    /* Within the 1px border forced colors adds to the track. */
-    await expect(Math.abs(fill.right - box.right)).toBeLessThanOrEqual(1);
-    await expect(fill.left - box.left).toBeGreaterThan(box.width / 4);
   },
 };

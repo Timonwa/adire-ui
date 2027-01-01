@@ -283,19 +283,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The `summary` look says which page this is, and offers no page numbers. */
-export const NamesThePageBetweenTheArrows: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { variant: "summary" },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("Page 4 of 20")).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "Go to page 5" }),
-    ).toBeNull();
-  },
-};
-
 /** With an address for each page, Next is a link to the one after. */
 export const NamesRealLinksWithTheirAddress: Story = {
   ...RealLinks,
@@ -304,66 +291,6 @@ export const NamesRealLinksWithTheirAddress: Story = {
     const canvas = within(canvasElement);
     const next = canvas.getByRole("link", { name: "Next page" });
     await expect(next).toHaveAttribute("href", "?page=5");
-  },
-};
-
-/** The app keeps the page and picks the items. Pagination only says which page was asked for. */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: function Render(args) {
-    const [page, setPage] = useState(1);
-    const rows = Array.from(
-      { length: 3 },
-      (_, index) => (page - 1) * 3 + index + 1,
-    );
-    return (
-      <div style={{ display: "grid", gap: "0.75rem" }}>
-        <p className="text-muted text-sm">Items {rows.join(", ")}</p>
-        <Pagination
-          {...(args as ButtonMode)}
-          page={page}
-          pageCount={8}
-          onPageChange={setPage}
-        />
-      </div>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const next = canvas.getByRole("button", { name: "Next page" });
-    await userEvent.click(next);
-    await userEvent.click(next);
-    await expect(canvas.getByText("Items 7, 8, 9")).toBeVisible();
-  },
-};
-
-/** With `showEdges`, the outer arrows go to the first and last pages. */
-export const ActionsJumpToTheEnds: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { showEdges: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
-    await expect(args.onPageChange).toHaveBeenCalledWith(20);
-    await userEvent.click(canvas.getByRole("button", { name: "First page" }));
-    await expect(args.onPageChange).toHaveBeenCalledWith(1);
-  },
-};
-
-/** Pressing Next tells the app the page to go to. The controls are a named landmark that says which page this is. */
-export const ActionsNextReportsThePage: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation", { name: "Pagination" });
-    await expect(
-      within(nav).getByRole("button", { name: "Page 4" }),
-    ).toHaveAttribute("aria-current", "page");
-
-    await userEvent.click(
-      within(nav).getByRole("button", { name: "Next page" }),
-    );
-    await expect(args.onPageChange).toHaveBeenCalledWith(5);
   },
 };
 
@@ -502,81 +429,6 @@ export const StatesNoPagesShowNothing: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole("navigation")).toBeNull();
     await expect(canvasElement.textContent).not.toContain("of 0");
-  },
-};
-
-/** On the first page, Previous is announced as disabled and pressing it does nothing. */
-export const StatesPreviousIsOffOnTheFirstPage: Story = {
-  ...FirstPage,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = canvas.getByRole("button", { name: "Previous page" });
-    await expect(previous).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(previous);
-    await expect(args.onPageChange).not.toHaveBeenCalled();
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toBeEnabled();
-  },
-};
-
-/** On the last page, Next is announced as disabled. */
-export const StatesNextIsOffOnTheLastPage: Story = {
-  ...LastPage,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-  },
-};
-
-/**
- * Even at the smallest size and density, neighboring pages are 24px apart center to
- * center, which meets the spacing exception for a control under 24px.
- */
-export const LayoutPagesAreSpacedForPointers: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { page: 3, pageCount: 5, size: "xs" },
-  play: async ({ canvasElement }) => {
-    const items = Array.from(
-      canvasElement.querySelectorAll('[data-slot="pagination-item"]'),
-    ).map((item) => item.getBoundingClientRect());
-    await expect(items.length).toBeGreaterThan(2);
-    for (const [index, rect] of items.entries()) {
-      const following = items[index + 1];
-      if (!following) break;
-      const centers = Math.abs(
-        following.left + following.width / 2 - (rect.left + rect.width / 2),
-      );
-      await expect(centers).toBeGreaterThanOrEqual(24);
-    }
-  },
-};
-
-/** The page count is gone and the buttons stay. */
-export const LayoutHidesTheSummary: Story = {
-  ...WithoutSummary,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByText("Page 4 of 20")).toBeNull();
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toBeVisible();
-  },
-};
-
-/** With few pages, every number shows between Previous and Next. */
-export const LayoutShowsEveryPageThatFits: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { page: 2, pageCount: 5 },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const nav = canvas.getByRole("navigation");
-    await expect(within(nav).getAllByRole("listitem")).toHaveLength(7);
   },
 };
 

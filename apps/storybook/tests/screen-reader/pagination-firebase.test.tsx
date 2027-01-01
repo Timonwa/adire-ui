@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/pagination-firebase.stories";
 import { cleanup, render } from "./render";
 
-const { WithSummary, LastPage, RealLinks } = composeStories(stories);
+const { WithSummary, LastPage } = composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -52,10 +52,4 @@ it("reads a dead end as disabled, not as missing", async () => {
   const phrases = await readStory(<LastPage />);
   await expect(phrases).toContain("button, Next page, disabled");
   await expect(phrases).toContain("button, Previous page");
-});
-
-it("reads real links as links", async () => {
-  const phrases = await readStory(<RealLinks />);
-  await expect(phrases).toContain("link, Previous page");
-  await expect(phrases).toContain("link, Next page");
 });

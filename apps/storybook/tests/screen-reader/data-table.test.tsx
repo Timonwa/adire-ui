@@ -5,14 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import * as stories from "@/ui/composites/data-table.stories";
 import { cleanup, render } from "./render";
 
-const {
-  Default,
-  WithPagination,
-  Empty,
-  RowLinks,
-  AnnouncementsCountTheSelection,
-  WithToolbar,
-} = composeStories(stories);
+const { Default, WithPagination, Empty, Selection, WithToolbar } =
+  composeStories(stories);
 
 afterEach(async () => {
   await virtual.stop();
@@ -64,7 +58,7 @@ it("reads the range, then the pages by name", async () => {
   await expect(phrases).toContain("button, Next page");
 });
 
-it("reads the sorted column's order, and the list's landmark once", async () => {
+it("reads the sorted column's order, and the list's landmarks once", async () => {
   const phrases = await readStory(<WithToolbar />);
   await expect(phrases).toContain(
     "columnheader, Pattern, sorted in ascending order",
@@ -74,22 +68,18 @@ it("reads the sorted column's order, and the list's landmark once", async () => 
   await expect(
     phrases.filter((phrase) => phrase.startsWith("region,")),
   ).toEqual(["region, Patterns"]);
+  await expect(phrases.filter((phrase) => phrase === "search")).toHaveLength(1);
 });
 
 it("reads the selection count and names each row's checkbox", async () => {
-  const phrases = await readStory(<AnnouncementsCountTheSelection />);
-  await expect(phrases).toContain("2 of 4 selected");
+  const phrases = await readStory(<Selection />);
+  await expect(phrases[phrases.indexOf("1 of 4 selected") - 1]).toBe("status");
   await expect(
     phrases.some((phrase) => phrase.startsWith("checkbox, Select Indigo Wax")),
   ).toBe(true);
   await expect(
     phrases.some((phrase) => phrase.startsWith("checkbox, Select all rows")),
   ).toBe(true);
-});
-
-it("reads a row link by the row's name", async () => {
-  const phrases = await readStory(<RowLinks />);
-  await expect(phrases).toContain("link, Indigo Wax");
 });
 
 it("reads the empty state as a status with its title and description", async () => {

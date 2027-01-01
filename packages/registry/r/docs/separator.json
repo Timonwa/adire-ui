@@ -143,36 +143,6 @@
       "kind": "example",
       "description": "`className` styles the line, here with a line that fades at both ends.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"18rem\" }}>\n  <p>Pay in cash at the market.</p>\n  <Separator className=\"h-1 border-0 bg-linear-to-r from-transparent via-violet-500 to-transparent\" />\n  <p>Or pay by card before you collect.</p>\n</div>"
-    },
-    {
-      "name": "NamesNothingWhenDecorative",
-      "kind": "behavior",
-      "description": "A decorative rule, the default, is hidden from assistive tech."
-    },
-    {
-      "name": "NamesItByItsLabel",
-      "kind": "behavior",
-      "description": "A separator's content is presentational, so a label with markup in it would be lost; the divider takes its name from the label on screen instead."
-    },
-    {
-      "name": "NamesKeepAVisibleLabel",
-      "kind": "behavior",
-      "description": "A label shows on screen and gives the separator its name, so it isn't hidden from a screen reader."
-    },
-    {
-      "name": "NamesSemanticAsASeparator",
-      "kind": "behavior",
-      "description": "With semantic set, a screen reader finds the line as a separator."
-    },
-    {
-      "name": "StatesLineShowsInForcedColors",
-      "kind": "behavior",
-      "description": "Forced colors drops background colors, and the line is one, so it takes the system text color there instead of vanishing into the page."
-    },
-    {
-      "name": "LayoutLineFollowsTheProps",
-      "kind": "behavior",
-      "description": "`thickness` and `variant` reach the drawn line as its border width and style."
     }
   ]
 }

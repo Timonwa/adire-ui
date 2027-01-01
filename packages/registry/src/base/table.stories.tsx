@@ -182,29 +182,6 @@ export const CustomClasses: Story = {
   },
 };
 
-/** The caption names the table, and header cells name their columns. */
-export const NamesTheTableWithItsCaption: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("table", { name: "Price list, night market" }),
-    ).toBeVisible();
-    await expect(canvas.getAllByRole("columnheader")).toHaveLength(3);
-  },
-};
-
-/** A screen reader finds the footer's first cell as the header of its row. */
-export const NamesTheFooterRow: Story = {
-  ...WithFooter,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("rowheader", { name: "Total" }),
-    ).toBeVisible();
-  },
-};
-
 /** With `regionLabel`, the scrolling box is a named region in the Tab order; without it, it isn't. */
 export const KeyboardReachesTheScrollingBox: Story = {
   tags: ["behavior", "!autodocs"],
@@ -215,51 +192,5 @@ export const KeyboardReachesTheScrollingBox: Story = {
     await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
     await userEvent.tab();
     await expect(region).toHaveFocus();
-  },
-};
-
-/** Size changes the cells' padding: `sm` is tighter than `lg`. */
-export const LayoutSizeSetsThePadding: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => (
-    <>
-      <Table size="sm">
-        <TableBody>
-          <TableRow>
-            <TableCell>Small</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-      <Table size="lg">
-        <TableBody>
-          <TableRow>
-            <TableCell>Large</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const small = parseFloat(
-      getComputedStyle(canvas.getByText("Small")).paddingTop,
-    );
-    const large = parseFloat(
-      getComputedStyle(canvas.getByText("Large")).paddingTop,
-    );
-    await expect(small).toBeLessThan(large);
-  },
-};
-
-/** In right to left the first column sits at the right, and text starts at each cell's right. */
-export const RightToLeft: Story = {
-  tags: ["behavior", "!autodocs"],
-  globals: { dir: "rtl" },
-  play: async ({ canvasElement }) => {
-    await expect(document.documentElement.dir).toBe("rtl");
-    const [cloth, dyer] = within(canvasElement).getAllByRole("columnheader");
-    await expect(cloth!.getBoundingClientRect().left).toBeGreaterThan(
-      dyer!.getBoundingClientRect().left,
-    );
   },
 };

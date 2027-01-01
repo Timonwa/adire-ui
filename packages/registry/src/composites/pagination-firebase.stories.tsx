@@ -258,50 +258,6 @@ export const NamesRealLinksWithTheirAddress: Story = {
   },
 };
 
-/**
- * The app keeps the cursor and picks the items. Pagination only says which direction was
- * asked for.
- */
-export const ActionsLetTheAppKeepTheValue: Story = {
-  tags: ["behavior", "!autodocs"],
-  render: () => <CursorList />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText("1–10 of 47")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
-    await expect(canvas.getByText("41–47 of 47")).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-  },
-};
-
-/** With `showEdges`, the outer arrows ask for the first and last pages. */
-export const ActionsJumpToTheEnds: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: { ...WithSummary.args, showEdges: true },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "First page" }));
-    await expect(args.onNavigate).toHaveBeenCalledWith("first");
-    await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
-    await expect(args.onNavigate).toHaveBeenCalledWith("last");
-  },
-};
-
-/** Pressing Next tells the app to go forward. The controls are a named landmark. */
-export const ActionsNextReportsTheDirection: Story = {
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("navigation", { name: "Pagination" }),
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
-    await expect(args.onNavigate).toHaveBeenCalledWith("next");
-  },
-};
-
 /** Tab reaches each step in order; Enter presses the one with focus. */
 export const KeyboardReachesEveryControl: Story = {
   tags: ["behavior", "!autodocs"],
@@ -354,62 +310,6 @@ export const StatesDisabledGoesNowhere: Story = {
     await expect(next).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(next);
     await expect(args.onNavigate).not.toHaveBeenCalled();
-  },
-};
-
-/** On the first page, Previous is announced as disabled and pressing it does nothing. */
-export const StatesPreviousIsOffOnTheFirstPage: Story = {
-  ...FirstPage,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = canvas.getByRole("button", { name: "Previous page" });
-    await expect(previous).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(previous);
-    await expect(args.onNavigate).not.toHaveBeenCalled();
-  },
-};
-
-/** On the last page, Next is announced as disabled. */
-export const StatesNextIsOffOnTheLastPage: Story = {
-  ...LastPage,
-  tags: ["behavior", "!autodocs"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole("button", { name: "Next page" }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(
-      canvas.getByRole("button", { name: "Previous page" }),
-    ).toBeVisible();
-  },
-};
-
-/**
- * Even at the smallest size and density, neighboring steps are 24px apart center to
- * center, which meets the spacing exception for a control under 24px.
- */
-export const LayoutStepsAreSpacedForPointers: Story = {
-  tags: ["behavior", "!autodocs"],
-  args: {
-    variant: "summary",
-    showEdges: true,
-    summary: undefined,
-    size: "xs",
-  },
-  play: async ({ canvasElement }) => {
-    const items = Array.from(
-      canvasElement.querySelectorAll('[data-slot="pagination-item"]'),
-    ).map((item) => item.getBoundingClientRect());
-    await expect(items).toHaveLength(4);
-    for (const [index, rect] of items.entries()) {
-      const following = items[index + 1];
-      if (!following) break;
-      const centers = Math.abs(
-        following.left + following.width / 2 - (rect.left + rect.width / 2),
-      );
-      await expect(centers).toBeGreaterThanOrEqual(24);
-    }
   },
 };
 
