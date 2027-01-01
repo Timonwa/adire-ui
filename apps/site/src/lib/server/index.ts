@@ -13,11 +13,10 @@ export {
   listCategories,
   listPosts,
 } from "./data/blog.data";
-export { getReleasesMarkdown, getReleases } from "./data/changelog.data";
+export { fetchReleases } from "./data/changelog.data";
 export {
   getDocsPageContent,
   getDocsPageSource,
-  getRootPageSource,
   getDocsNav,
   getFolderPages,
   getPagePlace,

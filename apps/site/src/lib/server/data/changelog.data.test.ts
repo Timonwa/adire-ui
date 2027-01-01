@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseChangelog } from "@/lib/server/data/changelog.data";
+import { parseReleases } from "@/lib/server/data/changelog.data";
 
-const SOURCE = `# adire-ui-registry
-
-## 0.4.1
-
-### Patch Changes
-
-- [#12](https://github.com/o/r/pull/12) [\`1a2b3c4\`](https://github.com/o/r/commit/1a2b3c4) Thanks [@dyer](https://github.com/dyer)! - Themes say more:
-
-  - What each one is for.
-  - How each one works.
-
-## 0.4.0
-
-### Minor Changes
+const ENTRIES = [
+  {
+    tag_name: "adire-ui-registry@0.4.0",
+    published_at: "2026-12-14T09:00:00Z",
+    draft: false,
+    body: `### Minor Changes
 
 - 9f8e7d6: \`Image\` renders through your app's own image component,
   so it uses your framework's image handling.
@@ -22,26 +14,36 @@ const SOURCE = `# adire-ui-registry
 ### Patch Changes
 
 - Hooks cover more edge cases.
-`;
+`,
+  },
+  {
+    tag_name: "adire-ui-registry@0.4.1",
+    published_at: "2026-12-21T09:00:00Z",
+    draft: false,
+    body: `### Patch Changes
 
-describe("a Changesets changelog read as releases", () => {
-  const releases = parseChangelog(
-    SOURCE,
-    "ui",
-    "adire-ui-registry",
-    (version) => (version === "0.4.1" ? "2026-12-21" : null),
-  );
+- [#12](https://github.com/o/r/pull/12) [\`1a2b3c4\`](https://github.com/o/r/commit/1a2b3c4) Thanks [@dyer](https://github.com/dyer)! - Themes say more:
 
-  it("reads each version, its id and its date", () => {
+  - What each one is for.
+  - How each one works.
+`,
+  },
+];
+
+describe("GitHub's releases as the changelog shows them", () => {
+  const releases = parseReleases(ENTRIES);
+
+  it("reads each version, its id and its date, newest first", () => {
     expect(releases.map((release) => release.name)).toEqual([
       "adire-ui-registry 0.4.1",
       "adire-ui-registry 0.4.0",
     ]);
     expect(releases[0]).toMatchObject({
       id: "adire-ui-registry-0-4-1",
+      pkg: "ui",
+      version: "0.4.1",
       date: "2026-12-21",
     });
-    expect(releases[1]?.date).toBeNull();
   });
 
   it("groups the changes, drops the links before each one, joins a wrapped line and keeps its points", () => {
@@ -59,9 +61,27 @@ describe("a Changesets changelog read as releases", () => {
     ]);
   });
 
-  it("finds nothing in a file with no versions", () => {
+  it("keeps text written on GitHub, with its Windows line endings", () => {
+    const [release] = parseReleases([
+      {
+        tag_name: "adire-ui@0.1.0",
+        published_at: "2027-01-18T09:00:00Z",
+        body: "The first release.\r\n\r\n### Minor Changes\r\n\r\n- `init` sets up an app.\r\n",
+      },
+    ]);
+    expect(release?.groups).toEqual([
+      { title: "", items: ["The first release."] },
+      { title: "Minor changes", items: ["`init` sets up an app."] },
+    ]);
+  });
+
+  it("leaves out drafts, other tags and an answer that isn't a list", () => {
     expect(
-      parseChangelog("# adire-ui-registry\n", "ui", "adire-ui-registry"),
+      parseReleases([
+        { tag_name: "adire-ui@0.2.0", draft: true, body: "" },
+        { tag_name: "v1", body: "" },
+      ]),
     ).toEqual([]);
+    expect(parseReleases({ message: "API rate limit exceeded" })).toEqual([]);
   });
 });

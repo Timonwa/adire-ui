@@ -1,10 +1,7 @@
 import type { MDXComponents } from "mdx/types";
-import { Link } from "@/ui/base/link";
 import { ListItem } from "@/ui/base/list";
-import { EmptyState } from "@/ui/composites/empty-state";
 import { ArticleCard, ArticleGrid } from "@/ui/blocks/ArticleCard";
 import { CardGrid } from "@/ui/blocks/CardGrid";
-import { GITHUB_URL } from "@/lib/config";
 import {
   getDocsPageSource,
   getFolderPages,
@@ -12,13 +9,11 @@ import {
   getFileExports,
   getInstallDetails,
   getProps,
-  getReleases,
   getRootElements,
   getSlots,
   resolveBlockItem,
   takesOtherProps,
 } from "@/lib/server";
-import { ReleaseList } from "@/components/changelog/ReleaseList";
 import { ComponentExports } from "@/components/docs/ComponentExports";
 import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
@@ -68,35 +63,7 @@ function GuideGrid({ folder }: { folder: string }) {
   );
 }
 
-/** Every release of the CLI and the components, from their changelogs. */
-function Releases() {
-  const releases = getReleases();
-  return (
-    <div className="not-prose">
-      {releases.length > 0 ? (
-        <ReleaseList releases={releases} />
-      ) : (
-        <EmptyState
-          className="mt-10"
-          title="No releases yet"
-          description="Each release of the CLI and the components shows here once it's out."
-        />
-      )}
-      <p className="mt-8 text-sm">
-        <Link
-          external
-          variant="underline"
-          href={`${GITHUB_URL}/releases`}
-          externalIcon={null}
-        >
-          Every release on GitHub
-        </Link>
-      </p>
-    </div>
-  );
-}
-
-/** Blocks any page may use: data the site reads from the registries and the changelogs. */
+/** Blocks any page may use: data the site reads from the registries. */
 export const DOCS_BLOCKS: MDXComponents = {
   /* A utility page's reference: chosen exports of any registry file, read from the code. */
   ExportReference: ({ file, names }: { file: string; names: string }) => (
@@ -111,7 +78,6 @@ export const DOCS_BLOCKS: MDXComponents = {
   ),
   GuideGrid,
   PageGrid,
-  Releases,
   ThemeList,
   /* A component's blocks name its registry item, as `npx adire-ui add` takes it, like Fumadocs'
      <AutoTypeTable path name />; an unknown item throws, so the build fails on it. */

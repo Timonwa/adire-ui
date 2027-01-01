@@ -98,7 +98,9 @@ export function planExamples(content = CONTENT) {
   const files = new Map();
   const samples = join(content, "examples");
   if (existsSync(samples))
-    for (const name of readdirSync(samples).sort())
+    for (const name of readdirSync(samples)
+      .filter((file) => /\.tsx?$/.test(file))
+      .sort())
       files.set(
         name,
         checkImports(

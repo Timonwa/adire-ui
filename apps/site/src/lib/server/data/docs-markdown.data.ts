@@ -4,7 +4,6 @@ import {
   PACKAGE_MANAGERS,
   PACKAGE_RUNNERS,
 } from "@/lib/constants/package-runner.constant";
-import { getReleasesMarkdown } from "@/lib/server/data/changelog.data";
 import { getInstallDetails } from "@/lib/server/data/component-pages.data";
 import {
   getDocsPageSource,
@@ -219,7 +218,6 @@ export function getMarkdownBlocks(): MarkdownBlocks {
       folder === undefined ? "" : pageGridMarkdown(folder),
     GuideGrid: ({ folder }) =>
       folder === undefined ? "" : pageGridMarkdown(folder),
-    Releases: () => getReleasesMarkdown(),
     ThemeList: themesMarkdown,
   };
 }

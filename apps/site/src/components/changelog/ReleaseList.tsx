@@ -1,11 +1,15 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { Badge, type BadgeTone } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
 import { Code } from "@/ui/base/code";
 import { IconButton } from "@/ui/base/icon-button";
 import { List, ListItem } from "@/ui/base/list";
 import { Separator } from "@/ui/base/separator";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
+import { EmptyState } from "@/ui/composites/empty-state";
 import { SegmentedControl } from "@/ui/composites/segmented-control";
 import { Timeline, TimelineItem } from "@/ui/composites/timeline";
 import { GitHubMark } from "@/ui/assets/GitHubMark";
@@ -27,6 +31,9 @@ const PACKAGE_BADGES: Record<
   cli: { label: "CLI", tone: "info" },
   ui: { label: "Components", tone: "success" },
 };
+
+/* How many releases show at first, and how many more each press adds. */
+const PAGE_SIZE = 10;
 
 const isFilter = (value: string): value is Filter =>
   FILTERS.some((filter) => filter.value === value);
@@ -57,15 +64,61 @@ function ItemText({ text }: { text: string }) {
   );
 }
 
-/** The releases on a timeline, newest first, with a filter for one package. */
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+/* The release an address such as /changelog#adire-ui-0-1-0 points at, "" for none. */
+function useLinkedRelease(): string {
+  return useSyncExternalStore(
+    subscribeToHash,
+    () => window.location.hash.slice(1),
+    () => "",
+  );
+}
+
+/** The releases on a timeline, newest first, ten at a time, with a filter for one package. */
 export function ReleaseList({ releases }: { releases: Release[] }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = releases.filter(
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const linkedId = useLinkedRelease();
+  const matches = releases.filter(
     (release) => filter === "all" || release.pkg === filter,
   );
+  /* A link to an older release opens the list as far as that release. */
+  const linkedIndex = matches.findIndex((release) => release.id === linkedId);
+  const shown = matches.slice(0, Math.max(limit, linkedIndex + 1));
+  const firstHidden = matches[shown.length];
+
+  /* The browser looks for the linked release before the list has opened that far. */
+  useEffect(() => {
+    if (linkedId) document.getElementById(linkedId)?.scrollIntoView();
+  }, [linkedId]);
+
+  if (releases.length === 0)
+    return (
+      <EmptyState
+        className="mt-12"
+        title="No releases yet"
+        description="Each release of the CLI and the components shows here once it's out."
+      />
+    );
+
+  const showOlder = () => {
+    flushSync(() => setLimit(shown.length + PAGE_SIZE));
+    /* The button moves down or goes, so focus lands on the first release it added. */
+    if (firstHidden)
+      document
+        .getElementById(firstHidden.id)
+        ?.querySelector("h2")
+        ?.focus({ preventScroll: true });
+  };
+
   const latest = releases[0]?.id;
   return (
-    <>
+    /* Narrower than the page, so a long note stays easy to read. */
+    <div className="max-w-4xl">
       <div className="mt-8">
         <SegmentedControl
           label="Show releases for"
@@ -73,7 +126,11 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
           name="changelog-package"
           size="sm"
           value={filter}
-          onValueChange={(next) => isFilter(next) && setFilter(next)}
+          onValueChange={(next) => {
+            if (!isFilter(next)) return;
+            setFilter(next);
+            setLimit(PAGE_SIZE);
+          }}
           options={FILTERS}
         />
       </div>
@@ -105,8 +162,15 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
                     </time>
                   )}
                 </div>
-                <h2 className="flex items-center gap-2 font-mono text-xl font-semibold tracking-tight text-heading">
-                  {release.name}
+                <h2
+                  tabIndex={-1}
+                  className="flex items-center gap-2 font-mono text-xl font-semibold tracking-tight text-heading"
+                >
+                  {/* The badge says which package, but a list of headings has no badges. */}
+                  <span>
+                    <VisuallyHidden>{badge.label} </VisuallyHidden>
+                    {release.version}
+                  </span>
                   <IconButton
                     href={`${GITHUB_URL}/releases/tag/${release.name.replace(" ", "@")}`}
                     {...NEW_TAB}
@@ -121,9 +185,11 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
                 <div className="mt-5 flex flex-col gap-6">
                   {release.groups.map((group) => (
                     <div key={group.title}>
-                      <h3 className="text-sm font-semibold text-heading">
-                        {group.title}
-                      </h3>
+                      {group.title && (
+                        <h3 className="text-sm font-semibold text-heading">
+                          {group.title}
+                        </h3>
+                      )}
                       <List marker="dot" className="mt-2.5">
                         {group.items.map((item) => {
                           const [text = "", ...points] = item.split("\n- ");
@@ -151,6 +217,16 @@ export function ReleaseList({ releases }: { releases: Release[] }) {
           );
         })}
       </Timeline>
-    </>
+      {firstHidden && (
+        <Button
+          variant="outline"
+          tone="neutral"
+          className="mt-12 bg-surface-raised"
+          onClick={showOlder}
+        >
+          Older releases
+        </Button>
+      )}
+    </div>
   );
 }
