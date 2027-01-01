@@ -2,6 +2,8 @@
    (designtokens.org/tr/2025.10/format): a complete set per mode, and the same sets in the shape Figma's own variables import takes. Pure, with no Node.js imports, so the
    registry's build, `adire-ui theme tokens` and the website's theme builder all run this one copy. */
 
+import { oklchToRgb, parseOklch } from "./oklch.js";
+
 /** The modes a theme writes, in the order the cascade layers them. */
 export const TOKEN_MODES = [
   "light",
@@ -307,9 +309,18 @@ const fromRgba = (color: Rgba) => ({
   hex: toHex(color),
 });
 
+/* An oklch() color keeps its own values, which can be more vivid than sRGB, and its hex is
+   what a tool that reads only sRGB falls back to. */
 function toColor(text: string) {
   const color = parseColor(text);
-  return color && fromRgba(color);
+  const oklch = parseOklch(text);
+  if (!color || !oklch) return color && fromRgba(color);
+  return {
+    colorSpace: "oklch",
+    components: [round(oklch.lightness), round(oklch.chroma, 5), oklch.hue],
+    alpha: round(oklch.alpha),
+    hex: toHex(color),
+  };
 }
 
 /* The format takes px and rem, and asks for a unit on 0 too. */
@@ -486,11 +497,16 @@ function readStop(
     : null;
 }
 
-/** A color as [r, g, b, alpha] from 0 to 1, or null for a form Figma can't take. */
+/** A color in sRGB as [r, g, b, alpha] from 0 to 1, or null for a form it can't read. */
 export function parseColor(value: string): Rgba | null {
   const text = value.trim();
   if (text === "transparent") return [0, 0, 0, 0];
   if (/^#[0-9a-f]{3,8}$/i.test(text)) return parseHex(text);
+  const oklch = parseOklch(text);
+  if (oklch) {
+    const [r, g, b] = oklchToRgb(oklch.lightness, oklch.chroma, oklch.hue);
+    return [r / 255, g / 255, b / 255, oklch.alpha];
+  }
   const rgb = text.match(/^rgba?\(([^)]+)\)$/);
   if (rgb?.[1]) {
     const parts = rgb[1]
@@ -531,6 +547,19 @@ export function parseColor(value: string): Rgba | null {
   return null;
 }
 
+interface TokenColor {
+  colorSpace: string;
+  alpha: number;
+  hex: string;
+}
+
+/* Figma's import takes sRGB, not OKLCH. */
+const toFigmaColor = (color: TokenColor) => {
+  if (color.colorSpace === "srgb") return color;
+  const [r, g, b] = parseHex(color.hex);
+  return fromRgba([r, g, b, color.alpha]);
+};
+
 /** One token as Figma's import takes it, or null when Figma has no variable for it. */
 function toFigma({
   $type,
@@ -540,7 +569,9 @@ function toFigma({
   switch ($type) {
     case "color":
       /* A value the format holds in part is left out, but for a size at its largest. */
-      return $extensions ? null : { $type, $value };
+      return $extensions
+        ? null
+        : { $type, $value: toFigmaColor($value as TokenColor) };
     case "dimension": {
       const { value, unit } = $value as Amount;
       const px = round(value * (unit === "rem" ? ROOT_PX : 1), 3);

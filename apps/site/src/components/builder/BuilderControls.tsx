@@ -10,6 +10,7 @@ import {
   FONTS,
   GRAYS,
   GRAY_SWATCHES,
+  colorToHex,
   PRESET_SWATCHES,
   SLIDERS,
   type Preset,
@@ -275,10 +276,11 @@ export function BuilderControls({
                   [family]: {
                     hex:
                       hex ??
-                      (value && "tailwind" in value
-                        ? swatches[value.tailwind]
-                        : undefined) ??
-                      "#0092b8",
+                      colorToHex(
+                        (value && "tailwind" in value
+                          ? swatches[value.tailwind]
+                          : undefined) ?? "#0092b8",
+                      ),
                   },
                 });
               else

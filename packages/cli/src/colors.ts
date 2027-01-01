@@ -7,6 +7,16 @@
  * or network access, so the theme builder can run the same code in the browser.
  */
 
+import {
+  type Rgb,
+  fitsSrgb,
+  formatOklch,
+  oklchToRgb,
+  parseOklch,
+  rgbToOklch,
+  toLinear,
+} from "./oklch.js";
+
 export type ColorChoice = { preset: string } | { hex: string };
 
 export interface ColorInput {
@@ -21,7 +31,7 @@ export const STEPS = [
 ] as const;
 export type Step = (typeof STEPS)[number];
 
-/** One hex per step, in STEPS order. */
+/** One `oklch()` color per step, in STEPS order. */
 export type Ramp = readonly string[];
 
 export interface Modes<T> {
@@ -67,126 +77,126 @@ export interface GrayPreset {
 const MODES = ["light", "dark", "contrastLight", "contrastDark"] as const;
 type ModeName = (typeof MODES)[number];
 
-/* The named options. Ramps start from Tailwind CSS 4.3.3's palettes (its
-   oklch() values as sRGB hex, clipped per channel); the role steps were
+/* The named options. Ramps are Tailwind CSS 4.3.3's palettes, which hold
+   colors more vivid than sRGB on screens that show them; the role steps were
    recorded once with measureTone and measureBase, at the strictest result
    over every base option, so any pairing passes. */
 // prettier-ignore
 export const HUE_PRESETS: Readonly<Record<string, HuePreset>> = {
   red: {
-    ramp: ["#fef2f2", "#ffe2e2", "#ffc9c9", "#ffa2a2", "#ff6467", "#fb2c36", "#e7000b", "#c10007", "#9f0712", "#82181a", "#460809"],
+    ramp: ["oklch(97.1% 0.013 17.38)", "oklch(93.6% 0.032 17.717)", "oklch(88.5% 0.062 18.334)", "oklch(80.8% 0.114 19.571)", "oklch(70.4% 0.191 22.216)", "oklch(63.7% 0.237 25.331)", "oklch(57.7% 0.245 27.325)", "oklch(50.5% 0.213 27.518)", "oklch(44.4% 0.177 26.899)", "oklch(39.6% 0.141 25.723)", "oklch(25.8% 0.092 26.042)"],
     light: { fill: 600, strong: 700, text: 800, link: 700, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 800, linkHover: 900 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   orange: {
-    ramp: ["#fff7ed", "#ffedd4", "#ffd6a7", "#ffb86a", "#ff8904", "#ff6900", "#f54900", "#ca3500", "#9f2d00", "#7e2a0c", "#441306"],
+    ramp: ["oklch(98% 0.016 73.684)", "oklch(95.4% 0.038 75.164)", "oklch(90.1% 0.076 70.697)", "oklch(83.7% 0.128 66.29)", "oklch(75% 0.183 55.934)", "oklch(70.5% 0.213 47.604)", "oklch(64.6% 0.222 41.116)", "oklch(55.3% 0.195 38.402)", "oklch(47% 0.157 37.304)", "oklch(40.8% 0.123 38.172)", "oklch(26.6% 0.079 36.259)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   amber: {
-    ramp: ["#fffbeb", "#fef3c6", "#fee685", "#ffd230", "#ffb900", "#fe9a00", "#e17100", "#bb4d00", "#973c00", "#7b3306", "#461901"],
+    ramp: ["oklch(98.7% 0.022 95.277)", "oklch(96.2% 0.059 95.617)", "oklch(92.4% 0.12 95.746)", "oklch(87.9% 0.169 91.605)", "oklch(82.8% 0.189 84.429)", "oklch(76.9% 0.188 70.08)", "oklch(66.6% 0.179 58.318)", "oklch(55.5% 0.163 48.998)", "oklch(47.3% 0.137 46.201)", "oklch(41.4% 0.112 45.904)", "oklch(27.9% 0.077 45.635)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   yellow: {
-    ramp: ["#fefce8", "#fef9c2", "#fff085", "#ffdf20", "#fdc700", "#f0b100", "#d08700", "#a65f00", "#894b00", "#733e0a", "#432004"],
+    ramp: ["oklch(98.7% 0.026 102.212)", "oklch(97.3% 0.071 103.193)", "oklch(94.5% 0.129 101.54)", "oklch(90.5% 0.182 98.111)", "oklch(85.2% 0.199 91.936)", "oklch(79.5% 0.184 86.047)", "oklch(68.1% 0.162 75.834)", "oklch(55.4% 0.135 66.442)", "oklch(47.6% 0.114 61.907)", "oklch(42.1% 0.095 57.708)", "oklch(28.6% 0.066 53.813)"],
     light: { fill: 700, strong: 800, text: 800, link: 800, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 900, strong: 950, text: 950, link: 900, linkHover: 950 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   lime: {
-    ramp: ["#f7fee7", "#ecfcca", "#d8f999", "#bbf451", "#9ae600", "#7ccf00", "#5ea500", "#497d00", "#3c6300", "#35530e", "#192e03"],
+    ramp: ["oklch(98.6% 0.031 120.757)", "oklch(96.7% 0.067 122.328)", "oklch(93.8% 0.127 124.321)", "oklch(89.7% 0.196 126.665)", "oklch(84.1% 0.238 128.85)", "oklch(76.8% 0.233 130.85)", "oklch(64.8% 0.2 131.684)", "oklch(53.2% 0.157 131.589)", "oklch(45.3% 0.124 130.933)", "oklch(40.5% 0.101 131.063)", "oklch(27.4% 0.072 132.109)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   green: {
-    ramp: ["#f0fdf4", "#dcfce7", "#b9f8cf", "#7bf1a8", "#05df72", "#00c950", "#00a63e", "#008236", "#016630", "#0d542b", "#032e15"],
+    ramp: ["oklch(98.2% 0.018 155.826)", "oklch(96.2% 0.044 156.743)", "oklch(92.5% 0.084 155.995)", "oklch(87.1% 0.15 154.449)", "oklch(79.2% 0.209 151.711)", "oklch(72.3% 0.219 149.579)", "oklch(62.7% 0.194 149.214)", "oklch(52.7% 0.154 150.069)", "oklch(44.8% 0.119 151.328)", "oklch(39.3% 0.095 152.535)", "oklch(26.6% 0.065 152.934)"],
     light: { fill: 700, strong: 800, text: 800, link: 800, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   emerald: {
-    ramp: ["#ecfdf5", "#d0fae5", "#a4f4cf", "#5ee9b5", "#00d492", "#00bc7d", "#009966", "#007a55", "#006045", "#004f3b", "#002c22"],
+    ramp: ["oklch(97.9% 0.021 166.113)", "oklch(95% 0.052 163.051)", "oklch(90.5% 0.093 164.15)", "oklch(84.5% 0.143 164.978)", "oklch(76.5% 0.177 163.223)", "oklch(69.6% 0.17 162.48)", "oklch(59.6% 0.145 163.225)", "oklch(50.8% 0.118 165.612)", "oklch(43.2% 0.095 166.913)", "oklch(37.8% 0.077 168.94)", "oklch(26.2% 0.051 172.552)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   teal: {
-    ramp: ["#f0fdfa", "#cbfbf1", "#96f7e4", "#46ecd5", "#00d5be", "#00bba7", "#009689", "#00786f", "#005f5a", "#0b4f4a", "#022f2e"],
+    ramp: ["oklch(98.4% 0.014 180.72)", "oklch(95.3% 0.051 180.801)", "oklch(91% 0.096 180.426)", "oklch(85.5% 0.138 181.071)", "oklch(77.7% 0.152 181.912)", "oklch(70.4% 0.14 182.503)", "oklch(60% 0.118 184.704)", "oklch(51.1% 0.096 186.391)", "oklch(43.7% 0.078 188.216)", "oklch(38.6% 0.063 188.416)", "oklch(27.7% 0.046 192.524)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   cyan: {
-    ramp: ["#ecfeff", "#cefafe", "#a2f4fd", "#53eafd", "#00d3f2", "#00b8db", "#0092b8", "#007595", "#005f78", "#104e64", "#053345"],
+    ramp: ["oklch(98.4% 0.019 200.873)", "oklch(95.6% 0.045 203.388)", "oklch(91.7% 0.08 205.041)", "oklch(86.5% 0.127 207.078)", "oklch(78.9% 0.154 211.53)", "oklch(71.5% 0.143 215.221)", "oklch(60.9% 0.126 221.723)", "oklch(52% 0.105 223.128)", "oklch(45% 0.085 224.283)", "oklch(39.8% 0.07 227.392)", "oklch(30.2% 0.056 229.695)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
   },
   sky: {
-    ramp: ["#f0f9ff", "#dff2fe", "#b8e6fe", "#74d4ff", "#00bcff", "#00a6f4", "#0084d1", "#0069a8", "#00598a", "#024a70", "#052f4a"],
+    ramp: ["oklch(97.7% 0.013 236.62)", "oklch(95.1% 0.026 236.824)", "oklch(90.1% 0.058 230.902)", "oklch(82.8% 0.111 230.318)", "oklch(74.6% 0.16 232.661)", "oklch(68.5% 0.169 237.323)", "oklch(58.8% 0.158 241.966)", "oklch(50% 0.134 242.749)", "oklch(44.3% 0.11 240.79)", "oklch(39.1% 0.09 240.876)", "oklch(29.3% 0.066 243.157)"],
     light: { fill: 700, strong: 800, text: 800, link: 700, linkHover: 800 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 900, linkHover: 900 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   blue: {
-    ramp: ["#eff6ff", "#dbeafe", "#bedbff", "#8ec5ff", "#51a2ff", "#2b7fff", "#155dfc", "#1447e6", "#193cb8", "#1c398e", "#162456"],
+    ramp: ["oklch(97% 0.014 254.604)", "oklch(93.2% 0.032 255.585)", "oklch(88.2% 0.059 254.128)", "oklch(80.9% 0.105 251.813)", "oklch(70.7% 0.165 254.624)", "oklch(62.3% 0.214 259.815)", "oklch(54.6% 0.245 262.881)", "oklch(48.8% 0.243 264.376)", "oklch(42.4% 0.199 265.638)", "oklch(37.9% 0.146 265.522)", "oklch(28.2% 0.091 267.935)"],
     light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 800, linkHover: 900 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   indigo: {
-    ramp: ["#eef2ff", "#e0e7ff", "#c6d2ff", "#a3b3ff", "#7c86ff", "#615fff", "#4f39f6", "#432dd7", "#372aac", "#312c85", "#1e1a4d"],
+    ramp: ["oklch(96.2% 0.018 272.314)", "oklch(93% 0.034 272.788)", "oklch(87% 0.065 274.039)", "oklch(78.5% 0.115 274.713)", "oklch(67.3% 0.182 276.935)", "oklch(58.5% 0.233 277.117)", "oklch(51.1% 0.262 276.966)", "oklch(45.7% 0.24 277.023)", "oklch(39.8% 0.195 277.366)", "oklch(35.9% 0.144 278.697)", "oklch(25.7% 0.09 281.288)"],
     light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 700, strong: 800, text: 900, link: 700, linkHover: 800 },
     contrastDark: { fill: 300, strong: 200, text: 200, link: 300, linkHover: 200 },
   },
   violet: {
-    ramp: ["#f5f3ff", "#ede9fe", "#ddd6ff", "#c4b4ff", "#a684ff", "#8e51ff", "#7f22fe", "#7008e7", "#5d0ec0", "#4d179a", "#2f0d68"],
+    ramp: ["oklch(96.9% 0.016 293.756)", "oklch(94.3% 0.029 294.588)", "oklch(89.4% 0.057 293.283)", "oklch(81.1% 0.111 293.571)", "oklch(70.2% 0.183 293.541)", "oklch(60.6% 0.25 292.717)", "oklch(54.1% 0.281 293.009)", "oklch(49.1% 0.27 292.581)", "oklch(43.2% 0.232 292.759)", "oklch(38% 0.189 293.745)", "oklch(28.3% 0.141 291.089)"],
     light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 700, strong: 800, text: 950, link: 800, linkHover: 800 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   purple: {
-    ramp: ["#faf5ff", "#f3e8ff", "#e9d4ff", "#dab2ff", "#c27aff", "#ad46ff", "#9810fa", "#8200db", "#6e11b0", "#59168b", "#3c0366"],
+    ramp: ["oklch(97.7% 0.014 308.299)", "oklch(94.6% 0.033 307.174)", "oklch(90.2% 0.063 306.703)", "oklch(82.7% 0.119 306.383)", "oklch(71.4% 0.203 305.504)", "oklch(62.7% 0.265 303.9)", "oklch(55.8% 0.288 302.321)", "oklch(49.6% 0.265 301.924)", "oklch(43.8% 0.218 303.724)", "oklch(38.1% 0.176 304.987)", "oklch(29.1% 0.149 302.717)"],
     light: { fill: 600, strong: 700, text: 800, link: 600, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 700, strong: 800, text: 950, link: 800, linkHover: 800 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   fuchsia: {
-    ramp: ["#fdf4ff", "#fae8ff", "#f6cfff", "#f4a8ff", "#ed6aff", "#e12afb", "#c800de", "#a800b7", "#8a0194", "#721378", "#4b004f"],
+    ramp: ["oklch(97.7% 0.017 320.058)", "oklch(95.2% 0.037 318.852)", "oklch(90.3% 0.076 319.62)", "oklch(83.3% 0.145 321.434)", "oklch(74% 0.238 322.16)", "oklch(66.7% 0.295 322.15)", "oklch(59.1% 0.293 322.896)", "oklch(51.8% 0.253 323.949)", "oklch(45.2% 0.211 324.591)", "oklch(40.1% 0.17 325.612)", "oklch(29.3% 0.136 325.661)"],
     light: { fill: 600, strong: 700, text: 800, link: 700, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 800, linkHover: 900 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   pink: {
-    ramp: ["#fdf2f8", "#fce7f3", "#fccee8", "#fda5d5", "#fb64b6", "#f6339a", "#e60076", "#c6005c", "#a3004c", "#861043", "#510424"],
+    ramp: ["oklch(97.1% 0.014 343.198)", "oklch(94.8% 0.028 342.258)", "oklch(89.9% 0.061 343.231)", "oklch(82.3% 0.12 346.018)", "oklch(71.8% 0.202 349.761)", "oklch(65.6% 0.241 354.308)", "oklch(59.2% 0.249 0.584)", "oklch(52.5% 0.223 3.958)", "oklch(45.9% 0.187 3.815)", "oklch(40.8% 0.153 2.432)", "oklch(28.4% 0.109 3.907)"],
     light: { fill: 600, strong: 700, text: 800, link: 700, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 800, linkHover: 900 },
     contrastDark: { fill: 300, strong: 200, text: 300, link: 300, linkHover: 200 },
   },
   rose: {
-    ramp: ["#fff1f2", "#ffe4e6", "#ffccd3", "#ffa1ad", "#ff637e", "#ff2056", "#ec003f", "#c70036", "#a50036", "#8b0836", "#4d0218"],
+    ramp: ["oklch(96.9% 0.015 12.422)", "oklch(94.1% 0.03 12.58)", "oklch(89.2% 0.058 10.001)", "oklch(81% 0.117 11.638)", "oklch(71.2% 0.194 13.428)", "oklch(64.5% 0.246 16.439)", "oklch(58.6% 0.253 17.585)", "oklch(51.4% 0.222 16.935)", "oklch(45.5% 0.188 13.697)", "oklch(41% 0.159 10.272)", "oklch(27.1% 0.105 12.094)"],
     light: { fill: 600, strong: 700, text: 800, link: 700, linkHover: 700 },
     dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
     contrastLight: { fill: 800, strong: 900, text: 950, link: 800, linkHover: 900 },
@@ -197,9 +207,9 @@ export const HUE_PRESETS: Readonly<Record<string, HuePreset>> = {
 // prettier-ignore
 export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
   neutral: {
-    ramp: ["#fafafa", "#f5f5f5", "#e5e5e5", "#d4d4d4", "#a1a1a1", "#737373", "#525252", "#404040", "#262626", "#171717", "#0a0a0a"],
-    darkBg: "#050505",
-    darkRaised: "#111111",
+    ramp: ["oklch(98.5% 0 none)", "oklch(97% 0 none)", "oklch(92.2% 0 none)", "oklch(87% 0 none)", "oklch(70.8% 0 none)", "oklch(55.6% 0 none)", "oklch(43.9% 0 none)", "oklch(37.1% 0 none)", "oklch(26.9% 0 none)", "oklch(20.5% 0 none)", "oklch(14.5% 0 none)"],
+    darkBg: "oklch(11.49% 0 0)",
+    darkRaised: "oklch(17.76% 0 0)",
     tone: {
       light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
       dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
@@ -214,9 +224,9 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     },
   },
   stone: {
-    ramp: ["#fafaf9", "#f5f5f4", "#e7e5e4", "#d6d3d1", "#a6a09b", "#79716b", "#57534d", "#44403b", "#292524", "#1c1917", "#0c0a09"],
-    darkBg: "#060504",
-    darkRaised: "#141210",
+    ramp: ["oklch(98.5% 0.001 106.423)", "oklch(97% 0.001 106.424)", "oklch(92.3% 0.003 48.717)", "oklch(86.9% 0.005 56.366)", "oklch(70.9% 0.01 56.259)", "oklch(55.3% 0.013 58.071)", "oklch(44.4% 0.011 73.639)", "oklch(37.4% 0.01 67.558)", "oklch(26.8% 0.007 34.298)", "oklch(21.6% 0.006 56.043)", "oklch(14.7% 0.004 49.25)"],
+    darkBg: "oklch(11.61% 0.00443 70.64)",
+    darkRaised: "oklch(18.38% 0.00518 67.5)",
     tone: {
       light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
       dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
@@ -231,9 +241,9 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     },
   },
   zinc: {
-    ramp: ["#fafafa", "#f4f4f5", "#e4e4e7", "#d4d4d8", "#9f9fa9", "#71717b", "#52525c", "#3f3f46", "#27272a", "#18181b", "#09090b"],
-    darkBg: "#050506",
-    darkRaised: "#111113",
+    ramp: ["oklch(98.5% 0 none)", "oklch(96.7% 0.001 286.375)", "oklch(92% 0.004 286.32)", "oklch(87.1% 0.006 286.286)", "oklch(70.5% 0.015 286.067)", "oklch(55.2% 0.016 285.938)", "oklch(44.2% 0.017 285.786)", "oklch(37% 0.013 285.805)", "oklch(27.4% 0.006 286.033)", "oklch(21% 0.006 285.885)", "oklch(14.1% 0.005 285.823)"],
+    darkBg: "oklch(11.56% 0.00322 285.88)",
+    darkRaised: "oklch(17.85% 0.00407 285.98)",
     tone: {
       light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
       dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
@@ -248,9 +258,9 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     },
   },
   gray: {
-    ramp: ["#f9fafb", "#f3f4f6", "#e5e7eb", "#d1d5dc", "#99a1af", "#6a7282", "#4a5565", "#364153", "#1e2939", "#101828", "#030712"],
-    darkBg: "#01030c",
-    darkRaised: "#0a101d",
+    ramp: ["oklch(98.5% 0.002 247.839)", "oklch(96.7% 0.003 264.542)", "oklch(92.8% 0.006 264.531)", "oklch(87.2% 0.01 258.338)", "oklch(70.7% 0.022 261.325)", "oklch(55.1% 0.027 264.364)", "oklch(44.6% 0.03 256.802)", "oklch(37.3% 0.034 259.733)", "oklch(27.8% 0.033 256.848)", "oklch(21% 0.034 264.665)", "oklch(13% 0.028 261.692)"],
+    darkBg: "oklch(10.04% 0.02869 263.36)",
+    darkRaised: "oklch(17.43% 0.02879 264.7)",
     tone: {
       light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
       dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
@@ -265,9 +275,9 @@ export const GRAY_PRESETS: Readonly<Record<string, GrayPreset>> = {
     },
   },
   slate: {
-    ramp: ["#f8fafc", "#f1f5f9", "#e2e8f0", "#cad5e2", "#90a1b9", "#62748e", "#45556c", "#314158", "#1d293d", "#0f172b", "#020618"],
-    darkBg: "#010312",
-    darkRaised: "#090f22",
+    ramp: ["oklch(98.4% 0.003 247.858)", "oklch(96.8% 0.007 247.896)", "oklch(92.9% 0.013 255.508)", "oklch(86.9% 0.022 252.894)", "oklch(70.4% 0.04 256.788)", "oklch(55.4% 0.046 257.417)", "oklch(44.6% 0.043 257.281)", "oklch(37.2% 0.044 257.287)", "oklch(27.9% 0.041 260.031)", "oklch(20.8% 0.042 265.755)", "oklch(12.9% 0.042 264.695)"],
+    darkBg: "oklch(10.72% 0.04076 266.42)",
+    darkRaised: "oklch(17.43% 0.04055 268.69)",
     tone: {
       light: { fill: 600, strong: 700, text: 700, link: 600, linkHover: 700 },
       dark: { fill: 400, strong: 300, text: 300, link: 400, linkHover: 300 },
@@ -320,8 +330,6 @@ const GRAY_LADDER: Ladder = {
 };
 const MAX_CHROMA = 0.3;
 
-type Rgb = [number, number, number];
-
 function parseHex(hex: string): Rgb {
   const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
   if (!match?.[1]) throw new Error(`"${hex}" isn't a hex color like #7c5b83.`);
@@ -341,63 +349,36 @@ const toHex = (rgb: Rgb) =>
     )
     .join("")}`;
 
-const toLinear = (c: number) => {
-  const x = c / 255;
-  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-};
-const fromLinear = (x: number) =>
-  255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
-
-/** [lightness 0–1, chroma, hue in degrees]. */
-function toOklch(hex: string): [number, number, number] {
-  const [r, g, b] = parseHex(hex).map(toLinear) as Rgb;
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return [
-    L,
-    Math.hypot(A, B),
-    ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360,
-  ];
+/** A hex or `oklch()` color as an ordinary sRGB screen shows it. */
+function toRgb(color: string): Rgb {
+  const oklch = parseOklch(color);
+  return oklch
+    ? oklchToRgb(oklch.lightness, oklch.chroma, oklch.hue)
+    : parseHex(color);
 }
 
-/** Linear sRGB, unclipped, so a caller can tell when it's out of gamut. */
-function oklchToLinear(L: number, C: number, H: number): Rgb {
-  const A = C * Math.cos((H * Math.PI) / 180);
-  const B = C * Math.sin((H * Math.PI) / 180);
-  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
-  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
-  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
-  return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ];
-}
+/** A hex or `oklch()` color as the hex an ordinary sRGB screen shows, for a field that takes only hex. */
+export const colorToHex = (color: string): string => toHex(toRgb(color));
 
-/* Lowers chroma until the color fits sRGB, keeping its lightness and hue. */
-function oklchToHex(L: number, C: number, H: number): string {
-  const fits = (c: number) =>
-    oklchToLinear(L, c, H).every((x) => x >= -1e-4 && x <= 1 + 1e-4);
+/* Lowers chroma until the color fits sRGB, keeping its lightness and hue, so a
+   custom ramp looks the same on every screen. */
+function fitOklch(L: number, C: number, H: number): string {
   let chroma = C;
-  if (!fits(chroma)) {
+  if (!fitsSrgb(L, chroma, H)) {
     let [low, high] = [0, C];
     for (let i = 0; i < 24; i++) {
       const mid = (low + high) / 2;
-      if (fits(mid)) low = mid;
+      if (fitsSrgb(L, mid, H)) low = mid;
       else high = mid;
     }
     chroma = low;
   }
-  return toHex(oklchToLinear(L, chroma, H).map(fromLinear) as Rgb);
+  return formatOklch(L, chroma, H);
 }
 
 /** A custom hex's ramp: the hex itself at its nearest step, the rest along the ladder in its hue. */
 function rampFromHex(hex: string, ladder: Ladder): Ramp {
-  const [L, C, H] = toOklch(hex);
+  const [L, C, H] = rgbToOklch(parseHex(hex));
   let anchor = 0;
   ladder.lightness.forEach((step, i) => {
     if (Math.abs(step - L) < Math.abs((ladder.lightness[anchor] ?? 0) - L))
@@ -406,8 +387,8 @@ function rampFromHex(hex: string, ladder: Ladder): Ramp {
   const peak = Math.min(MAX_CHROMA, C / (ladder.chroma[anchor] ?? 1));
   return ladder.lightness.map((stepL, i) =>
     i === anchor
-      ? toHex(parseHex(hex))
-      : oklchToHex(stepL, peak * (ladder.chroma[i] ?? 0), H),
+      ? formatOklch(L, C, H)
+      : fitOklch(stepL, peak * (ladder.chroma[i] ?? 0), H),
   );
 }
 
@@ -440,13 +421,13 @@ function pick(
 
 // prettier-ignore
 const STATUS_RAMPS: Record<string, Ramp> = {
-  success: ["#f2f9f4", "#e0f1e5", "#c2e3cc", "#94cda7", "#5faf7b", "#3a9159", "#277946", "#1f6139", "#1c4e30", "#184029", "#0b2416"],
-  warning: ["#fdf8ed", "#f9edcc", "#f2d994", "#ecc35c", "#e5ab35", "#d18d1f", "#b06d17", "#8d4f16", "#743f19", "#603419", "#371a0a"],
-  danger: ["#fcf3f2", "#f9e5e3", "#f4cfcc", "#ecaca7", "#e07c74", "#d05348", "#b3261e", "#9e1b1b", "#83191c", "#6e1a1e", "#3c0a0c"],
-  info: ["#f1f7fb", "#e1eef7", "#c3ddee", "#92c2e0", "#5aa1cd", "#3585b8", "#256b9c", "#1f567e", "#1e4968", "#1e3e57", "#132837"],
+  success: ["oklch(97.55% 0.00989 155.1)", "oklch(94.22% 0.02403 155.14)", "oklch(88.56% 0.04678 154.94)", "oklch(79.86% 0.07984 155.02)", "oklch(68.87% 0.11076 153.89)", "oklch(58.9% 0.11989 152.54)", "oklch(51.33% 0.11254 152.48)", "oklch(43.98% 0.09353 153.27)", "oklch(38.09% 0.07455 154.25)", "oklch(33.55% 0.06112 155.73)", "oklch(23.56% 0.04146 156.56)"],
+  warning: ["oklch(98% 0.01546 86.42)", "oklch(94.71% 0.04504 90.39)", "oklch(89.04% 0.09158 90.38)", "oklch(83.34% 0.12949 87.56)", "oklch(77.61% 0.1437 80.7)", "oklch(69.54% 0.13987 72.7)", "oklch(59.46% 0.12491 65.83)", "oklch(49.17% 0.10692 57.7)", "oklch(42.61% 0.08957 53.04)", "oklch(37.51% 0.07463 50.29)", "oklch(25.53% 0.05282 47.8)"],
+  danger: ["oklch(97.09% 0.0098 25.07)", "oklch(93.74% 0.02213 24.44)", "oklch(88.51% 0.04203 23.45)", "oklch(80.3% 0.07606 23.94)", "oklch(69.5% 0.12528 25.59)", "oklch(60.41% 0.16066 27.85)", "oklch(50.13% 0.17832 28.7)", "oklch(45.33% 0.16613 27.03)", "oklch(39.98% 0.14078 25.16)", "oklch(36.04% 0.11722 22.91)", "oklch(23.86% 0.07744 23.27)"],
+  info: ["oklch(97.28% 0.00834 236.56)", "oklch(94.2% 0.01846 237.77)", "oklch(88.37% 0.03633 236.53)", "oklch(79.06% 0.06618 236.14)", "oklch(68.02% 0.0968 237.69)", "oklch(59.07% 0.10966 240.41)", "oklch(50.81% 0.10375 243.42)", "oklch(43.68% 0.08732 243.96)", "oklch(39.04% 0.071 242.93)", "oklch(35.17% 0.0579 244.11)", "oklch(26.69% 0.03902 241.35)"],
 };
 // prettier-ignore
-const TINTS = ["#a6a6ab", "#57575e", "#8f6a4e", "#c96f2f", "#d1a01f", "#3a9159", "#37918d", "#3585b8", "#8b5fa8", "#c05f8f", "#d05348"];
+const TINTS = ["oklch(72.67% 0.00714 286.22)", "oklch(45.93% 0.01124 285.95)", "oklch(55.48% 0.06253 58.14)", "oklch(63.28% 0.1368 52.48)", "oklch(73.2% 0.14269 85.16)", "oklch(58.9% 0.11989 152.54)", "oklch(60.24% 0.0846 191.04)", "oklch(59.07% 0.10966 240.41)", "oklch(56.14% 0.1189 310.81)", "oklch(61.56% 0.13564 350.85)", "oklch(60.41% 0.16066 27.85)"];
 
 type Declarations = [name: string, value: string][];
 
@@ -464,7 +445,7 @@ const STATUS_LIGHT: Declarations = [
   ["--warning-soft", mix("--color-warning-500", 20)],
   ["--on-warning", "var(--color-warning-950)"],
   /* A filled rating star. Its amber edge carries the contrast. */
-  ["--rating", "#ffc107"],
+  ["--rating", "oklch(84.42% 0.17216 84.93)"],
   ["--danger", "var(--color-danger-600)"],
   ["--danger-strong", "var(--color-danger-700)"],
   ["--danger-soft", mix("--color-danger-600", 14)],
@@ -499,7 +480,7 @@ const STATUS_DARK: Declarations = [
   ["--danger", "var(--color-danger-400)"],
   ["--danger-strong", "var(--color-danger-300)"],
   ["--danger-soft", mix("--color-danger-400", 16)],
-  ["--on-danger", "#2b0908"],
+  ["--on-danger", "oklch(20.04% 0.05683 25.48)"],
   ["--info", "var(--color-info-400)"],
   ["--info-strong", "var(--color-info-300)"],
   ["--info-soft", mix("--color-info-400", 16)],
@@ -643,22 +624,24 @@ export function darkSurfaces(base: Ramp): {
   darkBg: string;
   darkRaised: string;
 } {
-  const [L, C, H] = toOklch(base[10] ?? "#000000");
+  const [L, C, H] = rgbToOklch(toRgb(base[10] ?? "#000000"));
   return {
-    darkBg: oklchToHex(L * 0.8, C, H),
-    darkRaised: toHex(
-      over(
-        parseHex(base[9] ?? "#000000"),
-        0.5,
-        parseHex(base[10] ?? "#000000"),
+    darkBg: fitOklch(L * 0.8, C, H),
+    darkRaised: formatOklch(
+      ...rgbToOklch(
+        over(
+          toRgb(base[9] ?? "#000000"),
+          0.5,
+          toRgb(base[10] ?? "#000000"),
+        ).map(Math.round) as Rgb,
       ),
     ),
   };
 }
 
 const pageOf = (base: Ramp, darkBg: string): Page => ({
-  light: parseHex(base[1] ?? "#ffffff"),
-  dark: parseHex(darkBg),
+  light: toRgb(base[1] ?? "#ffffff"),
+  dark: toRgb(darkBg),
 });
 
 /** A primary or secondary ramp's steps on a base's pages. Labels are white in light and the ramp's 950 in dark. */
@@ -668,7 +651,7 @@ export function measureTone(
   darkBg: string,
 ): Modes<ToneSteps> {
   const page = pageOf(base, darkBg);
-  const rgb = ramp.map(parseHex);
+  const rgb = ramp.map(toRgb);
   const on = (mode: ModeName) => (isDark(mode) ? (rgb[10] ?? WHITE) : WHITE);
   const strip = ({ softHover: _, ...steps }: ToneSteps & { softHover: Rgb }) =>
     steps;
@@ -700,7 +683,7 @@ export function measureBase(
   tones: { ramp: Ramp; steps: Modes<ToneSteps> }[],
 ): Modes<BaseSteps> {
   const page = pageOf(base, darkBg);
-  const rgb = base.map(parseHex);
+  const rgb = base.map(toRgb);
   const at = (i: number) => rgb[i] ?? WHITE;
   const result: Partial<Modes<BaseSteps>> = {};
   for (const name of MODES) {
@@ -723,7 +706,7 @@ export function measureBase(
       bg,
       at(dark ? 10 : 0),
       at(dark ? 9 : 2),
-      dark ? parseHex(darkRaised) : at(0),
+      dark ? toRgb(darkRaised) : at(0),
       over(at(dark ? 9 : 0), dark ? 0.35 : 0.18, bg),
       over(at(dark ? 10 : 0), dark ? 0.3 : 0.14, bg),
     ];
@@ -731,7 +714,7 @@ export function measureBase(
       neutralSoft,
       neutral.softHover,
       ...tones.flatMap(({ ramp, steps }) => {
-        const toneRgb = ramp.map(parseHex);
+        const toneRgb = ramp.map(toRgb);
         return [
           softOf(toneRgb, steps[normalOf(name)], normalOf(name), page),
           over(toneRgb[index(steps[name].fill)] ?? WHITE, 0.22, bg),
@@ -769,8 +752,8 @@ export function measureBase(
 type RampName = "primary" | "secondary" | "base";
 
 const ref = (ramp: RampName, step: Step) => `var(--color-${ramp}-${step})`;
-const rgba = (hex: string | undefined, alpha: number) =>
-  `rgba(${parseHex(hex ?? "#000000").join(", ")}, ${alpha})`;
+const rgba = (color: string | undefined, alpha: number) =>
+  `rgba(${toRgb(color ?? "#000000").join(", ")}, ${alpha})`;
 
 interface Resolved {
   primary: Ramp;
@@ -954,18 +937,21 @@ export function generateColors(input: ColorInput): string {
 
   const ramps: Declarations = [
     ...(["primary", "secondary", "base"] as const).flatMap((name) =>
-      resolved[name].map((hex, i): [string, string] => [
+      resolved[name].map((color, i): [string, string] => [
         `--color-${name}-${STEPS[i]}`,
-        hex,
+        color,
       ]),
     ),
     ...Object.entries(STATUS_RAMPS).flatMap(([name, ramp]) =>
-      ramp.map((hex, i): [string, string] => [
+      ramp.map((color, i): [string, string] => [
         `--color-${name}-${STEPS[i]}`,
-        hex,
+        color,
       ]),
     ),
-    ...TINTS.map((hex, i): [string, string] => [`--color-tint-${i + 1}`, hex]),
+    ...TINTS.map((color, i): [string, string] => [
+      `--color-tint-${i + 1}`,
+      color,
+    ]),
   ];
 
   const all = (mode: ModeName): Declarations =>

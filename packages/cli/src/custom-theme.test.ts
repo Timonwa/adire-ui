@@ -68,7 +68,7 @@ describe("composeTheme", () => {
   });
 
   it("writes the colors and fonts", () => {
-    expect(css).toContain("--color-primary-600: #155dfc;");
+    expect(css).toContain("--color-primary-600: oklch(54.6% 0.245 262.881);");
     expect(css).toContain(
       `--font-sans: var(--font-family, "Inter"), "Inter", ${FONT_STACKS.system};`,
     );
@@ -182,7 +182,9 @@ describe("composeTheme", () => {
     });
     expect(colorsOnly).toContain("Style: Soft");
     expect(colorsOnly).not.toContain("Style: Bold");
-    expect(colorsOnly).toContain("--color-primary-600: #155dfc;");
+    expect(colorsOnly).toContain(
+      "--color-primary-600: oklch(54.6% 0.245 262.881);",
+    );
     expect(colorsOnly).not.toContain('"Inter"');
     /* Negative check: nothing asked for, nothing changed. */
     expect(
