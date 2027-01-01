@@ -1,10 +1,10 @@
 # Adire UI's voice
 
-How Adire UI sounds, and the exact words for what it says everywhere. It covers every word a person reads: the website, the docs, the READMEs, the CLI's messages, the blog and the agent skill. The owner approved it on 31 December 2026.
+How Adire UI sounds, and the exact words for what it says everywhere. It covers every word a person reads: the website, the docs, the READMEs, the CLI's messages, the blog, and the agent skill.
 
 ## The voice
 
-Adire UI sounds like a skilled maker showing you their work: calm, clear and proud of it, without shouting.
+Adire UI sounds like a skilled maker showing you their work: calm, clear, and proud of it, without shouting.
 
 - **Plain.** Everyday words and short sentences. Write "Change one file and every component follows", not "Unlock a seamless theming experience".
 - **Exact.** Say what it does, and show it. Write "`update` merges Adire UI's changes and keeps your edits", not "Updates are effortless".
@@ -15,12 +15,12 @@ Adire UI sounds like a skilled maker showing you their work: calm, clear and pro
 
 The voice stays the same and the tone follows the reader's moment:
 
-| Place            | Tone                                                                                |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| Website and blog | The warmest. Lead with what the reader gets, then show it.                          |
-| Docs and READMEs | Calm and direct. The rules are in `SKILL.md`.                                       |
-| The CLI          | Brief. Say what happened, then the next command where there is one.                 |
-| Errors, warnings | What happened and what to do about it. No jokes, no blame and no exclamation marks. |
+| Place            | Tone                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| Website and blog | The warmest. Lead with what the reader gets, then show it.                           |
+| Docs and READMEs | Calm and direct. The rules are in `SKILL.md`.                                        |
+| The CLI          | Brief. Say what happened, then the next command where there is one.                  |
+| Errors, warnings | What happened and what to do about it. No jokes, no blame, and no exclamation marks. |
 
 ## What Adire UI says about itself
 
@@ -39,13 +39,13 @@ Use that sentence as it is wherever Adire UI is introduced: a page description, 
 
 ## One word for each thing
 
-| Say                                      | Not                             |
-| ---------------------------------------- | ------------------------------- |
-| component library                        | registry, design system, UI kit |
-| your app                                 | your project, your codebase     |
-| files you own                            | source, source code             |
-| add a component                          | install a component, copy       |
-| set up Adire UI                          | install Adire UI, initialize    |
-| theme, meaning a style, colors and fonts | skin, look and feel             |
+| Say                                       | Not                             |
+| ----------------------------------------- | ------------------------------- |
+| component library                         | registry, design system, UI kit |
+| your app                                  | your project, your codebase     |
+| files you own                             | source, source code             |
+| add a component                           | install a component, copy       |
+| set up Adire UI                           | install Adire UI, initialize    |
+| theme, meaning a style, colors, and fonts | skin, look and feel             |
 
 "Registry" stays only where a developer needs the technical term, such as running a registry of their own. The names of the tiers and the other terms are in `SKILL.md`, Use Adire UI's terms.
