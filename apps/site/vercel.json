@@ -11,5 +11,16 @@
       "changesets-ghcommit-temp/**": false,
       "dependabot/**": false
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/markdown/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
 }

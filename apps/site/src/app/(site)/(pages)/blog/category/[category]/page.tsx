@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isBlogCategory, toCategoryTitle } from "@/lib/constants";
 import { listCategories } from "@/lib/server";
 import { BlogListContent } from "@/components/blog/BlogListContent";
+import { pageMetadata } from "@/components/share/share-metadata";
 
 /* The static export needs one page here; before the first post, that's a not-found page
    nothing links to, which the first post replaces. */
@@ -22,6 +23,11 @@ export async function generateMetadata({
   return {
     title: `Blog: ${title}`,
     description: `${title} posts on the Adire UI blog.`,
+    ...pageMetadata({
+      path: `/blog/category/${category}/`,
+      image: "blog",
+      imageAlt: "Adire UI blog",
+    }),
   };
 }
 
