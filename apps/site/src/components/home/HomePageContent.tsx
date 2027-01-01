@@ -18,7 +18,7 @@ export function HomePageContent() {
   return (
     <>
       <JsonLd data={HOME_DATA} />
-      <HeroSection components={stats.base + stats.composites} />
+      <HeroSection />
       <ComponentsSection />
       <ThemeSection />
       <AccessibilitySection

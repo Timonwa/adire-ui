@@ -1,4 +1,5 @@
-/** Frozen values the site shares: navigation, package runners, preview widths and style notes. */
+/** Frozen values the site shares: the announcement, navigation, package runners, preview widths and style notes. */
+export { ANNOUNCEMENT } from "./announcement.constant";
 export { MAIN_NAV, FOOTER_COLUMNS } from "./nav.constant";
 export {
   PACKAGE_MANAGERS,
