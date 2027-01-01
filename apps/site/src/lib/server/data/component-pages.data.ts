@@ -9,6 +9,11 @@ import {
 } from "@/lib/server/data/registry.data";
 import type { ComponentEntry } from "@/lib/types";
 
+/** Every documented component, for the cards and thumbnails. */
+export function listComponentPages(): ComponentEntry[] {
+  return COMPONENTS;
+}
+
 /** Whether a component is one the catalogs list, rather than a theme-mode part or another registry's twin. */
 export function isCatalogComponent(entry: ComponentEntry): boolean {
   return COMPONENTS.some((candidate) => candidate.item === entry.item);

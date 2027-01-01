@@ -1,17 +1,27 @@
 import "server-only";
 import storybook from "../../../../../../packages/registry/r/storybook.json";
+import { listComponentPages } from "@/lib/server/data/component-pages.data";
 import type { ComponentEntry } from "@/lib/types";
 
 export interface LibraryStats {
+  base: number;
+  composites: number;
   /** Every story; the Storybook tests run Axe on each one. */
   stories: number;
   /** Stories with a play function: behavior tests, keyboard ones among them. */
   playTests: number;
 }
 
-/** The test counts the registry's build writes (r/storybook.json), for the landing page. */
+/** Adire UI's components, and the test counts the registry's build writes (r/storybook.json), for the landing page. */
 export function getLibraryStats(): LibraryStats {
-  return { stories: storybook.stories, playTests: storybook.playTests };
+  const components = listComponentPages();
+  return {
+    base: components.filter((entry) => entry.tier === "base").length,
+    composites: components.filter((entry) => entry.tier === "composites")
+      .length,
+    stories: storybook.stories,
+    playTests: storybook.playTests,
+  };
 }
 
 /** The component's page in Storybook, from the registry's build; null when it has no stories. */
