@@ -1,5 +1,14 @@
 import { getDocsNav } from "@/lib/server";
+import { Badge } from "@/ui/base/badge";
 import { Link } from "@/ui/base/link";
+import { List, ListItem } from "@/ui/base/list";
+import { Separator } from "@/ui/base/separator";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/ui/composites/card";
 import { GITHUB_URL, ROUTES } from "@/lib/config";
 import { SearchField } from "@/ui/composites/docs";
 import { DocsLayout } from "@/ui/layouts/DocsLayout";
@@ -8,18 +17,18 @@ import { SiteProviders } from "@/ui/providers/SiteProviders";
 
 const POPULAR = [
   {
-    title: "Get started",
-    detail: "Installation guides for every framework.",
+    title: "Set up Adire UI",
+    detail: "Add it to a new app, an existing app or a monorepo.",
     href: ROUTES.docs.installation,
   },
   {
     title: "Components",
-    detail: "Every component, in base and components, and every utility.",
+    detail: "See every component, and the utilities they use.",
     href: ROUTES.docs.catalog,
   },
   {
     title: "Styles",
-    detail: "The styles, example screens and theme builder.",
+    detail: "Compare the styles, then pick one for your theme.",
     href: "/docs/theming/styles",
   },
 ];
@@ -35,18 +44,16 @@ export function NotFoundPageContent() {
       <SiteLayout>
         <DocsLayout nav={getDocsNav()}>
           <div className="mx-auto box-content max-w-[46rem] px-5 py-8 sm:px-10 lg:px-16 lg:py-12">
-            <p className="inline-flex items-center rounded-md bg-neutral-soft px-2 py-0.5 font-mono text-xs font-medium text-muted">
-              404
-            </p>
+            <Badge>404</Badge>
             <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-heading sm:text-4xl">
               Page not found
             </h1>
             <p className="mt-3 max-w-[40rem] text-base leading-relaxed text-muted sm:text-lg">
-              The page you asked for may have moved, or it never existed. Search
-              the docs or start from one of the pages below.
+              This page may have moved, or its address may be wrong. Search the
+              docs, or start from one of these pages.
             </p>
             <div role="search" className="mt-8">
-              <SearchField />
+              <SearchField size="lg" className="w-full" />
             </div>
             <section className="mt-12" aria-labelledby="popular-pages">
               <h2
@@ -55,32 +62,33 @@ export function NotFoundPageContent() {
               >
                 Popular pages
               </h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+              <List marker="none" className="mt-4 grid gap-4 sm:grid-cols-3">
                 {POPULAR.map((page) => (
-                  <li key={page.href}>
-                    <Link
+                  <ListItem key={page.href}>
+                    <Card
                       href={page.href}
-                      className="flex h-full flex-col rounded-xl border border-border bg-surface-raised p-5 transition-colors hover:border-border-strong"
+                      variant="outline"
+                      size="lg"
+                      radius="xl"
+                      className="h-full"
                     >
-                      <span className="font-semibold text-heading">
-                        {page.title}
-                      </span>
-                      <span className="mt-1 text-sm text-muted">
-                        {page.detail}
-                      </span>
-                    </Link>
-                  </li>
+                      <CardHeader>
+                        <CardTitle headingLevel={3}>{page.title}</CardTitle>
+                        <CardDescription>{page.detail}</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  </ListItem>
                 ))}
-              </ul>
+              </List>
             </section>
-            <p className="mt-10 border-t border-border pt-6 text-sm text-muted">
+            <Separator className="mt-10" />
+            <p className="mt-6 text-sm text-muted">
               Followed a link here?{" "}
               <Link
                 external
-                variant="plain"
+                variant="underline"
                 href={REPORT_URL}
                 externalIcon={null}
-                className="font-medium text-accent-text underline decoration-border-strong underline-offset-2 hover:decoration-accent-text"
               >
                 Report a broken link on GitHub
               </Link>

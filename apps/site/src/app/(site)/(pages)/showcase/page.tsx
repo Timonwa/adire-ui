@@ -3,7 +3,7 @@ import { ShowcasePageContent } from "@/components/showcase/ShowcasePageContent";
 
 export const metadata: Metadata = {
   title: "Showcase",
-  description: "Projects built with Adire UI.",
+  description: "Apps and websites built with Adire UI.",
 };
 
 export default function ShowcasePage() {
