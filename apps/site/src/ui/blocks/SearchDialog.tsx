@@ -128,7 +128,7 @@ export function SearchDialog({
       }}
       loading={status === "searching"}
       empty={messages[status]}
-      width="lg"
+      width="xl"
       label="Search the docs"
       placeholder="Search the docs"
       labels={{ search: "Search the docs", choose: "Open" }}

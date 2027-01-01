@@ -65,13 +65,7 @@ export function NotFoundPageContent() {
               <List marker="none" className="mt-4 grid gap-4 sm:grid-cols-3">
                 {POPULAR.map((page) => (
                   <ListItem key={page.href}>
-                    <Card
-                      href={page.href}
-                      variant="outline"
-                      size="lg"
-                      radius="xl"
-                      className="h-full"
-                    >
+                    <Card href={page.href} variant="outline" className="h-full">
                       <CardHeader>
                         <CardTitle headingLevel={3}>{page.title}</CardTitle>
                         <CardDescription>{page.detail}</CardDescription>
