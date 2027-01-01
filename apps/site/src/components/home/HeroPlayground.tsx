@@ -6,7 +6,7 @@ import { Button, type ButtonTone, type ButtonVariant } from "@/ui/base/button";
 import { Input } from "@/ui/base/input";
 import { Switch } from "@/ui/base/switch";
 import { SegmentedControl } from "@/ui/composites/segmented-control";
-import { CopyButton } from "@/ui/base/copy-button";
+import { CodeFrame } from "@/ui/blocks/CodePanel";
 
 const VARIANTS = [
   "solid",
@@ -47,7 +47,7 @@ const pick = <T extends string>(options: readonly T[], value: string) =>
 /** The hero's live Button: Adire UI's own, with a few of its props to change. */
 export function HeroPlayground() {
   const [state, setState] = useState<State>(START);
-  const label = state.label || "Save order";
+  const label = state.label || START.label;
   const code = `<Button variant="${state.variant}" size="${state.size}" tone="${state.tone}"${state.loading ? " loading" : ""}${state.disabled ? " disabled" : ""} start={<Save />}>${label}</Button>`;
   const set = (next: Partial<State>) =>
     setState((current) => ({ ...current, ...next }));
@@ -74,7 +74,7 @@ export function HeroPlayground() {
             </Button>
           </span>
         </div>
-        <div className="bg-surface-raised flex min-h-64 flex-1 items-center justify-center p-6">
+        <div className="flex min-h-64 flex-1 items-center justify-center p-6">
           <Button
             variant={state.variant}
             tone={state.tone}
@@ -86,43 +86,39 @@ export function HeroPlayground() {
             {label}
           </Button>
         </div>
-        <div className="relative border-t border-border bg-bg-inset">
-          {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
-          <pre className="py-4 ps-5 pe-14 font-mono text-sm leading-6 break-words whitespace-pre-wrap text-(--code-foreground)">
-            <span className="text-(--code-token-punctuation)">&lt;</span>
-            <span className="text-(--code-token-constant)">Button</span>
-            {` variant=`}
-            <span className="text-(--code-token-string)">
-              &quot;{state.variant}&quot;
-            </span>
-            {` size=`}
-            <span className="text-(--code-token-string)">
-              &quot;{state.size}&quot;
-            </span>
-            {` tone=`}
-            <span className="text-(--code-token-string)">
-              &quot;{state.tone}&quot;
-            </span>
-            {state.loading && " loading"}
-            {state.disabled && " disabled"}
-            {" start="}
-            <span className="text-(--code-token-punctuation)">{"{<"}</span>
-            <span className="text-(--code-token-constant)">Save</span>
-            <span className="text-(--code-token-punctuation)">{" />}>"}</span>
-            {label}
-            <span className="text-(--code-token-punctuation)">&lt;/</span>
-            <span className="text-(--code-token-constant)">Button</span>
-            <span className="text-(--code-token-punctuation)">&gt;</span>
-          </pre>
-          <CopyButton
-            value={code}
-            labels={{ copy: "Copy the code" }}
-            size="xs"
-            className="absolute end-2.5 top-2.5"
-          />
-        </div>
+        {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
+        <CodeFrame
+          copyText={code}
+          frameClassName="rounded-none border-0 border-t bg-bg-inset"
+          className="text-(--code-foreground)"
+        >
+          <span className="text-(--code-token-punctuation)">&lt;</span>
+          <span className="text-(--code-token-constant)">Button</span>
+          {` variant=`}
+          <span className="text-(--code-token-string)">
+            &quot;{state.variant}&quot;
+          </span>
+          {` size=`}
+          <span className="text-(--code-token-string)">
+            &quot;{state.size}&quot;
+          </span>
+          {` tone=`}
+          <span className="text-(--code-token-string)">
+            &quot;{state.tone}&quot;
+          </span>
+          {state.loading && " loading"}
+          {state.disabled && " disabled"}
+          {" start="}
+          <span className="text-(--code-token-punctuation)">{"{<"}</span>
+          <span className="text-(--code-token-constant)">Save</span>
+          <span className="text-(--code-token-punctuation)">{" />}>"}</span>
+          {label}
+          <span className="text-(--code-token-punctuation)">&lt;/</span>
+          <span className="text-(--code-token-constant)">Button</span>
+          <span className="text-(--code-token-punctuation)">&gt;</span>
+        </CodeFrame>
       </div>
-      <div className="flex flex-col gap-5 border-t border-border p-5 text-sm md:border-t-0 md:border-s">
+      <div className="flex flex-col gap-5 border-t border-border p-5 md:border-t-0 md:border-s">
         <Input
           label="Label"
           size="sm"

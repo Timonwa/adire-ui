@@ -8,10 +8,7 @@ import { ROUTES } from "@/lib/config";
 export function StartSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-36">
-      <Card
-        variant="raised"
-        className="relative overflow-hidden py-20 text-center"
-      >
+      <Card variant="raised" className="relative py-20 text-center">
         <div
           aria-hidden="true"
           className="dot-field pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"

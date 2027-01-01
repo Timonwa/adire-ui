@@ -5,7 +5,6 @@ import { getDemoUrl } from "@/lib/utils";
 import {
   COMBOBOX_DESCRIPTION,
   COMBOBOX_LABEL,
-  quote,
 } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
@@ -23,12 +22,10 @@ export function PatternsComboboxDemoPanel() {
       handles={[
         "Filters the list as you type",
         "Several choices, shown as tags",
-        "Arrow keys, Enter and Escape",
+        "Arrow keys, Enter, and Escape",
         "Submits in a plain form",
       ]}
-      hears={quote(
-        hears ?? `${COMBOBOX_LABEL}, combo box. ${COMBOBOX_DESCRIPTION}`,
-      )}
+      hears={hears ?? `${COMBOBOX_LABEL}, combo box. ${COMBOBOX_DESCRIPTION}`}
     />
   );
 }

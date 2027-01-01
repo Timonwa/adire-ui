@@ -3,6 +3,7 @@ import { List, ListItem } from "@/ui/base/list";
 import { TOOL_MARKS } from "@/ui/assets/tool-marks";
 import { CliTabs } from "./CliTabs";
 import { FrameworksHeading } from "./FrameworksHeading";
+import { HomeSection } from "./HomeSection";
 
 const FRAMEWORKS = [
   { name: "Next.js", Mark: TOOL_MARKS.nextjs },
@@ -23,12 +24,12 @@ const MANAGERS = [
 /** Where Adire UI works, and the CLI that sets it up and looks after it. */
 export function SetupSection() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-36">
+    <HomeSection>
       <div className="flex flex-col items-center text-center">
         <FrameworksHeading />
         <p className="mt-6 max-w-xl text-lg text-muted">
           One command sets Adire UI up in any React app. It finds your
-          framework, package manager and import alias, adds Tailwind CSS v4 if
+          framework, package manager, and import alias, adds Tailwind CSS v4 if
           it&apos;s missing, and asks before it changes anything.
         </p>
       </div>
@@ -60,7 +61,7 @@ export function SetupSection() {
         <List
           marker="none"
           size="sm"
-          className="flex-row flex-wrap items-center gap-x-6 gap-y-2"
+          className="flex-row flex-wrap items-center justify-center gap-x-6 gap-y-2"
         >
           {MANAGERS.map(({ name, Mark }) => (
             <ListItem key={name} icon={<Mark />}>
@@ -70,6 +71,6 @@ export function SetupSection() {
         </List>
       </div>
       <CliTabs />
-    </section>
+    </HomeSection>
   );
 }

@@ -48,7 +48,7 @@ const QUESTIONS = [
 export function QuestionsSection() {
   return (
     <section className="mx-auto max-w-3xl px-6 pt-36">
-      <h2 className="text-center text-4xl font-semibold tracking-[-0.035em] text-heading">
+      <h2 className="text-center text-4xl font-semibold tracking-[-0.035em]">
         Questions
       </h2>
       <div className="mt-10">

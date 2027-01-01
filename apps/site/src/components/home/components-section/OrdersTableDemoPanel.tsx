@@ -6,7 +6,6 @@ import { getDemoUrl } from "@/lib/utils";
 import {
   ORDERS,
   ORDERS_TABLE_STATES,
-  quote,
   type OrdersTableState,
 } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoStateSwitch } from "./ComponentDemoPanel";
@@ -58,7 +57,7 @@ export function OrdersTableDemoPanel() {
         "Empty and loading states",
         "The result count, read aloud",
       ]}
-      hears={quote(hears)}
+      hears={hears}
     />
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { VisuallyHidden } from "@/ui/base/visually-hidden";
 import { Tabs } from "@/ui/composites/tabs";
+import { CodeSurface } from "@/ui/blocks/CodePanel";
 import { useInView, useReducedMotion, useSequence } from "@/lib/hooks";
 
 interface Demo {
@@ -9,7 +11,7 @@ interface Demo {
   command: string;
   lines: {
     text: string;
-    tone?: "quiet" | "ok" | "answer" | "removed" | "hunk";
+    tone?: "quiet" | "ok" | "removed" | "hunk";
   }[];
 }
 
@@ -139,7 +141,7 @@ function CliDemo({ demo }: { demo: Demo }) {
         <p className="font-mono text-sm">
           <span className="text-base-400">$</span>{" "}
           {/* Screen readers get the whole command at once, not each letter. */}
-          <span className="sr-only">{demo.command}</span>
+          <VisuallyHidden>{demo.command}</VisuallyHidden>
           <span aria-hidden="true" className="text-base-50">
             {typed}
             {shown < demo.command.length && (
@@ -150,7 +152,7 @@ function CliDemo({ demo }: { demo: Demo }) {
       </div>
       <div className="h-96 overflow-hidden p-6">
         <p className="mb-4 text-xs text-base-400">Adire UI answers</p>
-        <div className="font-mono text-xs leading-6">
+        <div className="font-mono text-xs">
           {demo.lines.slice(0, printed).map((line) => (
             <p
               key={line.text}
@@ -158,7 +160,7 @@ function CliDemo({ demo }: { demo: Demo }) {
             >
               {line.text}
               {ANSWERS[line.text] && (
-                <span className="text-primary-300">{ANSWERS[line.text]}</span>
+                <span className={TONE.answer}>{ANSWERS[line.text]}</span>
               )}
             </p>
           ))}
@@ -172,10 +174,10 @@ function CliDemo({ demo }: { demo: Demo }) {
 export function CliTabs() {
   const [selected, setSelected] = useState(DEMOS[0]?.value ?? "");
   return (
-    /* A dark-mode island, so the tabs take dark tokens on the dark panel. */
-    <div
-      data-mode="dark"
-      className="mt-14 overflow-hidden rounded-2xl bg-base-950 text-base-200 shadow-4"
+    <CodeSurface
+      tone="dark"
+      bare
+      className="mt-14 rounded-2xl text-base-200 shadow-4"
     >
       <Tabs
         label="Command"
@@ -189,6 +191,6 @@ export function CliTabs() {
           content: selected === demo.value ? <CliDemo demo={demo} /> : null,
         }))}
       />
-    </div>
+    </CodeSurface>
   );
 }

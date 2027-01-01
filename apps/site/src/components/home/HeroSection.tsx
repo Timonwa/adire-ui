@@ -24,7 +24,7 @@ export function HeroSection({ components }: { components: number }) {
         >
           {components} components
         </Button>
-        <h1 className="max-w-4xl text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-heading sm:text-6xl lg:text-[4.5rem]">
+        <h1 className="max-w-4xl text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-[4.5rem]">
           React components you{" "}
           <span className="font-serif text-[1.08em] font-normal tracking-[-0.01em] text-accent-text italic">
             own

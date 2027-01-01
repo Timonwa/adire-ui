@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { getDemoUrl } from "@/lib/utils";
-import {
-  COMMAND_MENU_TRIGGER,
-  quote,
-} from "@/components/demo/home/landing-demo.data";
+import { COMMAND_MENU_TRIGGER } from "@/components/demo/home/landing-demo.data";
 import { ComponentDemoPanel, DemoHint } from "./ComponentDemoPanel";
 
 /** A live CommandMenu: open it, type to find a command and run it. */
@@ -21,11 +18,11 @@ export function CommandMenuDemoPanel() {
       }
       handles={[
         "Finds a command by any word in it",
-        "Arrow keys, Enter and Escape",
+        "Arrow keys, Enter, and Escape",
         "Focus stays inside while it's open",
         "Focus returns to the button",
       ]}
-      hears={quote(hears ?? `${COMMAND_MENU_TRIGGER}, button`)}
+      hears={hears ?? `${COMMAND_MENU_TRIGGER}, button`}
     />
   );
 }

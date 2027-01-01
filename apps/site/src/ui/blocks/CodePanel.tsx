@@ -52,8 +52,8 @@ export function CodeSurface({
 }
 
 export interface CodeFrameProps extends ComponentProps<"pre"> {
-  /** The text Copy puts on the clipboard. */
-  copyText: string;
+  /** The text Copy puts on the clipboard. Without it, the panel has no Copy. */
+  copyText?: string;
   tone?: CodeTone;
   /** A file name shown in a bar above the code, with Copy beside it. */
   title?: string;
@@ -76,7 +76,7 @@ export function CodeFrame({
   children,
   ...props
 }: CodeFrameProps) {
-  const showCopy = !bare && !hideCopy;
+  const showCopy = copyText !== undefined && !bare && !hideCopy;
   return (
     <CodeSurface tone={tone} bare={bare} className={frameClassName}>
       {title && (

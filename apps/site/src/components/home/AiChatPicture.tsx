@@ -18,7 +18,7 @@ export function AiChatPicture() {
       size="lg"
       role="img"
       aria-label="An AI tool is asked for a delete confirmation. It looks up AlertDialog on Adire UI's MCP server, then answers with an AlertDialog that uses its real props."
-      className="flex flex-col gap-5 text-sm"
+      className="text-sm"
     >
       <p className="max-w-[85%] self-end rounded-xl bg-accent-soft px-4 py-2.5 text-accent-text">
         Ask before someone deletes a pattern.
@@ -30,11 +30,9 @@ export function AiChatPicture() {
           <span className="text-heading">alert-dialog</span>
         </p>
       </div>
-      <p className="text-text">
-        AlertDialog does this. The danger tone marks it as a delete.
-      </p>
+      <p>AlertDialog does this. The danger tone marks it as a delete.</p>
       {/* Colored by hand in the code colors: one fixed shape, so the page loads no highlighter. */}
-      <div className="rounded-lg border border-border bg-bg-inset p-4 font-mono text-xs leading-6 text-(--code-foreground)">
+      <div className="rounded-lg border border-border bg-bg-inset p-4 font-mono text-xs text-(--code-foreground)">
         <p>
           <span className="text-(--code-token-punctuation)">&lt;</span>
           <span className="text-(--code-token-constant)">AlertDialog</span>

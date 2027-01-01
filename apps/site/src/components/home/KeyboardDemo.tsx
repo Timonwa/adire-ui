@@ -43,7 +43,7 @@ const KEYS: {
   },
 ];
 
-/* On arrival the demo presses each key itself and the menu follows, with `item` null for closed.
+/* When the card scrolls into view, the demo presses each key itself and the menu follows, with `item` null for closed.
    Six steps keep it under the five seconds WCAG 2.2.2 allows motion without a pause. */
 const DEMO = [
   { key: "Enter", item: 0 },
@@ -70,7 +70,7 @@ const DEMO_ITEM = [
 const KEY =
   "transition-[background-color,color,border-color,translate] duration-fast data-pressed:border-b data-pressed:border-accent data-pressed:bg-accent-soft data-pressed:text-accent-text motion-safe:data-pressed:translate-y-px";
 
-/** Adire UI's Menu beside the keys it answers to: it plays them once on arrival, then the reader takes over. */
+/** Adire UI's Menu beside the keys it answers to: it plays them when it scrolls into view, until the reader takes over. */
 export function KeyboardDemo() {
   const [chosen, setChosen] = useState<MenuItem>();
   const [isHighContrast, setIsHighContrast] = useState(false);
@@ -120,7 +120,6 @@ export function KeyboardDemo() {
       ref={rootRef}
       variant="raised"
       size="lg"
-      className="text-text"
       style={isHighContrast ? readHighContrastColors(resolvedMode) : undefined}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -182,7 +181,7 @@ export function KeyboardDemo() {
         </div>
         <DescriptionList
           orientation="horizontal"
-          className="content-start items-center text-sm"
+          className="content-start text-sm *:items-center"
           items={KEYS.map(({ action, keys }) => ({
             term: (
               <span className="flex gap-1">

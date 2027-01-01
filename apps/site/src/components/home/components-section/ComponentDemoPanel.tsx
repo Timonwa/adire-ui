@@ -6,6 +6,7 @@ import {
   SegmentedControl,
   type SegmentedControlOption,
 } from "@/ui/composites/segmented-control";
+import { quote } from "@/components/demo/home/landing-demo.data";
 import { PreviewStage } from "@/ui/blocks/PreviewStage";
 
 export interface ComponentDemoPanelProps {
@@ -16,7 +17,7 @@ export interface ComponentDemoPanelProps {
   args?: Record<string, unknown>;
   onReport?: (report: Record<string, unknown>) => void;
   handles: string[];
-  hears: ReactNode;
+  hears: string;
 }
 
 /** One component's demo: its control bar and framed stage, then what it handles and what a screen reader hears. */
@@ -56,7 +57,7 @@ export function ComponentDemoPanel({
         </div>
         <div className="mt-auto rounded-lg bg-heading p-3 text-bg">
           <p className="text-xs opacity-70">Screen reader hears</p>
-          <p className="mt-1 font-medium">{hears}</p>
+          <p className="mt-1 font-medium">{quote(hears)}</p>
         </div>
       </div>
     </div>
@@ -99,5 +100,5 @@ export function DemoStateSwitch({
 
 /** The one-line instruction a demo without states shows in its bar. */
 export function DemoHint({ children }: { children: ReactNode }) {
-  return <span className="truncate text-subtle">{children}</span>;
+  return <span className="text-subtle">{children}</span>;
 }

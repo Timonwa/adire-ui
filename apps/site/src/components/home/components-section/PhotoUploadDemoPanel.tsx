@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { getDemoUrl } from "@/lib/utils";
 import {
   isUploadState,
-  quote,
   UPLOAD_HEARS,
   UPLOAD_STATES,
   type UploadState,
@@ -40,11 +39,11 @@ export function PhotoUploadDemoPanel() {
       }}
       handles={[
         "Choose files or drop them",
-        "Checks the type, size and number",
+        "Checks the type, size, and number",
         "Says why a file wasn't added",
         "A remove button for each file",
       ]}
-      hears={quote(UPLOAD_HEARS[state])}
+      hears={UPLOAD_HEARS[state]}
     />
   );
 }

@@ -9,11 +9,13 @@ import {
 import { IconTile } from "@/ui/base/icon-tile";
 import { List, ListItem } from "@/ui/base/list";
 import { Card, CardDescription, CardTitle } from "@/ui/composites/card";
+import { HomeSection } from "./HomeSection";
+import { SectionHeading } from "./SectionHeading";
 
 const POINTS = [
   {
     Icon: SunMoon,
-    title: "Light, dark and system",
+    title: "Light, dark, and system",
     detail:
       "The mode is set before the page shows, so dark mode never flashes white.",
   },
@@ -38,7 +40,7 @@ const POINTS = [
     Icon: AppWindow,
     title: "Built on the browser",
     detail:
-      "Dialogs, menus and accordions use the browser's own elements, with no animation library to load.",
+      "Dialogs, menus, and accordions use the browser's own elements, with no animation library to load.",
   },
   {
     Icon: Languages,
@@ -50,15 +52,14 @@ const POINTS = [
 /** The everyday things a component library should just handle. */
 export function EverythingSection() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-36">
+    <HomeSection>
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-heading lg:text-4xl">
-          And the rest you&apos;d{" "}
-          <span className="font-serif font-normal text-accent-text italic">
-            expect
-          </span>
-          .
-        </h2>
+        <SectionHeading
+          accent="expect"
+          className="text-3xl tracking-[-0.03em] lg:text-4xl"
+        >
+          And the rest you&apos;d
+        </SectionHeading>
         <p className="max-w-sm text-muted">
           The everyday things, already taken care of.
         </p>
@@ -80,6 +81,6 @@ export function EverythingSection() {
           </ListItem>
         ))}
       </List>
-    </section>
+    </HomeSection>
   );
 }

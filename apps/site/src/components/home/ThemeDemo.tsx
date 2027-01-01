@@ -81,7 +81,6 @@ export function ThemeDemo({
   const baseName =
     styles.find((style) => style.id === chosen)?.name ?? start.name;
   const comment = `/* Starts from the ${baseName.toLowerCase()} style */`;
-  const themeCode = `${comment}\n\n:root {\n  --radius: ${radius};\n  --density: ${density};\n  --depth-y: ${depth};\n}`;
 
   return (
     <div className="mt-14 grid overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-3 lg:grid-cols-[18rem_1fr_20rem]">
@@ -125,7 +124,6 @@ export function ThemeDemo({
         <CodeFrame
           bare
           title="mine.css"
-          copyText={themeCode}
           frameClassName="flex-1"
           className="text-(--code-foreground)"
         >
@@ -147,7 +145,6 @@ export function ThemeDemo({
         <CodeFrame
           bare
           tone="dark"
-          copyText="npx adire-ui theme check"
           frameClassName="border-t"
           className="text-xs text-base-300"
         >

@@ -1,21 +1,22 @@
 import { Code } from "@/ui/base/code";
 import { getStyleSeeds, listThemes } from "@/lib/server";
 import { Button } from "@/ui/base/button";
+import { HomeSection } from "./HomeSection";
 import { SectionHeading } from "./SectionHeading";
 import { ThemeDemo } from "./ThemeDemo";
 import { ROUTES } from "@/lib/config";
+import { joinList } from "@/lib/utils";
 
 /** One theme file for the whole look: a style to try, and what comes with a theme. */
 export function ThemeSection() {
-  const themes = listThemes().map((theme) => theme.title);
-  const themeNames = `${themes.slice(0, -1).join(", ")} and ${themes.at(-1)}`;
+  const themeNames = joinList(listThemes().map((theme) => theme.title));
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-36">
+    <HomeSection>
       <div className="grid gap-6 md:grid-cols-2 md:items-end">
         <SectionHeading accent="the whole look">One file sets</SectionHeading>
         <div>
           <p className="text-lg text-muted">
-            A theme is a style, colors and fonts in one file. Change it and
+            A theme is a style, colors, and fonts in one file. Change it and
             every component follows. Start from a ready-made theme, or make your
             own in the theme builder.
           </p>
@@ -41,14 +42,14 @@ export function ThemeSection() {
             Checked for contrast.
           </span>{" "}
           <Code>theme check</Code> tells you which colors are hard to read, in
-          light, dark and high contrast.
+          light, dark, and high contrast.
         </p>
         <p className="text-muted">
           <span className="font-medium text-heading">In Figma too.</span> Take
-          any theme into Figma as variables, with its light, dark and high
+          any theme into Figma as variables, with its light, dark, and high
           contrast modes.
         </p>
       </div>
-    </section>
+    </HomeSection>
   );
 }

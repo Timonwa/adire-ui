@@ -16,7 +16,7 @@ export function SectionHeading({
   return (
     <h2
       className={cn(
-        "text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-balance text-heading lg:text-5xl",
+        "text-4xl font-semibold leading-[1.08] tracking-[-0.035em] lg:text-5xl",
         className,
       )}
     >

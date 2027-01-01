@@ -7,6 +7,7 @@ import { CommandMenuDemoPanel } from "./components-section/CommandMenuDemoPanel"
 import { PatternsComboboxDemoPanel } from "./components-section/PatternsComboboxDemoPanel";
 import { PhotoUploadDemoPanel } from "./components-section/PhotoUploadDemoPanel";
 import { OrdersTableDemoPanel } from "./components-section/OrdersTableDemoPanel";
+import { HomeSection } from "./HomeSection";
 import { SectionHeading } from "./SectionHeading";
 import { ROUTES } from "@/lib/config";
 
@@ -32,7 +33,7 @@ const DEMOS = [
 /** Four complete components, built live on the page, each with its states and what it announces. */
 export function ComponentsSection() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-36">
+    <HomeSection>
       <div className="grid gap-6 md:grid-cols-2 md:items-end">
         <SectionHeading accent="Change anything">Open the file.</SectionHeading>
         <p className="text-lg text-muted">
@@ -43,7 +44,7 @@ export function ComponentsSection() {
       <Tabs label="Component" variant="pills" items={DEMOS} className="mt-14" />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-muted">
-          Every component comes with its states, keyboard support and screen
+          Every component comes with its states, keyboard support, and screen
           reader messages. These are four of them.
         </p>
         <Button
@@ -56,6 +57,6 @@ export function ComponentsSection() {
           See every component
         </Button>
       </div>
-    </section>
+    </HomeSection>
   );
 }
