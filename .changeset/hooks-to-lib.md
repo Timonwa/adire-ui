@@ -1,5 +1,0 @@
----
-"adire-ui-registry": minor
----
-
-The overlay and focus hooks move out of `overlay-shared` and `busy-shared` into lib items named for their job, installed in your `lib` folder: `anchor` (`useAnchoredPanel`, `ANCHOR_SIDES`, `ANCHOR_ALIGNS`, `OverlayTriggerProps`), `dismiss` (`useEscapeKey`, `useDismiss`) and `focus` (`useReturnFocus`, `useFocusHeldWhileInert`, and `keepFocusNearby` from `refs`). Import them from `@/lib/utils/<item>` and update these calls, which now take what they act on first and their options in an object: `useEscapeKey(onEscape, { enabled })`, `useDismiss(insideRefs, { open, onDismiss })`, `useFocusHeldWhileInert(holderRef, { inert })`. `useEscapeKey` passes the key event; `useDismiss` takes `shouldDismiss` and waits for a touch's click, so scrolling doesn't close a panel; `useReturnFocus` takes `enabled`; `useAnchoredPanel` returns where the panel landed, hides it while the anchor is out of view and no longer throws for a panel without `popover`; `useFocusHeldWhileInert` keeps a `tabindex` you set on the holder. The `overlay-shared` item is removed.
