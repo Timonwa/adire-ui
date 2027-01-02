@@ -1,19 +1,30 @@
 ---
 title: "ToggleGroup"
-description: "A row of toggle buttons that stay pressed, such as text styles or an alignment in a toolbar, with one value or several on, one Tab stop and arrow keys between the buttons."
+description: "A row of buttons that stay pressed, such as the text styles in an editor's toolbar, with one on at a time or several. Arrow keys move between them."
 ---
 
 ```tsx preview
+import { Bold, Italic, Underline } from "lucide-react";
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 
-const STYLES = [
-  { value: "bold", label: "Bold" },
-  { value: "italic", label: "Italic" },
-  { value: "underline", label: "Underline" },
-];
-
 export default function TextStyle() {
-  return <ToggleGroup label="Text style" options={STYLES} />;
+  return (
+    <ToggleGroup
+      label="Text style"
+      multiple
+      hideOptionLabels
+      options={[
+        { value: "bold", label: "Bold", icon: <Bold aria-hidden /> },
+        { value: "italic", label: "Italic", icon: <Italic aria-hidden /> },
+        {
+          value: "underline",
+          label: "Underline",
+          icon: <Underline aria-hidden />,
+        },
+      ]}
+      defaultValue={["bold"]}
+    />
+  );
 }
 ```
 
@@ -21,135 +32,184 @@ export default function TextStyle() {
 
 <Install item="toggle-group" />
 
-## Usage
-
-Import ToggleGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 ```
 
-Pass the group's name as `label` and the buttons as `options`, each with a `value` and a `label`:
+## Usage
+
+Give the group a `label` and one option for each button:
 
 ```tsx
-<ToggleGroup label="Text style" options={styles} />
+<ToggleGroup
+  label="Text style"
+  multiple
+  hideOptionLabels
+  options={[
+    { value: "bold", label: "Bold", icon: <Bold aria-hidden /> },
+    { value: "italic", label: "Italic", icon: <Italic aria-hidden /> },
+    { value: "underline", label: "Underline", icon: <Underline aria-hidden /> },
+  ]}
+  defaultValue={["bold"]}
+/>
 ```
 
-Each option renders a `<button>` with `aria-pressed`. Pressing a button lifts the one pressed before, and pressing the pressed button lifts it, so the group holds one value or none. `defaultValue` lists the values pressed at first. `onValueChange` reports the pressed values as a list either way, so the same code reads one value or several. To keep the list in your own state, pass `value` with `onValueChange`.
+These are the props most apps set:
 
-`label` names the group for screen readers and stays hidden, since a toolbar's buttons usually explain themselves. `showLabel` shows it above the buttons.
+- `label` names the group for screen readers, and is required. It isn't shown unless you pass `showLabel`.
+- `options` are the buttons, in order, and are required. Each has a `value` to report and a `label`, and can have an `icon`, or `disabled`.
+- `multiple` lets several buttons be on together. Without it, turning one on turns off the one before.
+- `hideOptionLabels` shows each button as its icon alone.
+- `defaultValue` is the values that are on at first. It's a list, even without `multiple`.
+- `value` holds them in your own state instead. Update it from `onValueChange`, as in [Act on what's pressed](#act-on-whats-pressed).
+- `onValueChange` receives the new list, in the order of the options. It's empty when nothing is on.
+
+Pressing a button that's on turns it off, so the group can end up with nothing on.
+
+Every other `<div>` attribute goes to the group, and so do `className` and `ref`.
+
+ToggleGroup has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use ToggleGroup for a set of settings in a toolbar that stay on until pressed again, such as the styles on a pattern's caption. These do nearby jobs:
+Use ToggleGroup for settings that take effect at once, such as formatting in an editor. These do nearby jobs:
 
-- **[SegmentedControl](/docs/composites/segmented-control)** switches between a few views or orders, with one always chosen, and works with no JavaScript.
-- **[ChipGroup](/docs/base/chip-group)** chooses filters over a list, shown as chips that wrap onto more rows.
-- **[Tabs](/docs/composites/tabs)** shows one panel of content at a time.
+- **[Button](/docs/base/button)** with `pressed` is a single toggle.
+- **[SegmentedControl](/docs/composites/segmented-control)** chooses one of a few options, and one is always chosen.
+- **[ChipGroup](/docs/base/chip-group)** is a set of chips that wrap onto more lines, such as filters over a list.
+- **[CheckboxGroup](/docs/base/checkbox-group)** asks for several answers in a form, with an error message.
+- **[Toolbar](/docs/composites/toolbar)** holds different kinds of controls in one row, with arrow keys between all of them. Inside one, use Buttons with `pressed`, because a ToggleGroup keeps the arrow keys to itself.
 
 ## Examples
 
-### Press several at once
+### Keep one on at a time
 
-`multiple` lets the reader press any number of buttons, such as bold and italic together. `onValueChange` reports them in the options' order, whatever order the reader pressed them in:
-
-```tsx preview
-import { ToggleGroup } from "@/ui/composites/toggle-group";
-
-const STYLES = [
-  { value: "bold", label: "Bold" },
-  { value: "italic", label: "Italic" },
-  { value: "underline", label: "Underline" },
-];
-
-export default function Multiple() {
-  return (
-    <ToggleGroup
-      label="Text style"
-      options={STYLES}
-      defaultValue={["bold", "italic"]}
-      multiple
-    />
-  );
-}
-```
-
-### Show icons alone
-
-An option's `icon` goes before its text. `hideOptionLabels` shows each button as its icon alone, keeps the label as its accessible name, and adds a string label as the button's `title` tooltip. Give each icon `aria-hidden`, since the label names the button:
+Leave out `multiple` for settings that replace each other, such as alignment. `defaultValue` is still a list, with one value:
 
 ```tsx preview
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 
-function Lines({ d }: { d: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-const ALIGNMENTS = [
-  {
-    value: "start",
-    label: "Align start",
-    icon: <Lines d="M4 6h16M4 12h10M4 18h14" />,
-  },
-  {
-    value: "center",
-    label: "Align center",
-    icon: <Lines d="M4 6h16M7 12h10M5 18h14" />,
-  },
-  {
-    value: "end",
-    label: "Align end",
-    icon: <Lines d="M4 6h16M10 12h10M6 18h14" />,
-  },
-];
-
-export default function IconsOnly() {
+export default function OneAtATime() {
   return (
     <ToggleGroup
       label="Alignment"
-      options={ALIGNMENTS}
-      defaultValue={["start"]}
-      hideOptionLabels
+      options={[
+        { value: "start", label: "Start" },
+        { value: "center", label: "Center" },
+        { value: "end", label: "End" },
+      ]}
+      defaultValue={["center"]}
     />
   );
 }
 ```
 
-An option with no `icon` keeps its text, so a button is never blank.
+### Act on what's pressed
 
-### Lay them in a column
+To use the values on the page, keep them in state. Pass them as `value` and update them in `onValueChange`:
 
-`orientation="vertical"` stacks the buttons, and the up and down arrows move between them instead of left and right:
+```tsx preview
+import { useState } from "react";
+import { ToggleGroup } from "@/ui/composites/toggle-group";
+
+export default function ActOnThePressed() {
+  const [styles, setStyles] = useState(["bold"]);
+
+  return (
+    <div className="grid gap-4">
+      <ToggleGroup
+        label="Caption style"
+        multiple
+        options={[
+          { value: "bold", label: "Bold" },
+          { value: "italic", label: "Italic" },
+        ]}
+        value={styles}
+        onValueChange={setStyles}
+      />
+      <p
+        style={{
+          fontWeight: styles.includes("bold") ? 700 : 400,
+          fontStyle: styles.includes("italic") ? "italic" : "normal",
+        }}
+      >
+        Hand-dyed by Adeola Lawal
+      </p>
+    </div>
+  );
+}
+```
+
+### Add icons
+
+An option's `icon` goes before its text, and the group's `size` sets its size, so pass it without a size class. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
+
+```tsx preview
+import { LayoutGrid, Ruler } from "lucide-react";
+import { ToggleGroup } from "@/ui/composites/toggle-group";
+
+export default function WithIcons() {
+  return (
+    <ToggleGroup
+      label="Show on the pattern"
+      multiple
+      options={[
+        { value: "grid", label: "Grid", icon: <LayoutGrid aria-hidden /> },
+        { value: "ruler", label: "Ruler", icon: <Ruler aria-hidden /> },
+      ]}
+      defaultValue={["grid"]}
+    />
+  );
+}
+```
+
+With `hideOptionLabels`, the label is still the button's name for screen readers, and shows as a tooltip on hover when it's a string. An option without an icon keeps its text.
+
+### Show the group's name
+
+`showLabel` shows `label` over the buttons, for when nothing around them says what they're for:
 
 ```tsx preview
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 
-const LAYERS = [
-  { value: "wax", label: "Wax resist" },
-  { value: "stitch", label: "Stitched resist" },
-  { value: "tie", label: "Tied resist" },
-];
+export default function WithLabel() {
+  return (
+    <ToggleGroup
+      label="Days at the market"
+      showLabel
+      multiple
+      options={[
+        { value: "friday", label: "Fri" },
+        { value: "saturday", label: "Sat" },
+        { value: "sunday", label: "Sun" },
+      ]}
+      defaultValue={["saturday"]}
+    />
+  );
+}
+```
+
+### Put the buttons in a column
+
+`orientation="vertical"` stacks the buttons. The up and down arrow keys then move between them, and left and right do nothing:
+
+```tsx preview
+import { ToggleGroup } from "@/ui/composites/toggle-group";
 
 export default function Vertical() {
   return (
     <ToggleGroup
       label="Layers"
-      showLabel
-      options={LAYERS}
-      defaultValue={["wax"]}
       orientation="vertical"
       multiple
+      options={[
+        { value: "starch", label: "Starch" },
+        { value: "stitching", label: "Stitching" },
+        { value: "dye", label: "Dye" },
+      ]}
+      defaultValue={["dye"]}
     />
   );
 }
@@ -157,76 +217,141 @@ export default function Vertical() {
 
 ### Submit it with a form
 
-`name` adds a hidden input for each pressed value, so `FormData.getAll(name)` reads them as a list:
+With a `name`, a form submits each value that's on. Read them with `formData.getAll()`:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 
-const STYLES = [
-  { value: "bold", label: "Bold" },
-  { value: "italic", label: "Italic" },
-  { value: "underline", label: "Underline" },
-];
-
-export default function SubmitAForm() {
-  const [sent, setSent] = useState<string[]>([]);
+export default function SubmitTheValues() {
+  const [sent, setSent] = useState("");
 
   return (
     <form
       className="grid justify-items-start gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setSent(new FormData(event.currentTarget).getAll("styles").map(String));
+        const styles = new FormData(event.currentTarget).getAll("styles");
+        setSent(styles.join(", ") || "nothing");
       }}
     >
       <ToggleGroup
         label="Caption style"
-        showLabel
         name="styles"
-        options={STYLES}
-        defaultValue={["bold"]}
         multiple
+        options={[
+          { value: "bold", label: "Bold" },
+          { value: "italic", label: "Italic" },
+        ]}
+        defaultValue={["bold"]}
       />
       <Button type="submit">Save the caption</Button>
-      {sent.length > 0 && <p>The form sent {sent.join(", ")}.</p>}
+      <p role="status">{sent && `Sent: ${sent}`}</p>
     </form>
   );
 }
 ```
 
-### Change the look
+Resetting the form puts back the values it started with.
 
-`size` sets each button's height, padding, text and icon together, from `xs` to `3xl`. `tone` sets the color of a pressed button, and `radius` the corners. An option's `disabled` keeps it in the group but stops the reader pressing it, and `disabled` on the group turns off every button:
+### Turn a button off
+
+`disabled` on an option fades that button and stops it from being pressed. On the group, it turns off every one:
 
 ```tsx preview
 import { ToggleGroup } from "@/ui/composites/toggle-group";
 
-const STYLES = [
-  { value: "bold", label: "Bold" },
-  { value: "italic", label: "Italic" },
-  { value: "strike", label: "Strikethrough", disabled: true },
-];
-
-export default function Looks() {
+export default function Disabled() {
   return (
     <ToggleGroup
       label="Text style"
-      options={STYLES}
-      defaultValue={["italic"]}
-      size="lg"
-      radius="full"
+      multiple
+      options={[
+        { value: "bold", label: "Bold" },
+        { value: "italic", label: "Italic" },
+        { value: "strike", label: "Strikethrough", disabled: true },
+      ]}
     />
+  );
+}
+```
+
+A form still submits the values that are on in a disabled group. To keep them out of it, leave out `name` while the group is disabled.
+
+### Set the size
+
+`size` sets the buttons' height, padding, text, and icons together, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { ToggleGroup } from "@/ui/composites/toggle-group";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid justify-items-start gap-4">
+      {SIZES.map((size) => (
+        <ToggleGroup
+          key={size}
+          size={size}
+          label={size}
+          showLabel
+          options={[
+            { value: "bold", label: "Bold" },
+            { value: "italic", label: "Italic" },
+          ]}
+          defaultValue={["bold"]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets each button's corners, from `none` to `full`. The default is `md`:
+
+```tsx preview
+import { ToggleGroup } from "@/ui/composites/toggle-group";
+
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
+
+export default function Radii() {
+  return (
+    <div className="grid justify-items-start gap-4">
+      {RADII.map((radius) => (
+        <ToggleGroup
+          key={radius}
+          radius={radius}
+          label={radius}
+          showLabel
+          options={[
+            { value: "bold", label: "Bold" },
+            { value: "italic", label: "Italic" },
+          ]}
+          defaultValue={["bold"]}
+        />
+      ))}
+    </div>
   );
 }
 ```
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first button sits rightmost, and the left arrow moves to the next button.
-
-This example's Arabic text says "Text style", "Bold", "Italic" and "Underline", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left layout, the first button is on the right, and the left arrow key moves to the next one. The buttons here say "Bold", "Italic", and "Underline":
 
 ```tsx preview
 import { ToggleGroup } from "@/ui/composites/toggle-group";
@@ -266,42 +391,53 @@ export function English() {
 
 ToggleGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders `role="group"` named by `label` through `aria-labelledby`, so a screen reader reads the group's name when focus enters it, even with the label hidden.
-- Each button is a native `<button>` with `aria-pressed`, which screen readers read as "pressed" or "not pressed".
-- The group is one Tab stop, on the button focused last, or else the first pressed one. The arrow keys move between the buttons and skip disabled ones, so a long toolbar costs one Tab.
-- A pressed button shows a bar under its text as well as the tone's color, so its state never rests on color alone. In forced colors it takes the system's selection colors.
-- An icon-only button keeps its label as hidden text, so it has a name.
+- Each button is a native `<button>` with `aria-pressed`, so screen readers say whether it's on. The buttons sit in a group named by `label`, shown or not.
+- The whole group is one stop for the <kbd>Tab</kbd> key, so a long toolbar doesn't take many presses to get past.
+- A button that's on looks pushed in and has an edge around it, so color isn't the only sign.
+- The area that responds to a press is at least 24 by 24 pixels, even when the button is smaller.
+- In forced colors mode, a button that's on takes the system's highlight colors.
 
 Your part:
 
-- Write a `label` that says what the buttons set, such as "Text style".
-- Write each option's `label` as the setting it turns on, such as "Bold", even when `hideOptionLabels` hides it.
+- Name what the buttons change in `label`, such as "Text style".
+- Name each button for what it turns on, such as "Bold". Keep the same label when it's on, because screen readers already say that it's pressed.
+- Add `aria-hidden` to an icon, because the label already names the button.
 
 ### Keyboard
 
-| Key                                           | What it does                                                 |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| <kbd>Tab</kbd>                                | Moves into the group, then out of it to the next control.    |
-| <kbd>ArrowRight</kbd> or <kbd>ArrowLeft</kbd> | Moves to the next or previous button in a row, and wraps.    |
-| <kbd>ArrowDown</kbd> or <kbd>ArrowUp</kbd>    | Moves to the next or previous button in a column, and wraps. |
-| <kbd>Home</kbd> or <kbd>End</kbd>             | Moves to the first or last button.                           |
-| <kbd>Space</kbd> or <kbd>Enter</kbd>          | Presses or lifts the focused button.                         |
+ToggleGroup handles the arrow keys, <kbd>Home</kbd>, and <kbd>End</kbd>. The rest come from the browser. Moving focus doesn't press a button:
 
-In a right-to-left layout, the left and right arrows swap, so they follow the reading order.
+| Key                                | What it does                                                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves focus to the button that had it last, or to the first one that's on, or to the first. The next press leaves the group. |
+| <kbd>Space</kbd>, <kbd>Enter</kbd> | Turns the button on or off.                                                                                                  |
+| Left and right arrow keys          | In a row, move to the previous or next button, and from one end to the other. A disabled one is skipped.                     |
+| Up and down arrow keys             | In a column, move the same way.                                                                                              |
+| <kbd>Home</kbd>, <kbd>End</kbd>    | Move to the first or last button.                                                                                            |
 
 ## Styling
 
-`className` adds your classes to the group's `<div>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to frame the buttons:
+`className` adds your classes to the element around the label and the buttons, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This puts the group in a box:
 
-```css
+```tsx
+<ToggleGroup
+  className="rounded-lg border border-border p-1"
+  label="Text style"
+  options={options}
+/>
+```
+
+To change every ToggleGroup, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule puts more space between the buttons:
+
+```css title="overrides.css"
 [data-slot="toggle-group-items"] {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2px;
+  gap: 0.5rem;
 }
 ```
 
-ToggleGroup is your own file in `ui/composites/toggle-group.tsx`, so you can also edit it directly. To change the group for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+A button that's on has `aria-pressed="true"`, so `[data-slot="toggle-group-item"][aria-pressed="true"]` selects only those.
+
+ToggleGroup is your own file, `toggle-group.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -315,19 +451,23 @@ ToggleGroup is your own file in `ui/composites/toggle-group.tsx`, so you can als
 
 ### Tokens
 
-ToggleGroup reads these tokens from your [theme](/docs/theming/themes). The pressed rows show the `primary` tone. The other tones read their own roles, such as `--danger-soft` and `--danger-text`. The [Token reference](/docs/theming/tokens) lists every token.
+ToggleGroup reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                            | Used for                               |
-| -------------------------------- | -------------------------------------- |
-| `--nav-item`, `--nav-item-hover` | A button's text, and its text on hover |
-| `--neutral-soft-hover`           | A button's hover fill                  |
-| `--accent-soft`                  | A pressed button's fill                |
-| `--accent-text`                  | A pressed button's text and bar        |
-| `--text`                         | The label, when shown                  |
-| `--border-focus`                 | The focus ring                         |
-| `--radius`                       | The corners at every `radius` step     |
-| `--type-root`, `--type-ratio`    | The text size at each `size`           |
-| `--density`                      | The buttons' height, padding and gaps  |
+| Token                         | Used for                                               |
+| ----------------------------- | ------------------------------------------------------ |
+| `--muted`                     | The text and icon of a button that's off               |
+| `--text`                      | The same on hover, and the label when it's shown       |
+| `--neutral-soft`              | The fill of a button that's off, on hover              |
+| `--accent-soft`               | The fill of a button that's on                         |
+| `--accent-text`               | The text, the icon, and the edge of a button that's on |
+| `--border-focus`              | The focus ring                                         |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`  |
+| `--density`                   | The height, the padding, the gaps, and the icons' size |
+| `--type-root`, `--type-ratio` | The text size at each `size`                           |
+| `--font-weight-semibold`      | The weight of the buttons' text                        |
+| `--font-weight-medium`        | The weight of the label                                |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the group itself. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) says what to set instead.
 
 ### Types and exports
 
@@ -336,8 +476,11 @@ ToggleGroup reads these tokens from your [theme](/docs/theming/themes). The pres
 ## Related
 
 <Cards>
+  <Card title="Toolbar" href="/docs/composites/toolbar">
+    A row of controls that arrow keys move between.
+  </Card>
   <Card title="SegmentedControl" href="/docs/composites/segmented-control">
-    One of a few views or orders, always chosen.
+    One of a few options, always chosen.
   </Card>
   <Card title="ChipGroup" href="/docs/base/chip-group">
     Filters over a list, shown as chips.

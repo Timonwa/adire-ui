@@ -1,13 +1,13 @@
 ---
 title: "Spinner"
-description: "Shows that something is loading as a spinning ring, pulsing dots or pulsing bars, with a label you can show under it or beside it."
+description: "Shows that something is loading, as a ring, dots, or bars, with a label that screen readers announce and you can show beside it."
 ---
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
-export default function Loading() {
-  return <Spinner label="Loading swatches…" />;
+export default function LoadingPatterns() {
+  return <Spinner label="Loading patterns…" showLabel labelPlacement="end" />;
 }
 ```
 
@@ -15,89 +15,89 @@ export default function Loading() {
 
 <Install item="spinner" />
 
-## Usage
-
-Import Spinner from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Spinner } from "@/ui/base/spinner";
 ```
 
-Render it while something loads, with a `label` that says what's loading:
+## Usage
+
+Render a Spinner while you wait, with a `label` that says what's loading:
 
 ```tsx
-{
-  isLoading && <Spinner label="Loading swatches…" />;
-}
+<Spinner label="Loading patterns…" showLabel labelPlacement="end" />
 ```
 
-On its own, `<Spinner />` is only the drawing, an `<svg>` hidden from screen readers. `label` announces the wait to screen readers, and `showLabel` puts the words on screen too.
+- `label` is the text a screen reader announces. It isn't on screen unless you set `showLabel`.
+- `showLabel` shows the label under the spinner.
+- `labelPlacement="end"` puts a visible label after the spinner, on the same line.
+- `tone` is `auto` by default, which takes the color of the text around it.
+- `size` is a step from `xs` to `3xl`, or `text` to match the font around it.
+
+Every other attribute goes to the spinner's `<svg>`, and so do `className` and `ref`.
+
+Spinner has `"use client"` at the top of its file. A server component can render it, such as in a Suspense fallback.
 
 ## When to use it
 
-Use Spinner for a short wait in a small space, such as part of a card or inside a control. These do nearby jobs:
+Use Spinner for a short wait in a small space, such as beside a field that's checking a name. These do nearby jobs:
 
-- **[LoadingState](/docs/composites/loading-state)** stands in for a whole region while it loads, or covers the content you already have, and waits before it shows.
-- **[Skeleton](/docs/base/skeleton)** shows placeholders in the shape of the content that's coming.
-- **[ProgressBar](/docs/base/progress-bar)** shows how far along a task is, when you know.
-- **[Button](/docs/base/button)** shows its own Spinner when you set `loading`, so don't add one to it.
+- **[Button](/docs/base/button)**, **[Input](/docs/base/input)**, and **[Select](/docs/composites/select)** have a `loading` prop that shows a spinner for you.
+- **[LoadingState](/docs/composites/loading-state)** fills an area with a spinner and a message. It waits a moment before it shows, so a quick load doesn't flash.
+- **[Skeleton](/docs/base/skeleton)** holds the shape of the content that's coming.
+- **[ProgressBar](/docs/base/progress-bar)** shows how much is done, for a wait you can measure.
 
 ## Examples
 
-### Show the words
+### Show the label under the spinner
 
-`showLabel` shows the label on screen. It reads "Loading…" until you pass your own `label`. `labelPlacement` sets where it sits: `bottom`, the default, puts it under the spinner, and `end` puts it after the spinner on one line:
+`showLabel` puts the label on screen, under the spinner unless you set `labelPlacement`. With no `label`, it shows and announces "Loading…":
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
-export default function VisibleLabels() {
+export default function LabelUnder() {
+  return <Spinner size="lg" label="Loading your orders…" showLabel />;
+}
+```
+
+### Put it in a line of text
+
+`size="text"` makes the spinner as tall as the font around it. The words already say what's happening here, so it has no `label`:
+
+```tsx preview
+import { Spinner } from "@/ui/base/spinner";
+
+export default function InText() {
   return (
-    <div className="flex flex-wrap items-center gap-10">
-      <Spinner showLabel />
-      <Spinner showLabel label="Loading swatches…" />
-      <Spinner showLabel label="Loading swatches…" labelPlacement="end" />
-    </div>
+    <p role="status" className="flex items-center gap-2 text-lg">
+      Saving the pattern <Spinner size="text" />
+    </p>
   );
 }
 ```
 
-The text grows with `size` and takes the color of the text around it, whatever the spinner's `tone`.
+### Swap to the content
 
-### Announce the wait without showing it
-
-With `label` alone, a screen reader announces the words and nothing shows on screen but the spinner. Use it where the spinner is clear to someone who can see what it sits beside. With no `label` and no `showLabel`, the spinner is decoration, and a screen reader reads nothing.
-
-```tsx preview
-import { Spinner } from "@/ui/base/spinner";
-
-export default function Labeled() {
-  return <Spinner label="Loading swatches" />;
-}
-```
-
-### Stand in for the content
-
-Pass the content that's loading as `children` and set `loading` from your state. Spinner shows while `loading` is `true`, and the children take its place once it's `false`:
+Put the content inside Spinner, and set `loading` to `false` when it's ready. The spinner goes and the content takes its place:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { Spinner } from "@/ui/base/spinner";
 
-export default function SearchResults() {
-  const [loading, setLoading] = useState(true);
+export default function SwapToContent() {
+  const [isLoading, setIsLoading] = useState(true);
+
   return (
-    <div className="grid gap-3">
-      <button
-        type="button"
-        onClick={() => setLoading(!loading)}
-        className="justify-self-start rounded-md border border-border px-3 py-1.5"
-      >
-        {loading ? "Show the results" : "Search again"}
-      </button>
-      <Spinner loading={loading} label="Searching patterns">
-        <p>Three patterns match "indigo".</p>
+    <div className="grid w-full max-w-xs justify-items-center gap-4">
+      <Spinner loading={isLoading} label="Checking the stall">
+        <p>Stall 12 is open until nine.</p>
       </Spinner>
+      <Button variant="outline" onClick={() => setIsLoading(!isLoading)}>
+        {isLoading ? "Finish loading" : "Load it again"}
+      </Button>
     </div>
   );
 }
@@ -105,38 +105,22 @@ export default function SearchResults() {
 
 ### Choose a shape
 
-`variant` sets the spinner's shape:
-
-- `ring`, the default, spins.
-- `dots` pulses three dots in turn.
-- `bars` pulses three bars in turn.
+`variant` is a turning `ring` by default, or `dots` or `bars` that fade in and out in turn:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
-export default function Shapes() {
+const VARIANTS = ["ring", "dots", "bars"] as const;
+
+export default function Variants() {
   return (
-    <div className="flex items-center gap-6">
-      <Spinner variant="ring" tone="primary" size="xl" />
-      <Spinner variant="dots" tone="primary" size="xl" />
-      <Spinner variant="bars" tone="primary" size="xl" />
-    </div>
-  );
-}
-```
-
-### Change the weight and speed
-
-`thickness` sets how heavy the ring's line is: `thin`, `medium`, the default, or `thick`. `speed` sets how fast any shape moves: `slow`, `normal`, the default, or `fast`:
-
-```tsx preview
-import { Spinner } from "@/ui/base/spinner";
-
-export default function WeightAndSpeed() {
-  return (
-    <div className="flex items-center gap-6">
-      <Spinner thickness="thin" speed="slow" tone="primary" size="xl" />
-      <Spinner thickness="thick" speed="fast" tone="primary" size="xl" />
+    <div className="flex gap-10">
+      {VARIANTS.map((variant) => (
+        <div key={variant} className="grid justify-items-center gap-2">
+          <p>{variant}</p>
+          <Spinner variant={variant} size="xl" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -144,17 +128,22 @@ export default function WeightAndSpeed() {
 
 ### Choose a tone
 
-`tone` sets the spinner's color. It defaults to `auto`, which takes the color of the text around it. The other tones run from `primary` to `info`, and `neutral` uses your theme's muted text color:
+`auto` takes the color of the text around it, so the spinner stays readable on a filled button. `primary` is your theme's main color, and `neutral` a quiet gray:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
+const TONES = ["auto", "primary", "neutral"] as const;
+
 export default function Tones() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Spinner tone="auto" />
-      <Spinner tone="primary" />
-      <Spinner tone="neutral" />
+    <div className="flex gap-10">
+      {TONES.map((tone) => (
+        <div key={tone} className="grid justify-items-center gap-2">
+          <p>{tone}</p>
+          <Spinner tone={tone} size="xl" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -162,58 +151,69 @@ export default function Tones() {
 
 ### Set the size
 
-`size` sets the spinner's size, from `xs` to `3xl`. It defaults to `md`. `text` makes it as tall as the font around it, for a spinner inside a line of text:
+The default is `md`, which suits a button or a field. A visible label's text grows with the larger sizes:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
 export default function Sizes() {
   return (
-    <div className="grid gap-4">
-      <div className="flex items-center gap-3">
-        <Spinner tone="primary" size="xs" />
-        <Spinner tone="primary" size="md" />
-        <Spinner tone="primary" size="xl" />
-        <Spinner tone="primary" size="3xl" />
-      </div>
-      <p className="text-2xl">
-        Dyeing the cloth <Spinner size="text" />
-      </p>
+    <div className="flex flex-wrap items-end justify-center gap-6">
+      {SIZES.map((size) => (
+        <div key={size} className="grid justify-items-center gap-2">
+          <p>{size}</p>
+          <Spinner size={size} />
+        </div>
+      ))}
     </div>
   );
 }
 ```
 
-### Lay it out right to left
+### Change the line
 
-In a right-to-left (RTL) layout, a label placed at the `end` sits to the left of the spinner. The drawing doesn't change, and the dots and bars still pulse in the same order.
-
-This example's Arabic label says "Loading swatches…", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`thickness` sets how heavy the ring's line is. It has no effect on `dots` or `bars`:
 
 ```tsx preview
 import { Spinner } from "@/ui/base/spinner";
 
-export default function RightToLeft() {
+const THICKNESSES = ["thin", "medium", "thick"] as const;
+
+export default function Thicknesses() {
   return (
-    <div dir="rtl" lang="ar">
-      <Spinner
-        tone="primary"
-        showLabel
-        label="جارٍ تحميل العينات…"
-        labelPlacement="end"
-      />
+    <div className="flex gap-10">
+      {THICKNESSES.map((thickness) => (
+        <div key={thickness} className="grid justify-items-center gap-2">
+          <p>{thickness}</p>
+          <Spinner thickness={thickness} size="xl" />
+        </div>
+      ))}
     </div>
   );
 }
+```
 
-export function English() {
+### Change the speed
+
+`speed` sets how fast the ring turns. Keep one speed across your app, because a faster spinner doesn't make a wait shorter:
+
+```tsx preview
+import { Spinner } from "@/ui/base/spinner";
+
+const SPEEDS = ["slow", "normal", "fast"] as const;
+
+export default function Speeds() {
   return (
-    <Spinner
-      tone="primary"
-      showLabel
-      label="Loading swatches…"
-      labelPlacement="end"
-    />
+    <div className="flex gap-10">
+      {SPEEDS.map((speed) => (
+        <div key={speed} className="grid justify-items-center gap-2">
+          <p>{speed}</p>
+          <Spinner speed={speed} size="xl" />
+        </div>
+      ))}
+    </div>
   );
 }
 ```
@@ -222,37 +222,35 @@ export function English() {
 
 Spinner handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The drawing has `aria-hidden="true"`, so a spinner with no label is silent.
-- With `label` or `showLabel`, the spinner renders a `role="status"` region, and a screen reader announces the label politely, without moving focus.
-- The region renders empty and gets its label one render later. Screen readers often skip a region that appears with its text already in it.
-- The label is text in the region, not an `aria-label`, because screen readers announce text more reliably. A visible label is hidden from screen readers, so the words are read once.
-- With reduced motion turned on, the ring stops spinning and the dots and bars stop pulsing.
+- The drawing is hidden from screen readers. With a `label`, the words are announced politely, once the screen reader finishes what it's saying.
+- The label is added a moment after the spinner appears, because screen readers often miss text that arrives together with the element that announces it.
+- For people who ask for less motion, the spinner stays still. It's still a ring, dots, or bars, so they see that something is loading.
 
 Your part:
 
-- Give a spinner on its own a `label` that says what's loading, such as "Loading swatches", not "Loading".
-- Leave out `label` inside a component that already announces the wait, such as a loading [Button](/docs/base/button), and when other text beside the spinner says it.
-- Remove the spinner when the wait ends, and show the result or an error in its place.
+- Give a Spinner a `label`, unless the text or the component around it already says what's loading. Without one, it's silent.
+- Don't put a `label` on a Spinner inside something that announces itself, such as an element with `role="status"`, or the wait is announced twice.
+- Say what happened when the wait ends in an error, because a spinner that disappears says nothing.
 
-Spinner takes no keyboard input, so it has no keys of its own.
+Spinner takes no focus and has no keys.
 
 ## Styling
 
-`className` adds your classes to the `<svg>`, after Spinner's own, merged with [`cn`](/docs/utilities/cn). Here `size-7` sets a size between two `size` steps:
+`className` adds your classes to the `<svg>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. A text color sets the color of the drawing:
 
 ```tsx
-<Spinner className="size-7" label="Loading swatches" />
+<Spinner label="Loading patterns" className="text-success-text" />
 ```
 
-To change every spinner, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to slow every ring:
+To change every spinner, or its visible label, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the label quieter:
 
-```css
-[data-slot="spinner"] {
-  animation-duration: 1.2s;
+```css title="overrides.css"
+[data-slot="spinner-label"] {
+  color: var(--muted);
 }
 ```
 
-Spinner is your own file in `ui/base/spinner.tsx`, so you can also edit its tones and sizes directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Spinner is your own file, `spinner.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -266,15 +264,16 @@ Spinner is your own file in `ui/base/spinner.tsx`, so you can also edit its tone
 
 ### Tokens
 
-Spinner reads these tokens from your [theme](/docs/theming/themes). The default `auto` tone reads none, since it takes the color of the text around it. The [Token reference](/docs/theming/tokens) lists every token.
+Spinner reads these tokens from your [theme](/docs/theming/themes). Its speed isn't one of them, so your theme's durations leave it alone. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                          | Used for                |
-| ---------------------------------------------- | ----------------------- |
-| `--accent`                                     | The `primary` tone      |
-| `--secondary`                                  | The `secondary` tone    |
-| `--muted`                                      | The `neutral` tone      |
-| `--success`, `--warning`, `--danger`, `--info` | The status tones        |
-| `--density`                                    | The size at each `size` |
+| Token                         | Used for                                     |
+| ----------------------------- | -------------------------------------------- |
+| `--accent`                    | The `primary` tone                           |
+| `--muted`                     | The `neutral` tone                           |
+| `--density`                   | The spinner's size at every step but `text`  |
+| `--type-root`, `--type-ratio` | The visible label's text size at each `size` |
+
+`--type-root` and `--type-ratio` do nothing when you set them on the spinner itself. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -284,12 +283,12 @@ Spinner reads these tokens from your [theme](/docs/theming/themes). The default 
 
 <Cards>
   <Card title="LoadingState" href="/docs/composites/loading-state">
-    Stands in for a region while its content loads, and announces the wait.
-  </Card>
-  <Card title="Button" href="/docs/base/button">
-    Shows a Spinner while `loading` is set.
+    A spinner and a message for a whole area, which waits before it shows.
   </Card>
   <Card title="Skeleton" href="/docs/base/skeleton">
-    Placeholders in the shape of content that's still loading.
+    A placeholder in the shape of the content that's coming.
+  </Card>
+  <Card title="ProgressBar" href="/docs/base/progress-bar">
+    How much of a task is done.
   </Card>
 </Cards>

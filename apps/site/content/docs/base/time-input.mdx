@@ -1,13 +1,23 @@
 ---
 title: "TimeInput"
-description: "A field for one time of day on the browser's own time input, with a label, hint and error. The value is always 24-hour HH:mm, whatever clock the reader sees."
+description: "A field for one time of day, shown on the reader's own 12- or 24-hour clock, with a label, a description, and an error when it's out of range."
 ---
 
 ```tsx preview
 import { TimeInput } from "@/ui/base/time-input";
 
-export default function RinseTime() {
-  return <TimeInput label="Rinse time" />;
+export default function PickupTime() {
+  return (
+    <div className="w-full max-w-xs">
+      <TimeInput
+        label="Pickup time"
+        name="pickup-time"
+        description="The stall is open from 8 in the morning to 6 in the evening."
+        min="08:00"
+        max="18:00"
+      />
+    </div>
+  );
 }
 ```
 
@@ -15,176 +25,251 @@ export default function RinseTime() {
 
 <Install item="time-input" />
 
-## Usage
-
-Import TimeInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { TimeInput } from "@/ui/base/time-input";
 ```
 
-Pass a `label`:
+## Usage
+
+Give the field a `label`, a `name` for the form to submit it under, and the earliest and latest times you accept:
 
 ```tsx
-<TimeInput label="Rinse time" />
+<TimeInput
+  label="Pickup time"
+  name="pickup-time"
+  description="The stall is open from 8 in the morning to 6 in the evening."
+  min="08:00"
+  max="18:00"
+/>
 ```
 
-TimeInput renders an [Input](/docs/base/input) with `type="time"`, so it takes Input's `label`, `description`, `error`, `size` and every `<input>` attribute. The browser shows the time on the reader's own clock, such as 2:05 PM or 14:05. `onValueChange` reports it as 24-hour `HH:mm` either way, and an empty string when the reader clears it. To keep the time in your own state, pass `value` with `onValueChange`.
+The browser shows the time on the reader's own clock, such as 2:30 PM or 14:30. The value is always 24-hour `HH:mm`, such as `14:30`, in the form, in your props, and in your handlers. It has no date and no time zone, so save those beside it if you need them.
+
+These are the props most apps set:
+
+- `label` is the text above the field, and the field's name for screen readers. To leave it out, pass an `aria-label`, or an `id` that a [Label](/docs/base/label) of your own points at. The type refuses a field with none of the three.
+- `min` and `max` are the earliest and latest times you accept.
+- `description` is a line under the field, for a rule such as your opening hours.
+- `defaultValue` is the time at first, and the browser keeps track of it from there. To hold the time in your own state, use `value` and `onValueChange`, as in [Control the time](#control-the-time).
+- `required` stops the browser from submitting the form without a time, and adds an asterisk after the label.
+
+TimeInput is built on [Input](/docs/base/input), so it also takes Input's `hint`, `start`, `end`, `loading`, and the rest, apart from `type` and `showCount`. Every other `<input>` attribute goes to the input, and so do `ref` and `className`.
+
+TimeInput has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use TimeInput for a time of day, such as a pickup time. These do nearby jobs:
+Use TimeInput when any time of day is a possible answer, such as when a stall opens. These do nearby jobs:
 
+- **[NativeSelect](/docs/base/native-select)** suits a short list of times, such as hourly pickups, and shows the reader only the ones they can have.
 - **[DateInput](/docs/base/date-input)** takes a date.
-- **[Input](/docs/base/input)** takes any other text, and TimeInput is Input with the time type set.
+- **[Input](/docs/base/input)** with `type="datetime-local"` takes a date and a time in one field, without the message for a time that's out of range.
+- **[NumberInput](/docs/composites/number-input)** takes a length of time, such as 45 minutes.
 
 ## Examples
 
 ### Keep the time in a range
 
-`min` and `max` set the earliest and latest times, as `HH:mm`. A time outside them fails the form's own check:
+The reader can enter a time outside `min` and `max`. When they leave the field, the browser's own message shows under it, in their language. Here, change the hour to 7 in the evening and leave the field to see it:
 
 ```tsx preview
 import { TimeInput } from "@/ui/base/time-input";
 
-export default function PickupTime() {
+export default function WithARange() {
   return (
-    <TimeInput
-      label="Pickup time"
-      defaultValue="09:30"
-      min="08:00"
-      max="18:00"
-      description="Between 8 in the morning and 6 in the evening."
-    />
-  );
-}
-```
-
-### Take seconds, or whole quarter hours
-
-`step` sets the step between times, in seconds. A step under 60 adds a seconds part, and the value becomes `HH:mm:ss`. A step of 900 allows only quarter hours:
-
-```tsx preview
-import { TimeInput } from "@/ui/base/time-input";
-
-export default function Steps() {
-  return (
-    <div className="grid gap-4">
-      <TimeInput label="Rinse time" step={1} defaultValue="09:30:15" />
-      <TimeInput label="Pickup time" step={900} defaultValue="09:30" />
+    <div className="w-full max-w-xs">
+      <TimeInput
+        label="Workshop starts"
+        description="Between 9 in the morning and 4 in the afternoon."
+        min="09:00"
+        max="16:00"
+        defaultValue="10:30"
+      />
     </div>
   );
 }
 ```
 
-### Add a hint and an error
+The message goes away when the reader corrects the time. Until then, the browser doesn't submit the form, unless the form has `noValidate`. Check the time on your server too, because a request can arrive without the form.
 
-`description` adds a hint under the field, and `error` a message under it, which marks the field invalid. Both reach the input through `aria-describedby`:
+### Take seconds
+
+`step` is the gap between times, in seconds. It's 60 by default, and below that the field adds a part for the seconds. The value then has them too, as `HH:mm:ss`:
 
 ```tsx preview
 import { TimeInput } from "@/ui/base/time-input";
 
-export default function HintAndError() {
+export default function WithSeconds() {
   return (
-    <TimeInput
-      label="Rinse time"
-      description="Rinse once the dye has set for an hour."
-      error="Choose a time after the dye has set."
-    />
+    <div className="w-full max-w-xs">
+      <TimeInput label="Cloth went in at" step={1} defaultValue="09:30:15" />
+    </div>
   );
 }
 ```
 
-### Submit it with a form
+A longer step, such as `step={900}` for every quarter of an hour, doesn't stop the reader from typing a time in between. The browser refuses it when the form is submitted, but no message shows under the field. For a few fixed times, use [NativeSelect](/docs/base/native-select).
 
-`name` submits the time as 24-hour `HH:mm`, the same format `onValueChange` reports:
+### Show an error
+
+`error` shows a message of your own and marks the field as invalid. It takes the place of the browser's message about `min` and `max`. Use it for a rule the browser can't check:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+export default function WithError() {
+  return (
+    <div className="w-full max-w-xs">
+      <TimeInput
+        label="Pickup time"
+        defaultValue="12:00"
+        error="Someone else has that time. Choose another."
+        required
+      />
+    </div>
+  );
+}
+```
+
+### Control the time
+
+To use the time elsewhere on the page, keep it in state with `value` and `onValueChange`. The handler gets the time as text, or an empty string when the field is cleared or a part of it is missing. Times in this format sort as text, so you can compare two of them as they are:
 
 ```tsx preview
 import { useState } from "react";
-import { Button } from "@/ui/base/button";
 import { TimeInput } from "@/ui/base/time-input";
 
-export default function SubmitAForm() {
-  const [sent, setSent] = useState("");
+export default function ControlTheTime() {
+  const [time, setTime] = useState("09:00");
+  const isAfternoon = time >= "12:00";
 
   return (
-    <form
-      className="grid justify-items-start gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(String(new FormData(event.currentTarget).get("time")));
-      }}
-    >
-      <TimeInput
-        label="Pickup time"
-        name="time"
-        defaultValue="09:30"
-        required
-      />
-      <Button type="submit">Book the pickup</Button>
-      {sent && <p>The form sent {sent}.</p>}
-    </form>
+    <div className="grid w-full max-w-xs gap-3">
+      <TimeInput label="Drop-off time" value={time} onValueChange={setTime} />
+      <p role="status">
+        {isAfternoon ? "Ready the next day." : "Ready the same evening."}
+      </p>
+    </div>
   );
 }
 ```
 
-### Lay it out right to left
+Resetting the form doesn't change your state. To clear the time as well, set the state in the form's `onReset`.
 
-In a right-to-left (RTL) layout, the label starts at the right. The browser lays out the hours and minutes as the reader's language writes them.
+### Turn the field off
 
-This example's Arabic text says "Rinse time", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`disabled` fades the field, <kbd>Tab</kbd> skips it, and the form leaves it out:
 
 ```tsx preview
 import { TimeInput } from "@/ui/base/time-input";
 
-export default function RightToLeft() {
+export default function Disabled() {
   return (
-    <div dir="rtl" lang="ar">
-      <TimeInput label="وقت الشطف" defaultValue="09:30" />
+    <div className="w-full max-w-xs">
+      <TimeInput
+        label="Pickup time"
+        description="Choose a day first."
+        disabled
+      />
     </div>
   );
 }
+```
 
-export function English() {
-  return <TimeInput label="Rinse time" defaultValue="09:30" />;
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills the field with a tint and no border:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="grid w-full max-w-xs gap-5">
+      {VARIANTS.map((variant) => (
+        <TimeInput key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the height, the padding, and the text together, from `xs` to `3xl`. The default is `md`. Each step is as tall as an [Input](/docs/base/input) at the same step:
+
+```tsx preview
+import { TimeInput } from "@/ui/base/time-input";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      {SIZES.map((size) => (
+        <TimeInput key={size} size={size} label={size} />
+      ))}
+    </div>
+  );
 }
 ```
 
 ## Accessibility
 
-TimeInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Input](/docs/base/input#accessibility) covers for its field:
+TimeInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It's the browser's own time input, so each part of the time is reachable from the keyboard, and screen readers read it on the reader's own clock.
-- The type requires a `label` or an `aria-label`, so the field always has a name.
-- `min`, `max`, `step` and `required` use the browser's own validation, which a form checks on submit.
+- The label is tied to a native `<input type="time">`, so it names the field. The browser provides the keys, the picker, and what screen readers say for each part of the time.
+- Screen readers read the hint, the description, and the error as the field's description, along with any `aria-describedby` you pass.
+- A time outside `min` and `max` marks the field as invalid and says why in text. It waits until the reader leaves the field, so a time they're still typing isn't called wrong.
+- `required` is the native attribute, which screen readers announce. They skip the asterisk.
 
 Your part:
 
-- Write a `label` that says which time, such as "Pickup time", not "Time".
-- Say the range in `description` when you set `min` or `max`, since the field doesn't show it.
+- Say the range in the description, in words that suit both clocks, such as "6 in the evening".
+- Name the time zone in the label or the description when the reader may be in another one.
+- After a failed submit, move focus to the first field with an error. A message that appears isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
 
 ### Keyboard
 
-These keys come from the browser, and vary a little between browsers:
+These keys come from the browser, and can differ a little between them:
 
-| Key                                           | What it does                                                |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| <kbd>Tab</kbd>                                | Moves to the field, and between its parts in some browsers. |
-| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Moves between the hours, minutes and AM or PM.              |
-| <kbd>ArrowUp</kbd> or <kbd>ArrowDown</kbd>    | Changes the focused part by one `step`.                     |
-| Digits                                        | Type the focused part.                                      |
+| Key                        | What it does                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>             | Moves through the hour, the minutes, and AM or PM where the reader's clock has it, then to the button that opens the picker. |
+| Arrow keys                 | Up and Down change the part that has focus. Left and Right move between the parts.                                           |
+| Number keys                | Type the part that has focus.                                                                                                |
+| <kbd>A</kbd>, <kbd>P</kbd> | On the AM or PM part, choose it.                                                                                             |
+| <kbd>Backspace</kbd>       | Clears the part that has focus.                                                                                              |
+| <kbd>Space</kbd>           | On the picker button, opens the picker.                                                                                      |
+| <kbd>Escape</kbd>          | Closes the picker.                                                                                                           |
 
 ## Styling
 
-`className` adds your classes to the `<input>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `wrapperClassName` to the box around the label, the input and the hints. To change every time field, target its slot in your `overrides.css`. The input's slot is `time-input`, and the label and hints keep Input's slots. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+`className` adds your classes to the input, and `wrapperClassName` to the box around the whole field. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This makes the time large, like a clock:
 
-```css
+```tsx
+<TimeInput
+  label="Cloth goes in at"
+  className="h-16 text-3xl font-semibold"
+  wrapperClassName="max-w-56"
+/>
+```
+
+To change every time field, select its slot in your `overrides.css`. [Slots](#slots) has the name, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives every digit the same width, so times line up in a column:
+
+```css title="overrides.css"
 [data-slot="time-input"] {
   font-variant-numeric: tabular-nums;
 }
 ```
 
-TimeInput is your own file in `ui/base/time-input.tsx`, so you can also edit it directly. It reads [Input's tokens](/docs/base/input#tokens).
+The picker some browsers open belongs to the browser, and your styles don't reach it.
+
+TimeInput is your own file, `time-input.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -196,6 +281,35 @@ TimeInput is your own file in `ui/base/time-input.tsx`, so you can also edit it 
 
 <SlotsTable item="time-input" />
 
+Everything around the input keeps [Input's slots](/docs/base/input#slots), such as `input-field` and `input-error`.
+
+### Tokens
+
+TimeInput reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                                          | Used for                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--field`                                      | The fill of the `outline` variant                                                                        |
+| `--neutral-soft`                               | The fill of the `soft` variant                                                                           |
+| `--bg-subtle`                                  | The fill of a read-only field                                                                            |
+| `--border-strong`                              | The border                                                                                               |
+| `--accent`                                     | The border on hover                                                                                      |
+| `--border-focus`, `--accent-soft`              | The border and the ring around it on focus                                                               |
+| `--danger`, `--danger-soft`                    | The border of a field with an error, and its ring on focus. `--danger` also colors the required asterisk |
+| `--danger-text`                                | The error message                                                                                        |
+| `--text`                                       | The label and the time                                                                                   |
+| `--muted`                                      | The description. In the `soft` variant, also what's in `start` and `end`                                 |
+| `--subtle`                                     | The hint, and what's in `start` and `end`                                                                |
+| `--radius`                                     | The corners                                                                                              |
+| `--density`                                    | The height, the padding, and the gaps                                                                    |
+| `--type-root`, `--type-ratio`, `--type-floor`  | The text size at each `size`. `--type-floor` sets only the description and the error at `xs`             |
+| `--font-weight-medium`, `--font-weight-normal` | The weight of the label, and of the hint                                                                 |
+| `--duration-base`                              | How long the border and the focus ring take to change                                                    |
+
+Set the fill, border, and focus colors in your theme. `--field`, `--bg-subtle`, `--border-strong`, `--accent`, `--border-focus`, `--accent-soft`, and `--danger-soft` do nothing when you set them on one field or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead.
+
+`--radius`, the three `--type-` tokens, and `--duration-base` work only in your theme too. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
 ### Types and exports
 
 <TypesAndExports item="time-input" />
@@ -204,9 +318,15 @@ TimeInput is your own file in `ui/base/time-input.tsx`, so you can also edit it 
 
 <Cards>
   <Card title="DateInput" href="/docs/base/date-input">
-    A field for one date.
+    One date, on the browser's own date picker.
+  </Card>
+  <Card title="NativeSelect" href="/docs/base/native-select">
+    A short list of fixed times to choose from.
   </Card>
   <Card title="Input" href="/docs/base/input">
-    The field TimeInput is built on.
+    The text field TimeInput is built on, with the rest of its props.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

@@ -1,18 +1,24 @@
 ---
 title: "ButtonGroup"
-description: "A set of related Buttons or IconButtons, spaced apart or joined into one shape, in a row or a column, named for screen readers as a group."
+description: "Joins related buttons into one shape, in a row or a column, or sets them apart, and names the set for screen readers."
 ---
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { ButtonGroup } from "@/ui/base/button-group";
 
-export default function PatternView() {
+export default function PatternActions() {
   return (
-    <ButtonGroup label="Pattern view">
-      <Button>Grid</Button>
-      <Button>List</Button>
-      <Button>Map</Button>
+    <ButtonGroup label="Pattern actions">
+      <Button variant="outline" tone="neutral">
+        Rename
+      </Button>
+      <Button variant="outline" tone="neutral">
+        Duplicate
+      </Button>
+      <Button variant="outline" tone="neutral">
+        Archive
+      </Button>
     </ButtonGroup>
   );
 }
@@ -22,78 +28,94 @@ export default function PatternView() {
 
 <Install item="button-group" />
 
-## Usage
-
-Import ButtonGroup from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { ButtonGroup } from "@/ui/base/button-group";
 ```
 
-Put the related buttons inside, and name the group with `label`:
+The buttons inside are separate components. If you don't have them, add them with `npx adire-ui add button icon-button`.
+
+## Usage
+
+Put your buttons inside ButtonGroup, and say what they have in common in `label`:
 
 ```tsx
-<ButtonGroup label="Order actions">
-  <Button>Save</Button>
-  <Button>Preview</Button>
+<ButtonGroup label="Pattern actions">
+  <Button variant="outline" tone="neutral">
+    Rename
+  </Button>
+  <Button variant="outline" tone="neutral">
+    Archive
+  </Button>
 </ButtonGroup>
 ```
 
-ButtonGroup renders a `<div role="group">`, named by `label`, that lays its buttons out in a row with a gap between them. Each button keeps its own look, its own Tab stop and its own action.
+Give every button the same `variant` and `size`, so they read as one shape. Set those on the buttons, since ButtonGroup doesn't pass them down.
+
+These are ButtonGroup's own props:
+
+- `label` names the group for screen readers, and isn't shown.
+- `spaced` puts a gap between the buttons instead of joining them.
+- `orientation` is `horizontal` by default. `vertical` stacks the buttons.
+
+Every other `<div>` attribute goes to the group, and so do `className` and `ref`.
+
+To be joined, each button has to be a direct child of ButtonGroup. Inside a [Tooltip](/docs/composites/tooltip) or a [Menu](/docs/composites/menu), a button sits in a wrapper and keeps all its corners, so use `spaced` for those.
+
+ButtonGroup has no client code of its own, so it works in a server component. [Server components](/docs/guides/server-components) covers where the buttons' handlers go.
 
 ## When to use it
 
-Use ButtonGroup for actions that belong together, such as a form's buttons or the controls on a toolbar. These do nearby jobs:
+Use ButtonGroup for a few actions on the same thing. These do nearby jobs:
 
-- **[SegmentedControl](/docs/composites/segmented-control)** chooses one option of a few, such as a view, with one Tab stop and arrow keys.
-- **[Tabs](/docs/composites/tabs)** switch between panels of content.
-
-The buttons in the preview don't keep a choice. When the buttons choose a view, a SegmentedControl says which one is chosen.
+- **[Toolbar](/docs/composites/toolbar)** makes a longer row of controls one Tab stop, with the arrow keys moving inside it.
+- **[ToggleGroup](/docs/composites/toggle-group)** is a set of buttons that stay pressed, such as filters, and keeps track of which are on.
+- **[SegmentedControl](/docs/composites/segmented-control)** chooses one of a few options, such as a grid or a list view.
+- **[InputGroup](/docs/composites/input-group)** joins a button to a text field.
 
 ## Examples
 
-### Join the buttons
+### Set the buttons apart
 
-`attached` joins the buttons into one shape: the corners they share go square, and their edges overlap. Use it with the `outline` variant, whose borders draw the joins:
+`spaced` puts a gap between the buttons, and they keep their own corners. Use it for `ghost` and `link` buttons, which have no edges to join, and for a group that may wrap onto a second line:
 
 ```tsx preview
-import { Button } from "@/ui/base/button";
+import { Archive, Copy, Pencil } from "lucide-react";
 import { ButtonGroup } from "@/ui/base/button-group";
+import { IconButton } from "@/ui/base/icon-button";
 
-export default function Attached() {
+export default function Spaced() {
   return (
-    <ButtonGroup label="Zoom">
-      <Button variant="outline">Zoom out</Button>
-      <Button variant="outline">Reset</Button>
-      <Button variant="outline">Zoom in</Button>
+    <ButtonGroup label="Pattern actions" spaced>
+      <IconButton label="Rename">
+        <Pencil aria-hidden />
+      </IconButton>
+      <IconButton label="Duplicate">
+        <Copy aria-hidden />
+      </IconButton>
+      <IconButton label="Archive">
+        <Archive aria-hidden />
+      </IconButton>
     </ButtonGroup>
   );
 }
 ```
 
-The focused button rises above its neighbors, so its focus ring is never covered.
+### Join buttons with a fill
 
-### Group icon buttons
-
-ButtonGroup takes [IconButton](/docs/base/icon-button)s too, such as for text formatting. Each keeps its `label`:
+Buttons with a border share one line between them. Those without one, such as `solid` and `soft`, get a thin gap instead, so their fills don't run together:
 
 ```tsx preview
-import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
+import { Button } from "@/ui/base/button";
 import { ButtonGroup } from "@/ui/base/button-group";
-import { IconButton } from "@/ui/base/icon-button";
 
-export default function Alignment() {
+export default function Filled() {
   return (
-    <ButtonGroup label="Text alignment">
-      <IconButton variant="outline" label="Align left">
-        <AlignLeft aria-hidden />
-      </IconButton>
-      <IconButton variant="outline" label="Center">
-        <AlignCenter aria-hidden />
-      </IconButton>
-      <IconButton variant="outline" label="Align right">
-        <AlignRight aria-hidden />
-      </IconButton>
+    <ButtonGroup label="Order actions">
+      <Button>Accept</Button>
+      <Button>Ask a question</Button>
+      <Button>Decline</Button>
     </ButtonGroup>
   );
 }
@@ -101,50 +123,58 @@ export default function Alignment() {
 
 ### Stack the buttons
 
-`orientation="vertical"` stacks the buttons in a column, such as in a narrow sidebar:
+`orientation="vertical"` puts the buttons in a column, all as wide as the widest:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { ButtonGroup } from "@/ui/base/button-group";
 
-export default function Vertical() {
+export default function Stacked() {
   return (
-    <ButtonGroup label="Export" orientation="vertical">
-      <Button variant="outline">Export as PDF</Button>
-      <Button variant="outline">Export as CSV</Button>
+    <ButtonGroup label="Pattern actions" orientation="vertical">
+      <Button variant="outline" tone="neutral">
+        Rename
+      </Button>
+      <Button variant="outline" tone="neutral">
+        Duplicate
+      </Button>
+      <Button variant="outline" tone="neutral">
+        Archive
+      </Button>
     </ButtonGroup>
   );
 }
 ```
 
-### Lay it out right to left
+### Include a toggle
 
-In a right-to-left (RTL) layout, the row starts at the right, and an attached group keeps its outer corners round at both ends.
-
-This example's Arabic buttons say "Grid", "List" and "Map", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+A button with `pressed` works in a group. Use `outline`, `surface`, or `soft` when the group is joined. A pressed button there shows only its change of fill, and a `solid` one looks the same on and off:
 
 ```tsx preview
+import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { ButtonGroup } from "@/ui/base/button-group";
 
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar">
-      <ButtonGroup label="طريقة العرض">
-        <Button variant="outline">شبكة</Button>
-        <Button variant="outline">قائمة</Button>
-        <Button variant="outline">خريطة</Button>
-      </ButtonGroup>
-    </div>
-  );
-}
+export default function WithToggles() {
+  const [hasGrid, setHasGrid] = useState(true);
+  const [hasRulers, setHasRulers] = useState(false);
 
-export function English() {
   return (
-    <ButtonGroup label="Pattern view">
-      <Button variant="outline">Grid</Button>
-      <Button variant="outline">List</Button>
-      <Button variant="outline">Map</Button>
+    <ButtonGroup label="Drawing guides">
+      <Button
+        variant="outline"
+        pressed={hasGrid}
+        onClick={() => setHasGrid(!hasGrid)}
+      >
+        Grid
+      </Button>
+      <Button
+        variant="outline"
+        pressed={hasRulers}
+        onClick={() => setHasRulers(!hasRulers)}
+      >
+        Rulers
+      </Button>
     </ButtonGroup>
   );
 }
@@ -154,36 +184,42 @@ export function English() {
 
 ButtonGroup handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It has `role="group"`, named by `label`, so a screen reader announces the group's name before its buttons.
-- Each button stays a native button with its own Tab stop, so the keyboard reaches every action.
-- In an attached group, the focused button rises above its neighbors, so its focus ring stays whole.
+- The group has `role="group"`, named by `label`, so screen readers can say what the buttons belong to.
+- The button with focus sits over its neighbors, so they don't cover its focus ring.
 
 Your part:
 
-- Pass a `label` that says what the buttons have in common, such as "Text alignment".
-- Use a SegmentedControl, not ButtonGroup, when the buttons choose one option.
+- Pass `label`, or `aria-labelledby` with the `id` of a heading that already names the set.
+- Give each button a name that makes sense on its own, since a reader can move straight to it.
 
 ### Keyboard
 
-| Key                                | What it does                    |
-| ---------------------------------- | ------------------------------- |
-| <kbd>Tab</kbd>                     | Moves focus to the next button. |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses the focused button.     |
+ButtonGroup adds no keys. Each button keeps its own:
+
+| Key                                  | What it does                                                   |
+| ------------------------------------ | -------------------------------------------------------------- |
+| <kbd>Tab</kbd>                       | Moves focus to the next button. Each one is a stop of its own. |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Presses the button that has focus.                             |
 
 ## Styling
 
-`className` adds your classes to the group, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `gap-4` spaces the buttons further apart:
+`className` adds your classes to the group, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `gap-4` widens the gap in a spaced group:
 
 ```tsx
-<ButtonGroup label="Order actions" className="gap-4">
-  <Button>Save</Button>
-  <Button variant="outline">Preview</Button>
+<ButtonGroup label="Pattern actions" spaced className="gap-4">
+  {/* buttons */}
 </ButtonGroup>
 ```
 
-To change every group, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+To change every group, or the buttons inside one, select its slot in your `overrides.css`. [Slots](#slots) names it, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule changes the label's weight on buttons in a group, and on no others:
 
-ButtonGroup is your own file in `ui/base/button-group.tsx`, so you can also edit it directly.
+```css title="overrides.css"
+[data-slot="button-group"] [data-slot="button"] {
+  font-weight: var(--font-weight-medium);
+}
+```
+
+ButtonGroup is your own file, `button-group.tsx` in your `ui/base` folder, so you can also edit it there.
 
 ## API reference
 
@@ -197,7 +233,11 @@ ButtonGroup is your own file in `ui/base/button-group.tsx`, so you can also edit
 
 ### Tokens
 
-ButtonGroup draws nothing of its own; its buttons read their own tokens. It reads `--density` for the gap between buttons that aren't attached.
+ButtonGroup reads one token from your [theme](/docs/theming/themes). The buttons read [Button's](/docs/base/button#tokens). [Theme parts](/docs/theme-parts/spacing) shows its value and how to change it.
+
+| Token       | Used for                              |
+| ----------- | ------------------------------------- |
+| `--density` | The gap between buttons with `spaced` |
 
 ### Types and exports
 
@@ -207,9 +247,15 @@ ButtonGroup draws nothing of its own; its buttons read their own tokens. It read
 
 <Cards>
   <Card title="Button" href="/docs/base/button">
-    A button for an action, in any variant, tone and size.
+    The buttons that go in the group.
   </Card>
-  <Card title="SegmentedControl" href="/docs/composites/segmented-control">
-    Chooses one option of a few, with arrow keys.
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A square button with an icon, for a compact group.
+  </Card>
+  <Card title="Toolbar" href="/docs/composites/toolbar">
+    A row of controls that's one Tab stop, with the arrow keys inside it.
+  </Card>
+  <Card title="ToggleGroup" href="/docs/composites/toggle-group">
+    Buttons that stay pressed, one at a time or several.
   </Card>
 </Cards>

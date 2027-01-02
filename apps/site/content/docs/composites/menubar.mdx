@@ -1,12 +1,12 @@
 ---
 title: "Menubar"
-description: "A row of menus, as at the top of an editor, with one Tab stop, arrow keys along the bar, and Menu's items, keys and submenus in each menu."
+description: "A bar of menus, such as File, Edit, and View at the top of an editor, with arrow keys that move between them."
 ---
 
 ```tsx preview
 import { Menubar } from "@/ui/composites/menubar";
 
-export default function Editor() {
+export default function PatternEditor() {
   return (
     <Menubar
       label="Pattern editor"
@@ -15,16 +15,33 @@ export default function Editor() {
           id: "file",
           label: "File",
           items: [
-            { id: "new", label: "New pattern" },
-            { id: "open", label: "Open" },
+            { id: "new", label: "New pattern", shortcut: "⌘N" },
+            { id: "open", label: "Open", shortcut: "⌘O" },
+            {
+              id: "export",
+              label: "Export",
+              separatorBefore: true,
+              items: [
+                { id: "image", label: "As an image" },
+                { id: "print", label: "As a print sheet" },
+              ],
+            },
           ],
         },
         {
           id: "edit",
           label: "Edit",
           items: [
-            { id: "undo", label: "Undo" },
-            { id: "redo", label: "Redo" },
+            { id: "undo", label: "Undo", shortcut: "⌘Z" },
+            { id: "redo", label: "Redo", shortcut: "⇧⌘Z" },
+          ],
+        },
+        {
+          id: "view",
+          label: "View",
+          items: [
+            { id: "zoom-in", label: "Zoom in" },
+            { id: "zoom-out", label: "Zoom out" },
           ],
         },
       ]}
@@ -37,40 +54,119 @@ export default function Editor() {
 
 <Install item="menubar" />
 
-## Usage
-
-Import Menubar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Menubar } from "@/ui/composites/menubar";
 ```
 
-Pass a `label` for the bar and the `menus`, each with an `id`, its name as `label`, and its `items`, the same shape [Menu](/docs/composites/menu) takes:
+## Usage
+
+Pass the menus in `menus`, each with its name and its items:
 
 ```tsx
-<Menubar label="Pattern editor" menus={menus} />
+<Menubar
+  label="Pattern editor"
+  menus={[
+    {
+      id: "file",
+      label: "File",
+      items: [
+        { id: "new", label: "New pattern", onSelect: createPattern },
+        { id: "open", label: "Open", onSelect: openPattern },
+      ],
+    },
+    {
+      id: "edit",
+      label: "Edit",
+      items: [
+        { id: "undo", label: "Undo", onSelect: undo },
+        { id: "redo", label: "Redo", onSelect: redo },
+      ],
+    },
+  ]}
+/>
 ```
 
-Run each item from its own `onSelect`, or read every choice from the bar's `onSelect`, which gets the item. The bar is one Tab stop. The left and right arrows move along it, and <kbd>Down</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a menu onto its first item. With a menu open, the left and right arrows close it and open the next, and so does the pointer moving along the bar. Choosing an item closes the menu and returns focus to the bar.
+Both of these props are required:
+
+- `label` names the bar for screen readers, and isn't shown.
+- `menus` are the menus, in order along the bar. Each has an `id`, a `label` that shows in the bar, and its `items`.
+
+The items are [Menu](/docs/composites/menu)'s. Each has an `id`, a `label`, and an `onSelect` with what it does. Icons, groups, links, and submenus work too, and Menu's [examples](/docs/composites/menu#examples) show each one.
+
+One menu is open at a time. While one is open, moving the pointer to another name in the bar opens that menu instead.
+
+Every other `<div>` attribute goes to the bar, and so do `className` and `ref`.
+
+Menubar has `"use client"` at the top of its file. A server component can render it, but can't pass it a function such as `onSelect`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Menubar for an app that works like a desktop editor, with many commands grouped under a few names, such as a pattern designer. Most websites don't need one. These do nearby jobs:
+Use Menubar in an app that works like a desktop program, such as an editor with more actions than a toolbar has space for. These do nearby jobs:
 
+- **[NavigationMenu](/docs/composites/navigation-menu)** is for a site's header, where the items are links to pages.
 - **[Menu](/docs/composites/menu)** opens one list of actions from a button.
-- **[NavigationMenu](/docs/composites/navigation-menu)** is a site's header, with links rather than commands.
-- **[Toolbar](/docs/composites/toolbar)** puts a few controls in a row with one Tab stop.
+- **[Toolbar](/docs/composites/toolbar)** keeps a row of controls in view, such as formatting buttons.
+- **[CommandMenu](/docs/composites/command-menu)** searches every action in your app from the keyboard.
 
 ## Examples
 
-### Add submenus, toggles and shortcuts
+### Turn settings on and off
 
-A menu's items take everything Menu's do: a submenu through `items`, checkbox and radio items, a `shortcut` at an item's end, and `disabled` on a menu to keep it in the bar but stop it opening:
+An item with `type: "checkbox"` shows a tick while it's on, and the menu stays open after each press. Keep the value in your own state, and change it in `onSelect`:
+
+```tsx preview
+import { useState } from "react";
+import { Menubar } from "@/ui/composites/menubar";
+
+export default function TurnSettingsOn() {
+  const [showsGrid, setShowsGrid] = useState(true);
+  const [showsRulers, setShowsRulers] = useState(false);
+
+  return (
+    <Menubar
+      label="Cloth viewer"
+      menus={[
+        {
+          id: "view",
+          label: "View",
+          items: [
+            {
+              id: "grid",
+              label: "Show the grid",
+              type: "checkbox",
+              checked: showsGrid,
+              onSelect: () => setShowsGrid(!showsGrid),
+            },
+            {
+              id: "rulers",
+              label: "Show the rulers",
+              type: "checkbox",
+              checked: showsRulers,
+              onSelect: () => setShowsRulers(!showsRulers),
+            },
+          ],
+        },
+        {
+          id: "help",
+          label: "Help",
+          items: [{ id: "keys", label: "Keyboard shortcuts" }],
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Turn off a menu
+
+`disabled` on a menu keeps its name in the bar and stops it from opening. To turn off one action instead, set `disabled` on that item:
 
 ```tsx preview
 import { Menubar } from "@/ui/composites/menubar";
 
-export default function Rich() {
+export default function TurnOffAMenu() {
   return (
     <Menubar
       label="Pattern editor"
@@ -79,15 +175,8 @@ export default function Rich() {
           id: "file",
           label: "File",
           items: [
-            { id: "new", label: "New pattern", shortcut: "⌘N" },
-            {
-              id: "export",
-              label: "Export",
-              items: [
-                { id: "png", label: "As an image" },
-                { id: "pdf", label: "As a print sheet" },
-              ],
-            },
+            { id: "open", label: "Open" },
+            { id: "save", label: "Save", disabled: true },
           ],
         },
         {
@@ -96,17 +185,121 @@ export default function Rich() {
           disabled: true,
           items: [{ id: "indigo", label: "Indigo" }],
         },
+        {
+          id: "view",
+          label: "View",
+          items: [{ id: "zoom", label: "Zoom to fit" }],
+        },
       ]}
     />
   );
 }
 ```
 
+### Handle every choice in one place
+
+Instead of an `onSelect` on each item, pass one to Menubar. It receives the item chosen in any of the menus, so give every item in the bar an `id` of its own:
+
+```tsx preview
+import { useState } from "react";
+import { Menubar } from "@/ui/composites/menubar";
+
+export default function HandleEveryChoice() {
+  const [chosen, setChosen] = useState("none");
+
+  return (
+    <div className="grid justify-items-center gap-3">
+      <Menubar
+        label="Pattern editor"
+        menus={[
+          {
+            id: "file",
+            label: "File",
+            items: [
+              { id: "open", label: "Open" },
+              { id: "save", label: "Save" },
+            ],
+          },
+          {
+            id: "edit",
+            label: "Edit",
+            items: [
+              { id: "undo", label: "Undo" },
+              { id: "redo", label: "Redo" },
+            ],
+          },
+        ]}
+        onSelect={(item) => setChosen(item.id)}
+      />
+      <p role="status">Last choice: {chosen}</p>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding and the text size of the bar and its menus together, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { Menubar } from "@/ui/composites/menubar";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const MENUS = [
+  { id: "file", label: "File", items: [{ id: "open", label: "Open" }] },
+  { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo" }] },
+];
+
+export default function Sizes() {
+  return (
+    <div className="grid justify-items-start gap-3">
+      {SIZES.map((size) => (
+        <Menubar
+          key={size}
+          size={size}
+          label={`Pattern editor, ${size}`}
+          menus={MENUS}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners of the bar and its menus, from `none` to `3xl`, and the corners of the names and items follow. The default is `md`:
+
+```tsx preview
+import { Menubar } from "@/ui/composites/menubar";
+
+const RADII = ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+const MENUS = [
+  { id: "file", label: "File", items: [{ id: "open", label: "Open" }] },
+  { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo" }] },
+];
+
+export default function Radii() {
+  return (
+    <div className="grid justify-items-start gap-3">
+      {RADII.map((radius) => (
+        <Menubar
+          key={radius}
+          radius={radius}
+          label={`Pattern editor, ${radius}`}
+          menus={MENUS}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first menu sits rightmost, the left arrow moves to the next menu, and the menus open from their names' right edge.
-
-This example's Arabic text names the menus and their items, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left layout, the first menu is on the right, and the left arrow key moves to the next one. Submenus open to the left. The menus here are "File", with "New pattern" and "Export", and "Edit", with "Undo" and "Redo". "Export" opens "As an image" and "As a print sheet":
 
 ```tsx preview
 import { Menubar } from "@/ui/composites/menubar";
@@ -120,12 +313,25 @@ export default function RightToLeft() {
           {
             id: "file",
             label: "ملف",
-            items: [{ id: "new", label: "نقش جديد" }],
+            items: [
+              { id: "new", label: "نقش جديد" },
+              {
+                id: "export",
+                label: "تصدير",
+                items: [
+                  { id: "image", label: "كصورة" },
+                  { id: "print", label: "كورقة طباعة" },
+                ],
+              },
+            ],
           },
           {
             id: "edit",
             label: "تحرير",
-            items: [{ id: "undo", label: "تراجع" }],
+            items: [
+              { id: "undo", label: "تراجع" },
+              { id: "redo", label: "إعادة" },
+            ],
           },
         ]}
       />
@@ -135,59 +341,93 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <Menubar
-      label="Pattern editor"
-      menus={[
-        {
-          id: "file",
-          label: "File",
-          items: [{ id: "new", label: "New pattern" }],
-        },
-        { id: "edit", label: "Edit", items: [{ id: "undo", label: "Undo" }] },
-      ]}
-    />
+    <div>
+      <Menubar
+        label="Pattern editor"
+        menus={[
+          {
+            id: "file",
+            label: "File",
+            items: [
+              { id: "new", label: "New pattern" },
+              {
+                id: "export",
+                label: "Export",
+                items: [
+                  { id: "image", label: "As an image" },
+                  { id: "print", label: "As a print sheet" },
+                ],
+              },
+            ],
+          },
+          {
+            id: "edit",
+            label: "Edit",
+            items: [
+              { id: "undo", label: "Undo" },
+              { id: "redo", label: "Redo" },
+            ],
+          },
+        ]}
+      />
+    </div>
   );
 }
 ```
 
 ## Accessibility
 
-Menubar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Menu](/docs/composites/menu#accessibility) covers for each menu:
+Menubar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the ARIA menubar pattern: a `menubar` named by `label`, whose names are `menuitem`s with `aria-haspopup="menu"` and `aria-expanded`, each opening a `menu` named by it.
-- The bar is one Tab stop on the name focused last, and the arrows move along it, skipping disabled menus and wrapping.
-- <kbd>Escape</kbd> closes the open menu and returns focus to its name in the
-  bar.
+- It follows the [ARIA menubar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/). Screen readers say the bar's `label`, that each name in it opens a menu, and whether that menu is open.
+- The whole bar is one <kbd>Tab</kbd> stop, on the name that last had focus.
+- Opening a menu with the keyboard or the pointer moves focus to its first item that isn't disabled. After a choice, focus returns to the menu's name in the bar.
+- The open menus have the same roles and states as [Menu](/docs/composites/menu#accessibility)'s.
 
 Your part:
 
 - Write a `label` that says what the bar is for, such as "Pattern editor".
-- Keep the menu names short and the same across your app, such as "File" and "Edit".
+- Keep the names short, and use ones people know from other programs, such as "File" and "Edit".
+- Screen readers don't read `shortcut`. List your app's shortcuts somewhere as text too.
 
 ### Keyboard
 
-| Key                                                       | What it does                                                   |
-| --------------------------------------------------------- | -------------------------------------------------------------- |
-| <kbd>Tab</kbd>                                            | Moves into the bar, then out of it.                            |
-| <kbd>Right arrow</kbd>, <kbd>Left arrow</kbd>             | Moves along the bar, or to the next menu, open, with one open. |
-| <kbd>Home</kbd>, <kbd>End</kbd>                           | Moves to the first or last menu name.                          |
-| <kbd>Down arrow</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens the focused menu onto its first item.                    |
-| <kbd>Escape</kbd>                                         | Closes the menu and returns to the bar.                        |
+Inside an open menu, the other keys are [Menu's](/docs/composites/menu#keyboard). These move along the bar, and open and close its menus:
 
-In a right-to-left layout, the left and right arrows swap, so they follow the reading order.
+| Key                                                | What it does                                                                                                                                                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                                     | Moves into the bar, then out of it. In an open menu, closes it and moves past the bar.                                                                                                                   |
+| Right arrow key                                    | Moves to the next name, and from the last to the first. With a menu open, opens the next one, unless the item has a submenu, which it opens instead. In a right-to-left layout, it's the left arrow key. |
+| Left arrow key                                     | Moves to the previous name, and from the first to the last. With a menu open, opens the previous one. In a submenu, closes the submenu. In a right-to-left layout, it's the right arrow key.             |
+| <kbd>Home</kbd>, <kbd>End</kbd>                    | Move to the first or last name in the bar.                                                                                                                                                               |
+| Down arrow key, <kbd>Enter</kbd>, <kbd>Space</kbd> | Open the menu of the name with focus.                                                                                                                                                                    |
+| <kbd>Escape</kbd>                                  | Closes the submenu, or the menu when no submenu is open, and returns focus to what opened it.                                                                                                            |
+
+The arrow keys, <kbd>Home</kbd>, and <kbd>End</kbd> pass over a disabled menu.
 
 ## Styling
 
-`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every bar, target its parts in your `overrides.css`; [Slots](#slots) lists them. The menus are Menu's panels, with Menu's slots. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the bar's frame:
+`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This removes the border and the background, for a bar that sits in a header:
 
-```css
-[data-slot="menubar"] {
-  border: none;
-  background: transparent;
+```tsx
+<Menubar
+  className="border-0 bg-transparent"
+  label="Pattern editor"
+  menus={menus}
+/>
+```
+
+To change every bar, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the names in the bar lighter:
+
+```css title="overrides.css"
+[data-slot="menubar-trigger"] {
+  font-weight: var(--font-weight-normal);
 }
 ```
 
-Menubar is your own file in `ui/composites/menubar.tsx`, so you can also edit it directly. Its menus draw from `menu-shared.tsx`, which Menu and ContextMenu share. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+The slots that start with `menu-` are also Menu's and ContextMenu's, so a rule for one of them changes those menus too.
+
+Menubar is your own code, in two files in your `ui/composites` folder. `menubar.tsx` has the bar, and `menu-shared.tsx` has the panels and their items. You can edit either one there. To change the bar through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -201,28 +441,41 @@ Menubar is your own file in `ui/composites/menubar.tsx`, so you can also edit it
 
 ### Tokens
 
-Menubar reads these tokens from your [theme](/docs/theming/themes), on top of the ones [Menu](/docs/composites/menu#tokens) reads for its menus. The [Token reference](/docs/theming/tokens) lists every token.
+The bar reads these tokens from your [theme](/docs/theming/themes), and [Menu's table](/docs/composites/menu#tokens) has the ones its menus read. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                            | Used for                                  |
-| -------------------------------- | ----------------------------------------- |
-| `--surface`, `--border`          | The bar's fill and border                 |
-| `--nav-item`, `--nav-item-hover` | A menu name's text, and its text on hover |
-| `--neutral-soft`                 | A menu name's hover and open fill         |
-| `--subtle`                       | A disabled menu's name                    |
-| `--border-focus`                 | The focus ring                            |
-| `--type-root`, `--type-ratio`    | The text sizes at each `size`             |
+| Token                         | Used for                                              |
+| ----------------------------- | ----------------------------------------------------- |
+| `--surface`                   | The bar's background                                  |
+| `--border`                    | The bar's border                                      |
+| `--muted`                     | A menu's name                                         |
+| `--text`                      | A menu's name on hover or while its menu is open      |
+| `--neutral-soft`              | The fill of a name on hover                           |
+| `--neutral-soft-hover`        | The fill of a name while its menu is open             |
+| `--border-focus`              | The focus ring                                        |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl` |
+| `--density`                   | The height of the names, the padding, and the gaps    |
+| `--type-root`, `--type-ratio` | The text size at each `size`                          |
+| `--font-weight-semibold`      | The weight of the names                               |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the bar itself. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
 <TypesAndExports item="menubar" />
 
+The type of one item, `MenuItem`, is in `menu-shared.tsx`, beside it in your `ui/composites` folder.
+
 ## Related
 
 <Cards>
   <Card title="Menu" href="/docs/composites/menu">
-    One list of actions from a button.
+    One list of actions from a button, and an example of everything an item can
+    do.
   </Card>
-  <Card title="ContextMenu" href="/docs/composites/context-menu">
-    Actions opened with a right-click.
+  <Card title="NavigationMenu" href="/docs/composites/navigation-menu">
+    Links to a site's pages in its header.
+  </Card>
+  <Card title="Toolbar" href="/docs/composites/toolbar">
+    A row of controls with one Tab stop.
   </Card>
 </Cards>

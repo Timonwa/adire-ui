@@ -1,0 +1,162 @@
+---
+title: "useControllableState"
+description: "Lets a component of your own work with `value` or with `defaultValue`, as a native field does, so each page can keep its state or leave it to you."
+---
+
+## Install
+
+The hook is in the `state` item, which [Select](/docs/composites/select), [Tabs](/docs/composites/tabs), and most components that hold a value install for you. To add it on its own, run:
+
+```bash
+npx adire-ui add state
+```
+
+## Usage
+
+Import the hook from your `lib/utils` folder:
+
+```tsx
+import { useControllableState } from "@/lib/utils/state";
+```
+
+Pass it the props your component took. It returns the value to show, and a function that changes it:
+
+```tsx
+const [pattern, setPattern] = useControllableState(value, {
+  defaultValue: "olokun",
+  onValueChange,
+});
+```
+
+What it does depends on whether the caller passed `value`:
+
+- **With a `value`,** the caller keeps it. `setPattern` only calls `onValueChange`, and your component shows the new value when the caller passes it back.
+- **Without one,** your component keeps it, from `defaultValue` on. `setPattern` changes it and calls `onValueChange`.
+
+Either way, `onValueChange` runs only when the value is different from the one showing.
+
+The hook uses React state, so in an app with server components, its file needs `"use client"` at the top.
+
+## When to use it
+
+Use `useControllableState` in a control you'll use on many pages, where some pages need its value and others don't. For a control on one page, `useState` is enough. This does a nearby job:
+
+- **[useFormReset](/docs/utilities/use-form-reset)** runs a function when a form is reset. `resetWith` already uses it for the value this hook holds.
+
+## Examples
+
+### Build a control that works both ways
+
+This save button takes `saved`, `defaultSaved`, and `onSavedChange`. The names are yours to choose. The first one below keeps its own state, and the second gets its state from the page:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { useControllableState } from "@/lib/utils/state";
+
+interface SaveButtonProps {
+  pattern: string;
+  saved?: boolean;
+  defaultSaved?: boolean;
+  onSavedChange?: (saved: boolean) => void;
+}
+
+function SaveButton({
+  pattern,
+  saved,
+  defaultSaved = false,
+  onSavedChange,
+}: SaveButtonProps) {
+  const [isSaved, setIsSaved] = useControllableState(saved, {
+    defaultValue: defaultSaved,
+    onValueChange: onSavedChange,
+  });
+
+  return (
+    <Button
+      variant="outline"
+      pressed={isSaved}
+      onClick={() => setIsSaved(!isSaved)}
+    >
+      Save {pattern}
+    </Button>
+  );
+}
+
+export default function SavePatterns() {
+  const [isEleko, setIsEleko] = useState(true);
+
+  return (
+    <div className="grid justify-items-start gap-3">
+      <SaveButton pattern="Olokun" />
+      <SaveButton pattern="Eleko" saved={isEleko} onSavedChange={setIsEleko} />
+      <p role="status">{isEleko ? "Eleko is saved" : "Eleko isn't saved"}</p>
+    </div>
+  );
+}
+```
+
+### Go back to the start when the form is reset
+
+The browser puts its own fields back when a form is reset, and doesn't know about your state. Pass `resetWith` a ref to an element in your component, and the value goes back too. This adds it to the save button, with a hidden input that submits the value:
+
+```tsx
+const buttonRef = useRef<HTMLButtonElement>(null);
+const [isSaved, setIsSaved] = useControllableState(saved, {
+  defaultValue: defaultSaved,
+  onValueChange: onSavedChange,
+  resetWith: buttonRef,
+});
+
+return (
+  <>
+    <Button
+      ref={buttonRef}
+      variant="outline"
+      pressed={isSaved}
+      onClick={() => setIsSaved(!isSaved)}
+    >
+      Save {pattern}
+    </Button>
+    <input type="hidden" name="saved" value={isSaved ? "yes" : "no"} />
+  </>
+);
+```
+
+The value returns to `defaultValue`, or to the first value the caller passed when the caller keeps it. `onValueChange` runs if that changes it.
+
+### Show an empty value
+
+`undefined` means the caller isn't keeping the value, so it can't also mean "nothing chosen". Use an empty string or `null` for that:
+
+```tsx
+const [market, setMarket] = useControllableState<string | null>(value, {
+  defaultValue: null,
+  onValueChange,
+});
+```
+
+A page that keeps the value starts it at `null` as well, with `useState<string | null>(null)`.
+
+## API reference
+
+The hook, and the options it takes:
+
+<ExportReference
+  file="lib/state.ts"
+  names="useControllableState, ControllableStateOptions"
+/>
+
+## Related
+
+<Cards>
+  <Card title="useFormReset" href="/docs/utilities/use-form-reset">
+    Runs your function after the form around a field is reset.
+  </Card>
+  <Card title="useMergedRefs" href="/docs/utilities/use-merged-refs">
+    Use the caller's ref and your own on the same element.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Put fields, errors, and a submit button together.
+  </Card>
+</Cards>

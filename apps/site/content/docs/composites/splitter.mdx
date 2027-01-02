@@ -1,19 +1,27 @@
 ---
 title: "Splitter"
-description: "Two panels with a separator between them the reader drags or moves with the arrow keys, side by side or one above the other."
+description: "Two panels with a line between them that the reader drags, or moves with the arrow keys, to give one of them more space."
 ---
 
 ```tsx preview
 import { Splitter } from "@/ui/composites/splitter";
 
-export default function ListAndPattern() {
+export default function PatternBook() {
   return (
-    <div className="h-56 overflow-hidden rounded-xl border border-border">
-      <Splitter label="Resize the pattern list">
-        <div className="p-4">Patterns: Eleko, Oniko, Alabere</div>
-        <div className="p-4">The Eleko pattern, opened</div>
-      </Splitter>
-    </div>
+    <Splitter
+      label="Resize the pattern list"
+      defaultSize={35}
+      className="h-56 w-full rounded-lg border border-border"
+    >
+      <ul className="grid gap-2 p-4">
+        <li>Eleko</li>
+        <li>Oniko</li>
+        <li>Alabere</li>
+      </ul>
+      <p className="p-4">
+        Eleko is drawn by hand with cassava paste, then dyed in indigo.
+      </p>
+    </Splitter>
   );
 }
 ```
@@ -22,87 +30,168 @@ export default function ListAndPattern() {
 
 <Install item="splitter" />
 
-## Usage
-
-Import Splitter from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Splitter } from "@/ui/composites/splitter";
 ```
 
-Pass a `label` for the separator and exactly two children, the two panels. Give the Splitter a height through its container:
+## Usage
+
+Put two elements inside a Splitter, one for each panel:
 
 ```tsx
-<Splitter label="Resize the pattern list">
+<Splitter label="Resize the pattern list" defaultSize={35} className="h-96">
   <PatternList />
-  <PatternView />
+  <PatternDetails />
 </Splitter>
 ```
 
-The first panel takes `defaultSize` percent of the space, 50 unless you set it, and the second takes the rest. The reader drags the separator, or focuses it and moves it with the arrow keys, between `min` and `max`. `onSizeChange` reports the first panel's new share as a percentage. To keep it in your own state, such as to remember it, pass `size` with `onSizeChange`.
+`PatternList` and `PatternDetails` stand for your own components.
+
+- `children` are the two panels, in order. Splitter takes exactly two.
+- `label` says what the line between them resizes. It's required, and it's the line's name for screen readers.
+- `defaultSize` is the first panel's share of the space at first, as a percentage. It's 50 by default. The second panel takes the rest.
+- `min` and `max` are the smallest and largest share the first panel can take, 10 and 90 by default.
+- `orientation="vertical"` puts one panel above the other.
+- `className` sets the height. Without one, panels side by side are as tall as their content, and panels one above the other can't be resized.
+
+A panel scrolls when its content is larger than its space.
+
+Every other attribute goes to the `<div>` around the panels, and so do `className` and `ref`.
+
+Splitter has `"use client"` at the top of its file. A server component can render it, panels included, but can't pass it a function such as `onSizeChange`. [Server components](/docs/guides/server-components) covers where functions go.
 
 ## When to use it
 
-Use Splitter when the reader needs to choose how much room two side-by-side views get, such as a list beside the item it opens in a dyer's workshop app. These do nearby jobs:
+Use Splitter where people work in two panels at once and choose how much room each gets. An example is a list beside what it opens, or an editor over its preview. On a phone there's rarely space for two, so show one panel at a time there. These do nearby jobs:
 
-- **[Drawer](/docs/composites/drawer)** slides a panel over the page, for content shown now and then.
-- **[Tabs](/docs/composites/tabs)** shows one view at a time in the same space.
+- **[Separator](/docs/base/separator)** is a line between two things that doesn't move.
+- **[Drawer](/docs/composites/drawer)** opens a panel over the side of the page, and closes it.
+- **[Tabs](/docs/composites/tabs)** shows one panel at a time.
 
 ## Examples
 
-### Stack the panels
+### Put one panel above the other
 
-`orientation="vertical"` puts one panel above the other, and the up and down arrows move the separator:
+With `orientation="vertical"`, the reader drags the line up and down. Set a height, because the panels share it:
 
 ```tsx preview
 import { Splitter } from "@/ui/composites/splitter";
 
 export default function Stacked() {
   return (
-    <div className="h-72 overflow-hidden rounded-xl border border-border">
+    <Splitter
+      orientation="vertical"
+      label="Resize the cloth"
+      className="h-64 w-full rounded-lg border border-border"
+    >
+      <p className="p-4">The cloth</p>
+      <p className="p-4">Notes from the dyer</p>
+    </Splitter>
+  );
+}
+```
+
+### Limit how far it goes
+
+`min` and `max` keep both panels large enough to use. Here the first panel stays between 30% and 60% of the width:
+
+```tsx preview
+import { Splitter } from "@/ui/composites/splitter";
+
+export default function Limits() {
+  return (
+    <Splitter
+      min={30}
+      max={60}
+      defaultSize={40}
+      label="Resize the order list"
+      className="h-40 w-full rounded-lg border border-border"
+    >
+      <p className="p-4">Orders</p>
+      <p className="p-4">Order 1042</p>
+    </Splitter>
+  );
+}
+```
+
+### Change how far an arrow key moves it
+
+`step` is how many percentage points one press of an arrow key moves the line. The default is 5. Dragging isn't affected:
+
+```tsx preview
+import { Splitter } from "@/ui/composites/splitter";
+
+export default function Step() {
+  return (
+    <Splitter
+      step={10}
+      label="Resize the dyer list"
+      className="h-40 w-full rounded-lg border border-border"
+    >
+      <p className="p-4">Dyers</p>
+      <p className="p-4">Adeola Lawal</p>
+    </Splitter>
+  );
+}
+```
+
+### Set the size with a button
+
+To change the size from your own code, keep it in state. Pass it as `size`, and update it in `onSizeChange`. These buttons set it without dragging, for people who can press but not drag:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Splitter } from "@/ui/composites/splitter";
+
+export default function SizeButtons() {
+  const [size, setSize] = useState(50);
+
+  return (
+    <div className="grid w-full gap-3">
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setSize(25)}>
+          Wide preview
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setSize(50)}>
+          Even
+        </Button>
+      </div>
       <Splitter
-        label="Resize the preview"
-        orientation="vertical"
-        defaultSize={60}
+        label="Resize the pattern editor"
+        size={size}
+        onSizeChange={setSize}
+        className="h-40 rounded-lg border border-border"
       >
-        <div className="p-4">Pattern preview</div>
-        <div className="p-4">Dye notes</div>
+        <p className="p-4">Editor</p>
+        <p className="p-4">Preview</p>
       </Splitter>
     </div>
   );
 }
 ```
 
-### Set the limits and the step
+`onSizeChange` runs all through a drag. To remember the size between visits, save it from there, and wait for the drag to settle first.
 
-`min` and `max` set the smallest and largest share the first panel may take, 10 and 90 unless you set them, so neither panel disappears. `step` sets how far an arrow key moves the separator, in percentage points, 5 unless you set it:
+### Lead with the panel on the right
 
-```tsx
-<Splitter label="Resize the pattern list" min={25} max={60} step={2}>
-  <PatternList />
-  <PatternView />
-</Splitter>
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the first panel sits at the right, and the left arrow moves the separator left, growing it.
-
-This example's Arabic text names the panels and the separator, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the first panel is on the right, and its share grows to the left. The arrow keys move the line the way they point, so the left arrow makes the first panel larger. The panels here say "Patterns" and "The Eleko pattern". [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Splitter } from "@/ui/composites/splitter";
 
 export default function RightToLeft() {
   return (
-    <div
-      dir="rtl"
-      lang="ar"
-      className="h-56 overflow-hidden rounded-xl border border-border"
-    >
-      <Splitter label="غيّر حجم قائمة النقوش" defaultSize={40}>
-        <div className="p-4">النقوش</div>
-        <div className="p-4">نقش إليكو</div>
+    <div dir="rtl" lang="ar" className="w-full">
+      <Splitter
+        label="غيّر حجم قائمة النقوش"
+        defaultSize={35}
+        className="h-40 rounded-lg border border-border"
+      >
+        <p className="p-4">النقوش</p>
+        <p className="p-4">نقش إليكو</p>
       </Splitter>
     </div>
   );
@@ -110,10 +199,14 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <div className="h-56 overflow-hidden rounded-xl border border-border">
-      <Splitter label="Resize the pattern list" defaultSize={40}>
-        <div className="p-4">Patterns</div>
-        <div className="p-4">The Eleko pattern</div>
+    <div className="w-full">
+      <Splitter
+        label="Resize the pattern list"
+        defaultSize={35}
+        className="h-40 rounded-lg border border-border"
+      >
+        <p className="p-4">Patterns</p>
+        <p className="p-4">The Eleko pattern</p>
       </Splitter>
     </div>
   );
@@ -124,38 +217,49 @@ export function English() {
 
 Splitter handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the ARIA window splitter pattern: the separator is a focusable `separator` named by `label`, with `aria-valuenow`, `aria-valuemin` and `aria-valuemax` for the first panel's share, and `aria-controls` pointing at that panel.
-- The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move it, so it works without a pointer.
-- The line is thin, but its hit area is wider, so it's easy to grab, and a grip in the middle shows it can be dragged.
-- Each panel scrolls on its own when its content doesn't fit.
+- It follows the [ARIA window splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/). The line is a separator that takes focus, and its value is the first panel's share.
+- The area that takes a drag is wider than the line. With keyboard focus, the line turns to your theme's focus color.
 
 Your part:
 
-- Write a `label` that says which panel it resizes, such as "Resize the pattern list".
-- Keep both panels usable at `min` and `max`, so no content is lost when the reader moves the separator to a limit.
+- Write a `label` that names the panel it resizes, such as "Resize the pattern list".
+- Give people a way to change the size without dragging, as in [Set the size with a button](#set-the-size-with-a-button). WCAG 2.2 asks for one that works with single presses, and the arrow keys don't count.
+- Put long text with no links or buttons in a [ScrollArea](/docs/base/scroll-area), so the keyboard can scroll it in every browser.
 
 ### Keyboard
 
-| Key                                           | What it does                                        |
-| --------------------------------------------- | --------------------------------------------------- |
-| <kbd>Tab</kbd>                                | Moves to the separator.                             |
-| <kbd>Right arrow</kbd>, <kbd>Left arrow</kbd> | Moves it toward the end or the start, side by side. |
-| <kbd>Down arrow</kbd>, <kbd>Up arrow</kbd>    | Moves it down or up, one above the other.           |
-| <kbd>Home</kbd>, <kbd>End</kbd>               | Moves it to `min` or `max`.                         |
+These keys work while focus is on the line:
 
-In a right-to-left layout, the left and right arrows still move the separator the way they point.
+| Key                             | What it does                                                          |
+| ------------------------------- | --------------------------------------------------------------------- |
+| Left and right arrow keys       | Move the line the way they point, between panels side by side.        |
+| Up and down arrow keys          | Move the line the way they point, with `orientation="vertical"`.      |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Make the first panel as small, or as large, as `min` and `max` allow. |
+| <kbd>Tab</kbd>                  | Moves from the first panel to the line, then to the second panel.     |
 
 ## Styling
 
-`className` adds your classes to the Splitter, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every splitter, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to thicken the separator:
+`className` adds your classes to the `<div>` around the panels, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Use it for the height, and for a border around both panels:
 
-```css
-[data-slot="splitter-handle"] {
-  width: 3px;
+```tsx
+<Splitter
+  className="h-96 rounded-lg border border-border"
+  label="Resize the pattern list"
+>
+  <PatternList />
+  <PatternDetails />
+</Splitter>
+```
+
+To change every Splitter, or one of its parts, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives every second panel a fill of its own:
+
+```css title="overrides.css"
+[data-slot="splitter-second"] {
+  background-color: var(--bg-subtle);
 }
 ```
 
-Splitter is your own file in `ui/composites/splitter.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Splitter is your own file, `splitter.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -169,14 +273,15 @@ Splitter is your own file in `ui/composites/splitter.tsx`, so you can also edit 
 
 ### Tokens
 
-Splitter reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Splitter reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token             | Used for                                 |
-| ----------------- | ---------------------------------------- |
-| `--border`        | The separator                            |
-| `--border-strong` | The separator on hover, and the grip     |
-| `--border-focus`  | The separator and its ring while focused |
-| `--subtle`        | The grip on hover                        |
+| Token             | Used for                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `--border`        | The line                                                                           |
+| `--border-strong` | The line under the pointer, and the grip in its middle                             |
+| `--subtle`        | The grip under the pointer                                                         |
+| `--border-focus`  | The line and its focus ring, when it has keyboard focus                            |
+| `--density`       | The size of the grip, and how far the area that takes a drag reaches past the line |
 
 ### Types and exports
 
@@ -185,10 +290,16 @@ Splitter reads these tokens from your [theme](/docs/theming/themes). The [Token 
 ## Related
 
 <Cards>
-  <Card title="Drawer" href="/docs/composites/drawer">
-    A panel that slides over the page.
+  <Card title="ScrollArea" href="/docs/base/scroll-area">
+    A box that scrolls, and that the keyboard can reach.
   </Card>
-  <Card title="Tabs" href="/docs/composites/tabs">
-    One view at a time in the same space.
+  <Card title="Separator" href="/docs/base/separator">
+    A line between two things that doesn't move.
+  </Card>
+  <Card title="Drawer" href="/docs/composites/drawer">
+    A panel that slides over the side of the page.
+  </Card>
+  <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">
+    How to set the direction for your app, and what changes with it.
   </Card>
 </Cards>

@@ -1,129 +1,252 @@
 ---
-title: "CardGrid"
-description: "Shows records read from Firestore as a grid of your own cards, paged by cursor with Previous and Next, with an optional toolbar, a load-more slot and loading, busy and empty states."
+title: "CardGrid (Firebase)"
+description: "Records read from Firestore by cursor, as a grid of your own cards with Previous and Next, and an optional search and filter toolbar."
+sidebarTitle: "CardGrid"
 ---
 
 ```tsx preview
 import { useState } from "react";
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { naira, patterns, type Pattern } from "./patterns";
+import {
+  Card,
+  CardBody,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/ui/composites/card";
+import { naira, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
 
-// Stands in for your Firestore query: one page of items and whether a page exists each way.
-function readPage(index: number) {
-  return {
-    items: patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
-    hasPreviousPage: index > 0,
-    hasNextPage: (index + 1) * PAGE_SIZE < patterns.length,
-  };
-}
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-      <p className="text-sm text-muted">{pattern.dyer}</p>
-      <p className="mt-2 text-sm">{naira.format(pattern.price)}</p>
-    </article>
-  );
-}
-
-export default function PatternGrid() {
-  const [index, setIndex] = useState(0);
-  const page = readPage(index);
+export default function PatternsForSale() {
+  const [page, setPage] = useState(1);
+  // Stands in for your Firestore query.
+  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <CardGrid
       label="Patterns for sale"
-      items={page.items}
+      items={items}
       itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      hasPreviousPage={page.hasPreviousPage}
-      hasNextPage={page.hasNextPage}
+      renderItem={(pattern) => (
+        <Card>
+          <CardHeader>
+            <CardTitle>{pattern.name}</CardTitle>
+            <CardDescription>{pattern.dyer}</CardDescription>
+          </CardHeader>
+          <CardBody>{naira.format(pattern.price)}</CardBody>
+        </Card>
+      )}
+      hasPreviousPage={page > 1}
+      hasNextPage={page * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>
-        setIndex((current) =>
-          direction === "previous" ? current - 1 : current + 1,
-        )
+        setPage(direction === "next" ? page + 1 : page - 1)
       }
     />
   );
 }
 ```
 
-The previews on this page can't call Firestore. Each one reads pages from a local list, shaped like a cursor query's answer: the page's items and whether a page exists each way.
+The previews on this page can't reach Firestore, so they read pages from a list in the browser.
 
 ## Install
 
-CardGrid installs from the Firebase registry, by its full name. Set Adire UI up with [`init`](/docs/cli/init) first.
+Set up Adire UI first with [`init`](/docs/cli/init). Then add CardGrid from the Firebase registry, by its full name:
 
 <Install item="@adire-ui-firebase/card-grid" />
 
-It installs `card-grid-firebase.tsx` into your `ui/composites/` folder, with the cursor paging it runs on (`paging-firebase.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings the toolbar and list state DataTable uses, `data-table-shared.tsx` and [useListControls](/docs/utilities/use-list-controls), with [EmptyState](/docs/composites/empty-state), [LoadingState](/docs/composites/loading-state), [Select](/docs/composites/select) and the helpers they use. [Firebase](/docs/firebase) covers the registry.
-
-## Usage
-
-Import CardGrid from your `ui` folder, by its `-firebase` file name:
+Import it from your `ui` folder. The `-firebase` in the file's name keeps it apart from Adire UI's own CardGrid, so an app can have both:
 
 ```tsx
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
 ```
 
-Pass this page's `items` from your query, a `label` that names the list, `itemKey` for each item's unique id and `renderItem` for its card. Then pass what your query reported as `hasPreviousPage` and `hasNextPage`, and `onNavigate` to hear which way the reader asked to go:
+## Usage
+
+Pass one page of records from your query, whether a page exists each way, and a function that fetches another page:
 
 ```tsx
 <CardGrid
   label="Patterns for sale"
   items={page.items}
   itemKey={(pattern) => pattern.id}
-  renderItem={(pattern) => <PatternCard pattern={pattern} />}
+  renderItem={(pattern) => <Card>{pattern.name}</Card>}
   hasPreviousPage={page.previousCursor !== null}
   hasNextPage={page.nextCursor !== null}
-  onNavigate={(direction) => loadPage(direction)}
+  onNavigate={loadPage}
 />
 ```
 
-`onNavigate` reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. Once you pass `list` or any of `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, CardGrid shows the items as given and stops slicing them. Pass none of them and it pages the items you give it in memory, 12 at a time.
+Here `page` is your query's latest answer, and `loadPage` is your function that fetches another one. [Page a list by cursor](/docs/firebase#page-a-list-by-cursor) covers both. [Card](/docs/composites/card) is a separate component, which you add with `npx adire-ui add card`, and `renderItem` can return any element.
 
-The label is required, because it's the list's name for screen readers. CardGrid renders a `<ul>` with each card in an `<li>`, and fits as many columns as the width allows. Everything but the paging works as in Adire UI's own [CardGrid](/docs/composites/card-grid).
+These are the props most apps set:
+
+- `label` names the list for screen readers. It's required, and isn't shown on the page.
+- `itemKey` returns a unique id for an item, such as the document's id.
+- `hasPreviousPage` and `hasNextPage` say whether a page exists each way. A control with no page that way stays in the row, turned off.
+- `onNavigate` receives the way the reader asked to go: `"previous"` or `"next"`, and with `showPaginationEdges`, also `"first"` or `"last"`.
+- `list` adds a search box, filters, and a sort menu, and takes the paging over. See [Add search, filters, and sort](#add-search-filters-and-sort).
+
+CardGrid shows the `items` as they are once you pass `list`, `hasPreviousPage`, `hasNextPage`, `onNavigate`, or `pageHref`. Without any of them, it splits the items into pages itself, 12 at a time.
+
+Every other `<div>` attribute goes to the element around the grid, and so do `ref` and `className`.
+
+CardGrid takes functions, so in an app with server components, render it from a client component. [Server components](/docs/guides/server-components#pass-server-data-to-a-table) shows how to fetch on the server and pass the records in, with a table as the example.
 
 ## When to use it
 
-Use this CardGrid for records read from Firestore by cursor that read better as a block than as a line, such as products with a photo. These do nearby jobs:
+Use this CardGrid for Firestore records that read better as a block than as a row, such as products, workshops, or people. These do nearby jobs:
 
-- **[DataTable](/docs/firebase/data-table)** shows the same kind of records as rows in a table, paged by cursor.
-- **[Pagination](/docs/firebase/pagination)** gives the cursor page controls alone, for a list you lay out yourself.
-- **[CardGrid](/docs/composites/card-grid)**, Adire UI's own, pages by page number, for a list that knows its total.
+- **[DataTable](/docs/firebase/data-table)** shows Firestore records as rows, for comparing them column by column.
+- **[Pagination](/docs/firebase/pagination)** is the page controls alone, for a list you lay out yourself.
+- **[Adire UI's own CardGrid](/docs/composites/card-grid)** pages by number, for a list that knows how many items it has.
 
 ## Examples
 
-### Add search, filters and sort
+Only the paging differs from Adire UI's own CardGrid. Its page has examples for [the cards' width](/docs/composites/card-grid#set-the-width-of-the-cards), [loading](/docs/composites/card-grid#show-that-items-are-loading), [updating](/docs/composites/card-grid#keep-the-cards-while-new-ones-load), and [an empty list](/docs/composites/card-grid#say-whats-missing-when-the-list-is-empty), and they work the same way here.
 
-`list` takes the state from [useListControls](/docs/utilities/use-list-controls) with `paging: "cursor"`, and draws the same toolbar as DataTable above the grid: a title, a search box and one menu for the filters and sort. Applied filters show as removable chips, a search that matches nothing shows a "Nothing matches" state with a way to clear it, and the result count is announced. Previous and Next run through the same state.
+### Say which page this is
 
-In your app, pass the cursors your latest query returned to `useListControls` as `cursors`, and read `list.params` for your query. This preview has no cursors, so `queryPatterns` slices a local list by `list.params.page` and passes `totalCount`, which tells the list where it ends:
+A cursor query has no count, so CardGrid can't write a line such as "5–8 of 12" by itself. Pass `range` to write your own, such as "Page 2". CardGrid shows it beside the arrows, and announces it once the new items arrive:
+
+```tsx preview
+import { useState } from "react";
+import { CardGrid } from "@/ui/composites/card-grid-firebase";
+import { Card } from "@/ui/composites/card";
+import { patterns } from "./patterns";
+
+const PAGE_SIZE = 4;
+
+export default function WhichPage() {
+  const [page, setPage] = useState(1);
+  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  return (
+    <CardGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <Card>{pattern.name}</Card>}
+      minItemWidth="9rem"
+      range={`Page ${page}`}
+      hasPreviousPage={page > 1}
+      hasNextPage={page * PAGE_SIZE < patterns.length}
+      onNavigate={(direction) =>
+        setPage(direction === "next" ? page + 1 : page - 1)
+      }
+    />
+  );
+}
+```
+
+If you do count the documents, pass `page`, `pageSize`, and `totalCount` in place of `range`, and CardGrid writes "5–8 of 12".
+
+### Change the page controls
+
+`paginationVariant="worded"` shows Previous and Next in words in place of the arrows. `showPaginationEdges` adds first and last buttons, which call `onNavigate` with `"first"` and `"last"`:
+
+```tsx preview
+import { useState } from "react";
+import { CardGrid } from "@/ui/composites/card-grid-firebase";
+import { Card } from "@/ui/composites/card";
+import type { CursorDirection } from "@/ui/composites/pagination-firebase";
+import { patterns } from "./patterns";
+
+const PAGE_SIZE = 4;
+const LAST_PAGE = Math.ceil(patterns.length / PAGE_SIZE);
+
+export default function PageControls() {
+  const [page, setPage] = useState(1);
+  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pages: Record<CursorDirection, number> = {
+    first: 1,
+    previous: page - 1,
+    next: page + 1,
+    last: LAST_PAGE,
+  };
+
+  return (
+    <CardGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <Card>{pattern.name}</Card>}
+      minItemWidth="9rem"
+      paginationVariant="worded"
+      showPaginationEdges
+      hasPreviousPage={page > 1}
+      hasNextPage={page < LAST_PAGE}
+      onNavigate={(direction) => setPage(pages[direction])}
+    />
+  );
+}
+```
+
+When the cursor lives in the address, pass `pageHref` in place of `onNavigate`. It takes the direction and returns its address, and the controls are links.
+
+### Let the reader choose how many show
+
+`pageSizeOptions` adds an "Items per page" menu with the sizes you list. Your cursors were for the old size, so `onPageSizeChange` has to fetch the first page again:
+
+```tsx preview
+import { useState } from "react";
+import { CardGrid } from "@/ui/composites/card-grid-firebase";
+import { Card } from "@/ui/composites/card";
+import { patterns } from "./patterns";
+
+export default function ItemsPerPage() {
+  const [{ page, size }, setQuery] = useState({ page: 1, size: 4 });
+  const items = patterns.slice((page - 1) * size, page * size);
+
+  return (
+    <CardGrid
+      label="Patterns for sale"
+      items={items}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <Card>{pattern.name}</Card>}
+      minItemWidth="9rem"
+      pageSize={size}
+      pageSizeOptions={[4, 8]}
+      onPageSizeChange={(next) => setQuery({ page: 1, size: next })}
+      hasPreviousPage={page > 1}
+      hasNextPage={page * size < patterns.length}
+      onNavigate={(direction) =>
+        setQuery({ page: direction === "next" ? page + 1 : page - 1, size })
+      }
+    />
+  );
+}
+```
+
+### Add search, filters, and sort
+
+Pass the state from [useListControls](/docs/utilities/use-list-controls) with `paging: "cursor"` as `list`, and CardGrid draws a toolbar for it. Previous and Next then move through the same state, so leave out `onNavigate` and `hasPreviousPage`:
 
 ```tsx preview
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
+import { Card } from "@/ui/composites/card";
 import { useListControls } from "@/ui/composites/list-controls";
 import { queryPatterns } from "./patterns";
-
-const MARKETS = [
-  { value: "Abeokuta", label: "Abeokuta" },
-  { value: "Ibadan", label: "Ibadan" },
-  { value: "Lagos", label: "Lagos" },
-];
 
 export default function SearchAndFilter() {
   const list = useListControls({
     paging: "cursor",
-    search: { label: "Search patterns", placeholder: "Search by name" },
+    search: { label: "Search patterns" },
     filters: [
-      { key: "market", label: "Market", options: MARKETS, multiple: true },
+      {
+        key: "market",
+        label: "Market",
+        multiple: true,
+        options: [
+          { value: "Abeokuta", label: "Abeokuta" },
+          { value: "Ibadan", label: "Ibadan" },
+          { value: "Lagos", label: "Lagos" },
+        ],
+      },
     ],
     pageSize: 4,
   });
-  // Stands in for your Firestore query, read with list.params.
+  // Stands in for your Firestore query.
   const { rows, totalCount } = queryPatterns(list.params);
 
   return (
@@ -135,389 +258,51 @@ export default function SearchAndFilter() {
       items={rows}
       totalCount={totalCount}
       itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => (
-        <article className="rounded-lg border border-border p-4">
-          <h5 className="font-semibold">{pattern.name}</h5>
-          <p className="text-sm text-muted">{pattern.market}</p>
-        </article>
-      )}
+      renderItem={(pattern) => <Card>{pattern.name}</Card>}
       minItemWidth="9rem"
     />
   );
 }
 ```
 
-`toolbar` replaces the toolbar, such as with a `DataTableToolbar` holding the parts you want from `data-table-firebase.tsx`, and `chips` replaces the row of chips. `false` drops either one.
+This preview has no cursors, so it passes `totalCount` to say where the list ends. With Firestore, pass your query's cursors to `useListControls` as `cursors`, as [Page a list by cursor](/docs/firebase#page-a-list-by-cursor) shows.
 
-### Show where the reader is
+[Adire UI's own CardGrid](/docs/composites/card-grid#add-search-filters-and-sort) covers what the toolbar does, and how to replace it with `toolbar` and `chips`.
 
-A cursor query has no total, so CardGrid writes no range line on its own. `range` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and CardGrid writes the range, such as "5–8 of 12":
+### Add a "Load more" button
 
-```tsx preview
-import { useState } from "react";
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { patterns, type Pattern } from "./patterns";
-
-const PAGE_SIZE = 4;
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
-
-export default function WhereTheReaderIs() {
-  const [page, setPage] = useState(1);
-  // Stands in for your Firestore query and a count your app stores beside the list.
-  const items = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  return (
-    <CardGrid
-      label="Patterns for sale"
-      items={items}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="8rem"
-      pageSize={PAGE_SIZE}
-      page={page}
-      totalCount={patterns.length}
-      hasPreviousPage={page > 1}
-      hasNextPage={page * PAGE_SIZE < patterns.length}
-      onNavigate={(direction) =>
-        setPage((current) =>
-          direction === "previous" ? current - 1 : current + 1,
-        )
-      }
-    />
-  );
-}
-```
-
-A page past the end reads "0 of 12", never "13–12". CardGrid announces the line once the new items arrive, so a screen reader hears where the reader moved to, and a new request clears the last announcement, so a move that never arrives isn't announced against later items.
-
-### Choose the page controls
-
-`paginationVariant` sets the shape of the page controls, as [Pagination](/docs/firebase/pagination)'s `variant` takes it: `worded`, `summary` or `edges`. It defaults to `summary`, two arrows beside the range line. `edges` adds first and last controls, which report `"first"` and `"last"`:
+A cursor fits a list that grows in place: each press fetches the next page and adds it to the end. Pass your button as `loadMore`, and turn the pages off with `paged={false}`. Keep the button when there's nothing left, so the reader's keyboard focus stays where it is:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { patterns, type Pattern } from "./patterns";
-
-const PAGE_SIZE = 3;
-const LAST = Math.ceil(patterns.length / PAGE_SIZE) - 1;
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
-
-export default function PageControls() {
-  const [index, setIndex] = useState(0);
-  // Stands in for your Firestore query's page of items.
-  const items = patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE);
-
-  return (
-    <CardGrid
-      label="Patterns for sale"
-      items={items}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="8rem"
-      pageSize={PAGE_SIZE}
-      showPaginationEdges
-      range={`Page ${index + 1}`}
-      hasPreviousPage={index > 0}
-      hasNextPage={index < LAST}
-      onNavigate={(direction) =>
-        setIndex((current) => {
-          if (direction === "first") return 0;
-          if (direction === "last") return LAST;
-          return direction === "previous" ? current - 1 : current + 1;
-        })
-      }
-    />
-  );
-}
-```
-
-`pageHref` returns the address for each direction instead, built from the cursors your code holds, and makes the page controls links, for a cursor that lives in the URL. Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for this grid.
-
-### Let the reader change the items per page
-
-`pageSizeOptions` adds a control under the grid for the reader to choose how many items a page shows, and `onPageSizeChange` reports the new size. Start the list over in the same update and fetch the first page at the new size, since the cursors you hold were for the old one:
-
-```tsx preview
-import { useState } from "react";
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { patterns, type Pattern } from "./patterns";
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
-
-export default function ItemsPerPage() {
-  const [list, setList] = useState({ index: 0, size: 4 });
-  // Stands in for your Firestore query, read at the chosen size.
-  const items = patterns.slice(
-    list.index * list.size,
-    (list.index + 1) * list.size,
-  );
-
-  return (
-    <CardGrid
-      label="Patterns for sale"
-      items={items}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="8rem"
-      pageSize={list.size}
-      pageSizeOptions={[4, 8, 12]}
-      onPageSizeChange={(size) => setList({ index: 0, size })}
-      hasPreviousPage={list.index > 0}
-      hasNextPage={(list.index + 1) * list.size < patterns.length}
-      onNavigate={(direction) =>
-        setList((current) => ({
-          ...current,
-          index: current.index + (direction === "previous" ? -1 : 1),
-        }))
-      }
-    />
-  );
-}
-```
-
-The control is labeled "Items per page" unless you set `labels.pageSize`. With `list`, set `pageSizeOptions` in `useListControls` instead.
-
-### Grow the list in place
-
-`paged={false}` shows every item you pass and drops the page controls, for a list you grow yourself. `loadMore` puts content under the grid in the paging bar's place, such as a button that reads the page after the last cursor and appends it:
-
-```tsx preview
-import { useState } from "react";
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { patterns, type Pattern } from "./patterns";
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
+import { Card } from "@/ui/composites/card";
+import { patterns } from "./patterns";
 
 export default function LoadMore() {
   const [count, setCount] = useState(4);
+  const hasMore = count < patterns.length;
 
   return (
     <CardGrid
       label="Patterns for sale"
       items={patterns.slice(0, count)}
       itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="8rem"
+      renderItem={(pattern) => <Card>{pattern.name}</Card>}
+      minItemWidth="9rem"
       paged={false}
       loadMore={
-        count < patterns.length ? (
-          <button
-            type="button"
-            className="rounded-md border border-border px-4 py-2 text-sm"
-            onClick={() => setCount(count + 4)}
-          >
-            Load more patterns
-          </button>
-        ) : undefined
+        <Button
+          variant="outline"
+          disabled={!hasMore}
+          focusableWhenDisabled
+          onClick={() => setCount(count + 4)}
+        >
+          {hasMore ? "Load more patterns" : "Every pattern is shown"}
+        </Button>
       }
     />
-  );
-}
-```
-
-Without `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, CardGrid pages the items you give it itself instead, `pageSize` at a time, and writes the range line itself, such as "1–3 of 12". `locale` writes its numbers, and the result count, in another language, such as `"de-DE"` for "1.001–1.012".
-
-### Set the column width and gap
-
-`minItemWidth` sets the narrowest a card gets before the grid drops a column, as a CSS length, and defaults to `16rem`. `gap` sets the space between cards, from `none` to `3xl`, and defaults to `md`:
-
-```tsx preview
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { patterns, type Pattern } from "./patterns";
-
-function PatternCard({ pattern }: { pattern: Pattern }) {
-  return (
-    <article className="rounded-lg border border-border p-4">
-      <h3 className="font-semibold">{pattern.name}</h3>
-    </article>
-  );
-}
-
-export default function ColumnsAndGap() {
-  return (
-    <CardGrid
-      label="Patterns for sale"
-      items={patterns.slice(0, 6)}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => <PatternCard pattern={pattern} />}
-      minItemWidth="9rem"
-      gap="xl"
-      paged={false}
-    />
-  );
-}
-```
-
-### Show loading and busy states
-
-`loading` replaces the grid with a [LoadingState](/docs/composites/loading-state), for the first fetch when there are no items to show, and `labels.loading` sets its text. `renderSkeleton` returns a placeholder shaped like your card instead, drawn `loadingCount` times, 6 by default. `busy` is for a fetch that replaces cards already on screen, such as the next page: the cards stay, dimmed and inert, and `labels.busy` is announced. `spinner={false}` drops the spinner over them, and `spinnerSize` sets its size:
-
-```tsx preview
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import { patterns, type Pattern } from "./patterns";
-
-export default function LoadingAndBusy() {
-  return (
-    <div className="grid w-full gap-8">
-      <CardGrid<Pattern>
-        label="Patterns loading"
-        items={[]}
-        itemKey={(pattern) => pattern.id}
-        renderItem={(pattern) => pattern.name}
-        minItemWidth="10rem"
-        loading
-        loadingCount={3}
-        renderSkeleton={() => (
-          <div
-            aria-hidden
-            className="grid gap-2 rounded-lg border border-border p-4"
-          >
-            <div className="h-5 w-24 rounded bg-neutral-soft" />
-            <div className="h-4 w-32 rounded bg-neutral-soft" />
-          </div>
-        )}
-      />
-      <CardGrid
-        label="Patterns updating"
-        items={patterns.slice(0, 4)}
-        itemKey={(pattern) => pattern.id}
-        renderItem={(pattern) => (
-          <article className="rounded-lg border border-border p-4">
-            <h3 className="font-semibold">{pattern.name}</h3>
-          </article>
-        )}
-        minItemWidth="8rem"
-        hasPreviousPage={false}
-        hasNextPage
-        onNavigate={() => {}}
-        busy
-        spinner={false}
-        labels={{ busy: "Loading the next patterns" }}
-      />
-    </div>
-  );
-}
-```
-
-With `renderSkeleton`, the list carries `aria-busy` while it loads, so hide the placeholder from screen readers with `aria-hidden`. With `list`, the grid also shows as busy while a change to the list is being applied.
-
-### Write your own empty state
-
-With no items, CardGrid shows an [EmptyState](/docs/composites/empty-state) in place of the grid. `labels.emptyTitle` and `labels.emptyDescription` change its words, and `empty` replaces it with your own content:
-
-```tsx preview
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-import type { Pattern } from "./patterns";
-
-export default function Empty() {
-  return (
-    <CardGrid<Pattern>
-      label="Patterns for sale"
-      items={[]}
-      itemKey={(pattern) => pattern.id}
-      renderItem={(pattern) => pattern.name}
-      labels={{
-        emptyTitle: "No patterns listed",
-        emptyDescription: "Patterns show here once a dyer lists one.",
-      }}
-    />
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the first card sits at the right. The page controls move to the left end of the bar with their chevrons flipped, and the range line keeps its numbers in order.
-
-This example's Arabic pattern names say "Moon and stars", "Stitched waves" and "Folded squares", with their dyers, and `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { CardGrid } from "@/ui/composites/card-grid-firebase";
-
-type Item = { id: string; name: string; dyer: string };
-
-const items: Item[] = [
-  { id: "1", name: "قمر ونجوم", dyer: "آدا لوفليس" },
-  { id: "2", name: "أمواج مخيطة", dyer: "غريس هوبر" },
-  { id: "3", name: "مربعات مطوية", dyer: "كاثرين جونسون" },
-];
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="w-full">
-      <CardGrid
-        label="النقوش المعروضة للبيع"
-        items={items}
-        itemKey={(item) => item.id}
-        renderItem={(item) => (
-          <article className="rounded-lg border border-border p-4">
-            <h3 className="font-semibold">{item.name}</h3>
-            <p className="text-sm text-muted">{item.dyer}</p>
-          </article>
-        )}
-        minItemWidth="9rem"
-        range="الصفحة 2"
-        hasPreviousPage
-        hasNextPage
-        onNavigate={() => {}}
-      />
-    </div>
-  );
-}
-
-const englishItems: Item[] = [
-  { id: "1", name: "Moon and stars", dyer: "Adeola Lawal" },
-  { id: "2", name: "Stitched waves", dyer: "Gbemi Haruna" },
-  { id: "3", name: "Folded squares", dyer: "Kemi Jimoh" },
-];
-
-export function English() {
-  return (
-    <div className="w-full">
-      <CardGrid
-        label="Patterns for sale"
-        items={englishItems}
-        itemKey={(item) => item.id}
-        renderItem={(item) => (
-          <article className="rounded-lg border border-border p-4">
-            <h3 className="font-semibold">{item.name}</h3>
-            <p className="text-sm text-muted">{item.dyer}</p>
-          </article>
-        )}
-        minItemWidth="9rem"
-        range="Page 2"
-        hasPreviousPage
-        hasNextPage
-        onNavigate={() => {}}
-      />
-    </div>
   );
 }
 ```
@@ -526,57 +311,56 @@ export function English() {
 
 CardGrid handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a `<ul role="list">` named by `label`, with each card in an `<li>`, so a screen reader announces the list and how many items it holds. `role="list"` keeps the list's meaning in Safari, which drops it from an unstyled list.
-- The page controls sit in a navigation landmark named after the list, such as "Patterns for sale pages". A control with no page that way stays in the row, disabled, so focus stays on Next when the last page arrives.
-- After the reader moves to another page or page size, the range line is announced once the new items arrive, without moving focus. The line is a `<bdi>`, so a right-to-left page keeps its numbers in order.
-- With `list`, the toolbar and chips stay while the grid loads or is empty, so a search box never vanishes mid-typing, and the number of results is announced after each change.
-- `loading` shows a status message with `labels.loading`. With `renderSkeleton`, the list carries `aria-busy` instead.
-- With `busy`, the cards can't be clicked or focused, `labels.busy` is announced, and focus held inside the grid comes back when the wait ends.
-- The empty state is announced when it appears, and no empty list is left for a screen reader to find.
+- The cards are a list named by `label`, so a screen reader can say how many there are and move between them.
+- The page controls are in a `<nav>` named after the list, such as "Patterns for sale pages". As buttons, they keep focus when they turn off.
+- After a move to another page or size, a screen reader hears the line beside the controls, once the new items arrive.
+- With `list`, it hears how many results there are after a search or a filter.
+- The loading message, "Updating…" while `busy`, and CardGrid's own empty state are announced too.
+- While `busy`, the cards and the page controls can't be clicked or focused. Focus goes back to where it was once the wait ends.
 
 Your part:
 
-- Write a `label` that says what the items are, such as "Patterns for sale".
-- Pass `range`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
-- Give each card a heading at the level that fits your page, and name each control inside a card after its item, such as "Buy Moon and stars".
-- After `loadMore` adds cards, keep focus on the button or move it to the first new card, so the reader knows where the new cards start.
+- Pass `range`, or `page` and `totalCount`. Without them there's no line, so nothing says that the page changed.
+- Write a `label` that says what the items are.
+- Start each card with a heading, at a level that fits your page, so screen reader users can jump from card to card.
+- Name a button in a card after its item, such as "Buy Moon and stars". On its own, "Buy" is the same on every card.
+- Nothing is announced while `renderSkeleton` placeholders show, or when "Load more" adds cards. Say so in a live region of your own.
 
 ### Keyboard
 
-CardGrid's own controls are the toolbar, the page controls and the items-per-page control. Your cards keep the keys of whatever they hold:
+CardGrid adds no keys of its own. Each card keeps the keys of what's in it:
 
-| Key              | What it does                                                                                             |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves through the toolbar, the controls in each card, then the items-per-page control and page controls. |
-| <kbd>Enter</kbd> | Presses a focused page control, or follows it when the controls are links.                               |
-| <kbd>Space</kbd> | Presses a focused page control, or opens the items-per-page control.                                     |
+| Key                                  | What it does                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                       | Moves through the toolbar, the controls in each card, the "Items per page" menu, and pages. |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Presses a page control, or opens the "Items per page" menu. Only Enter follows a link.      |
 
 ## Styling
 
-`className` adds your classes to CardGrid's outer box, which holds the list and the page controls, and lands on the same box while the grid is loading or empty. `contentClassName` styles the box the busy state blocks. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+`className` adds your classes to the element around the cards and the page controls, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here it puts them in a panel:
 
 ```tsx
 <CardGrid
-  className="rounded-xl bg-surface-raised p-4"
+  className="rounded-xl border border-border p-4"
   label="Patterns for sale"
   items={page.items}
   itemKey={(pattern) => pattern.id}
-  renderItem={(pattern) => <PatternCard pattern={pattern} />}
-  hasPreviousPage={page.hasPreviousPage}
-  hasNextPage={page.hasNextPage}
+  renderItem={(pattern) => <Card>{pattern.name}</Card>}
+  hasPreviousPage={page.previousCursor !== null}
+  hasNextPage={page.nextCursor !== null}
   onNavigate={loadPage}
 />
 ```
 
-To change every grid, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This CardGrid has the same slot names as Adire UI's own, so one rule styles both. For example, to make every card in a row the same height:
+To change every CardGrid, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. Adire UI's own CardGrid has the same slot names, so a rule changes both. This one makes the cards in a row the same height:
 
-```css
+```css title="overrides.css"
 [data-slot="card-grid-item"] > * {
   height: 100%;
 }
 ```
 
-CardGrid is your own file in `ui/composites/card-grid-firebase.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+CardGrid is your own file, `card-grid-firebase.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -588,37 +372,38 @@ CardGrid is your own file in `ui/composites/card-grid-firebase.tsx`, so you can 
 
 <SlotsTable item="@adire-ui-firebase/card-grid" />
 
-The page controls inside the bar keep [Pagination](/docs/firebase/pagination#slots)'s own slots, and the toolbar and chips keep their own `data-table-` slots.
-
 ### Tokens
 
-CardGrid reads these tokens from your [theme](/docs/theming/themes). The cards are yours, and the toolbar, loading, empty and page controls read their own components' tokens. The [Token reference](/docs/theming/tokens) lists every token.
+CardGrid reads these tokens from your [theme](/docs/theming/themes). Your cards, the toolbar, the page controls, and the loading and empty states read more of their own. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                  |
-| ----------------------------- | --------------------------------------------------------- |
-| `--border`                    | The rule above the page controls                          |
-| `--muted`                     | The range line and the items-per-page label               |
-| `--type-root`, `--type-ratio` | The text size of the page controls' bar                   |
-| `--density`                   | The space between cards at each `gap`, and around the bar |
+| Token                         | Used for                                                             |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `--density`                   | The `gap` between the cards, and the space in and above the page bar |
+| `--border`                    | The line above the page bar                                          |
+| `--muted`                     | The line beside the page controls, and the "Items per page" label    |
+| `--accent`                    | The spinner while `busy` or `loading`                                |
+| `--type-root`, `--type-ratio` | The text size in the page bar                                        |
+| `--duration-fast`             | How long the cards take to dim while `busy`                          |
+
+`--type-root` and `--type-ratio` work only for the whole app. Set on one CardGrid, they do nothing. [Customize with overrides.css](/docs/theming/overrides#know-which-variables-work-in-an-area) says what to set there instead.
 
 ### Types and exports
 
 <TypesAndExports item="@adire-ui-firebase/card-grid" />
 
-The paging props come from `paging-firebase.tsx`, which installs with CardGrid:
-
-<ExportReference
-  file="composites/paging-firebase.tsx"
-  names="PagingProps, PagingLabels"
-/>
-
 ## Related
 
 <Cards>
   <Card title="DataTable (Firebase)" href="/docs/firebase/data-table">
-    The same records as rows in a table, paged by cursor the same way.
+    The same records as rows in a table.
+  </Card>
+  <Card title="Pagination (Firebase)" href="/docs/firebase/pagination">
+    The page controls on their own, for a list you lay out yourself.
+  </Card>
+  <Card title="useListControls" href="/docs/utilities/use-list-controls">
+    The search, filters, sort, and cursor behind the toolbar.
   </Card>
   <Card title="Firebase" href="/docs/firebase">
-    The Firebase registry, how to install from it and how its components differ.
+    What the Firebase registry has, and how to page a list by cursor.
   </Card>
 </Cards>

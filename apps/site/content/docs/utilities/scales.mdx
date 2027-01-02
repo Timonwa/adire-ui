@@ -1,130 +1,102 @@
 ---
 title: "scales"
-description: "The size, radius, tone and gap words Adire UI's components share, each mapped to its Tailwind CSS classes, for your own components that take the same props."
+description: "The classes behind words such as `md` and `danger`. Use them so a component of your own matches Adire UI's, or edit them to change what a word means."
 ---
 
 ## Install
 
-scales is the `scales` item. Almost every component installs it for you, because each reads its size, radius and tone classes from it. To add it on its own, run:
+Most components install `scales` for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add scales
 ```
 
-It installs as `utils/scales.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names. It has no dependencies.
-
 ## Usage
 
-Import a ladder's type and its class map from your `lib` folder:
+Import a map of classes, and the type of its words, from your `lib/utils` folder:
 
 ```tsx
 import { RADIUS_CLASSES, type Radius } from "@/lib/utils/scales";
 ```
 
-Take the word as a prop and look up its classes. Each map is a `Record` keyed by the ladder's words, so every word has a class and a typo is a type error:
+Take the word as a prop, and look up its classes:
 
 ```tsx
-<div className={RADIUS_CLASSES[radius]} />
+function PatternPhoto({ radius = "lg" }: { radius?: Radius }) {
+  return (
+    <img
+      src="/olokun.jpg"
+      alt="Olokun cloth"
+      className={RADIUS_CLASSES[radius]}
+    />
+  );
+}
 ```
 
-Each ladder also has a constant listing its words in order, such as `SIZES` and `RADIUS_STEPS`, for code that loops over every step.
+`radius` now takes the same words as on Adire UI's components, and TypeScript rejects any other. The corners follow your theme, as theirs do.
+
+These work in a server component. The file holds many more constants, which the components use between themselves. This page covers the ones that help in an app.
 
 ## When to use it
 
-Use scales when a component of your own takes Adire UI's `size`, `radius`, `tone` or `variant` words. Then `md` or `danger` looks the same on yours as on Adire UI's. Alongside it, use these:
+Use `scales` when something you build sits beside Adire UI's components and should look like one of them. These do nearby jobs:
 
-- **[cn](/docs/utilities/cn)** joins the classes from scales with your own and a caller's `className`.
-- **[Styles](/docs/theming/styles)** set what each step is worth, such as how round `md` is or how much space `lg` gives. scales only says which class each word points at.
-- **[Token reference](/docs/theming/tokens)** lists the theme variables those classes read.
+- **[cn](/docs/utilities/cn)** joins these classes with your own.
+- **[getButtonClasses](/docs/utilities/get-button-classes)** returns the whole look of a button.
+- **[Badge](/docs/base/badge)**, **[Alert](/docs/composites/alert)**, and **[Card](/docs/composites/card)** already take a tone, so you may not need to build your own.
 
 ## Examples
 
-### Take the size ladder
+### Color something by its tone
 
-`SIZES` lists the size words from `xs` to `3xl`, and `Size` is their type. `TEXT_CLASSES` maps each to a text size that grows with the step, for content read one item at a time. `TEXT_DENSE_CLASSES` grows slower, for content that shows a lot at once, such as a table:
-
-```tsx title="components/market-note.tsx"
-import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils/cn";
-import { TEXT_CLASSES, type Size } from "@/lib/utils/scales";
-
-interface MarketNoteProps extends ComponentProps<"p"> {
-  size?: Size;
-}
-
-export function MarketNote({
-  size = "md",
-  className,
-  ...props
-}: MarketNoteProps) {
-  return (
-    <p className={cn("text-muted", TEXT_CLASSES[size], className)} {...props} />
-  );
-}
-```
-
-### Paint something in a tone
-
-`LABEL_TONE_CLASSES` gives the classes for each `variant` and `tone`, for something that is the tone, such as a label. `TONES` lists the tones in order. Here every tone is painted `soft`:
+A tone is a color with a meaning, such as `success` or `danger`. `LABEL_TONE_CLASSES` has the classes for a small label, by look and then by tone. The looks are `solid`, `soft`, and `outline`:
 
 ```tsx preview
-import { LABEL_TONE_CLASSES, TONES } from "@/lib/utils/scales";
+import { LABEL_TONE_CLASSES, type Tone } from "@/lib/utils/scales";
 
-export default function ToneLabels() {
+const ORDERS: { cloth: string; state: string; tone: Tone }[] = [
+  { cloth: "Olokun", state: "Sent", tone: "success" },
+  { cloth: "Eleko", state: "Drying", tone: "warning" },
+  { cloth: "Ibadandun", state: "Canceled", tone: "danger" },
+];
+
+export default function OrderStates() {
   return (
-    <>
-      {TONES.map((tone) => (
-        <span
-          key={tone}
-          className={`rounded-md px-2 py-0.5 text-sm font-medium ${LABEL_TONE_CLASSES.soft[tone]}`}
+    <ul className="grid w-full max-w-xs gap-2">
+      {ORDERS.map((order) => (
+        <li
+          key={order.cloth}
+          className={`flex justify-between rounded-md px-3 py-2 ${LABEL_TONE_CLASSES.soft[order.tone]}`}
         >
-          {tone}
-        </span>
+          <span>{order.cloth}</span>
+          <span>{order.state}</span>
+        </li>
       ))}
-    </>
+    </ul>
   );
 }
 ```
 
-Pick the matrix by what the tone does to your component:
+Two more maps have the same shape:
 
-- **`LABEL_TONE_CLASSES`** is for something that is the tone, such as [Badge](/docs/base/badge) and [Tag](/docs/base/tag). A brand tone tints the text as well as the fill.
-- **`MESSAGE_TONE_CLASSES`** is for something that carries a tone, such as [Alert](/docs/composites/alert). Brand tones keep the text in the body color, so a long message stays readable.
-- **`SURFACE_TONE_CLASSES`** is for something the tone sits behind, such as [Card](/docs/composites/card). Your content keeps the body color, except on a `soft` status tone. `outline` fills with the surface, and `neutral` uses the card tokens.
+- `MESSAGE_TONE_CLASSES` is for a sentence or more. It keeps the text in your usual text color for `primary` and `secondary`, which is easier to read.
+- `SURFACE_TONE_CLASSES` is for a box around your own content, such as a card. Its `outline` look has your theme's surface color behind it.
 
-`FILL_TONE_CLASSES` gives a plain fill for a dot or a track with no text, and `ACCENT_TONE_CLASSES` colors a native checkbox or radio through `accent-color`.
+Say the meaning in words too, as the list does, because some readers can't see the color.
 
-### Round the corners
+### Draw a dot in a tone
 
-`RADIUS_CLASSES` maps each `radius` step to its `rounded-*` class. `none` to `3xl` follow the `--radius` your [style](/docs/theming/styles) sets, and `full` is a pill or a circle in every theme. To leave a step out, narrow the type rather than writing a second map:
-
-```tsx
-type NoteRadius = Exclude<Radius, "full">;
-
-<div className={RADIUS_CLASSES[radius]} />;
-```
-
-A `radius` typed `NoteRadius` then rejects `"full"` as a type error.
-
-### Line a control up with form fields
-
-`FIELD_HEIGHT_CLASSES` gives the height of a form control at each size, and `FIELD_TEXT_CLASSES` a text field's padding and text size. `FIELD_LABEL_CLASSES` and `FIELD_HELPER_CLASSES` give the text size of the label above a field and of the hint and error under it. [Input](/docs/base/input) and [NativeSelect](/docs/base/native-select) read `FIELD_HEIGHT_CLASSES`, so a control of yours that reads it at the same `size` lines up with them in one row:
+`FILL_TONE_CLASSES` is the fill alone, for a dot or a bar with no text on it:
 
 ```tsx
-<output
-  className={cn(
-    "flex items-center rounded-md border border-border",
-    FIELD_HEIGHT_CLASSES[size],
-    FIELD_TEXT_CLASSES[size],
-  )}
->
-  {total}
-</output>
+<span className={cn("size-2 rounded-full", FILL_TONE_CLASSES.warning)} />
 ```
 
-### Show focus and the disabled state
+It uses a deeper amber for `warning` than the other maps, so a small dot still shows on a light page.
 
-`FOCUS_RING` draws the ring every focusable component shows on keyboard focus, in your theme's `--border-focus`. `FOCUS_RING_INSET` draws it inside the edge, for a control flush against its container where an outer ring would be clipped. `FOCUS_RING_PEER` draws it on the visible part when the focusable element is a hidden native input beside it marked `peer`, such as a switch's track. `DISABLED` dims a control with the `disabled` attribute or `aria-disabled`, and stops pointer events only for `disabled`:
+### Match the focus ring and the disabled look
+
+`FOCUS_RING` draws the ring Adire UI's components have when the keyboard reaches them, and `DISABLED` fades a control that's off:
 
 ```tsx
 <button
@@ -136,44 +108,48 @@ A `radius` typed `NoteRadius` then rejects `"full"` as a type error.
 </button>
 ```
 
-### Grow a small target
+Where the ring would be cut off, such as in a box that scrolls, use `FOCUS_RING_INSET`, which draws it inside the edge.
 
-`TARGET_FLOOR` grows a control's hit area to at least 24 by 24 CSS pixels, the size WCAG 2.5.8 asks for, without changing how it looks. It's fixed in pixels, so it holds at every density. Put it on the element whose clicks reach the control, such as a small remove button with an `X` icon from `lucide-react`:
+### Make a small control easier to press
+
+`TARGET_FLOOR` lets a control respond to a press over at least 24 by 24 pixels, which WCAG 2.2 asks for, and doesn't change how it looks. Put it on the control itself:
 
 ```tsx
 <button
   type="button"
-  aria-label="Remove Moon and stars"
+  aria-label="Remove Olokun"
   className={cn("size-4", TARGET_FLOOR)}
 >
   <X aria-hidden />
 </button>
 ```
 
-### Store a decorative color
+`X` is an icon from `lucide-react`.
 
-`SWATCHES` is the fixed palette for a color that means nothing but "this one, not that one", such as a folder's color. Store a swatch's `key`, which stays the same when the theme changes, and paint it with `SWATCH_COLORS`, which maps each key to its CSS color:
+### Paint a color someone picked
+
+[SwatchPicker](/docs/base/swatch-picker) gives you a key to store, such as `teal`. `SWATCH_COLORS` turns the key into a CSS color, in a server component too:
 
 ```tsx preview
 import { SWATCH_COLORS, type SwatchKey } from "@/lib/utils/scales";
 
-const FOLDERS: { name: string; color: SwatchKey }[] = [
-  { name: "Indigo cloth", color: "blue" },
-  { name: "Market orders", color: "amber" },
-  { name: "Dyers", color: "teal" },
+const COLLECTIONS: { name: string; color: SwatchKey }[] = [
+  { name: "Harmattan", color: "blue" },
+  { name: "Market days", color: "amber" },
+  { name: "Wedding cloth", color: "teal" },
 ];
 
-export default function FolderColors() {
+export default function Collections() {
   return (
-    <ul role="list" className="grid gap-2 text-sm">
-      {FOLDERS.map((folder) => (
-        <li key={folder.name} className="flex items-center gap-2">
+    <ul className="grid gap-2">
+      {COLLECTIONS.map((collection) => (
+        <li key={collection.name} className="flex items-center gap-2">
           <span
             aria-hidden
             className="size-3 rounded-full"
-            style={{ backgroundColor: SWATCH_COLORS[folder.color] }}
+            style={{ backgroundColor: SWATCH_COLORS[collection.color] }}
           />
-          {folder.name}
+          {collection.name}
         </li>
       ))}
     </ul>
@@ -181,37 +157,40 @@ export default function FolderColors() {
 }
 ```
 
-Each swatch also has a `label`, such as "Teal", for a control that lets the reader choose one. [SwatchPicker](/docs/base/swatch-picker) is that control.
+### Change what a word means
 
-### Announce a message
+`scales.ts` is your own file, so an edit to a map reaches every component that reads it. This makes `radius="lg"` use a rounder step everywhere:
 
-`LIVE_ROLES` maps a `live` level to the ARIA role that announces a message: `polite` to `status`, `assertive` to `alert`, and `off` to no role. Use `off` for a message already on the page when it loads, since a live region announces only changes:
-
-```tsx
-<p role={LIVE_ROLES[live]}>{message}</p>
+```ts title="lib/utils/scales.ts" {3}
+export const RADIUS_CLASSES: Record<Radius, string> = {
+  // The other steps
+  lg: "rounded-xl",
+};
 ```
 
-The role has to be on the element before its text changes, or a screen reader may not announce it.
+`TEXT_CLASSES` and `TEXT_DENSE_CLASSES` are the same kind of map for the text at each `size`. Menus and messages read the first. Tables, field labels, and other things that show a lot at once read the second. Some components have a map of their own in their file.
+
+Write each class out in full, because Tailwind CSS can't find one you build from parts. To make every corner rounder or all text larger, change [your theme](/docs/theme-parts/corners) instead.
 
 ## API reference
 
-Every ladder, map and type, with its definition and doc comment, read from `lib/scales.ts`:
+The maps this page covers, with their words and types:
 
 <ExportReference
   file="lib/scales.ts"
-  names="SIZES, Size, TEXT_CLASSES, TEXT_DENSE_CLASSES, TONES, Tone, PASSIVE_VARIANTS, PassiveVariant, INTERACTIVE_VARIANTS, InteractiveVariant, ELEVATION_STEPS, Elevation, ELEVATION_CLASSES, SOLID_TONE_CLASSES, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, FILL_TONE_CLASSES, ACCENT_TONE_CLASSES, RADIUS_STEPS, Radius, RADIUS_CLASSES, GAPS, Gap, GAP_CLASSES, GAP_PX, FIELD_HEIGHT_CLASSES, FIELD_TEXT_CLASSES, FIELD_LABEL_CLASSES, FIELD_HELPER_CLASSES, FIELD_BUTTON_SIZE_FOR, SLIDER_SIZE_CLASSES, PANEL, PANEL_WIDTHS, PanelWidth, PANEL_WIDTH_CLASSES, SCRIM, FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_PEER, DISABLED, TARGET_FLOOR, LIVE_LEVELS, LiveLevel, LIVE_ROLES, LINK_VARIANTS, LinkVariant, LINK_VARIANT_CLASSES, SWATCHES, SwatchKey, SwatchColor, SWATCH_COLORS"
+  names="RADIUS_CLASSES, RADIUS_STEPS, Radius, TEXT_CLASSES, TEXT_DENSE_CLASSES, SIZES, Size, LABEL_TONE_CLASSES, MESSAGE_TONE_CLASSES, SURFACE_TONE_CLASSES, PassiveVariant, FILL_TONE_CLASSES, TONES, Tone, FOCUS_RING, FOCUS_RING_INSET, DISABLED, TARGET_FLOOR, SWATCH_COLORS, SwatchKey"
 />
 
 ## Related
 
 <Cards>
   <Card title="cn" href="/docs/utilities/cn">
-    Joins the classes from scales with your own, so a caller's `className` wins.
+    Joins these classes with yours, so the last one wins.
   </Card>
-  <Card title="Styles" href="/docs/theming/styles">
-    What each step is worth: corners, spacing, type, depth and motion.
+  <Card title="getButtonClasses" href="/docs/utilities/get-button-classes">
+    Button's look on an element that can't be a Button.
   </Card>
-  <Card title="Token reference" href="/docs/theming/tokens">
-    Every theme variable the classes in scales read.
+  <Card title="Colors" href="/docs/theme-parts/colors">
+    What each tone's color is, and how to change it.
   </Card>
 </Cards>

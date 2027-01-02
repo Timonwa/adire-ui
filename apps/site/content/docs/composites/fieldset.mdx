@@ -1,6 +1,6 @@
 ---
 title: "Fieldset"
-description: "Names several controls that answer one question together, such as the lines of an address, with a `<fieldset>` and `<legend>`, a shared hint and an error, framed or not."
+description: "Groups controls that answer one question, such as the lines of an address, in a native `<fieldset>` with a legend, a description, and an error."
 ---
 
 ```tsx preview
@@ -9,9 +9,13 @@ import { Fieldset } from "@/ui/composites/fieldset";
 
 export default function DeliveryAddress() {
   return (
-    <Fieldset legend="Delivery address" className="w-full max-w-sm">
-      <Input label="Street" />
-      <Input label="City" />
+    <Fieldset
+      legend="Delivery address"
+      description="Where the rider brings the cloth."
+      className="w-full max-w-sm"
+    >
+      <Input label="Street" name="street" autoComplete="address-line1" />
+      <Input label="City" name="city" autoComplete="address-level2" />
     </Fieldset>
   );
 }
@@ -21,125 +25,75 @@ export default function DeliveryAddress() {
 
 <Install item="fieldset" />
 
-## Usage
-
-Import Fieldset from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Fieldset } from "@/ui/composites/fieldset";
 ```
 
-Pass the question the controls answer as `legend`, and the controls as `children`, each with its own label:
+## Usage
+
+Put the controls inside Fieldset, each with its own label, and name the group with `legend`:
 
 ```tsx
-<Fieldset legend="Delivery address">
-  <Input label="Street" />
-  <Input label="City" />
+<Fieldset
+  legend="Delivery address"
+  description="Where the rider brings the cloth."
+>
+  <Input label="Street" name="street" autoComplete="address-line1" />
+  <Input label="City" name="city" autoComplete="address-level2" />
 </Fieldset>
 ```
 
-Fieldset renders a `<fieldset>` with the `legend` as its `<legend>`. A screen reader reads the legend as the group's name when focus enters it, then each control's own label. Every `<fieldset>` attribute passes through, so `disabled` turns off every control inside at once. It needs no client JavaScript, so a server component can render it.
+These are the props most apps set:
+
+- `legend` is the group's name, and the only required prop besides the controls. Screen readers say it as the reader enters the group, so "Street" is heard as part of the delivery address.
+- `description` is a line under the legend, for something that's true of the whole group.
+- `error` is a message under the description, for a problem with the group as a whole.
+- `layout` puts the controls one under another, side by side, or in columns. It's `stack` by default.
+- `disabled` turns off every native control in the group.
+
+Every other `<fieldset>` attribute goes to the `<fieldset>`, and so do `ref` and `className`.
+
+Fieldset has no `"use client"` in its file, so it adds no JavaScript of its own in a server component. The controls inside may.
 
 ## When to use it
 
-Use Fieldset for several controls that answer one question together, such as the lines of an address or the parts of a date. These do nearby jobs:
+Use Fieldset for controls that mean little apart, such as the lines of an address, a start and an end date, or a set of [choice cards](/docs/base/choice-card). These do nearby jobs:
 
-- **[Field](/docs/composites/field)** ties a label, a hint and an error to one control.
-- **[RadioGroup](/docs/base/radio)** names a set of radios with its own legend, hint and error, so radios don't need Fieldset.
-- **[Input](/docs/base/input)** takes its own label, hint and error, for a single field.
+- **[RadioGroup](/docs/base/radio)** and **[CheckboxGroup](/docs/base/checkbox-group)** are a fieldset for one question with a list of answers. They have a `label` of their own, so they don't need a Fieldset around them.
+- **[Field](/docs/composites/field)** adds a label and messages to one control.
+- **[Card](/docs/composites/card)** groups content on a page. It doesn't name a group of controls for screen readers.
 
 ## Examples
 
-### Add a hint and an error
+### Show an error for the group
 
-`description` puts a hint under the legend for the whole group. `error` puts a message under the hint, for a rule that spans the controls rather than one of them, and sets `aria-invalid` on the `<fieldset>`. Both reach the group through `aria-describedby`, the hint first:
+Use `error` for a rule about the controls together. It marks the `<fieldset>` as invalid, not the controls inside. For a problem with one of them, use that control's own `error`:
 
 ```tsx preview
-import { Input } from "@/ui/base/input";
+import { DateInput } from "@/ui/base/date-input";
 import { Fieldset } from "@/ui/composites/fieldset";
 
-export default function HintAndError() {
+export default function WithError() {
   return (
     <Fieldset
-      legend="Delivery address"
-      description="Bolts ship from the Abeokuta market."
-      error="Enter a street and a city."
-      className="w-full max-w-sm"
+      legend="Workshop dates"
+      description="The workshop takes at least two days."
+      error="The last day is before the first."
+      layout="columns"
+      className="w-full max-w-md"
     >
-      <Input label="Street" name="street" autoComplete="address-line1" />
-      <Input label="City" name="city" autoComplete="address-level2" />
+      <DateInput label="First day" defaultValue="2027-03-12" />
+      <DateInput label="Last day" defaultValue="2027-03-10" />
     </Fieldset>
   );
 }
 ```
 
-For an error in one control, pass `error` to that control instead. `error={true}` marks the group invalid with no message of its own.
+### Put the controls in columns
 
-### Frame the group
-
-`variant="outline"` draws a border around the group, with the legend set into its top edge, to set one group apart from the fields around it. It defaults to `plain`, with no frame:
-
-```tsx preview
-import { Input } from "@/ui/base/input";
-import { Fieldset } from "@/ui/composites/fieldset";
-
-export default function Outline() {
-  return (
-    <Fieldset
-      legend="Delivery address"
-      variant="outline"
-      className="w-full max-w-sm"
-    >
-      <Input label="Street" name="street" autoComplete="address-line1" />
-      <Input label="City" name="city" autoComplete="address-level2" />
-    </Fieldset>
-  );
-}
-```
-
-### Hide the legend
-
-`hideLegend` hides the legend from view but keeps it as the group's name for screen readers, for a group a heading nearby already names:
-
-```tsx preview
-import { Input } from "@/ui/base/input";
-import { Fieldset } from "@/ui/composites/fieldset";
-
-export default function HiddenLegend() {
-  return (
-    <div className="grid w-full max-w-sm gap-3">
-      <h3 className="font-semibold text-heading">Where should the cloth go?</h3>
-      <Fieldset legend="Delivery address" hideLegend>
-        <Input label="Street" name="street" autoComplete="address-line1" />
-        <Input label="City" name="city" autoComplete="address-level2" />
-      </Fieldset>
-    </div>
-  );
-}
-```
-
-### Lay the controls along a line
-
-`layout` sets how the controls are arranged. It defaults to `stack`, which runs them down. `row` puts them along a line that wraps when it runs out of room, with their bottom edges lined up. Give each control a width with `className`:
-
-```tsx preview
-import { Input } from "@/ui/base/input";
-import { Fieldset } from "@/ui/composites/fieldset";
-
-export default function Row() {
-  return (
-    <Fieldset legend="Market day" layout="row">
-      <Input label="Day" name="day" inputMode="numeric" className="w-20" />
-      <Input label="Month" name="month" inputMode="numeric" className="w-20" />
-      <Input label="Year" name="year" inputMode="numeric" className="w-24" />
-    </Fieldset>
-  );
-}
-```
-
-### Lay the controls out in columns
-
-`columns` puts the controls in a grid of equal columns that fills the width, and drops a column as the space narrows. `minColumnWidth` sets the narrowest a column gets before that happens, as a CSS length, and defaults to `12rem`:
+`layout="columns"` sets the controls in columns of equal width. `columns` is the most there can be, and there are fewer when a column would be narrower than `minColumnWidth`, which is `12rem` by default:
 
 ```tsx preview
 import { Input } from "@/ui/base/input";
@@ -150,70 +104,136 @@ export default function Columns() {
     <Fieldset
       legend="Delivery address"
       layout="columns"
+      columns={2}
       minColumnWidth="10rem"
-      className="w-full"
+      className="w-full max-w-lg"
     >
-      <Input label="Street" name="street" autoComplete="address-line1" />
-      <Input label="City" name="city" autoComplete="address-level2" />
-      <Input label="State" name="state" autoComplete="address-level1" />
-      <Input label="Postcode" name="postcode" autoComplete="postal-code" />
+      <Input label="Street" autoComplete="address-line1" />
+      <Input label="City" autoComplete="address-level2" />
+      <Input label="State" autoComplete="address-level1" />
+      <Input label="Postcode" autoComplete="postal-code" />
     </Fieldset>
   );
 }
 ```
 
-### Set the size
+Leave `columns` out and there are as many as fit. The columns follow the width of the group, not the width of the window.
 
-`size` sets the text size of the legend, the hint and the error, and the gap between the controls, from `xs` to `3xl`. It defaults to `md`. Each control keeps its own `size`, so set it on the controls too:
+### Put the controls side by side
+
+`layout="row"` keeps each control at its own width and lines them up by their bottom edges. They wrap when there isn't space:
 
 ```tsx preview
 import { Input } from "@/ui/base/input";
 import { Fieldset } from "@/ui/composites/fieldset";
 
-export default function Sizes() {
+export default function Row() {
+  return (
+    <Fieldset legend="Size of the cloth" layout="row" className="w-full">
+      <Input
+        label="Length"
+        end="m"
+        inputMode="decimal"
+        wrapperClassName="w-28"
+      />
+      <Input
+        label="Width"
+        end="m"
+        inputMode="decimal"
+        wrapperClassName="w-28"
+      />
+    </Fieldset>
+  );
+}
+```
+
+### Draw a border around the group
+
+`variant` is `plain` by default, with no border. `outline` draws one, with the legend set into its top edge:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { Fieldset } from "@/ui/composites/fieldset";
+
+const VARIANTS = ["plain", "outline"] as const;
+
+export default function Variants() {
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <Fieldset size="sm" legend="Small">
-        <Input size="sm" label="Street" />
-        <Input size="sm" label="City" />
-      </Fieldset>
-      <Fieldset size="lg" legend="Large">
-        <Input size="lg" label="Street" />
-        <Input size="lg" label="City" />
-      </Fieldset>
+      {VARIANTS.map((variant) => (
+        <Fieldset key={variant} variant={variant} legend={variant}>
+          <Input label="Street" />
+        </Fieldset>
+      ))}
     </div>
   );
 }
 ```
 
-### Lay it out right to left
+### Hide the legend
 
-In a right-to-left (RTL) layout, the legend, the hint and the error start at the right edge, and a `row` or `columns` layout puts its first control at the right.
-
-This example's Arabic text says "Delivery address", "Street" and "City", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+When a heading already says what the group is for, `hideLegend` hides the legend from view and keeps it for screen readers:
 
 ```tsx preview
 import { Input } from "@/ui/base/input";
 import { Fieldset } from "@/ui/composites/fieldset";
 
-export default function RightToLeft() {
+export default function HiddenLegend() {
   return (
-    <div dir="rtl" lang="ar" className="w-full">
-      <Fieldset legend="عنوان التوصيل" layout="columns">
-        <Input label="الشارع" name="street" autoComplete="address-line1" />
-        <Input label="المدينة" name="city" autoComplete="address-level2" />
+    <section className="w-full max-w-sm">
+      <h3 className="mb-3 text-lg font-semibold">Delivery address</h3>
+      <Fieldset legend="Delivery address" hideLegend>
+        <Input label="Street" autoComplete="address-line1" />
+        <Input label="City" autoComplete="address-level2" />
       </Fieldset>
-    </div>
+    </section>
   );
 }
+```
 
-export function English() {
+### Turn off the whole group
+
+`disabled` is the native attribute. The browser turns off every native control inside, and a form leaves them all out:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { Fieldset } from "@/ui/composites/fieldset";
+
+export default function Disabled() {
   return (
-    <div className="w-full">
-      <Fieldset legend="Delivery address" layout="columns">
-        <Input label="Street" name="street" autoComplete="address-line1" />
-        <Input label="City" name="city" autoComplete="address-level2" />
-      </Fieldset>
+    <Fieldset
+      legend="Delivery address"
+      description="You chose to pick up at the stall."
+      disabled
+      className="w-full max-w-sm"
+    >
+      <Input label="Street" />
+      <Input label="City" />
+    </Fieldset>
+  );
+}
+```
+
+The fields fade, and the legend and the labels stay at full strength. [Listbox](/docs/composites/listbox), [FileUpload](/docs/composites/file-upload), [RangeSlider](/docs/composites/range-slider), and [Rating](/docs/composites/rating) don't follow the group, so give each one `disabled` itself. A link in the group keeps working.
+
+### Set the size
+
+`size` sets the legend, the lines under it, and the gap between the controls, from `xs` to `3xl`. The default is `md`. Each control keeps its own `size`:
+
+```tsx preview
+import { Input } from "@/ui/base/input";
+import { Fieldset } from "@/ui/composites/fieldset";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      {SIZES.map((size) => (
+        <Fieldset key={size} size={size} legend={size}>
+          <Input size={size} label="Street" />
+        </Fieldset>
+      ))}
     </div>
   );
 }
@@ -223,39 +243,41 @@ export function English() {
 
 Fieldset handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<fieldset>` and `<legend>`, so a screen reader reads the legend as the group's name when focus enters the group, hidden or not.
-- The hint and the error reach the `<fieldset>` through `aria-describedby`. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the `<fieldset>`. The error is described, not announced as it appears, so it isn't read twice; move focus to the first control to fix on submit.
-- `disabled` on the `<fieldset>` turns off every native control inside it and takes them out of the Tab order.
+- It's a native `<fieldset>` with a `<legend>`, so screen readers announce a group with that name.
+- `description` and `error` are the group's description, after any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
 
 Your part:
 
-- Write a `legend` that names the question, such as "Delivery address", and give every control its own label, such as "Street".
-- Keep the legend short. Some screen readers read it again before each control in the group.
-- Show an error in one control on that control, and keep the group's `error` for a rule that spans several.
+- Give each control a label of its own. The legend names the group, not what's inside.
+- Keep the legend short, because a screen reader may say it again with each control.
+- After a failed submit, move focus to the first control the reader has to fix. A message that appears isn't announced on its own. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
 
-Fieldset takes no keyboard input of its own and adds nothing to the Tab order. <kbd>Tab</kbd> moves through the controls inside in the order you place them.
+Fieldset adds no keys. <kbd>Tab</kbd> moves through the controls inside as it does without one.
 
 ## Styling
 
-`className` adds your classes to the `<fieldset>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the outlined group gets a tinted background:
+`className` adds your classes to the `<fieldset>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here an `outline` group gets a fill:
 
 ```tsx
-<Fieldset legend="Delivery address" variant="outline" className="bg-bg-subtle">
-  <Input label="Street" name="street" />
-  <Input label="City" name="city" />
+<Fieldset
+  variant="outline"
+  legend="Delivery address"
+  className="bg-surface-raised"
+>
+  <Input label="Street" />
 </Fieldset>
 ```
 
-To change every group, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the legends in small capitals:
+To change every group, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives every legend the color of your headings:
 
-```css
+```css title="overrides.css"
 [data-slot="fieldset-legend"] {
-  font-variant-caps: all-small-caps;
+  color: var(--heading);
 }
 ```
 
-Fieldset is your own file in `ui/composites/fieldset.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Fieldset is your own file, `fieldset.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -269,17 +291,20 @@ Fieldset is your own file in `ui/composites/fieldset.tsx`, so you can also edit 
 
 ### Tokens
 
-Fieldset reads these tokens from your [theme](/docs/theming/themes). The controls inside read their own. The [Token reference](/docs/theming/tokens) lists every token.
+Fieldset reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                    |
-| ----------------------------- | ----------------------------------------------------------- |
-| `--text`                      | The legend                                                  |
-| `--muted`                     | The hint                                                    |
-| `--danger-text`               | The error                                                   |
-| `--border`                    | The frame, with `variant="outline"`                         |
-| `--radius`                    | The frame's corners                                         |
-| `--type-root`, `--type-ratio` | The text size of the legend, the hint and the error         |
-| `--density`                   | The gap between the controls, and the space under the lines |
+| Token                                         | Used for                                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--text`                                      | The legend                                                                                   |
+| `--muted`                                     | The description                                                                              |
+| `--danger-text`                               | The error message                                                                            |
+| `--border`                                    | The border of the `outline` variant                                                          |
+| `--radius`                                    | The corners of the `outline` variant                                                         |
+| `--density`                                   | The gaps between the controls, and the padding of the `outline` variant                      |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the description and the error at `xs` |
+| `--font-weight-semibold`                      | The weight of the legend                                                                     |
+
+`--radius` and the three `--type-` tokens do nothing when you set them on the group itself. See [which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) for what to set instead.
 
 ### Types and exports
 
@@ -288,10 +313,16 @@ Fieldset reads these tokens from your [theme](/docs/theming/themes). The control
 ## Related
 
 <Cards>
-  <Card title="Field" href="/docs/composites/field">
-    A label, a hint and an error for one control that has no props for them.
+  <Card title="ChoiceCard" href="/docs/base/choice-card">
+    Options in cards, which take their question from a Fieldset's legend.
   </Card>
-  <Card title="Build forms" href="/docs/guides/forms">
-    Fields, labels, errors and a submit button together in one form.
+  <Card title="Radio" href="/docs/base/radio">
+    One answer from a few, in a group with its own label.
+  </Card>
+  <Card title="Field" href="/docs/composites/field">
+    A label and messages for one control that has none.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

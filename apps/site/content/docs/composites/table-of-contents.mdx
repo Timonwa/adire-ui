@@ -1,20 +1,34 @@
 ---
 title: "TableOfContents"
-description: "A page's headings as links in a named landmark, with the one the reader has scrolled to marked as the current location."
+description: "Links to the headings on a long page, such as a guide, with the one the reader has scrolled to marked as they read."
 ---
 
 ```tsx preview
 import { TableOfContents } from "@/ui/composites/table-of-contents";
 
 const HEADINGS = [
-  { id: "waxing", label: "Waxing the cloth" },
-  { id: "patterns", label: "Choosing a pattern" },
-  { id: "dyeing", label: "Dyeing in indigo" },
-  { id: "drying", label: "Drying and washing" },
+  { id: "tie-the-cloth", label: "Tie the cloth" },
+  { id: "dye-the-cloth", label: "Dye the cloth" },
+  { id: "dry-the-cloth", label: "Dry the cloth" },
 ];
 
-export default function OnThisPage() {
-  return <TableOfContents items={HEADINGS} />;
+export default function GuideWithContents() {
+  return (
+    <div className="flex w-full gap-8">
+      <article className="grid flex-1 gap-4">
+        <h2 id="tie-the-cloth">Tie the cloth</h2>
+        <p>Wind raffia around the parts that should stay white.</p>
+        <h2 id="dye-the-cloth">Dye the cloth</h2>
+        <p>Dip it in indigo, and lift it out to let the air turn it blue.</p>
+        <h2 id="dry-the-cloth">Dry the cloth</h2>
+        <p>Cut the raffia, rinse the cloth, and dry it in the sun.</p>
+      </article>
+      <TableOfContents
+        className="sticky top-24 w-36 self-start"
+        items={HEADINGS}
+      />
+    </div>
+  );
 }
 ```
 
@@ -22,128 +36,204 @@ export default function OnThisPage() {
 
 <Install item="table-of-contents" />
 
-## Usage
-
-Import TableOfContents from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { TableOfContents } from "@/ui/composites/table-of-contents";
 ```
 
-Pass the page's headings as `items`, each with the heading's `id` and the link's `label`. Give each heading that `id` on the page:
+## Usage
+
+Give each heading on your page an `id`, and pass the same headings as `items`:
 
 ```tsx
-<TableOfContents
-  items={[
-    { id: "waxing", label: "Waxing the cloth" },
-    { id: "dyeing", label: "Dyeing in indigo" },
-  ]}
-/>
-
-<h2 id="waxing">Waxing the cloth</h2>
+<div className="flex gap-8">
+  <article className="flex-1">
+    <h2 id="tie-the-cloth">Tie the cloth</h2>
+    {/* the text */}
+    <h2 id="dye-the-cloth">Dye the cloth</h2>
+    {/* the text */}
+  </article>
+  <TableOfContents
+    className="sticky top-24 self-start"
+    items={[
+      { id: "tie-the-cloth", label: "Tie the cloth" },
+      { id: "dye-the-cloth", label: "Dye the cloth" },
+    ]}
+  />
+</div>
 ```
 
-TableOfContents renders a `<nav>` named by its heading, "On this page" unless you pass `label`, with one link per item to `#id`. As the reader scrolls, the link for the last heading above the top of the window is marked as current. The links go through your router's link component once you set one, as [Connect your router](/docs/guides/connect-your-router) shows.
+These are the props most apps set:
+
+- `items` are the headings, in the order they come on the page, and the only required prop. Each has the heading's `id` and the link's `label`, and can have a `level`.
+- `label` is the title over the list. It's "On this page" by default.
+
+TableOfContents doesn't read the headings from the page. Most Markdown and MDX tools can give you a page's headings, or you can write the list yourself.
+
+Where the list sits is up to you. `sticky`, a `top`, and `self-start` keep it beside the text while the page scrolls.
+
+Every other `<nav>` attribute goes to the navigation, and so do `className` and `ref`.
+
+TableOfContents has `"use client"` at the top of its file, because it follows the scrolling. A server component can render it, but can't pass it a function such as `onActiveChange`.
 
 ## When to use it
 
-Use TableOfContents beside a long page with several sections, such as a guide or a policy, so the reader can see where they are and jump ahead. These do nearby jobs:
+Use TableOfContents beside a page long enough to scroll through, with headings that readers look for. These do nearby jobs:
 
-- **[TabsNav](/docs/composites/tabs-nav)** links between separate pages that share a layout.
-- **[Breadcrumbs](/docs/composites/breadcrumbs)** shows where a page sits among the site's pages.
-- **[SkipLink](/docs/base/skip-link)** jumps past the page's header to its main content.
+- **[TabsNav](/docs/composites/tabs-nav)** links to separate pages, not to parts of this one.
+- **[Tabs](/docs/composites/tabs)** shows one part of the content at a time.
+- **[Breadcrumbs](/docs/composites/breadcrumbs)** shows where the page sits in the site.
+
+On a narrow screen there's no space beside the text. Hide the list there, such as with `hidden lg:block`, or put it in a [Collapsible](/docs/base/collapsible) at the top of the page.
 
 ## Examples
 
-### Nest the headings
+### Indent the smaller headings
 
-`level` indents a heading under the one before it, from 1 for the outermost. A page's `<h2>` headings are usually level 1 here, and its `<h3>` headings level 2:
+`level` is how deep a heading sits in the list, and each level down is indented more, up to five. Without it, a heading is at level 1. For a page with `<h2>` and `<h3>` headings, that's `1` and `2`:
 
 ```tsx preview
 import { TableOfContents } from "@/ui/composites/table-of-contents";
 
-export default function Nested() {
+export default function IndentHeadings() {
   return (
     <TableOfContents
+      activeId="painted"
       items={[
-        { id: "before", label: "Before you dye" },
-        { id: "cloth", label: "Choose the cloth", level: 2 },
-        { id: "wax", label: "Prepare the wax", level: 2 },
-        { id: "dye", label: "Dye the cloth" },
+        { id: "techniques", label: "Techniques" },
+        { id: "tied", label: "Tied", level: 2 },
+        { id: "painted", label: "Painted", level: 2 },
+        { id: "cassava-paste", label: "Cassava paste", level: 3 },
+        { id: "care", label: "Care" },
       ]}
     />
   );
 }
 ```
 
-### Allow for a sticky header
+This example sets `activeId`, because the headings aren't on this page.
 
-`offset` sets how far from the top of the window a heading counts as reached, in pixels, 80 unless you set it. Set it to your sticky header's height, and give the headings the same `scroll-margin-top`, so a heading the reader jumps to isn't hidden under the header:
+### Leave space for a sticky header
+
+A heading counts as reached when it's 80 pixels or less from the top of the window. Adire UI's stylesheet stops a followed link 5rem from the top, which is also 80 pixels at the usual text size. That leaves space for a header.
+
+With a taller header, change both to its height. Set `offset` in pixels:
 
 ```tsx
-<TableOfContents items={headings} offset={96} />
+<TableOfContents offset={112} items={headings} />
 ```
+
+Then set the same height where the page stops, in your own stylesheet:
 
 ```css
-h2[id] {
-  scroll-margin-top: 96px;
+:root {
+  --header-height: 7rem;
 }
 ```
 
-### Track the current heading yourself
+If only `--header-height` is larger, the link that the reader follows isn't marked, because its heading stops short of the line.
 
-`activeId` marks a heading as current from your own state, such as when your page already tracks scrolling. `onActiveChange` reports each heading scrolling makes current, whether or not you pass `activeId`:
+### Mark the heading yourself
 
-```tsx preview
-import { TableOfContents } from "@/ui/composites/table-of-contents";
-
-export default function Controlled() {
-  return (
-    <TableOfContents
-      activeId="dyeing"
-      items={[
-        { id: "waxing", label: "Waxing the cloth" },
-        { id: "dyeing", label: "Dyeing in indigo" },
-        { id: "drying", label: "Drying and washing" },
-      ]}
-    />
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the rule sits at the right, and nested headings indent from the right.
-
-This example's Arabic text says "On this page" and names the headings, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+TableOfContents follows the window's scrolling. When the text scrolls inside an element instead, work out the heading yourself, and pass its `id` as `activeId`:
 
 ```tsx preview
+import { useState } from "react";
+import type { UIEvent } from "react";
 import { TableOfContents } from "@/ui/composites/table-of-contents";
 
-export default function RightToLeft() {
+const PARTS = [
+  { id: "box-indigo", label: "Indigo", text: "The blue of most adire." },
+  { id: "box-kola", label: "Kola nut", text: "Warm browns." },
+  { id: "box-both", label: "Both", text: "Brown first, and then blue." },
+];
+
+export default function MarkItYourself() {
+  const [activeId, setActiveId] = useState("box-indigo");
+
+  const onScroll = (event: UIEvent<HTMLDivElement>) => {
+    const boxTop = event.currentTarget.getBoundingClientRect().top;
+    const reached = PARTS.filter(({ id }) => {
+      const heading = document.getElementById(id);
+      return heading && heading.getBoundingClientRect().top <= boxTop + 20;
+    }).at(-1);
+    if (reached) setActiveId(reached.id);
+  };
+
   return (
-    <div dir="rtl" lang="ar">
-      <TableOfContents
-        label="في هذه الصفحة"
-        items={[
-          { id: "waxing-ar", label: "تشميع القماش" },
-          { id: "patterns-ar", label: "اختيار النقش", level: 2 },
-          { id: "dyeing-ar", label: "الصباغة بالنيلة" },
-        ]}
-      />
+    <div className="flex w-full gap-6">
+      <div
+        role="region"
+        aria-label="Dyes"
+        tabIndex={0}
+        className="h-40 flex-1 overflow-y-auto"
+        onScroll={onScroll}
+      >
+        {PARTS.map(({ id, label, text }) => (
+          <section key={id} className="min-h-40">
+            <h3 id={id} className="scroll-mt-4">
+              {label}
+            </h3>
+            <p>{text}</p>
+          </section>
+        ))}
+      </div>
+      <TableOfContents label="Dyes" activeId={activeId} items={PARTS} />
     </div>
   );
 }
+```
 
-export function English() {
+While `activeId` is set, scrolling the window doesn't change the mark. `onActiveChange` is still called with each heading the window reaches, so you can use it alone to know what's being read.
+
+### Hide the title
+
+`hideLabel` takes the title out of view, and screen readers still use it as the list's name:
+
+```tsx preview
+import { TableOfContents } from "@/ui/composites/table-of-contents";
+
+export default function HideTheTitle() {
   return (
     <TableOfContents
+      hideLabel
+      label="In this guide"
+      activeId="choose-a-cloth"
       items={[
-        { id: "waxing-en", label: "Waxing the cloth" },
-        { id: "patterns-en", label: "Choosing a pattern", level: 2 },
-        { id: "dyeing-en", label: "Dyeing in indigo" },
+        { id: "choose-a-cloth", label: "Choose a cloth" },
+        { id: "choose-a-dyer", label: "Choose a dyer" },
       ]}
     />
+  );
+}
+```
+
+### Set the size
+
+`size` sets the text size of the title and the links, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { TableOfContents } from "@/ui/composites/table-of-contents";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap gap-8">
+      {SIZES.map((size) => (
+        <TableOfContents
+          key={size}
+          size={size}
+          label={size}
+          activeId={`${size}-tie`}
+          items={[
+            { id: `${size}-tie`, label: "Tie" },
+            { id: `${size}-dye`, label: "Dye" },
+          ]}
+        />
+      ))}
+    </div>
   );
 }
 ```
@@ -152,35 +242,47 @@ export function English() {
 
 TableOfContents handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It's a `<nav>` landmark named by its heading, so a screen reader lists it among the page's landmarks as "On this page".
-- Each item is a native link to `#id`, so the browser scrolls to the heading and moves focus there.
-- The current link carries `aria-current="location"`, which screen readers read as "current location". It also shows a rule in the accent color and a heavier weight, so it never rests on color alone.
-- `hideLabel` hides the heading but keeps it as the landmark's name.
+- It's a `<nav>` named by its title, which screen reader users can jump to. Its links are in a list, so screen readers say how many there are.
+- Each item is a link to a part of the page, so the browser does the scrolling. For someone who asked their device for less motion, it jumps instead of gliding.
+- The current link has `aria-current="location"`, which screen readers say as "current location". It also has a thicker line beside it and heavier text, so color isn't the only sign.
 
 Your part:
 
-- Give every heading the `id` its item names, and keep the labels the same as the headings' text.
-- Give the headings a `scroll-margin-top` when your page has a sticky header.
-- When the page has more than one `<nav>`, keep each `label` different, so the landmarks are told apart.
+- Keep each `label` the same as its heading, so readers know they've arrived.
+- Use real headings for the parts of the page, not only an `id`.
+- Give each navigation on the page its own `label`.
+
+On a page that fits in the window without scrolling, the last link is marked as current, not the first. Leave the list out of pages that short.
 
 ### Keyboard
 
-| Key              | What it does                             |
-| ---------------- | ---------------------------------------- |
-| <kbd>Tab</kbd>   | Moves through the links.                 |
-| <kbd>Enter</kbd> | Follows the focused link to its heading. |
+These keys come from the browser:
+
+| Key              | What it does                                                 |
+| ---------------- | ------------------------------------------------------------ |
+| <kbd>Tab</kbd>   | Moves to the next link.                                      |
+| <kbd>Enter</kbd> | Follows the link that has focus, and scrolls to its heading. |
 
 ## Styling
 
-`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Place it in your layout yourself, such as in a sticky column beside the content. To change every list, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the rule:
+`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn). Besides placing the list, it can let a long one scroll on its own:
 
-```css
+```tsx
+<TableOfContents
+  className="sticky top-24 max-h-[calc(100svh-8rem)] self-start overflow-y-auto"
+  items={headings}
+/>
+```
+
+To change every list, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule takes away the line along the list, and keeps the one beside the current link:
+
+```css title="overrides.css"
 [data-slot="table-of-contents-list"] {
-  border-inline-start: none;
+  border-color: transparent;
 }
 ```
 
-TableOfContents is your own file in `ui/composites/table-of-contents.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+TableOfContents is your own file, `table-of-contents.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -194,17 +296,23 @@ TableOfContents is your own file in `ui/composites/table-of-contents.tsx`, so yo
 
 ### Tokens
 
-TableOfContents reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+TableOfContents reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                            | Used for                             |
-| -------------------------------- | ------------------------------------ |
-| `--heading`                      | The list's heading                   |
-| `--nav-item`, `--nav-item-hover` | A link's text, and its text on hover |
-| `--border`                       | The rule along the list              |
-| `--accent`                       | The current link's rule              |
-| `--accent-text`                  | The current link's text              |
-| `--border-focus`                 | The focus ring                       |
-| `--type-root`, `--type-ratio`    | The text sizes at each `size`        |
+| Token                                         | Used for                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------ |
+| `--heading`                                   | The title over the list                                                  |
+| `--muted`, `--text`                           | The links, and a link on hover                                           |
+| `--accent`, `--accent-text`                   | The line beside the current link, and its text                           |
+| `--neutral-soft`                              | The fill of a link on hover                                              |
+| `--border`                                    | The line along the list                                                  |
+| `--border-focus`                              | The focus ring                                                           |
+| `--radius`                                    | The corners of a link, at the `md` step                                  |
+| `--density`                                   | The padding and the indents                                              |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the title at `xs` |
+| `--font-weight-medium`                        | The weight of the title and the current link                             |
+| `--duration-fast`                             | How long the hover fill takes to change                                  |
+
+`--radius`, `--type-root`, `--type-ratio`, and `--type-floor` do nothing when you set them on the list itself. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -214,9 +322,12 @@ TableOfContents reads these tokens from your [theme](/docs/theming/themes). The 
 
 <Cards>
   <Card title="TabsNav" href="/docs/composites/tabs-nav">
-    Links between pages that share a layout.
+    Links between separate pages, styled as tabs.
   </Card>
-  <Card title="Breadcrumbs" href="/docs/composites/breadcrumbs">
-    Where a page sits among the site's pages.
+  <Card title="Collapsible" href="/docs/base/collapsible">
+    A place for the list at the top of the page on a narrow screen.
+  </Card>
+  <Card title="SkipLink" href="/docs/base/skip-link">
+    A link that takes keyboard users straight to the content.
   </Card>
 </Cards>

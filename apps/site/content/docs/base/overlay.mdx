@@ -1,17 +1,22 @@
 ---
 title: "Overlay"
-description: "Dims and blurs the page, or one area of it, behind a panel you build without a `<dialog>`, in your theme's `--overlay` color."
+description: "Dims and blurs the page, or one area of it, behind something you build yourself without a `<dialog>`."
 ---
 
 ```tsx preview
 import { Overlay } from "@/ui/base/overlay";
 
-export default function DimTheCard() {
+export default function ClosedStall() {
   return (
-    <div className="relative isolate w-full overflow-hidden rounded-lg p-6">
-      <p className="font-semibold">Today&apos;s market</p>
-      <p>Twelve dyers have stalls open, with indigo cloth in every pattern.</p>
+    <div className="relative isolate w-full max-w-sm overflow-hidden rounded-lg border border-border p-6">
+      <p className="font-semibold">Adeola&apos;s stall</p>
+      <p>Indigo cotton, ₦6,000 a yard</p>
+      <p>Camwood red, ₦4,875 a yard</p>
+      <p>Kola nut brown, ₦5,250 a yard</p>
       <Overlay open contained />
+      <p className="absolute inset-x-6 top-1/2 z-(--z-modal) -translate-y-1/2 rounded-md bg-surface-raised px-4 py-2 text-center">
+        Opens again on Friday
+      </p>
     </div>
   );
 }
@@ -21,153 +26,139 @@ export default function DimTheCard() {
 
 <Install item="overlay" />
 
-## Usage
-
-Import Overlay from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Overlay } from "@/ui/base/overlay";
 ```
 
-Render it beside your panel, with `open` set while the panel is open:
+## Usage
+
+Render Overlay beside the thing it sits behind, and set `open` while that's showing:
 
 ```tsx
-<Overlay open={isPanelOpen} onClick={closePanel} />
+<Overlay open={isOpen} onClick={() => setIsOpen(false)} />
 ```
 
-Overlay renders a `<div>` fixed over the whole viewport, filled with your theme's `--overlay` color and blurring the page behind it. When `open` turns `false`, the scrim fades out, then renders nothing. The examples on this page use `contained`, so each scrim covers only its example.
+By default it covers the whole window. To cover one area instead, as the stall does, add `contained` and make the area `relative`.
+
+- `open` shows the overlay. When it turns `false`, the overlay fades out and then leaves the page.
+- `onClick` is yours to set. The overlay closes nothing on its own.
+- `contained` covers the nearest positioned parent in place of the window.
+- `blur` is on by default, and `opacity` sets how dark the overlay is.
+
+Overlay sits on your theme's `--z-overlay` layer. Put what should stay bright above it, on `--z-modal`. [Layers](/docs/theme-parts/layers) lists them all.
+
+Every other attribute goes to the overlay's `<div>`, and so do `className` and `ref`. Overlay has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onClick`.
 
 ## When to use it
 
-Use Overlay to dim the page behind a panel you build yourself without a `<dialog>`, or to dim one area while it's busy. These do nearby jobs:
+Use Overlay to dim what's behind something that isn't a dialog, such as an open search field or a notice over one area. These do nearby jobs:
 
-- **[Modal](/docs/composites/modal)**, **[AlertDialog](/docs/composites/alert-dialog)** and **[Drawer](/docs/composites/drawer)** open a native `<dialog>`, which dims the page in the same `--overlay` color. The dialog also handles focus, <kbd>Escape</kbd> and the page behind, so they don't need Overlay.
-- **[Popover](/docs/composites/popover)** shows a panel next to the control that opened it, without dimming the page.
+- **[Modal](/docs/composites/modal)**, **[AlertDialog](/docs/composites/alert-dialog)**, and **[Drawer](/docs/composites/drawer)** dim the page themselves. They also keep focus inside and close with <kbd>Escape</kbd>, so use one of them for anything the reader has to answer or close.
+- **[LoadingState](/docs/composites/loading-state)** with `overlay` covers content while it saves, stops people from using it, and announces the wait.
+- **[Popover](/docs/composites/popover)** opens a panel beside a button and leaves the page as it is.
 
 ## Examples
 
-### Show it and hide it
+### Dim what's behind a search field
 
-`open` shows the scrim when `true`. It fades in as it appears, unless the reader has asked for reduced motion. When `open` turns `false`, it fades out and is removed. Here a button outside the scrim turns it on and off:
+Here the overlay follows focus. Select the field and everything behind it dims, and it clears when the reader moves on. The field's panel is on `--z-modal`, so it stays bright:
 
 ```tsx preview
 import { useState } from "react";
+import { Input } from "@/ui/base/input";
 import { Overlay } from "@/ui/base/overlay";
 
-export default function ShowAndHide() {
-  const [dimmed, setDimmed] = useState(false);
+export default function DimBehindSearch() {
+  const [isSearching, setIsSearching] = useState(false);
+
   return (
-    <div className="grid w-full gap-3">
-      <button
-        type="button"
-        aria-pressed={dimmed}
-        onClick={() => setDimmed(!dimmed)}
-        className="justify-self-start rounded-md border border-border px-3 py-1.5"
-      >
-        Dim the market list
-      </button>
-      <div className="relative isolate overflow-hidden rounded-lg p-6">
-        <p>Kemi Jimoh&apos;s stall sells cloth by the length.</p>
-        <Overlay open={dimmed} contained />
+    <div className="relative isolate w-full max-w-sm overflow-hidden rounded-lg border border-border p-4">
+      <div className="relative z-(--z-modal) rounded-lg bg-surface-raised p-4">
+        <Input
+          label="Search patterns"
+          onFocus={() => setIsSearching(true)}
+          onBlur={() => setIsSearching(false)}
+        />
       </div>
+      <p className="mt-4">Moonlight, by Adeola Lawal</p>
+      <p>Cowrie shells, by Gbemi Haruna</p>
+      <p>Water ripples, by Kemi Jimoh</p>
+      <Overlay open={isSearching} contained />
     </div>
   );
 }
 ```
+
+On a real page, leave out `contained` to dim the whole window.
 
 ### Cover one area
 
-`contained` covers the scrim's nearest positioned parent in place of the whole viewport, such as one card while it saves. Give the parent `relative`, and `isolate` so the scrim stacks inside it:
+`contained` needs a parent with `relative`. Add two more classes to that parent:
+
+- `isolate` keeps the overlay's layer inside the area. Without it, the overlay can slide over your sticky header as the page scrolls.
+- `overflow-hidden` trims the overlay to the area's rounded corners.
 
 ```tsx preview
 import { Overlay } from "@/ui/base/overlay";
 
-export default function SavingCard() {
+export default function CoverOneArea() {
   return (
-    <div className="relative isolate w-full max-w-xs rounded-lg border border-border p-4">
-      <p className="font-semibold">Indigo pattern</p>
-      <p>Saving your changes…</p>
-      <Overlay open contained />
+    <div className="grid w-full max-w-md grid-cols-2 gap-4">
+      <div className="rounded-lg border border-border p-4">
+        <p className="font-semibold">Night market</p>
+        <p>Open today</p>
+      </div>
+      <div className="relative isolate overflow-hidden rounded-lg border border-border p-4">
+        <p className="font-semibold">Old market</p>
+        <p>Closed today</p>
+        <Overlay open contained />
+      </div>
     </div>
   );
 }
 ```
 
-### Choose the opacity
+### Choose how dark it is
 
-`opacity` sets how strongly the scrim dims the page:
-
-- `light` lowers the scrim to 60% opacity.
-- `medium`, the default, shows your theme's `--overlay` color as it is.
-- `dark` also halves its brightness.
+`opacity` is `medium` by default, which shows your theme's overlay color as it is. `light` lets more of the page through, and `dark` uses a deeper shade of the color:
 
 ```tsx preview
 import { Overlay } from "@/ui/base/overlay";
+
+const OPACITIES = ["light", "medium", "dark"] as const;
 
 export default function Opacities() {
   return (
-    <div className="grid w-full grid-cols-3 gap-3">
-      <div className="relative isolate overflow-hidden rounded-lg p-4">
-        <p>Light</p>
-        <Overlay open opacity="light" contained />
-      </div>
-      <div className="relative isolate overflow-hidden rounded-lg p-4">
-        <p>Medium</p>
-        <Overlay open opacity="medium" contained />
-      </div>
-      <div className="relative isolate overflow-hidden rounded-lg p-4">
-        <p>Dark</p>
-        <Overlay open opacity="dark" contained />
-      </div>
+    <div className="grid w-full max-w-md gap-4 sm:grid-cols-3">
+      {OPACITIES.map((opacity) => (
+        <div key={opacity} className="grid gap-2">
+          <p>{opacity}</p>
+          <div className="relative isolate overflow-hidden rounded-lg border border-border p-4">
+            <p>Indigo cotton, 4 yards</p>
+            <Overlay open contained opacity={opacity} />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 ```
 
-### Dim without blurring
+### Keep the page sharp
 
-`blur` blurs the page behind the scrim, and defaults to `true`. Set `blur={false}` to dim the page and keep it sharp:
-
-```tsx preview
-import { Overlay } from "@/ui/base/overlay";
-
-export default function NoBlur() {
-  return (
-    <div className="relative isolate w-full overflow-hidden rounded-lg p-6">
-      <p>Gbemi Haruna&apos;s order: three lengths of starch-resist cloth.</p>
-      <Overlay open blur={false} contained />
-    </div>
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the page behind the scrim starts at the right. The scrim covers the whole area in both directions, so nothing in Overlay changes.
-
-This example's Arabic text says "Today's market", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`blur={false}` dims what's behind without blurring it, for when the reader still needs to make it out:
 
 ```tsx preview
 import { Overlay } from "@/ui/base/overlay";
 
-export default function RightToLeft() {
+export default function WithoutBlur() {
   return (
-    <div
-      dir="rtl"
-      lang="ar"
-      className="relative isolate w-full overflow-hidden rounded-lg p-6"
-    >
-      <p className="font-semibold">سوق اليوم</p>
-      <Overlay open contained />
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div className="relative isolate w-full overflow-hidden rounded-lg p-6">
-      <p className="font-semibold">Today's market</p>
-      <Overlay open contained />
+    <div className="relative isolate w-full max-w-sm overflow-hidden rounded-lg border border-border p-6">
+      <p className="font-semibold">Moonlight</p>
+      <p>White circles on deep indigo, drawn in cassava starch.</p>
+      <Overlay open contained blur={false} />
     </div>
   );
 }
@@ -177,39 +168,37 @@ export function English() {
 
 Overlay handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It has `role="presentation"`, no name and no `tabIndex`, so screen readers and the keyboard pass over it.
-- Its fade-in runs only when the reader hasn't asked for reduced motion. Its fade-out is shortened to an instant under reduced motion, and the scrim still goes away.
-
-Overlay only dims the page. It doesn't move focus, trap it, close on <kbd>Escape</kbd> or stop the page behind it from being reached.
+- It has `role="presentation"`, so a screen reader passes over it.
+- For people who ask for less motion, it appears and disappears at once.
 
 Your part:
 
-- Move focus into your panel when it opens, and back to the control that opened it when it closes.
-- Set `inert` on the page behind the panel while it's open, so the keyboard and screen readers can't reach what the scrim covers.
-- Close the panel on <kbd>Escape</kbd>, and give it a visible close button. A click on the scrim through `onClick` is a pointer shortcut, not the only way out.
-- Use [Modal](/docs/composites/modal), [AlertDialog](/docs/composites/alert-dialog) or [Drawer](/docs/composites/drawer) where you can, since they handle all of this.
+- Remember that it only changes how the page looks. The content behind it can still be reached with <kbd>Tab</kbd> and read by a screen reader. Put `inert` on that content if it shouldn't be used.
+- Give the reader another way to do what a click on the overlay does, such as a close button. The overlay can't be reached from the keyboard.
+- Say anything the dimming means in words, such as "Closed today".
+- If you're adding a title, a close button, and focus handling to what sits above it, use a [Modal](/docs/composites/modal) instead.
 
-### Keyboard
-
-Overlay takes no keyboard input and isn't in the Tab order. Your panel handles the keys.
+Overlay takes no focus and has no keys. To close what's above it with <kbd>Escape</kbd>, call [`useEscapeKey`](/docs/utilities/use-escape-key).
 
 ## Styling
 
-`className` adds your classes after Overlay's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `bg-black/70` replaces the theme's `--overlay` color for one scrim:
+`className` adds your classes to the overlay, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `backdrop-blur-lg` blurs the page more:
 
 ```tsx
-<Overlay open={isPanelOpen} className="bg-black/70" />
+<Overlay open={isOpen} className="backdrop-blur-lg" />
 ```
 
-To change every overlay, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to show a pointer over every scrim:
+To change every overlay, select its slot in your `overrides.css`. [Slots](#slots) lists it, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule tints them with your theme's main color:
 
-```css
+```css title="overrides.css"
 [data-slot="overlay"] {
-  cursor: pointer;
+  --overlay: color-mix(in oklab, var(--accent) 40%, transparent);
 }
 ```
 
-Overlay is your own file in `ui/base/overlay.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Dialogs draw their own overlay from the same color. To change both together, set `--overlay` in your theme.
+
+Overlay is your own file, `overlay.tsx` in your `ui/base` folder, so you can also edit it there. [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -223,14 +212,13 @@ Overlay is your own file in `ui/base/overlay.tsx`, so you can also edit it direc
 
 ### Tokens
 
-Overlay reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Overlay reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                | Used for                                                   |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `--overlay`                          | The scrim's color, the same one a `<dialog>` backdrop uses |
-| `--blur-sm`                          | How much `blur` blurs the page behind the scrim            |
-| `--z-overlay`                        | The stacking level the scrim sits at                       |
-| `--duration-base`, `--duration-fast` | The length of the fade-in and the fade-out                 |
+| Token             | Used for                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `--overlay`       | The color that covers the page                                                                                           |
+| `--z-overlay`     | The layer it sits on                                                                                                     |
+| `--duration-base` | How long it takes to fade in and out. It's read once for the whole page, so it does nothing set on an overlay or an area |
 
 ### Types and exports
 
@@ -240,13 +228,12 @@ Overlay reads these tokens from your [theme](/docs/theming/themes). The [Token r
 
 <Cards>
   <Card title="Modal" href="/docs/composites/modal">
-    A native dialog that dims the page and handles focus and Escape for you.
+    A dialog that dims the page, keeps focus, and closes with Escape.
   </Card>
-  <Card title="Drawer" href="/docs/composites/drawer">
-    A panel that comes in from an edge of the screen and dims the page behind
-    it.
+  <Card title="LoadingState" href="/docs/composites/loading-state">
+    Covers an area while it loads or saves, and announces the wait.
   </Card>
-  <Card title="Set up modes" href="/docs/theme-modes">
-    Light and dark modes for your app; the dark mode sets a darker `--overlay`.
+  <Card title="Layers" href="/docs/theme-parts/layers">
+    The order of everything that can overlap, from a sticky header to a toast.
   </Card>
 </Cards>

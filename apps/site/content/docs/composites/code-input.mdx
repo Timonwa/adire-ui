@@ -1,13 +1,19 @@
 ---
 title: "CodeInput"
-description: "A row of boxes for a one-time code, one character each, that moves between boxes as the reader types, spreads a pasted or autofilled code across them and submits the whole code."
+description: "A row of boxes for a one-time code or a PIN. Focus moves along as the reader types, and a pasted code fills every box."
 ---
 
 ```tsx preview
 import { CodeInput } from "@/ui/composites/code-input";
 
-export default function Verify() {
-  return <CodeInput label="Verification code" />;
+export default function VerificationCode() {
+  return (
+    <CodeInput
+      label="Verification code"
+      name="code"
+      description="We sent it to the number ending in 4821."
+    />
+  );
 }
 ```
 
@@ -15,162 +21,273 @@ export default function Verify() {
 
 <Install item="code-input" />
 
-## Usage
-
-Import CodeInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { CodeInput } from "@/ui/composites/code-input";
 ```
 
-Pass a `label`:
+## Usage
+
+Give the code a `label`, and a `name` to send it with a form. There are six boxes for digits unless you say otherwise:
 
 ```tsx
-<CodeInput label="Verification code" />
+<CodeInput
+  label="Verification code"
+  name="code"
+  description="We sent it to the number ending in 4821."
+/>
 ```
 
-CodeInput renders `length` boxes, six unless you set it. Typing a character moves to the next box, and <kbd>Backspace</kbd> in an empty box clears the one before. A code the reader pastes, or one the browser fills from a text message, spreads across every box. `onComplete` reports the code once, when the last box fills, so check it there. `onValueChange` reports the code so far after each change. To keep it in your own state, pass `value` with `onValueChange`.
+These are the props most apps set:
+
+- `label` names the whole group, and is the only required prop. It shows above the boxes unless you set `hideLabel`.
+- `name` is the key a form submits the code under, as one string such as `482193`.
+- `length` is how many boxes there are. It's `6` by default.
+- `type` is `numeric` by default, for digits. `alphanumeric` takes the letters A to Z too.
+- `onComplete` receives the code when every box is filled, so you can check it without a button.
+- `description` is a line under the boxes, such as where the code was sent.
+
+A value of `error`, `size`, `variant`, or `disabled` applies to every box. Every other `<div>` attribute goes to the group around the boxes, and so do `ref` and `className`.
+
+CodeInput has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onComplete`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use CodeInput for a short code the reader copies from somewhere else, such as a sign-in code sent by text message or a PIN. These do nearby jobs:
+Use CodeInput for a short code of a known length, such as one from a text message or an authenticator app, or a PIN. These do nearby jobs:
 
-- **[Input](/docs/base/input)** takes a longer code or one with a set format, such as a voucher, in one field.
-- **[PasswordInput](/docs/composites/password-input)** takes a password the reader chooses.
+- **[Input](/docs/base/input)** is better for a code whose length varies, such as a discount code. Add `autoComplete="one-time-code"` if it arrives by text message.
+- **[PasswordInput](/docs/composites/password-input)** takes a password, and has a button that shows it.
+- **[NumberInput](/docs/composites/number-input)** takes an amount, which can go up and down.
 
 ## Examples
 
-### Add a hint and an error
+### Check the code when it's complete
 
-`description` adds a hint under the boxes, such as where the code went, and `error` a message under it, which marks every box invalid. Both reach the group through `aria-describedby`:
-
-```tsx preview
-import { CodeInput } from "@/ui/composites/code-input";
-
-export default function HintAndError() {
-  return (
-    <CodeInput
-      label="Verification code"
-      defaultValue="482193"
-      description="We sent a code to the number ending in 4821."
-      error="That code has expired. Ask for a new one."
-    />
-  );
-}
-```
-
-### Take a PIN or letters
-
-`length` sets how many boxes, and `mask` shows each character as a dot. `type="alphanumeric"` takes letters as well as digits; the default `numeric` takes digits alone and opens the number pad on phones. Characters the type doesn't take are dropped as the reader types or pastes:
+`onComplete` runs when the last empty box is filled, by typing, by a paste, or from a text message. It runs again when the reader changes a character after that. Here any code but 482193 marks the boxes as wrong until the next change. The result goes in a `role="status"` line, so screen readers read it without moving focus:
 
 ```tsx preview
+import { useState } from "react";
 import { CodeInput } from "@/ui/composites/code-input";
 
-export default function PinAndLetters() {
+export default function CheckTheCode() {
+  const [result, setResult] = useState<"right" | "wrong">();
+
   return (
-    <div className="grid gap-6">
-      <CodeInput label="Stall PIN" length={4} mask />
-      <CodeInput label="Pickup reference" length={5} type="alphanumeric" />
+    <div className="grid gap-3">
+      <CodeInput
+        label="Verification code"
+        description="Try 482193."
+        error={result === "wrong"}
+        onValueChange={() => setResult(undefined)}
+        onComplete={(code) => setResult(code === "482193" ? "right" : "wrong")}
+      />
+      <p role="status">
+        {result === "right" && "Your number is confirmed."}
+        {result === "wrong" && "That code isn't right. Check it again."}
+      </p>
     </div>
   );
 }
 ```
 
-### Submit it with a form
+`onValueChange` receives the code so far on every change, and runs before `onComplete`. To hold the code in your own state, pass `value` with it.
 
-`name` submits the whole code through a hidden input, so a form reads it as one value:
+### Send the code with a form
+
+With a `name`, the code submits as one value. Nothing stops a form from sending part of a code, so check its length first:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { CodeInput } from "@/ui/composites/code-input";
 
-export default function SubmitAForm() {
-  const [sent, setSent] = useState("");
+export default function SendTheCode() {
+  const [error, setError] = useState<string>();
 
   return (
     <form
       className="grid justify-items-start gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setSent(String(new FormData(event.currentTarget).get("code")));
+        const code = String(new FormData(event.currentTarget).get("code"));
+        setError(code.length < 6 ? "Enter all six digits." : undefined);
       }}
     >
-      <CodeInput label="Verification code" name="code" />
-      <Button type="submit">Verify</Button>
-      {sent && <p>The form sent {sent}.</p>}
+      <CodeInput label="Verification code" name="code" error={error} />
+      <Button type="submit">Confirm</Button>
     </form>
   );
 }
 ```
 
-The hidden input isn't checked by the browser, so check the code's length in your submit handler.
+Resetting the form puts the code back to its `defaultValue`.
 
-### Lay it out right to left
+### Hide a PIN
 
-In a right-to-left (RTL) layout, the label and the hints start at the right. The boxes still run left to right, because codes are read that way in every language, and a code pasted from a message lands in the same order.
-
-This example's Arabic text says "Verification code", with `lang="ar"` so screen readers pronounce it in Arabic. `labels` names each box in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`mask` shows each character as a dot, as a password field does:
 
 ```tsx preview
 import { CodeInput } from "@/ui/composites/code-input";
 
-export default function RightToLeft() {
+export default function MaskedPin() {
+  return <CodeInput label="Stall PIN" length={4} mask defaultValue="73" />;
+}
+```
+
+### Take letters too
+
+`type="alphanumeric"` takes letters and digits, and keeps capitals as they're typed. Anything else, such as a dash in a pasted code, is dropped:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function LettersAndDigits() {
+  return <CodeInput label="Pickup reference" type="alphanumeric" length={5} />;
+}
+```
+
+### Ask for the code alone
+
+On a screen that asks for nothing else, a heading can do the label's job. `hideLabel` keeps the label for screen readers only, and `autoFocus` puts focus in the first box when the screen opens:
+
+```tsx
+<h1>Enter your verification code</h1>
+<CodeInput label="Verification code" hideLabel autoFocus />
+```
+
+Leave `autoFocus` out where there's something to read first, because focus moves past it.
+
+### Turn it off
+
+`disabled` turns off every box, and the form leaves the code out:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+export default function Disabled() {
   return (
-    <div dir="rtl" lang="ar">
-      <CodeInput
-        label="رمز التحقق"
-        labels={{
-          character: (position, length) => `الخانة ${position} من ${length}`,
-        }}
-      />
+    <CodeInput
+      label="Verification code"
+      description="Checking your code."
+      defaultValue="482193"
+      disabled
+    />
+  );
+}
+```
+
+### Translate the boxes' names
+
+Screen readers hear "Character 1 of 6" for the first box. Change the words with `labels.character`, which receives the box's place and how many there are:
+
+```tsx
+<CodeInput
+  label="Code de vérification"
+  labels={{
+    character: (position, length) => `Caractère ${position} sur ${length}`,
+  }}
+/>
+```
+
+The boxes run from left to right in every language, because codes are read that way.
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills each box with a tint and no border, so an empty box is harder to spot:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="grid gap-5">
+      {VARIANTS.map((variant) => (
+        <CodeInput key={variant} variant={variant} label={variant} length={4} />
+      ))}
     </div>
   );
 }
+```
 
-export function English() {
-  return <CodeInput label="Verification code" />;
+### Set the size
+
+`size` sets the boxes, their text, and the label together, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { CodeInput } from "@/ui/composites/code-input";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid gap-4">
+      {SIZES.map((size) => (
+        <CodeInput
+          key={size}
+          size={size}
+          label={size}
+          length={4}
+          defaultValue="48"
+        />
+      ))}
+    </div>
+  );
 }
 ```
+
+The boxes don't wrap, so check a long code at a large `size` on a phone. Safari on an iPhone also zooms in on a box with text smaller than 16 pixels, which `xs` and `sm` have. In the Compact and Crisp styles, `md` does too, so use `lg` there.
 
 ## Accessibility
 
 CodeInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The boxes sit in a `role="group"` named by `label`, with the hint and the error as its description, so a screen reader reads them on entering the group.
-- Each box is a native text input named by its place, such as "Character 2 of 6", from `labels`.
-- The first box sets `autocomplete="one-time-code"`, so phones offer the code from a text message, and the whole code fills in at once.
-- Focus never lands past the first empty box, so the code has no gaps and the reader never loses their place.
-- `error` sets `aria-invalid` on every box.
+- The boxes are a group named by `label`, and each box has a name of its own, such as "Character 2 of 6".
+- The description and the error are the group's description, along with any `aria-describedby` you pass. Screen readers read it on entering the group.
+- `error` sets `aria-invalid` on every box, and its message is text, so color isn't the only sign.
+- The first box has `autoComplete="one-time-code"`, so a phone can offer the code from a text message.
+- The reader can paste the code, so nobody has to remember it or copy it out by hand.
 
 Your part:
 
-- Say in `description` where the code went and how long it lasts.
-- Don't clear the boxes or move on by a timer. If the code expires, say so in `error` and offer a way to send a new one.
-- Pass `labels` in your app's language.
+- Announce what comes back. When the last box fills, focus is already in the group, so an `error` that appears then isn't read. Put the message in an element with `role="status"`, as [Check the code when it's complete](#check-the-code-when-its-complete) does.
+- Put a link or button the reader may need before the code is complete, such as "Send a new code", before the boxes. <kbd>Tab</kbd> can't move past the first empty box.
 
 ### Keyboard
 
-| Key                                           | What it does                                                              |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| Any character                                 | Fills the focused box and moves to the next.                              |
-| <kbd>Backspace</kbd>                          | Clears the focused box, or the one before if it's empty, and moves there. |
-| <kbd>Delete</kbd>                             | Clears the focused box.                                                   |
-| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Moves to the box before or after.                                         |
-| <kbd>Home</kbd> or <kbd>End</kbd>             | Moves to the first box, or the first empty one.                           |
-| <kbd>Tab</kbd>                                | Moves through the boxes, then out of the group.                           |
+These keys work in the boxes:
+
+| Key                                | What it does                                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| A letter or a digit                | Fills the box, or replaces what's in it, and moves to the next one.                                                   |
+| <kbd>Backspace</kbd>               | Clears the box, and the characters after it move back one. In an empty box, clears the one before it and moves there. |
+| <kbd>Delete</kbd>                  | Clears the box, as Backspace does, and does nothing in an empty one.                                                  |
+| Left and right arrow keys          | Move to the box before or after, as far as the first empty one.                                                       |
+| <kbd>Home</kbd> and <kbd>End</kbd> | Move to the first box, and to the first empty one. In a full code, <kbd>End</kbd> goes to the last.                   |
+| <kbd>Tab</kbd>                     | Moves to the next box, as far as the first empty one. From the last box of a full code, leaves the group.             |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd>  | Moves to the box before. From the first box, leaves the group.                                                        |
+| <kbd>Enter</kbd>                   | Submits the form the boxes are in.                                                                                    |
 
 ## Styling
 
-`className` adds your classes to the group, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every code field, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set the characters in your theme's monospace font:
+`className` adds your classes to the group around the label and the boxes, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the group sits in the middle of a page:
 
-```css
+```tsx
+<CodeInput label="Verification code" className="mx-auto w-fit" />
+```
+
+To change every CodeInput, or the boxes inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule draws the boxes as lines to write on:
+
+```css title="overrides.css"
 [data-slot="code-input-box"] {
-  font-family: var(--font-mono);
+  border-width: 0 0 2px;
+  border-radius: 0;
 }
 ```
 
-CodeInput is your own file in `ui/composites/code-input.tsx`, so you can also edit it directly. Each box is a plain `<input>`, so it takes the same field look as [Input](/docs/base/input#tokens), from the same tokens.
+CodeInput is your own file, `code-input.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -182,6 +299,29 @@ CodeInput is your own file in `ui/composites/code-input.tsx`, so you can also ed
 
 <SlotsTable item="code-input" />
 
+### Tokens
+
+CodeInput reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                                         | Used for                                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--field`                                     | The fill of the `outline` variant                                                            |
+| `--neutral-soft`                              | The fill of the `soft` variant                                                               |
+| `--border-strong`                             | The border of each box                                                                       |
+| `--accent`                                    | A box's border on hover, and the text cursor                                                 |
+| `--border-focus`, `--accent-soft`             | A box's border and the ring around it on focus                                               |
+| `--danger`, `--danger-soft`                   | The border of each box while there's an error, and its ring on focus                         |
+| `--danger-text`                               | The error message                                                                            |
+| `--text`                                      | The label and the characters                                                                 |
+| `--muted`                                     | The description                                                                              |
+| `--radius`                                    | The corners of each box                                                                      |
+| `--density`                                   | The size of the boxes, and the gaps                                                          |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the description and the error at `xs` |
+| `--font-weight-medium`                        | The weight of the label and the characters                                                   |
+| `--duration-base`                             | How long the border and the focus ring take to change                                        |
+
+Set the fill, border, and focus colors in your theme. `--field`, `--border-strong`, `--accent`, `--border-focus`, `--accent-soft`, and `--danger-soft` don't change the boxes when you set them on one CodeInput or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead. For `--radius`, `--duration-base`, and the three `--type-` tokens, see [which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area).
+
 ### Types and exports
 
 <TypesAndExports item="code-input" />
@@ -189,10 +329,13 @@ CodeInput is your own file in `ui/composites/code-input.tsx`, so you can also ed
 ## Related
 
 <Cards>
-  <Card title="Input" href="/docs/base/input">
-    One field for a longer code.
-  </Card>
   <Card title="PasswordInput" href="/docs/composites/password-input">
-    A password the reader chooses.
+    A password field with a button that shows what was typed.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    One text field, for a code whose length varies.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

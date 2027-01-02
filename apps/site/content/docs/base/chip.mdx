@@ -1,13 +1,13 @@
 ---
 title: "Chip"
-description: "A button that toggles on and off, such as a filter above a list, shown pressed with a check mark and its tone's colors."
+description: "A button that turns one option on or off, such as a filter above a list, with a check mark while it's selected."
 ---
 
 ```tsx preview
 import { Chip } from "@/ui/base/chip";
 
-export default function IndigoFilter() {
-  return <Chip>Indigo</Chip>;
+export default function InStock() {
+  return <Chip defaultSelected>In stock</Chip>;
 }
 ```
 
@@ -15,65 +15,104 @@ export default function IndigoFilter() {
 
 <Install item="chip" />
 
-## Usage
-
-Import Chip from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Chip } from "@/ui/base/chip";
 ```
 
-Pass the label as `children`:
+## Usage
+
+Pass the option's name as `children`. The reader presses the chip to select it, and presses it again to clear it:
 
 ```tsx
-<Chip>Indigo</Chip>
+<Chip defaultSelected>In stock</Chip>
 ```
 
-Chip renders a `<button type="button">` with `aria-pressed`. A press turns it on or off, and Chip keeps that state itself. `defaultSelected` starts it pressed, and `onSelectedChange` reports each new state. To hold the state in your own code, pass `selected` with `onSelectedChange`, as [Filter a list with a row of chips](#filter-a-list-with-a-row-of-chips) does.
+These are the props most apps set:
+
+- `children` is the chip's text and its name for screen readers. It's the only required prop.
+- `defaultSelected` selects the chip at first, and the chip keeps track from there.
+- `selected` holds the state in your own code instead. Update it from `onSelectedChange`, as in [Filter a list](#filter-a-list).
+- `onSelectedChange` receives `true` or `false` each time the reader presses the chip.
+- `start` puts an icon before the text.
+
+Every other `<button>` attribute goes to the button, and so do `className` and `ref`. To stop a press from changing the chip, call `event.preventDefault()` in `onClick`.
+
+Chip has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onSelectedChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Chip for an option the reader turns on and off, such as a filter in a row above a list. These do nearby jobs:
+Use Chip for an option the reader can turn on and off on its own, such as a filter above a list. These do nearby jobs:
 
-- **[ChipGroup](/docs/base/chip-group)** is a set of chips that report one value or a list together, and submit with a form.
-- **[Tag](/docs/base/tag)** labels something already chosen, such as an applied filter, with an optional remove button. It isn't pressed.
-- **[Badge](/docs/base/badge)** shows a status or a count, and isn't pressed.
-- **[Button](/docs/base/button)** runs an action, and has no pressed state.
-- **[SegmentedControl](/docs/composites/segmented-control)** chooses exactly one of a few options.
-- **[Switch](/docs/base/switch)** turns a setting on or off.
-- **[ListFilterMenu](/docs/composites/list-filter-menu)** holds a list's filters and sort in one panel behind a single button.
+- **[ChipGroup](/docs/base/chip-group)** is a labeled set of chips that reports its values as one list and submits them with a form.
+- **[Tag](/docs/base/tag)** labels something, such as a keyword or an applied filter. The reader can remove it, but can't turn it on and off.
+- **[Badge](/docs/base/badge)** shows a status or a count, and isn't a control unless you give it an `href`.
+- **[Button](/docs/base/button)** runs an action, such as saving, and doesn't stay selected.
+- **[Switch](/docs/base/switch)** turns a setting on or off, with a label beside it.
 
 ## Examples
 
-### Filter a list with a row of chips
+### Filter a list
 
-A row of chips can have any number pressed at once. To filter a list, keep the pressed values in one array in your state, and pass each chip its `selected` and an `onSelectedChange`. Name the row with `role="group"` and `aria-label`, so screen readers say what the chips filter:
+Keep the chip's state in your own code when something else on the page depends on it. Pass the state as `selected`, and update it in `onSelectedChange`:
 
 ```tsx preview
 import { useState } from "react";
 import { Chip } from "@/ui/base/chip";
 
-const DYES = ["Indigo", "Kola nut", "Camwood", "Turmeric"];
+const CLOTHS = [
+  { name: "Moon and stars", inStock: true },
+  { name: "Stitched waves", inStock: false },
+  { name: "Folded squares", inStock: true },
+];
 
-export default function DyeFilters() {
-  const [active, setActive] = useState(["Indigo"]);
+export default function FilterAList() {
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const shown = CLOTHS.filter((cloth) => !inStockOnly || cloth.inStock);
+
   return (
-    <div role="group" aria-label="Dye" className="flex flex-wrap gap-2">
-      {DYES.map((dye) => (
-        <Chip
-          key={dye}
-          selected={active.includes(dye)}
-          onSelectedChange={(selected) =>
-            setActive((current) =>
-              selected
-                ? [...current, dye]
-                : current.filter((item) => item !== dye),
-            )
-          }
-        >
-          {dye}
-        </Chip>
-      ))}
+    <div className="grid justify-items-start gap-3">
+      <Chip selected={inStockOnly} onSelectedChange={setInStockOnly}>
+        In stock
+      </Chip>
+      <p role="status">{shown.map((cloth) => cloth.name).join(", ")}</p>
+    </div>
+  );
+}
+```
+
+With `selected` set, a press only calls `onSelectedChange`. The chip changes when you update the state.
+
+### Add an icon
+
+`start` takes an icon and puts it before the text. Chip sizes an `<svg>` to match `size`, so pass it without a size class. Add `aria-hidden`, because the text already names the chip. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
+
+```tsx preview
+import { MapPin } from "lucide-react";
+import { Chip } from "@/ui/base/chip";
+
+export default function WithIcon() {
+  return <Chip start={<MapPin aria-hidden />}>Abeokuta</Chip>;
+}
+```
+
+The icon stays when the chip is selected, and the check mark goes before it.
+
+### Turn a chip off
+
+`disabled` dims the chip and stops the reader from pressing it, such as for a filter with no matches. A selected chip still shows that it's selected:
+
+```tsx preview
+import { Chip } from "@/ui/base/chip";
+
+export default function Disabled() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Chip disabled>Silk</Chip>
+      <Chip disabled defaultSelected>
+        Cotton
+      </Chip>
     </div>
   );
 }
@@ -81,7 +120,7 @@ export default function DyeFilters() {
 
 ### Choose a variant
 
-`variant` sets how a chip looks while it isn't pressed. `outline`, the default, draws a border, and `soft` fills it with a gray tint. A pressed chip takes its tone's colors either way:
+`variant` sets how the chip looks while it isn't selected. `outline`, the default, draws a border, and `soft` fills it with a gray tint. Both look the same once selected:
 
 ```tsx preview
 import { Chip } from "@/ui/base/chip";
@@ -91,28 +130,11 @@ export default function Variants() {
     <div className="flex flex-wrap gap-2">
       <Chip variant="outline">Outline</Chip>
       <Chip variant="soft">Soft</Chip>
-      <Chip variant="soft" defaultSelected>
-        Soft, pressed
+      <Chip variant="outline" defaultSelected>
+        Outline, selected
       </Chip>
-    </div>
-  );
-}
-```
-
-### Add an icon
-
-`start` puts an icon before the text. Chip sizes it to match `size`, so pass it without a size class, and add `aria-hidden` to it, since the text names the chip. A pressed chip shows its check mark before the icon. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
-
-```tsx preview
-import { Droplet, Palette } from "lucide-react";
-import { Chip } from "@/ui/base/chip";
-
-export default function Icons() {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Chip start={<Droplet aria-hidden />}>Dyed by hand</Chip>
-      <Chip start={<Palette aria-hidden />} defaultSelected>
-        Two colors
+      <Chip variant="soft" defaultSelected>
+        Soft, selected
       </Chip>
     </div>
   );
@@ -121,21 +143,21 @@ export default function Icons() {
 
 ### Set the size
 
-`size` sets the height, padding, text size and icon size together, from `xs` to `3xl`. It defaults to `md`. At the smallest size, the chip's hit area still reaches 24 by 24 pixels:
+`size` sets the height, the padding, the text, and the icon together, from `xs` to `3xl`. The default is `md`:
 
 ```tsx preview
 import { Chip } from "@/ui/base/chip";
 
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
 export default function Sizes() {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Chip size="xs">xs</Chip>
-      <Chip size="sm">sm</Chip>
-      <Chip size="md">md</Chip>
-      <Chip size="lg">lg</Chip>
-      <Chip size="xl">xl</Chip>
-      <Chip size="2xl">2xl</Chip>
-      <Chip size="3xl">3xl</Chip>
+      {SIZES.map((size) => (
+        <Chip key={size} size={size}>
+          {size}
+        </Chip>
+      ))}
     </div>
   );
 }
@@ -143,49 +165,31 @@ export default function Sizes() {
 
 ### Round the corners
 
-`radius` sets the corners, from `none` to `full`. It defaults to `lg`. The steps from `xs` to `3xl` are worked out from the `--radius` your [style](/docs/theming/styles) sets:
+`radius` sets the corners, from `none` to `full`, which makes the chip a pill. The default is `lg`:
 
 ```tsx preview
 import { Chip } from "@/ui/base/chip";
+
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
 
 export default function Radii() {
   return (
     <div className="flex flex-wrap gap-2">
-      <Chip radius="none">none</Chip>
-      <Chip radius="sm">sm</Chip>
-      <Chip radius="md">md</Chip>
-      <Chip radius="lg">lg</Chip>
-      <Chip radius="xl">xl</Chip>
-      <Chip radius="full">full</Chip>
-    </div>
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the check mark and the `start` icon sit at the right of the chip, before the text. A row of chips starts at the right.
-
-This example's Arabic labels say "Indigo" and "Kola nut", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { Droplet } from "lucide-react";
-import { Chip } from "@/ui/base/chip";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="flex flex-wrap gap-2">
-      <Chip defaultSelected>نيلي</Chip>
-      <Chip start={<Droplet aria-hidden />}>جوز الكولا</Chip>
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Chip defaultSelected>Indigo</Chip>
-      <Chip start={<Droplet aria-hidden />}>Kola nut</Chip>
+      {RADII.map((radius) => (
+        <Chip key={radius} radius={radius}>
+          {radius}
+        </Chip>
+      ))}
     </div>
   );
 }
@@ -195,48 +199,43 @@ export function English() {
 
 Chip handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<button type="button">` with `aria-pressed`, and screen readers announce a toggle button that's pressed or not. The browser gives it focus and keys.
-- `children` is required, so a chip always has a name.
-- A pressed chip shows a check mark as well as its tone's colors, so the state never rests on color alone. The check mark is hidden from screen readers, which hear the state from `aria-pressed`.
-- In forced colors mode, a pressed chip takes the system's selection colors.
-- The chip's hit area is at least 24 by 24 pixels at every size.
-- `disabled` sets the native attribute, which takes the chip out of the Tab order. Screen readers still read whether it's pressed.
-- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+- It's a native `<button>` with `aria-pressed`, so screen readers say that it's a toggle button and whether it's pressed.
+- A selected chip shows a check mark, so color isn't the only sign. Screen readers skip the mark, because `aria-pressed` already says it.
+- In forced colors mode, a selected chip takes the system's selection colors.
+- It responds to a press in an area at least 24 pixels square, even at the smallest size.
 
 Your part:
 
-- Write a label that names the option, such as "Indigo", and keep it the same whether the chip is pressed or not.
-- Name a row of chips with `role="group"` and `aria-label`, such as "Dye", so screen readers say what the chips filter.
-- Add `aria-hidden` to the icon in `start`.
-- When you pass `selected`, update it from `onSelectedChange`, so the pressed state matches what the chip does.
+- Keep the text the same whether the chip is selected or not. Screen readers say the state themselves, so "In stock, pressed" works and "Hide in stock, pressed" confuses.
+- When several chips answer one question, use ChipGroup, which names the set. Without it, put the chips in an element with `role="group"` and an `aria-label`.
+- When a chip changes what's on the page, say so in a live region, such as the `role="status"` text in [Filter a list](#filter-a-list).
 
 ### Keyboard
 
 These keys come from the browser:
 
-| Key              | What it does                                           |
-| ---------------- | ------------------------------------------------------ |
-| <kbd>Tab</kbd>   | Moves focus to the chip. A `disabled` chip is skipped. |
-| <kbd>Enter</kbd> | Turns the chip on or off.                              |
-| <kbd>Space</kbd> | Turns the chip on or off.                              |
+| Key                                  | What it does                                              |
+| ------------------------------------ | --------------------------------------------------------- |
+| <kbd>Tab</kbd>                       | Moves focus to the next chip. A disabled chip is skipped. |
+| <kbd>Space</kbd> or <kbd>Enter</kbd> | Selects the chip, or clears it if it's selected.          |
 
 ## Styling
 
-`className` adds your classes after Chip's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `px-5` replaces the `md` size's padding:
+`className` adds your classes to the button, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes the text heavier:
 
 ```tsx
-<Chip className="px-5">Indigo</Chip>
+<Chip className="font-semibold">In stock</Chip>
 ```
 
-To change every chip, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw the check mark with a thinner line:
+To change every chip, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. A selected chip has `aria-pressed="true"`, so this rule gives only those a small shadow:
 
-```css
-[data-slot="chip-check"] {
-  stroke-width: 2;
+```css title="overrides.css"
+[data-slot="chip"][aria-pressed="true"] {
+  box-shadow: var(--elevation-1);
 }
 ```
 
-Chip is your own file in `ui/base/chip.tsx`, so you can also edit its tones and sizes there. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Chip is your own file, `chip.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -250,21 +249,25 @@ Chip is your own file in `ui/base/chip.tsx`, so you can also edit its tones and 
 
 ### Tokens
 
-Chip reads these tokens from your [theme](/docs/theming/themes). The pressed rows show the `primary` tone. The other tones read their own roles, such as `--danger`, `--danger-soft` and `--danger-text`. The [Token reference](/docs/theming/tokens) lists every token.
+Chip reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                    | Used for                                                  |
-| ---------------------------------------- | --------------------------------------------------------- |
-| `--border`, `--nav-item`                 | An `outline` chip's border and text                       |
-| `--border-strong`, `--nav-item-hover`    | An `outline` chip's border and text on hover              |
-| `--neutral-soft`, `--neutral-soft-hover` | A `soft` chip's fill and its hover                        |
-| `--text`                                 | A `soft` chip's text                                      |
-| `--accent`                               | A pressed chip's border                                   |
-| `--accent-soft`                          | A pressed chip's fill                                     |
-| `--accent-text`                          | A pressed chip's text and check mark                      |
-| `--border-focus`                         | The focus ring                                            |
-| `--radius`                               | The corners at every `radius` step from `xs` to `3xl`     |
-| `--type-root`, `--type-ratio`            | The text size at each `size`                              |
-| `--density`                              | The height, padding and gap between the icon and the text |
+| Token                         | Used for                                                     |
+| ----------------------------- | ------------------------------------------------------------ |
+| `--border`                    | The border of an `outline` chip                              |
+| `--muted`                     | The text of an `outline` chip                                |
+| `--neutral-soft`              | The fill of a `soft` chip, and of an `outline` chip on hover |
+| `--neutral-soft-hover`        | The fill of a `soft` chip on hover                           |
+| `--text`                      | The text of a `soft` chip, and of an `outline` chip on hover |
+| `--accent`                    | The border of a selected chip                                |
+| `--accent-soft`               | The fill of a selected chip                                  |
+| `--accent-text`               | The text and check mark of a selected chip                   |
+| `--border-focus`              | The focus ring                                               |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`        |
+| `--density`                   | The height, the padding, the gaps, and the size of the icon  |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                 |
+| `--font-weight-medium`        | The weight of the text                                       |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the chip itself. Set the step it uses instead, such as `--radius-lg` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -273,13 +276,13 @@ Chip reads these tokens from your [theme](/docs/theming/themes). The pressed row
 ## Related
 
 <Cards>
-  <Card title="Tag" href="/docs/base/tag">
-    A label for something chosen, with an optional remove button.
+  <Card title="ChipGroup" href="/docs/base/chip-group">
+    A labeled set of chips, for one choice or several.
   </Card>
-  <Card title="Badge" href="/docs/base/badge">
-    A label for a status or a count, read and never pressed.
+  <Card title="Tag" href="/docs/base/tag">
+    A label the reader can remove, such as an applied filter.
   </Card>
   <Card title="ListFilterMenu" href="/docs/composites/list-filter-menu">
-    A list's filters and sort in one panel behind a single button.
+    A list's filters and sort in one panel, when a row of chips gets too long.
   </Card>
 </Cards>

@@ -1,6 +1,6 @@
 ---
 title: "CommandMenu"
-description: "A command palette in a modal: a search field over a list of commands, narrowed as the reader types and run with Enter, opened from anywhere by a shortcut such as Cmd+K."
+description: "A dialog that searches your app's actions and pages and runs the one the reader picks, opened by a button or a shortcut."
 ---
 
 ```tsx preview
@@ -8,20 +8,38 @@ import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { CommandMenu } from "@/ui/composites/command-menu";
 
-const COMMANDS = [
-  { value: "new-pattern", label: "New pattern" },
-  { value: "orders", label: "Go to orders" },
-  { value: "dyers", label: "Go to dyers" },
-];
-
-export default function Palette() {
+export default function MarketCommands() {
   const [open, setOpen] = useState(false);
+  const [last, setLast] = useState("");
 
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
-      <CommandMenu open={open} onOpenChange={setOpen} items={COMMANDS} />
-    </>
+    <div className="grid justify-items-center gap-3">
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Search commands
+      </Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        onSelect={setLast}
+        items={[
+          {
+            label: "Patterns",
+            options: [
+              { value: "new-pattern", label: "Add a pattern" },
+              { value: "import", label: "Import from a photo" },
+            ],
+          },
+          {
+            label: "Orders",
+            options: [
+              { value: "new-order", label: "Start an order" },
+              { value: "late-orders", label: "Show late orders" },
+            ],
+          },
+        ]}
+      />
+      <p role="status">{last && `You ran ${last}.`}</p>
+    </div>
   );
 }
 ```
@@ -30,66 +48,91 @@ export default function Palette() {
 
 <Install item="command-menu" />
 
-## Usage
-
-Import CommandMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { CommandMenu } from "@/ui/composites/command-menu";
 ```
 
-Keep whether it's open in your own state, pass the commands as `items`, and run each one from its `onSelect`:
+## Usage
+
+Keep whether the menu is open in your own state, and pass the commands as `items`. Each command runs its own `onSelect`, then the menu closes:
 
 ```tsx
 const [open, setOpen] = useState(false);
 
-<CommandMenu
-  open={open}
-  onOpenChange={setOpen}
-  items={[
-    {
-      value: "new-pattern",
-      label: "New pattern",
-      onSelect: () => createPattern(),
-    },
-    { value: "orders", label: "Go to orders", onSelect: () => goTo("/orders") },
-  ]}
-/>;
+return (
+  <>
+    <Button onClick={() => setOpen(true)}>Search commands</Button>
+    <CommandMenu
+      open={open}
+      onOpenChange={setOpen}
+      shortcut="k"
+      items={[
+        {
+          value: "new-pattern",
+          label: "Add a pattern",
+          onSelect: () => addPattern(),
+        },
+        {
+          value: "late-orders",
+          label: "Show late orders",
+          onSelect: () => showLateOrders(),
+        },
+      ]}
+    />
+  </>
+);
 ```
 
-CommandMenu opens in a [Modal](/docs/composites/modal) with focus in its search field. Typing narrows the commands, the arrows move through them, and <kbd>Enter</kbd> runs the active one and closes the menu.
+`addPattern` and `showLateOrders` stand for functions of your own. These are the props most apps set:
+
+- `open` and `onOpenChange` are required. CommandMenu keeps no open state of its own.
+- `items` lists the commands. Each needs a `value` that no other command has, and a `label`. Put commands under a heading by giving an entry a `label` and `options` of its own, as the first example does.
+- `onSelect` on CommandMenu itself runs after any command, and receives its `value`. Use it in place of an `onSelect` on each command, or with them.
+- `shortcut` is the key that opens the menu from the keyboard. See [Open it with a shortcut](#open-it-with-a-shortcut).
+- `label` names the dialog for screen readers, "Command menu" by default.
+- `placeholder` is the text in the empty search field, "Type a command or search…" by default.
+
+CommandMenu takes only the props in [Props](#props), and has no `ref`. `className` goes to the panel.
+
+Render it once, near the root of your app, so that the shortcut works on every page. It has `"use client"` at the top of its file, and the component that holds its state needs it too.
 
 ## When to use it
 
-Use CommandMenu to give keyboard users a fast way to any action or page in an app with many of them, such as a dyer's dashboard. Keep every command reachable some other way too, since not every reader knows the shortcut. These do nearby jobs:
+Use CommandMenu to give people who know your app a quick way to its actions and pages. Keep a button or a link for each of them elsewhere, because a command menu shows nothing until it's opened. These do nearby jobs:
 
-- **[Menu](/docs/composites/menu)** lists the actions for one button, such as a row's actions.
-- **[Combobox](/docs/composites/combobox)** chooses a value for a form field by typing.
+- **[Menu](/docs/composites/menu)** opens a short list of actions from a button, with no search.
+- **[Combobox](/docs/composites/combobox)** searches a list for a value to put in a form.
+- **[SearchInput](/docs/composites/search-input)** is a search field for the page itself, such as one that filters a table.
+- **[Modal](/docs/composites/modal)** is the dialog CommandMenu is built on, for content of your own.
 
 ## Examples
 
 ### Open it with a shortcut
 
-`shortcut` takes a key that opens the menu from anywhere on the page, with <kbd>Cmd</kbd> on a Mac or <kbd>Ctrl</kbd> elsewhere. Pressing it again closes the menu:
+`shortcut` takes one key, which opens the menu with <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> from anywhere on the page. Pressing it again closes the menu. The key replaces the browser's own use of it, even while the reader is typing in a field. This example uses `j`, because `k` opens the search on this website:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { CommandMenu } from "@/ui/composites/command-menu";
 
-export default function WithShortcut() {
+export default function WithAShortcut() {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Press Cmd or Ctrl and J
+      </Button>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
-        shortcut="k"
+        shortcut="j"
         items={[
-          { value: "new-pattern", label: "New pattern" },
-          { value: "orders", label: "Go to orders" },
+          { value: "new-pattern", label: "Add a pattern" },
+          { value: "new-order", label: "Start an order" },
         ]}
       />
     </>
@@ -97,42 +140,81 @@ export default function WithShortcut() {
 }
 ```
 
-### Group the commands
+Keep a button that opens the menu too, for people on a phone and for anyone who doesn't know the shortcut.
 
-Put a group, with a `label` and its own `options`, in `items` to list commands under a heading. A group with no matches is left out as the reader types:
+### Open pages
+
+Give a command an `href` to open a page. It goes through your router's link, once you [connect your router](/docs/guides/connect-your-router). The reader can also open it in a new tab with <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> and a click, which leaves the menu open:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { CommandMenu } from "@/ui/composites/command-menu";
 
-export default function Groups() {
+export default function OpenPages() {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Go to a page
+      </Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        label="Go to a page"
+        placeholder="Search the pages"
+        items={[
+          { value: "orders", label: "Orders", href: "#orders" },
+          { value: "patterns", label: "Patterns", href: "#patterns" },
+          { value: "dyers", label: "Dyers", href: "#dyers" },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+### Say more about a command
+
+A command can have an `icon`, a `description` on a second line, and a `shortcut` of its own at the end. That `shortcut` is only text, so your app has to listen for the keys. `disabled` keeps a command in the list when it can't run. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
+
+```tsx preview
+import { useState } from "react";
+import { Archive, Camera, Plus } from "lucide-react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function SayMore() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Pattern commands
+      </Button>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
         items={[
           {
-            label: "Patterns",
-            options: [
-              { value: "new-pattern", label: "New pattern" },
-              {
-                value: "import",
-                label: "Import a pattern",
-                description: "From a photo or a file",
-              },
-            ],
+            value: "new-pattern",
+            label: "Add a pattern",
+            icon: <Plus aria-hidden />,
+            shortcut: "⌘ N",
           },
           {
-            label: "Go to",
-            options: [
-              { value: "orders", label: "Orders" },
-              { value: "archive", label: "Archive", disabled: true },
-            ],
+            value: "import",
+            label: "Import a pattern",
+            description: "From a photo of the cloth",
+            icon: <Camera aria-hidden />,
+          },
+          {
+            value: "archive",
+            label: "Archive this pattern",
+            description: "An order still uses it",
+            icon: <Archive aria-hidden />,
+            disabled: true,
           },
         ]}
       />
@@ -141,9 +223,9 @@ export default function Groups() {
 }
 ```
 
-### Help the search find a command
+### Add words the search finds
 
-The search matches each typed word against a command's text, in any order. `keywords` adds words it matches too, such as other names for the same thing. `shortcut` on a command shows its own keyboard shortcut at its end, in a [Kbd](/docs/base/kbd); handling that shortcut is your app's job:
+The search matches a command when every typed word is in its `label` or its `keywords`, in any order. Add `keywords` for the other words people use. Here, "color" finds "Change the dye":
 
 ```tsx preview
 import { useState } from "react";
@@ -155,7 +237,9 @@ export default function Keywords() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Cloth commands
+      </Button>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
@@ -163,9 +247,13 @@ export default function Keywords() {
           {
             value: "dye",
             label: "Change the dye",
-            keywords: ["colour", "color", "indigo"],
+            keywords: ["color", "indigo"],
           },
-          { value: "new-pattern", label: "New pattern", shortcut: "⌘ N" },
+          {
+            value: "length",
+            label: "Change the length",
+            keywords: ["yards", "size"],
+          },
         ]}
       />
     </>
@@ -173,50 +261,224 @@ export default function Keywords() {
 }
 ```
 
-### Lay it out right to left
+When `label` holds more than text, give the command a `textValue`, the plain words for the search to match.
 
-In a right-to-left (RTL) layout, the search text and the commands start at the right, and a command's shortcut sits at the left.
+### Change how the search matches
 
-This example's Arabic text names the commands, with `lang="ar"` so screen readers pronounce it in Arabic. `labels` and `placeholder` give the menu's words in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`filter` replaces the search's own test. To add to it, call `matchCommand`, which is the default, in a function of your own. Here "raffia" finds Oniko, because the function searches the description too:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import {
+  CommandMenu,
+  matchCommand,
+  type CommandMenuFilter,
+} from "@/ui/composites/command-menu";
+
+const matchNameOrMethod: CommandMenuFilter = (item, text) =>
+  matchCommand(item, text) ||
+  String(item.description).toLowerCase().includes(text.toLowerCase());
+
+export default function MatchMore() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Search the patterns
+      </Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        filter={matchNameOrMethod}
+        label="Search the patterns"
+        placeholder="Search by name or method"
+        items={[
+          {
+            value: "eleko",
+            label: "Eleko",
+            description: "Painted with cassava paste",
+            href: "#eleko",
+          },
+          {
+            value: "oniko",
+            label: "Oniko",
+            description: "Tied with raffia",
+            href: "#oniko",
+          },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+`matchCommand` takes a command and the typed text, and returns `true` or `false`, so you can also call it outside CommandMenu.
+
+### Search a server
+
+Pass `filter={false}` to show `items` as you give them, and fetch new ones in `onInputValueChange`. In this example, `findPatterns` stands in for your request:
+
+```tsx preview
+import { useRef, useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+const PATTERNS = ["Alabere", "Eleko", "Ibadandun", "Olokun", "Oniko"];
+
+function findPatterns(text: string) {
+  const word = text.trim().toLowerCase();
+  const found = PATTERNS.filter((name) => name.toLowerCase().includes(word));
+  return new Promise<string[]>((resolve) => {
+    setTimeout(() => resolve(found), 500);
+  });
+}
+
+export default function SearchAServer() {
+  const [open, setOpen] = useState(false);
+  const [names, setNames] = useState(PATTERNS);
+  const [loading, setLoading] = useState(false);
+  const latest = useRef(0);
+
+  async function search(text: string) {
+    latest.current += 1;
+    const request = latest.current;
+    setLoading(true);
+    const found = await findPatterns(text);
+    // A newer search has started, so these results are out of date.
+    if (request !== latest.current) return;
+    setNames(found);
+    setLoading(false);
+  }
+
+  return (
+    <>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Search the patterns
+      </Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        items={names.map((name) => ({
+          value: name,
+          label: name,
+          href: `#${name.toLowerCase()}`,
+        }))}
+        filter={false}
+        loading={loading}
+        onInputValueChange={search}
+        label="Search the patterns"
+        placeholder="Search the patterns"
+      />
+    </>
+  );
+}
+```
+
+`loading` shows a spinner beside the search field and keeps the commands already in the list. With none to show, "Loading…" takes their place. In your own search, wait for a pause in the typing before you send a request, so each letter doesn't send one.
+
+### Say what to do when there's nothing to show
+
+`empty` shows in place of the commands when there are none. It can be a message, or content of your own:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { CommandMenu } from "@/ui/composites/command-menu";
 
-export default function RightToLeft() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div dir="rtl" lang="ar">
-      <Button onClick={() => setOpen(true)}>افتح قائمة الأوامر</Button>
-      <CommandMenu
-        open={open}
-        onOpenChange={setOpen}
-        label="قائمة الأوامر"
-        placeholder="اكتب أمرًا أو ابحث…"
-        labels={{ empty: "لا توجد أوامر", search: "ابحث في الأوامر" }}
-        items={[
-          { value: "new-pattern", label: "نقش جديد", shortcut: "⌘ N" },
-          { value: "orders", label: "الطلبات" },
-        ]}
-      />
-    </div>
-  );
-}
-
-export function English() {
+export default function NothingToShow() {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open the command menu</Button>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Find an order
+      </Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        items={[]}
+        label="Find an order"
+        placeholder="Search by order number"
+        empty="No order with that number. It's on the receipt, after the date."
+      />
+    </>
+  );
+}
+```
+
+`empty` is for one menu. To change every word CommandMenu shows or reads aloud, such as for another language, pass `labels`. [Change default text](/docs/guides/default-text) shows how.
+
+### Change the footer
+
+The row under the commands shows the keys to use, and hides on a touch screen. Pass your own content as `footer` to replace it, or `null` for no footer:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Link } from "@/ui/base/link";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function YourOwnFooter() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Search commands
+      </Button>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
         items={[
-          { value: "new-pattern", label: "New pattern", shortcut: "⌘ N" },
-          { value: "orders", label: "Orders" },
+          { value: "new-pattern", label: "Add a pattern" },
+          { value: "new-order", label: "Start an order" },
+        ]}
+        footer={
+          <Link href="#help" variant="underline">
+            Read the guide to commands
+          </Link>
+        }
+      />
+    </>
+  );
+}
+```
+
+### Set the size and the width
+
+`size` sets the padding and text of the search field, the commands, and the footer. `width` sets how wide the menu can get, for long names or descriptions. Both go from `xs` to `3xl`, and both are `md` by default:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CommandMenu } from "@/ui/composites/command-menu";
+
+export default function SizeAndWidth() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="outline" tone="neutral" onClick={() => setOpen(true)}>
+        Open a large, wide menu
+      </Button>
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        size="lg"
+        width="xl"
+        items={[
+          {
+            value: "late-orders",
+            label: "Show late orders",
+            description: "Orders past their delivery date, the oldest first",
+          },
+          {
+            value: "new-order",
+            label: "Start an order",
+            description: "Choose the cloth, the pattern, and the delivery day",
+          },
         ]}
       />
     </>
@@ -228,40 +490,58 @@ export function English() {
 
 CommandMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It's a [Modal](/docs/composites/modal), a native `<dialog>` named by `label`, so the browser traps focus, blocks the page behind, and closes it on <kbd>Escape</kbd>, with focus going back where it was.
-- The search field is a `combobox` whose `listbox` is always open. Focus stays in the field, and the active command is pointed at through `aria-activedescendant`.
-- The active command shows a tint and an inset ring in your theme's focus color.
-- A command's shortcut is hidden from screen readers, since it only repeats what the command does.
-- The empty message is a `status`, so a screen reader reads it when nothing matches.
+- It's a [Modal](/docs/composites/modal): a native `<dialog>` that holds focus while it's open. Focus starts in the search field, and goes back to where it was when the menu closes.
+- The search field has the `combobox` role, and the commands are in a `listbox`. Focus stays in the field while the arrow keys move through the commands, and `aria-activedescendant` tells screen readers which one they're on.
+- After the reader types, a status region says how many commands match, or that none do.
+- A group's heading names the group for screen readers.
+- The command the keys are on has an outline, so color isn't the only sign.
 
 Your part:
 
-- Make every command reachable some other way, such as a button or a link, since the shortcut isn't discoverable.
-- Don't pick a `shortcut` the browser or a screen reader already uses for something else.
-- Pass `labels`, `label` and `placeholder` in your app's language.
+- Give `label` and `labels.search` words of your own when the menu searches something else, such as patterns. They name the dialog and the search field.
+- A command's `shortcut` is hidden from screen readers. List your app's shortcuts somewhere else too, such as on a help page.
+- Add `aria-hidden` to a command's icon, since its label already names it.
 
 ### Keyboard
 
-| Key                                            | What it does                                        |
-| ---------------------------------------------- | --------------------------------------------------- |
-| <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> + `shortcut` | Opens the menu, or closes it.                       |
-| Typing                                         | Narrows the commands.                               |
-| <kbd>ArrowDown</kbd> or <kbd>ArrowUp</kbd>     | Moves through the commands, skipping disabled ones. |
-| <kbd>Page Down</kbd> or <kbd>Page Up</kbd>     | Moves ten commands.                                 |
-| <kbd>Enter</kbd>                               | Runs the active command and closes the menu.        |
-| <kbd>Escape</kbd>                              | Closes the menu.                                    |
+The first key works anywhere on the page, and the rest while the menu is open:
+
+| Key                                                    | What it does                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| <kbd>Cmd</kbd> or <kbd>Ctrl</kbd> + the `shortcut` key | Opens the menu, or closes it.                                                                    |
+| Any letter                                             | Types in the search field, and moves to the first command that matches.                          |
+| Up and down arrows                                     | Moves to the previous or next command, and stops at the ends. Skips a disabled one.              |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd>               | Moves ten commands back or forward.                                                              |
+| <kbd>Enter</kbd>                                       | Runs the command the keys are on, or opens its page, and closes the menu.                        |
+| <kbd>Tab</kbd>                                         | Moves between the search field, the close button, and anything you can focus in your own footer. |
+| <kbd>Escape</kbd>                                      | Closes the menu.                                                                                 |
+
+The left and right arrows, <kbd>Home</kbd>, and <kbd>End</kbd> move the text cursor in the search field.
+
+Closing the menu clears the search, except when the reader closes it with its `shortcut` key, or your code sets `open` to `false`.
 
 ## Styling
 
-`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every menu, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to give the list more room:
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This menu has rounder corners and sits nearer the top of the window:
 
-```css
+```tsx
+<CommandMenu
+  className="mt-8 rounded-2xl"
+  open={open}
+  onOpenChange={setOpen}
+  items={items}
+/>
+```
+
+To change every command menu, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule lets the list grow taller before it scrolls:
+
+```css title="overrides.css"
 [data-slot="command-menu-list"] {
   max-height: 28rem;
 }
 ```
 
-CommandMenu is your own file in `ui/composites/command-menu.tsx`, so you can also edit it directly. Its panel is a [Modal](/docs/composites/modal), and its commands draw from `listbox-shared.tsx`, which Select and Combobox share. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+CommandMenu is your own file, `command-menu.tsx` in your `ui/composites` folder, so you can also edit it there. Its commands are drawn by `listbox-shared.tsx` in the same folder, and a change there also reaches Select, Combobox, and Listbox. To change CommandMenu through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -273,17 +553,31 @@ CommandMenu is your own file in `ui/composites/command-menu.tsx`, so you can als
 
 <SlotsTable item="command-menu" />
 
+The panel around these is a [Modal](/docs/composites/modal#slots), with slots of its own.
+
 ### Tokens
 
-CommandMenu reads these tokens from your [theme](/docs/theming/themes), on top of the ones [Modal](/docs/composites/modal#tokens) reads. The [Token reference](/docs/theming/tokens) lists every token.
+CommandMenu reads these tokens from your [theme](/docs/theming/themes). Its close button also reads [CloseButton's tokens](/docs/base/close-button#tokens), and its keys [Kbd's](/docs/base/kbd#tokens). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                          |
-| ----------------------------- | ------------------------------------------------- |
-| `--border`                    | The rule under the search and between groups      |
-| `--neutral-soft`              | The active command's tint                         |
-| `--border-focus`              | The active command's ring                         |
-| `--muted`, `--subtle`         | The headings, the empty message and the shortcuts |
-| `--type-root`, `--type-ratio` | The text sizes at each `size`                     |
+| Token                         | Used for                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `--surface-raised`            | The panel's fill                                                                                            |
+| `--overlay`                   | The color over the page behind it                                                                           |
+| `--border`                    | The panel's border, and the lines under the search field, between groups, and above the footer              |
+| `--elevation-4`               | The panel's shadow                                                                                          |
+| `--text`                      | The typed text, and the commands                                                                            |
+| `--subtle`                    | The placeholder, and disabled commands                                                                      |
+| `--muted`                     | The descriptions, the group headings, the footer, the spinner, and the message when there's nothing to show |
+| `--neutral-soft`              | The fill of the command the pointer or the keys are on                                                      |
+| `--border-focus`              | The outline of that command                                                                                 |
+| `--accent`                    | The text cursor                                                                                             |
+| `--radius`                    | The corners of the panel and the commands                                                                   |
+| `--density`                   | The padding and the gaps                                                                                    |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                                                                |
+| `--font-weight-medium`        | The weight of a group's heading                                                                             |
+| `--duration-base`             | How long the menu takes to fade in and out                                                                  |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the menu or an area. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -292,10 +586,16 @@ CommandMenu reads these tokens from your [theme](/docs/theming/themes), on top o
 ## Related
 
 <Cards>
-  <Card title="Modal" href="/docs/composites/modal">
-    The panel CommandMenu opens in.
-  </Card>
   <Card title="Menu" href="/docs/composites/menu">
-    The actions for one button.
+    A short list of actions that opens from a button.
+  </Card>
+  <Card title="Combobox" href="/docs/composites/combobox">
+    The same kind of search, for a value in a form.
+  </Card>
+  <Card title="Kbd" href="/docs/base/kbd">
+    Shows a key or a shortcut as a keycap, such as beside a button.
+  </Card>
+  <Card title="Connect your router" href="/docs/guides/connect-your-router">
+    Sends every link in Adire UI through your router.
   </Card>
 </Cards>

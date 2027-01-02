@@ -1,6 +1,6 @@
 ---
 title: "Blockquote"
-description: "A quotation set apart from the text around it, with a line at its start and, with an attribution, who said it underneath."
+description: "A quotation set apart from the text around it by a line or a tinted box, with who said it underneath."
 ---
 
 ```tsx preview
@@ -8,8 +8,8 @@ import { Blockquote } from "@/ui/base/blockquote";
 
 export default function DyerQuote() {
   return (
-    <Blockquote>
-      Every cloth carries the hand of the dyer who made it.
+    <Blockquote attribution="Adeola Lawal, dyer" className="max-w-md">
+      Every cloth carries the hand of the person who tied it.
     </Blockquote>
   );
 }
@@ -19,78 +19,100 @@ export default function DyerQuote() {
 
 <Install item="blockquote" />
 
-## Usage
-
-Import Blockquote from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Blockquote } from "@/ui/base/blockquote";
 ```
 
-Pass the quotation as its children:
+## Usage
+
+Pass the quotation as `children`, and who said it as `attribution`:
 
 ```tsx
-<Blockquote>Every cloth carries the hand of the dyer who made it.</Blockquote>
+<Blockquote attribution="Adeola Lawal, dyer">
+  Every cloth carries the hand of the person who tied it.
+</Blockquote>
 ```
 
-Blockquote renders a `<blockquote>`, the HTML element for a quotation from another source. It sets the quote in larger italic text, with a line along its start.
+- `children` is the quotation. Blockquote sets it in larger italic text, and adds no quotation marks.
+- `attribution` is a person, a publication, or both. Leave it out when the text around the quote already says.
+- `variant` is `line` by default, which draws a line at the quote's start. `soft` puts the quote in a tinted box.
+
+With an `attribution`, Blockquote wraps everything in a `<figure>`. `wrapperClassName` goes to that figure. `className`, `ref`, and every other `<blockquote>` attribute go to the quote inside it.
 
 ## When to use it
 
-Use Blockquote for words someone else said or wrote, such as a customer's review or a line from an article. These do nearby jobs:
+Use Blockquote for words someone else said or wrote, such as a customer's review. These do nearby jobs:
 
-- **The `prose` class** styles a `<blockquote>` inside long-form content, such as Markdown, for you.
-- **[Alert](/docs/composites/alert)** shows a message from your app, such as a warning, rather than someone's words.
+- **A plain `<blockquote>`** in an element with Adire UI's `prose` class is styled for you, for quotes in Markdown or other long text.
+- **[Alert](/docs/composites/alert)** sets apart a message of your own, such as a warning.
+- **[Card](/docs/composites/card)** groups more than a quote, such as a review with a photo and a rating.
 
 ## Examples
 
-### Say who said it
+### Quote without an attribution
 
-`attribution` shows who said it, or where it's from, under the quote. Blockquote then wraps the quote in a `<figure>`, with the attribution as its `<figcaption>`, which ties the two together:
+Leave out `attribution` when the text before the quote names the speaker. Blockquote then renders the `<blockquote>` alone:
 
 ```tsx preview
 import { Blockquote } from "@/ui/base/blockquote";
 
-export default function Attributed() {
+export default function WithoutAttribution() {
   return (
-    <Blockquote attribution="Gbemi Haruna, buyer">
-      The best indigo I've found in any market.
+    <div className="grid max-w-md gap-3">
+      <p>Gbemi Haruna has sold cloth in Ibadan for twenty years:</p>
+      <Blockquote>
+        People buy the pattern first and ask the price later.
+      </Blockquote>
+    </div>
+  );
+}
+```
+
+### Put the quote in a box
+
+`variant="soft"` puts the quote in a tinted box in place of the line. The box holds the attribution too:
+
+```tsx preview
+import { Blockquote } from "@/ui/base/blockquote";
+
+export default function SoftBox() {
+  return (
+    <Blockquote
+      variant="soft"
+      attribution="Tunde Bakare, buyer"
+      wrapperClassName="max-w-md"
+    >
+      The blue is as deep after a year of washing as it was on the first day.
     </Blockquote>
   );
 }
 ```
 
-When the quote comes from a page online, also pass its URL in the native `cite` attribute. Browsers don't show it, but it records the source for tools that read the page:
+### Link to the source
 
-```tsx
-<Blockquote cite="https://example.com/reviews/42" attribution="Gbemi Haruna">
-  The best indigo I've found in any market.
-</Blockquote>
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the line moves to the quote's right edge, where the text starts, and the attribution lines up under it.
-
-This example's Arabic quote says "Every cloth carries the hand of the dyer who made it", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`attribution` takes elements as well as text, such as a link to where the quote is from. The native `cite` attribute also takes the source's address. Browsers don't show it, so keep the link for people:
 
 ```tsx preview
 import { Blockquote } from "@/ui/base/blockquote";
+import { Link } from "@/ui/base/link";
 
-export default function RightToLeft() {
+export default function LinkToTheSource() {
   return (
-    <div dir="rtl" lang="ar">
-      <Blockquote attribution="ليلى حسن">
-        كل قماش يحمل يد الصباغ الذي صنعه.
-      </Blockquote>
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <Blockquote attribution="Laila Hassan">
-      Every cloth carries the hand of the dyer who made it.
+    <Blockquote
+      className="max-w-md"
+      cite="https://example.com/indigo"
+      attribution={
+        <>
+          Adeola Lawal, in{" "}
+          <Link href="https://example.com/indigo" variant="underline">
+            A year of indigo
+          </Link>
+        </>
+      }
+    >
+      You learn to read the color while it&apos;s still green.
     </Blockquote>
   );
 }
@@ -100,34 +122,38 @@ export function English() {
 
 Blockquote handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<blockquote>`, which screen readers announce as a quote.
-- With `attribution`, the quote and its attribution are a `<figure>` and its `<figcaption>`, so the attribution belongs to the quote.
-- The line at its start is decoration; the element itself says it's a quote.
+- It's a native `<blockquote>`, so screen readers can say where the quote starts and ends.
+- An attribution is the `<figcaption>` of the `<figure>` around the quote, which ties the two together.
+- In forced colors mode, the `soft` box gets a border, because its tint is gone.
 
 Your part:
 
-- Put only quoted words in Blockquote, not text you want indented.
-- Mark a quote's language with `lang` when it differs from the page's.
+- Use it only for quotations, not to indent or decorate your own words.
+- When the quote is in another language from the page, add `lang`, so screen readers pronounce it correctly.
 
-Blockquote takes no keyboard input, so it has no keys of its own.
+Blockquote isn't a control, so it takes no focus and has no keys of its own.
 
 ## Styling
 
-`className` adds your classes to the `<blockquote>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `wrapperClassName` adds classes to the `<figure>` when there's an attribution. Here the quote drops its italics:
+`className` adds your classes to the quote, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `not-italic` sets the quote upright:
 
 ```tsx
-<Blockquote className="not-italic">Dyed by hand.</Blockquote>
+<Blockquote className="not-italic">
+  Every cloth carries the hand of the person who tied it.
+</Blockquote>
 ```
 
-To change every quote, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every attribution in bold:
+With `variant="soft"` and an attribution, the box is on the figure, so change its background or padding with `wrapperClassName`.
 
-```css
+To change every quote, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every attribution heavier:
+
+```css title="overrides.css"
 [data-slot="blockquote-attribution"] {
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
 }
 ```
 
-Blockquote is your own file in `ui/base/blockquote.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Blockquote is your own file, `blockquote.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -141,15 +167,19 @@ Blockquote is your own file in `ui/base/blockquote.tsx`, so you can also edit it
 
 ### Tokens
 
-Blockquote reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Blockquote reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                        | Used for                                                    |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| `--border-strong`, `--accent`, `--secondary` | The line, in the `neutral`, `primary` and `secondary` tones |
-| `--text`                                     | The quote                                                   |
-| `--muted`                                    | The attribution                                             |
-| `--type-root`, `--type-ratio`                | The quote's and the attribution's text size                 |
-| `--density`                                  | The space between the line and the text                     |
+| Token                         | Used for                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| `--text`                      | The quote, and the attribution in the `soft` box                                  |
+| `--muted`                     | The attribution under a `line` quote                                              |
+| `--border-strong`             | The line                                                                          |
+| `--neutral-soft`              | The `soft` box                                                                    |
+| `--radius`                    | The corners of the `soft` box, at the `lg` step                                   |
+| `--density`                   | The padding, and the gap over the attribution                                     |
+| `--type-root`, `--type-ratio` | The size of the quote, at the `lg` step, and of the attribution, at the `sm` step |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the quote itself. Set the steps it uses instead: `--radius-lg`, `--text-lg`, and `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -158,10 +188,13 @@ Blockquote reads these tokens from your [theme](/docs/theming/themes). The [Toke
 ## Related
 
 <Cards>
-  <Card title="Mark" href="/docs/base/mark">
-    Highlights the words that matter in a line of text.
-  </Card>
   <Card title="Card" href="/docs/composites/card">
-    A raised panel, such as for a review with its author.
+    A surface for content that belongs together, such as a full review.
+  </Card>
+  <Card title="Mark" href="/docs/base/mark">
+    A highlight on the words that matter inside a text.
+  </Card>
+  <Card title="Figure" href="/docs/base/figure">
+    An image or a chart with its caption.
   </Card>
 </Cards>

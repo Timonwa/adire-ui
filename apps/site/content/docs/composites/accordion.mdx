@@ -1,33 +1,33 @@
 ---
 title: "Accordion"
-description: "Stacks panels that open and close on native `<details>` elements, each with a heading for a title, and renders with no client JavaScript."
+description: "A stack of panels that open and close under their headings, such as a page of questions and answers, on the browser's own `<details>` element."
 ---
 
 ```tsx preview
 import { Accordion } from "@/ui/composites/accordion";
 
-export default function CareQuestions() {
+export default function Questions() {
   return (
     <Accordion
-      className="w-full"
+      className="w-full max-w-md"
       items={[
         {
           id: "dyeing",
           title: "How is the cloth dyed?",
           content:
-            "Each length of cotton is dyed by hand in indigo, then rinsed and dried in the sun.",
+            "By hand, in indigo, then rinsed and dried in the sun. The pattern is the part the dye can't reach.",
+          defaultOpen: true,
         },
         {
           id: "order",
           title: "Can I order my own pattern?",
-          content:
-            "Yes. Tell the dyer the pattern and the length you need, and they'll quote a price.",
+          content: "Yes. Send the dyer a drawing and the length you need.",
         },
         {
           id: "washing",
           title: "How do I wash it?",
           content:
-            "Wash it by hand in cold water, on its own for the first few washes.",
+            "By hand, in cold water, on its own for the first few washes.",
         },
       ]}
     />
@@ -39,15 +39,15 @@ export default function CareQuestions() {
 
 <Install item="accordion" />
 
-## Usage
-
-Import Accordion from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder. `AccordionItem` is one panel, for when you [write the panels yourself](#write-the-panels-yourself):
 
 ```tsx
-import { Accordion } from "@/ui/composites/accordion";
+import { Accordion, AccordionItem } from "@/ui/composites/accordion";
 ```
 
-Pass the panels as `items`, each with an `id`, a `title` and its `content`:
+## Usage
+
+Pass the panels as `items`:
 
 ```tsx
 <Accordion
@@ -56,106 +56,76 @@ Pass the panels as `items`, each with an `id`, a `title` and its `content`:
       id: "dyeing",
       title: "How is the cloth dyed?",
       content: "By hand, in indigo.",
+      defaultOpen: true,
     },
     {
       id: "washing",
       title: "How do I wash it?",
-      content: "By hand, in cold water.",
+      content: <WashingSteps />,
     },
   ]}
 />
 ```
 
-Each panel is a native `<details>` element. Its title is a heading inside the `<summary>`, which the reader presses to open and close it. The browser keeps the open state, so Accordion needs no client JavaScript, and a server component can render it.
+These are the props most apps set:
+
+- `items` are the panels, in order, and the only required prop. Each has an `id`, a `title` that the reader presses, and the `content` it shows, which can be any element.
+- `defaultOpen` on an item opens its panel at first. Without it, the panel starts closed.
+- `headingLevel` is the level of each title's heading, from `2` to `6`. The default is `3`, for an accordion under an `<h2>`.
+- `exclusive` lets only one panel open at a time. See [Open one panel at a time](#open-one-panel-at-a-time).
+
+Every other `<div>` attribute goes to the box around the panels, and so do `className` and `ref`.
+
+Accordion has no `"use client"`, so a server component can render it, and it opens before any JavaScript loads. Only a disabled panel runs code in the browser.
 
 ## When to use it
 
-Use Accordion to let the reader open only the sections they need, such as answers to common questions or the parts of a long form. These do nearby jobs:
+Use Accordion for sections that most readers need only one or two of, such as common questions. If everyone needs all of it, show it as plain headings and text. These do nearby jobs:
 
-- **[Tabs](/docs/composites/tabs)** show one panel at a time in the same place, switched from a row of tabs.
-- **[Card](/docs/composites/card)** holds content that's always shown.
+- **[Collapsible](/docs/base/collapsible)** is one section that shows and hides, with no heading.
+- **[Tabs](/docs/composites/tabs)** shows one of several panels in the same space.
+- **[Tree](/docs/composites/tree)** opens and closes items inside other items, such as folders, and the reader selects one.
 
 ## Examples
 
-### Choose a variant
+### Choose the look
 
-`variant` sets how each panel is painted:
-
-- `plain` draws a line between panels.
-- `outline` draws one border around them all.
-- `separated` tints each panel, with a gap between them.
+`variant` sets the panels apart. `separated`, the default, tints each one and leaves a gap between them. `outline` puts one border around them all, and `plain` only draws a line between them:
 
 ```tsx preview
 import { Accordion } from "@/ui/composites/accordion";
 
-const items = [
-  { id: "a", title: "How is the cloth dyed?", content: "By hand, in indigo." },
-];
+const VARIANTS = ["separated", "outline", "plain"] as const;
 
 export default function Variants() {
   return (
-    <div className="grid w-full gap-3">
-      <Accordion variant="plain" items={items} />
-      <Accordion variant="outline" items={items} />
-      <Accordion variant="separated" items={items} />
+    <div className="grid w-full max-w-md gap-8">
+      {VARIANTS.map((variant) => (
+        <Accordion
+          key={variant}
+          variant={variant}
+          items={[
+            {
+              id: "price",
+              title: `What does ${variant} look like?`,
+              content: "Like this one.",
+            },
+            {
+              id: "post",
+              title: "Do you post abroad?",
+              content: "Yes, to most countries, in about two weeks.",
+            },
+          ]}
+        />
+      ))}
     </div>
   );
 }
 ```
 
-### Set the size and corners
+### Open one panel at a time
 
-`size` sets the padding and text size of each title and its content together, from `xs` to `3xl`. It defaults to `md`. `radius` sets each panel's corners, from `none` to `full`, and defaults to `lg`:
-
-```tsx preview
-import { Accordion } from "@/ui/composites/accordion";
-
-const items = [
-  { id: "a", title: "How is the cloth dyed?", content: "By hand, in indigo." },
-];
-
-export default function SizeAndCorners() {
-  return (
-    <div className="grid w-full gap-3">
-      <Accordion size="sm" radius="sm" items={items} />
-      <Accordion size="lg" radius="2xl" items={items} />
-    </div>
-  );
-}
-```
-
-### Open a panel on arrival
-
-An entry's `defaultOpen` opens that panel on first render, such as for the answer most readers came for. After that, the reader opens and closes it:
-
-```tsx preview
-import { Accordion } from "@/ui/composites/accordion";
-
-export default function OpenOnArrival() {
-  return (
-    <Accordion
-      className="w-full"
-      items={[
-        {
-          id: "washing",
-          title: "How do I wash it?",
-          content: "By hand, in cold water.",
-          defaultOpen: true,
-        },
-        {
-          id: "drying",
-          title: "How do I dry it?",
-          content: "Out of direct sun.",
-        },
-      ]}
-    />
-  );
-}
-```
-
-### Let one panel open at a time
-
-`exclusive` lets only one panel open at a time: opening one closes the others. It uses the `<details>` element's `name` attribute, so the browser does it with no JavaScript. Each accordion makes its own name, so two on a page never close each other's panels:
+With `exclusive`, opening a panel closes the one that was open. Two accordions on a page don't close each other's panels:
 
 ```tsx preview
 import { Accordion } from "@/ui/composites/accordion";
@@ -164,17 +134,23 @@ export default function OneAtATime() {
   return (
     <Accordion
       exclusive
-      className="w-full"
+      className="w-full max-w-md"
       items={[
         {
-          id: "dyeing",
-          title: "How is the cloth dyed?",
-          content: "By hand, in indigo.",
+          id: "tie",
+          title: "Tie",
+          content: "Tie the cloth with raffia where it should stay white.",
+          defaultOpen: true,
         },
         {
-          id: "washing",
-          title: "How do I wash it?",
-          content: "By hand, in cold water.",
+          id: "dye",
+          title: "Dye",
+          content: "Dip it in indigo, and let the air turn it blue.",
+        },
+        {
+          id: "dry",
+          title: "Dry",
+          content: "Untie it, rinse it, and dry it in the sun.",
         },
       ]}
     />
@@ -182,25 +158,29 @@ export default function OneAtATime() {
 }
 ```
 
-A browser without support for `name` on `<details>` lets several panels stay open.
+Give `defaultOpen` to one panel at most. This comes from the `name` attribute of `<details>`, and a browser that doesn't support it lets several panels stay open. What's in a closed panel can't be compared with what's in the open one, so leave `exclusive` off when a reader may want two answers at once.
 
-### Turn off a panel
+### Turn a panel off
 
-An entry's `disabled` keeps the panel in place, dimmed, but stops the reader opening it. Use it for a section that doesn't apply yet, such as delivery details before an order is placed:
+`disabled` on an item fades its title and stops the reader opening it. Use the title to say why:
 
 ```tsx preview
 import { Accordion } from "@/ui/composites/accordion";
 
-export default function NotYet() {
+export default function DisabledPanel() {
   return (
     <Accordion
-      className="w-full"
+      className="w-full max-w-md"
       items={[
-        { id: "order", title: "Your order", content: "Indigo wax, 4 yards." },
         {
-          id: "delivery",
-          title: "Delivery",
-          content: "Ships once the cloth is dry.",
+          id: "saturday",
+          title: "Saturday workshop",
+          content: "Tie and fold, from nine until noon.",
+        },
+        {
+          id: "sunday",
+          title: "Sunday workshop (full)",
+          content: "Draw your own pattern.",
           disabled: true,
         },
       ]}
@@ -209,26 +189,29 @@ export default function NotYet() {
 }
 ```
 
-A disabled panel's title leaves the Tab order, and its `<summary>` cancels every press, including one a screen reader sends. That one panel loads a small client file to do it; panels that aren't disabled still need no client JavaScript.
-
 ### Use your own icon
 
-`chevron` replaces the icon at the end of every title, such as with a plus from your icon library. It turns upside down while the panel is open, as the chevron does:
+`chevron` replaces the arrow at the end of every title. It turns upside down while a panel is open, so choose an icon that points down. This one is from `lucide-react`:
 
 ```tsx preview
-import { Plus } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { Accordion } from "@/ui/composites/accordion";
 
-export default function PlusIcon() {
+export default function YourOwnIcon() {
   return (
     <Accordion
-      className="w-full"
-      chevron={<Plus />}
+      className="w-full max-w-md"
+      chevron={<ArrowDown />}
       items={[
         {
-          id: "dyeing",
-          title: "How is the cloth dyed?",
-          content: "By hand, in indigo.",
+          id: "lengths",
+          title: "Which lengths do you sell?",
+          content: "Two, five, and ten meters.",
+        },
+        {
+          id: "samples",
+          title: "Can I see a sample first?",
+          content: "Yes, a small square by post.",
         },
       ]}
     />
@@ -236,104 +219,117 @@ export default function PlusIcon() {
 }
 ```
 
-The icon is hidden from screen readers, since the browser already announces whether the panel is open.
+Screen readers skip the icon, so it needs no `aria-hidden`.
 
-### Build the panels by hand
+### Write the panels yourself
 
-`AccordionItem` is one panel, for a panel whose content needs its own markup, or a stack you lay out yourself. It takes the same `variant`, `tone`, `size`, `radius`, `headingLevel` and `chevron`, plus `name` to group panels:
+`AccordionItem` is one panel as a component. Use it when the panels come from different places in your code, or when one needs props of its own. It takes the same `variant`, `size`, and `radius` as Accordion, with `separated`, `md`, and `lg` as the defaults:
 
 ```tsx preview
 import { AccordionItem } from "@/ui/composites/accordion";
 
-export default function ByHand() {
+export default function WriteThePanels() {
   return (
-    <div className="grid w-full gap-2">
-      <AccordionItem title="What colors do you dye?">
+    <div className="grid w-full max-w-md gap-2">
+      <AccordionItem title="Ways to pay" defaultOpen>
         <ul className="list-disc ps-5">
-          <li>Light indigo</li>
-          <li>Deep indigo</li>
+          <li>Card</li>
+          <li>Bank transfer</li>
+          <li>Cash at the stall</li>
         </ul>
       </AccordionItem>
-      <AccordionItem title="How long is each cloth?">
-        Two yards, or four for a wrapper and top.
+      <AccordionItem title="Delivery">
+        Cloth leaves Abeokuta within three days.
       </AccordionItem>
     </div>
   );
 }
 ```
 
-An entry in `items` can also set its own `variant`, `tone`, `size` and `radius`, which replace the accordion's for that panel.
+The space between the panels is up to you, and so are the lines between them with `plain`. To open one at a time, give the panels the same `name`.
 
-### Control the open state
+### Control a panel
 
-`open` and `onOpenChange` on AccordionItem let your component hold the panel's state, such as to open it from a button elsewhere. The panel follows `open` each time it changes, and `onOpenChange` reports each open and close:
+To open a panel from elsewhere on the page, use `AccordionItem` with `open`, and update your state in `onOpenChange`:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { AccordionItem } from "@/ui/composites/accordion";
 
-export default function Controlled() {
-  const [open, setOpen] = useState(false);
+export default function ControlAPanel() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <div className="grid w-full gap-3">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="justify-self-start rounded-md border border-border px-3 py-1.5"
-      >
-        {open ? "Hide the washing notes" : "Show the washing notes"}
-      </button>
+    <div className="grid w-full max-w-md justify-items-start gap-3">
+      <Button variant="outline" onClick={() => setIsOpen(true)}>
+        Show the washing advice
+      </Button>
       <AccordionItem
+        className="w-full"
         title="How do I wash it?"
-        open={open}
-        onOpenChange={setOpen}
+        open={isOpen}
+        onOpenChange={setIsOpen}
       >
-        Wash it by hand in cold water.
+        By hand, in cold water.
       </AccordionItem>
     </div>
   );
 }
 ```
 
-`onOpenChange` is a function, so pass it from a client component.
+Always pass `onOpenChange` with `open`. The browser opens and closes the panel itself, so without it, your state and the panel stop matching. Both need a [client component](/docs/guides/server-components), because `onOpenChange` is a function.
 
-### Lay it out right to left
+### Set the size
 
-In a right-to-left (RTL) layout, each title starts at the right and the chevron sits at the left. The chevron points down and up, so it doesn't mirror.
-
-This example's Arabic title says "How do I wash it?", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`size` sets the padding and the text of the titles and the content together, from `xs` to `3xl`. The default is `md`:
 
 ```tsx preview
-import { Accordion } from "@/ui/composites/accordion";
+import { AccordionItem } from "@/ui/composites/accordion";
 
-export default function RightToLeft() {
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
   return (
-    <div dir="rtl" lang="ar" className="w-full">
-      <Accordion
-        items={[
-          {
-            id: "washing",
-            title: "كيف أغسله؟",
-            content: "اغسله باليد في ماء بارد.",
-          },
-        ]}
-      />
+    <div className="grid w-full max-w-md gap-3">
+      {SIZES.map((size) => (
+        <AccordionItem key={size} size={size} title={size}>
+          Dyed by hand in Abeokuta.
+        </AccordionItem>
+      ))}
     </div>
   );
 }
+```
 
-export function English() {
+### Round the corners
+
+`radius` sets the corners, from `none` to `full`. The default is `lg`. It rounds each panel with `separated`, and the one border with `outline`. `plain` has no corners. Avoid `full`, whose curve cuts into an open panel's text:
+
+```tsx preview
+import { AccordionItem } from "@/ui/composites/accordion";
+
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
+
+export default function Radii() {
   return (
-    <Accordion
-      className="w-full"
-      items={[
-        {
-          id: "washing",
-          title: "How do I wash it?",
-          content: "Wash it by hand in cold water.",
-        },
-      ]}
-    />
+    <div className="grid w-full max-w-md gap-3">
+      {RADII.map((radius) => (
+        <AccordionItem key={radius} radius={radius} title={radius}>
+          Dyed by hand in Abeokuta.
+        </AccordionItem>
+      ))}
+    </div>
   );
 }
 ```
@@ -342,53 +338,56 @@ export function English() {
 
 Accordion handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- Each panel is a native `<details>` with a `<summary>`. The browser gives the title its focus and keys, and tells screen readers whether the panel is open.
-- The title is a heading inside the `<summary>`, at `headingLevel`, so it appears in a screen reader's list of headings.
-- A disabled panel's title has `aria-disabled="true"`, leaves the Tab order and ignores every press.
-- The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the whole panel.
-- In forced colors mode, each panel keeps a border, since the mode removes its background.
-- JAWS and TalkBack are reported to read a `<summary>` as a button and skip the heading inside it. The title is still read, as the button's name.
+- Each panel is a native `<details>` with its title in a `<summary>`, so the keys work and screen readers say whether the panel is open.
+- Each title is a real heading, which puts it in the list of headings that screen readers offer.
+- The content of a closed panel is out of reach of <kbd>Tab</kbd> and of screen readers.
+- The focus ring goes around the whole panel.
+- In forced colors mode, a `separated` panel gets a border, because its tint isn't shown.
 
 Your part:
 
-- Set `headingLevel` one below the heading the accordion sits under, so the page outline has no gaps. It defaults to `3`.
-- Write each `title` so it says what the panel holds, such as the question it answers.
-- Keep `title` to text. A link or a button inside the `<summary>` is a control inside a control.
+- Set `headingLevel` to one level under the heading that the accordion sits under.
+- Write titles that make sense on their own, such as the question itself.
+- Keep links and buttons out of `title`, because a press anywhere on it opens the panel. Put them in the content.
 
 ### Keyboard
 
 These keys come from the browser:
 
-| Key                                | What it does                                   |
-| ---------------------------------- | ---------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves focus to the next panel's title.         |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens the focused panel, or closes it if open. |
+| Key                                | What it does                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the next title, or into an open panel's links and buttons. A disabled panel is passed over. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens or closes the panel whose title has focus.                                                     |
 
 ## Styling
 
-`className` on Accordion adds your classes to the box that stacks the panels, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. On AccordionItem, it styles the panel itself. Here `gap-4` spaces the panels further apart:
+`className` adds your classes to the box around the panels, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This leaves more space between `separated` panels:
 
 ```tsx
-<Accordion className="gap-4" items={questions} />
+<Accordion className="gap-4" items={items} />
 ```
 
-To change every accordion, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every title in bold:
+On `AccordionItem`, `className` goes to that one panel.
 
-```css
-[data-slot="accordion-title"] {
-  font-weight: 700;
+To change every accordion, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the title of an open panel heavier:
+
+```css title="overrides.css"
+[data-slot="accordion-item"][open] [data-slot="accordion-title"] {
+  font-weight: var(--font-weight-semibold);
 }
 ```
 
-Accordion is your own file in `ui/composites/accordion.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Accordion is your own code, in two files in your `ui/composites` folder. `accordion.tsx` has the panels, and `accordion-trigger.tsx` has the title of a disabled one. You can edit either one there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
 
-The table lists Accordion's props. AccordionItem's are in `AccordionItemProps`, and each entry's fields are in `AccordionEntry`, under [Types and exports](#types-and-exports).
-
 <PropsTable item="accordion" />
+
+#### AccordionItem
+
+<PropsTable item="accordion" component="AccordionItem" />
 
 ### Slots
 
@@ -396,20 +395,25 @@ The table lists Accordion's props. AccordionItem's are in `AccordionItemProps`, 
 
 ### Tokens
 
-Accordion reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--danger`, `--on-danger` and `--danger-soft`. The [Token reference](/docs/theming/tokens) lists every token.
+Accordion reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                  | Used for                                                                             |
-| -------------------------------------- | ------------------------------------------------------------------------------------ |
-| `--accent`, `--accent-strong`          | The `solid` fill and a closed panel's hover, and the `outline` and `surface` borders |
-| `--on-accent`                          | The title and content on the `solid` fill                                            |
-| `--accent-soft`, `--accent-soft-hover` | The `soft` and `surface` fill and a closed panel's hover, and the `outline` hover    |
-| `--accent-text`                        | The title in every variant but `solid`                                               |
-| `--text`                               | The content in every variant but `solid`                                             |
-| `--border-focus`                       | The focus ring                                                                       |
-| `--radius`                             | The corners at every `radius` step from `xs` to `3xl`                                |
-| `--type-root`, `--type-ratio`          | The text size at each `size`                                                         |
-| `--density`                            | The padding at each `size`, and the gap between panels                               |
-| `--duration-base`                      | The panel opening and closing, and the chevron turning                               |
+| Token                                  | Used for                                                                |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `--accent-soft`, `--accent-soft-hover` | A `separated` panel's fill, and the fill of a closed one on hover       |
+| `--accent-text`                        | A `separated` panel's title                                             |
+| `--text`                               | The content, and the titles with `plain` and `outline`                  |
+| `--neutral-soft`                       | The fill of a closed panel on hover, with `plain` and `outline`         |
+| `--border`                             | The lines between panels, with `plain` and `outline`                    |
+| `--border-strong`                      | The border around an `outline` accordion                                |
+| `--border-focus`                       | The focus ring                                                          |
+| `--radius`                             | The corners at every `radius` step from `xs` to `3xl`                   |
+| `--density`                            | The padding and the gaps                                                |
+| `--type-root`, `--type-ratio`          | The text size at each `size`                                            |
+| `--font-weight-medium`                 | The weight of the titles                                                |
+| `--duration-base`, `--ease-out-expo`   | How a panel opens and closes, and how long its arrow takes to turn over |
+| `--duration-fast`                      | How long the hover fill takes to change                                 |
+
+The arrow uses only the time, `--duration-base`, not the curve. `--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the accordion itself. Set the step it uses instead, such as `--radius-lg` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -418,13 +422,13 @@ Accordion reads these tokens from your [theme](/docs/theming/themes). The color 
 ## Related
 
 <Cards>
+  <Card title="Collapsible" href="/docs/base/collapsible">
+    One section that shows and hides its content.
+  </Card>
   <Card title="Tabs" href="/docs/composites/tabs">
-    Panels in one place, switched from a row of tabs.
+    One of several panels at a time, in the same space.
   </Card>
-  <Card title="Card" href="/docs/composites/card">
-    A surface for content that's always shown.
-  </Card>
-  <Card title="Server components" href="/docs/guides/server-components">
-    Rendering Adire UI's components from a server component.
+  <Card title="Style a component's parts" href="/docs/guides/style-parts">
+    Style a slot, or a state such as an open panel.
   </Card>
 </Cards>

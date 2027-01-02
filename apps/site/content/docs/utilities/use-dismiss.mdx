@@ -1,11 +1,11 @@
 ---
 title: "useDismiss"
-description: "Closes a non-modal panel when the reader presses or moves focus outside it, or presses Escape."
+description: "Closes a panel of your own when the reader presses outside it, moves focus out of it, or presses Escape."
 ---
 
 ## Install
 
-`useDismiss` ships in the `dismiss` item. [Popover](/docs/composites/popover) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
+The hook is in the `dismiss` item, which [Popover](/docs/composites/popover), [Select](/docs/composites/select), [Menu](/docs/composites/menu), and the other components with a panel install for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add dismiss
@@ -13,139 +13,129 @@ npx adire-ui add dismiss
 
 ## Usage
 
-Import the hook from your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from your `lib/utils` folder:
 
 ```tsx
 import { useDismiss } from "@/lib/utils/dismiss";
 ```
 
-Pass refs to every element that counts as inside, then the panel's `open` state and the function that closes it:
+Pass refs to the elements that count as inside, whether the panel is open, and what to do when it should close:
 
 ```tsx
-useDismiss([triggerRef, panelRef], {
+useDismiss([buttonRef, panelRef], {
   open,
   onDismiss: () => setOpen(false),
 });
 ```
 
-While `open` is true, the hook calls `onDismiss` on a `pointerdown` or `focusin` outside every element in the list, and on Escape through [useEscapeKey](/docs/utilities/use-escape-key). A touch counts on its `click` instead of its `pointerdown`, so a finger scrolling the page doesn't close the panel. While `open` is false, it listens for nothing.
+Always include the button that opens the panel. Without it, a press on the button closes the panel, and the button's own click opens it again.
+
+`onDismiss` runs when the reader:
+
+- presses anywhere outside those elements. On a touch screen, it waits until the finger lifts, so scrolling the page doesn't close the panel.
+- moves focus outside them, such as with <kbd>Tab</kbd>.
+- presses <kbd>Escape</kbd>. With several panels open, only the newest one closes.
+
+The hook listens only while `open` is `true`.
 
 ## When to use it
 
-Use `useDismiss` for a panel that sits over the page without blocking it, such as a filter panel or a list of options. Use one of these instead, or with it:
+Use `useDismiss` for a panel that opens over the page without blocking it, such as a list of suggestions or a date picker of your own. These do nearby jobs:
 
-- **[useEscapeKey](/docs/utilities/use-escape-key)** closes a layer on Escape only, such as a tooltip that a press elsewhere shouldn't close. `useDismiss` calls it for you.
-- **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which blocks presses outside it and handles Escape itself.
-- **[useAnchoredPanel](/docs/utilities/use-anchored-panel)** places the panel beside its trigger.
-- **[useReturnFocus](/docs/utilities/use-return-focus)** puts focus back on the trigger when the panel closes.
-- **[Popover](/docs/composites/popover)** is a finished panel with this hook already wired in.
+- **[useEscapeKey](/docs/utilities/use-escape-key)** closes a panel on Escape alone, for one that stays open while the reader works on the page. `useDismiss` already calls it.
+- **[useModalDialog](/docs/utilities/use-modal-dialog)** opens a `<dialog>` that blocks the page, which needs no `useDismiss`.
+- **[useAnchoredPanel](/docs/utilities/use-anchored-panel)** places the panel beside its button.
+- **[Popover](/docs/composites/popover)** is a finished panel that closes this way.
 
 ## Examples
 
-### Close a panel on an outside press
+### Close a panel under a button
 
-Pass the trigger and the panel as the inside elements. A press anywhere else closes the panel, and so do Escape and a <kbd>Tab</kbd> out of its last field:
+Put both refs in the list, and the button still works as a toggle:
 
 ```tsx preview
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Button } from "@/ui/base/button";
 import { useDismiss } from "@/lib/utils/dismiss";
 
-export default function OutsidePress() {
-  const panelId = useId();
+export default function CareNotes() {
   const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useDismiss([triggerRef, panelRef], {
+  useDismiss([buttonRef, panelRef], {
     open,
     onDismiss: () => setOpen(false),
   });
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <button
-        ref={triggerRef}
-        type="button"
+    <div className="relative">
+      <Button
+        ref={buttonRef}
         aria-expanded={open}
-        aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className="rounded-md border border-border px-3 py-1.5 text-text"
       >
-        Filter patterns
-      </button>
-      <div
-        ref={panelRef}
-        id={panelId}
-        hidden={!open}
-        className="w-64 rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3"
-      >
-        <label className="flex flex-col gap-1">
-          Dyer
-          <input
-            defaultValue="Gbemi Haruna"
-            className="rounded-md border border-border px-2 py-1"
-          />
-        </label>
-      </div>
+        Care notes
+      </Button>
+      {open && (
+        <div
+          ref={panelRef}
+          className="absolute start-0 top-full z-10 mt-2 w-64 rounded-lg border border-border bg-surface-raised p-4 text-text shadow-3"
+        >
+          Wash it alone in cold water, and dry it in the shade.
+        </div>
+      )}
     </div>
   );
 }
 ```
 
-### Keep the trigger inside
+This panel is placed with CSS, so a scrolling area around it can cut it off. [useAnchoredPanel](/docs/utilities/use-anchored-panel) places it above the whole page instead.
 
-Include the trigger in `insideRefs`. Without it, a press on the trigger counts as outside: the `pointerdown` closes the panel, then the trigger's click opens it again.
+### Count another element as inside
 
-```tsx
-// The trigger toggles the panel, rather than closing and reopening it.
-useDismiss([triggerRef, panelRef], { open, onDismiss: close });
-```
-
-### Count more than one panel as inside
-
-Add a ref for each element that belongs to the panel but renders elsewhere, such as a second panel it opens in the top layer. A press inside any of them keeps the panel open:
+Add a ref for anything else that belongs to the panel but sits outside it on the page, such as a second panel it opens. A press there then leaves the first panel open:
 
 ```tsx
-useDismiss([triggerRef, panelRef, colorListRef], {
+useDismiss([buttonRef, panelRef, colorPanelRef], {
   open,
-  onDismiss: close,
+  onDismiss: () => setOpen(false),
 });
 ```
 
 ### Keep the panel open for some presses
 
-`shouldDismiss` receives each outside event before the panel closes. Return `false` to keep it open, such as for a press on a toast that sits over the page:
+`shouldDismiss` gets the event for each press or focus outside the panel, before `onDismiss` runs. Return `false` to keep the panel open. Here, a press on a [Toast](/docs/composites/toast) doesn't close it:
 
 ```tsx
-useDismiss([triggerRef, panelRef], {
+useDismiss([buttonRef, panelRef], {
   open,
-  onDismiss: close,
+  onDismiss: () => setOpen(false),
   shouldDismiss: (event) =>
     !(
       event.target instanceof Element &&
-      event.target.closest('[data-slot="toast"]')
+      event.target.closest('[data-slot="toaster"]')
     ),
 });
 ```
+
+`shouldDismiss` doesn't run for <kbd>Escape</kbd>, so the reader can always close the panel with the keyboard.
 
 ## Accessibility
 
 `useDismiss` handles these:
 
-- Focus moving outside the panel closes it, as a press does, so a <kbd>Tab</kbd> out never leaves a panel open behind the reader.
-- Escape closes only the innermost open layer, through [useEscapeKey](/docs/utilities/use-escape-key). It claims the key press, so a dialog around the panel stays open.
-- An Escape that cancels an input method editor (IME) composition, or that something inside the panel already handled, doesn't close it.
+- Every way of closing works with the keyboard: <kbd>Escape</kbd>, or moving focus out of the panel.
+- A panel never stays open over the page after focus has left it.
 
-Your part:
+The rest is yours:
 
-- Open the panel from a native `<button>`, and set `aria-expanded` and `aria-controls` on it.
-- Move focus into the panel when it opens, if it holds controls.
-- Put focus back on the trigger when the panel closes, with [useReturnFocus](/docs/utilities/use-return-focus).
-- Use a modal `<dialog>` with [useModalDialog](/docs/utilities/use-modal-dialog) instead when the reader must finish in the panel before going on.
+- Give the button `aria-expanded`, so screen readers say whether the panel is open.
+- Send focus back when <kbd>Escape</kbd> closes a panel that had focus inside it. [useReturnFocus](/docs/utilities/use-return-focus) does that, and leaves focus alone when the reader pressed or tabbed somewhere else.
 
 ## API reference
 
-`useDismiss`, read from `lib/dismiss.ts`:
+This is the hook, and the options it takes:
 
 <ExportReference file="lib/dismiss.ts" names="useDismiss, DismissOptions" />
 
@@ -153,15 +143,15 @@ Your part:
 
 <Cards>
   <Card title="useEscapeKey" href="/docs/utilities/use-escape-key">
-    Close a layer on Escape only, one layer at a time.
-  </Card>
-  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
-    Put focus back on the trigger when the panel closes.
+    Closes a panel on Escape alone.
   </Card>
   <Card title="useAnchoredPanel" href="/docs/utilities/use-anchored-panel">
-    Place the panel beside its trigger and keep it on screen.
+    Places the panel beside the button that opens it.
+  </Card>
+  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
+    Sends focus back to the button when the panel closes.
   </Card>
   <Card title="Popover" href="/docs/composites/popover">
-    A finished panel that closes on an outside press, focus outside or Escape.
+    A finished panel beside a button, for any content.
   </Card>
 </Cards>

@@ -1,17 +1,17 @@
 ---
 title: "Separator"
-description: 'A line in your theme''s border color that divides content, across or down, solid, dashed or dotted, with optional text such as "or" on it.'
+description: "A line in your theme's border color that divides content, across or down, with text on it when you need some."
 ---
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
 
-export default function BetweenSections() {
+export default function PaymentChoices() {
   return (
     <div className="grid w-full max-w-sm gap-4">
-      <p>Adeola's dye works sells indigo cloth by the yard.</p>
-      <Separator />
-      <p>Orders ship from the Abeokuta market.</p>
+      <p>Pay Adeola in cash at the stall.</p>
+      <Separator label="or" />
+      <p>Pay by card now and collect your cloth on Saturday.</p>
     </div>
   );
 }
@@ -21,205 +21,211 @@ export default function BetweenSections() {
 
 <Install item="separator" />
 
-## Usage
-
-Import Separator from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Separator } from "@/ui/base/separator";
 ```
 
-Place it between the content it divides:
+## Usage
+
+Put a Separator between two blocks of content:
 
 ```tsx
-<Separator />
+<p>Pay Adeola in cash at the stall.</p>
+<Separator label="or" />
+<p>Pay by card now and collect your cloth on Saturday.</p>
 ```
 
-Separator renders a `<div>` with a one-pixel line, across the full width of its container. It adds no space around itself, so set the margin where you place it, such as with `className="my-4"`, or put it in a container with a `gap`. Screen readers skip it unless you set `semantic` or give it a `label`.
+- `label` is the text on the line. Leave it out for a plain line.
+- `orientation` is `horizontal` by default. With `vertical`, the line runs down, between items in a row.
+- `variant` and `thickness` set how the line is drawn. The default is a solid line 1 pixel wide.
+- `semantic` makes a plain line one that screen readers announce. [Announce a break](#announce-a-break) says when to use it.
+
+Separator adds no space around itself, so set the gap on the element that holds it. Every other attribute goes to the separator's `<div>`, and so do `className` and `ref`.
+
+Separator needs no JavaScript in the browser, so a server component can render it.
 
 ## When to use it
 
-Use Separator to divide content where space alone doesn't show where one part ends, such as between two ways to pay or between groups of actions in a row. These do nearby jobs:
+Use Separator where space alone doesn't show that one group has ended and another has begun. These do nearby jobs:
 
-- **A heading** starts a new section of a page. A screen reader user can jump between headings, but not between separators.
-- **[Card](/docs/composites/card)** groups related content in a box of its own, set apart from the page.
-- **[Menu](/docs/composites/menu)** divides its own groups of actions with `separatorBefore` on an item, so you don't place a Separator in it.
+- **[Card](/docs/composites/card)** puts a whole group on a surface of its own. Its footer's `divided` prop draws a line too.
+- **[Splitter](/docs/composites/splitter)** puts a line between two panels that the reader drags to resize them.
+- **[DescriptionList](/docs/base/description-list)** and **[Table](/docs/base/table)** draw the lines between their own rows.
 
 ## Examples
 
 ### Divide items in a row
 
-`orientation="vertical"` draws the line down in place of across. A vertical Separator fills the height of a flex row, so set the row's alignment or height:
+`orientation="vertical"` draws a line as tall as the row around it. Put it in a flex row:
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
 
-export default function Vertical() {
+export default function DivideARow() {
   return (
-    <div className="flex h-6 items-center gap-3">
-      <span>Patterns</span>
+    <div className="flex gap-3">
+      <span>Indigo cotton</span>
       <Separator orientation="vertical" />
-      <span>Dyers</span>
+      <span>4 yards</span>
       <Separator orientation="vertical" />
-      <span>Markets</span>
+      <span>Adeola Lawal</span>
     </div>
   );
 }
 ```
 
-### Choose the line's style and weight
+A vertical separator has no room for text, so it ignores `label`.
 
-`variant` sets how the line is drawn: `solid`, the default, `dashed` or `dotted`. `thickness` sets how heavy it is: `thin` (1px), the default, `medium` (2px) or `thick` (4px):
+### Move the label
+
+`labelPlacement` puts the label in the `center`, which is the default, or near the `start` or the `end` of the line:
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
 
-export default function Styles() {
+const PLACEMENTS = ["center", "start", "end"] as const;
+
+export default function LabelPlacements() {
+  return (
+    <div className="grid w-full max-w-sm gap-8">
+      {PLACEMENTS.map((placement) => (
+        <Separator
+          key={placement}
+          label={placement}
+          labelPlacement={placement}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Change how the line is drawn
+
+`variant` draws the line `solid`, `dashed`, or `dotted`:
+
+```tsx preview
+import { Separator } from "@/ui/base/separator";
+
+const VARIANTS = ["solid", "dashed", "dotted"] as const;
+
+export default function Variants() {
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <Separator variant="solid" />
-      <Separator variant="dashed" />
-      <Separator variant="dotted" thickness="medium" />
-      <Separator thickness="thick" />
+      {VARIANTS.map((variant) => (
+        <div key={variant} className="grid gap-2">
+          <p>{variant}</p>
+          <Separator variant={variant} />
+        </div>
+      ))}
     </div>
   );
 }
 ```
 
-### Put text on the line
+### Make the line thicker
 
-`label` puts text on the line, such as "or" between two ways to pay. The label is visible text, so a screen reader reads the separator with the label as its name, whether or not you set `semantic`. `label` works only with the horizontal orientation.
+`thickness` is `thin` (1 pixel) by default, `medium` (2 pixels), or `thick` (4 pixels):
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
 
-export default function Labeled() {
+const THICKNESSES = ["thin", "medium", "thick"] as const;
+
+export default function Thicknesses() {
   return (
-    <div className="w-full max-w-sm">
-      <p>Pay by card when you order.</p>
-      <Separator label="or" className="my-4" />
-      <p>Pay in cash when you collect at the market.</p>
+    <div className="grid w-full max-w-sm gap-6">
+      {THICKNESSES.map((thickness) => (
+        <div key={thickness} className="grid gap-2">
+          <p>{thickness}</p>
+          <Separator thickness={thickness} />
+        </div>
+      ))}
     </div>
   );
 }
 ```
 
-`labelPlacement` moves the label from the center to the line's `start` or `end`, such as for a heading-like label over a list:
+### Pull the line in from the ends
+
+`inset` leaves a gap at both ends of the line, which suits rows that have padding of their own:
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
 
-export default function LabelAtStart() {
+export default function Inset() {
   return (
-    <div className="w-full max-w-sm">
-      <Separator label="Indigo cloth" labelPlacement="start" />
-    </div>
-  );
-}
-```
-
-### Pull the line in from the edges
-
-`inset` pulls the line in from both ends, such as between items in a padded list, so it lines up with their text:
-
-```tsx preview
-import { Separator } from "@/ui/base/separator";
-
-export default function InsetLine() {
-  return (
-    <div className="w-full max-w-sm rounded-md border border-border">
-      <p className="px-4 py-2">Indigo</p>
+    <div className="w-full max-w-xs rounded-lg border border-border">
+      <p className="px-4 py-3">Indigo</p>
       <Separator inset />
-      <p className="px-4 py-2">Kola nut brown</p>
+      <p className="px-4 py-3">Kola nut brown</p>
+      <Separator inset />
+      <p className="px-4 py-3">Camwood red</p>
     </div>
   );
 }
 ```
 
-### Announce a break in the content
+### Announce a break
 
-A Separator is hidden from screen readers unless you set `semantic`. Set it when the break carries meaning, such as between two groups of content that a heading doesn't separate. The separator then has `role="separator"`, and a screen reader announces it.
+A plain line is hidden from screen readers, because most lines only decorate a break the headings and text already make. Set `semantic` when the line is the only thing that marks it:
 
 ```tsx preview
 import { Separator } from "@/ui/base/separator";
 
-export default function Announced() {
+export default function AnnouncedBreak() {
   return (
-    <div className="w-full max-w-sm">
-      <p>Moon and stars, dyed by Gbemi Haruna.</p>
-      <Separator semantic className="my-4" />
-      <p>Stitched waves, dyed by Kemi Jimoh.</p>
+    <div className="grid w-full max-w-sm gap-4">
+      <p>Each cloth is dipped in indigo four times, then washed and dried.</p>
+      <Separator semantic />
+      <p>Adeola opens her stall every Friday evening.</p>
     </div>
   );
 }
 ```
 
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the text around the separator starts at the right. The line still spans the full width, a centered label stays centered, and a `start` label moves to the right end.
-
-This example's Arabic text says "Pay by card when you order.", "or" and "Pay in cash at the market.", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { Separator } from "@/ui/base/separator";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="w-full max-w-sm">
-      <p>ادفع بالبطاقة عند الطلب.</p>
-      <Separator label="أو" className="my-4" />
-      <p>ادفع نقدًا في السوق.</p>
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div className="w-full max-w-sm">
-      <p>Pay by card when you order.</p>
-      <Separator label="or" className="my-4" />
-      <p>Pay in cash at the market.</p>
-    </div>
-  );
-}
-```
+A separator with a `label` is always announced, because the label is text the reader sees.
 
 ## Accessibility
 
 Separator handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- By default, the line has `aria-hidden`, and a screen reader doesn't announce a break that's only visual.
-- With `semantic`, it has `role="separator"` and an `aria-orientation` that matches `orientation`.
-- With `label`, it's always announced as a separator, named by the label through `aria-labelledby`, so the name holds even when the label contains markup.
-- The line is a border, which forced colors mode keeps visible.
+- A plain line is `aria-hidden`, so a screen reader passes over it.
+- With `semantic` or a `label`, it has `role="separator"` and its orientation, and the `label` names it.
+- The line is a border, not a fill, so it still shows in forced colors mode.
 
 Your part:
 
-- Use headings, not separators, to start the sections of a page.
-- Set `semantic` only when the break means something a screen reader user needs to hear.
-- Write a `label` that reads as a word on its own, such as "or", since it's the separator's name.
+- Use headings to name the sections of a page. A separator says that something ended, not what comes next.
+- Keep a `label` to a word or two of plain text. Screen readers treat what's inside a separator as its name, so a link there wouldn't be announced as one.
 
-Separator takes no keyboard input and isn't focusable.
+Separator isn't a control, so it takes no focus and has no keys.
 
 ## Styling
 
-`className` adds your classes after Separator's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Use it for the space around the line and its color. Here `my-6` sets the space and `border-border-strong` a darker line:
+`className` adds your classes to the separator, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `my-8` puts space above and below the line:
 
 ```tsx
-<Separator className="my-6 border-border-strong" />
+<Separator className="my-8" />
 ```
 
-With `label`, `className` goes on the row that holds the label and its lines, so a color class there doesn't reach the lines.
+With a `label`, `className` goes to the row that holds the text and the line on each side of it. To change the color of those lines, set `--border` on the separator:
 
-To change every separator, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every label in small capitals:
+```tsx
+<Separator label="or" className="[--border:var(--accent)]" />
+```
 
-```css
+To change every separator, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every label heavier:
+
+```css title="overrides.css"
 [data-slot="separator-label"] {
-  font-variant-caps: all-small-caps;
+  font-weight: var(--font-weight-medium);
 }
 ```
 
-Separator is your own file in `ui/base/separator.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Separator is your own file, `separator.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -233,14 +239,16 @@ Separator is your own file in `ui/base/separator.tsx`, so you can also edit it d
 
 ### Tokens
 
-Separator reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Separator reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `--border`                    | The line                                                                 |
-| `--subtle`                    | The label's text                                                         |
-| `--type-root`, `--type-ratio` | The label's text size                                                    |
-| `--density`                   | The gap beside the label, the inset and a vertical line's minimum height |
+| Token                         | Used for                                                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `--border`                    | The line                                                                                                                           |
+| `--subtle`                    | The label                                                                                                                          |
+| `--density`                   | The space beside the label, the gap at each end with `inset`, and the short end of the line beside a label at the `start` or `end` |
+| `--type-root`, `--type-ratio` | The label's text size                                                                                                              |
+
+`--type-root` and `--type-ratio` do nothing when you set them on the separator itself. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -250,12 +258,12 @@ Separator reads these tokens from your [theme](/docs/theming/themes). The [Token
 
 <Cards>
   <Card title="Card" href="/docs/composites/card">
-    A box that sets related content apart from the page.
+    A surface that groups content about one subject.
   </Card>
-  <Card title="Menu" href="/docs/composites/menu">
-    A list of actions that divides its own groups with a line.
+  <Card title="Splitter" href="/docs/composites/splitter">
+    Two panels with a line between them that the reader can move.
   </Card>
-  <Card title="Style a component's parts" href="/docs/guides/style-parts">
-    Target a component's slots from your own CSS.
+  <Card title="List" href="/docs/base/list">
+    Points one after another, with a marker or an icon on each.
   </Card>
 </Cards>

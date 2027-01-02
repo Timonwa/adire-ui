@@ -1,11 +1,11 @@
 ---
 title: "useFocusHeldWhileInert"
-description: "Keeps focus off the page body while content is inert during a wait, and puts it back on the same control when the wait ends."
+description: "Keeps a keyboard user's place while part of a page is `inert`, such as a form being saved, and returns focus afterwards."
 ---
 
 ## Install
 
-`useFocusHeldWhileInert` ships in the `focus` item. `BusyWrap`, the busy state built on it, installs it, and so do [DataTable](/docs/composites/data-table), [CardGrid](/docs/composites/card-grid), [PhotoGrid](/docs/composites/photo-grid), [ListFilterMenu](/docs/composites/list-filter-menu), [LoadingState](/docs/composites/loading-state), [AlertDialog](/docs/composites/alert-dialog), [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer) install it for you. To add it on its own, run:
+The hook is in the `focus` item, which [LoadingState](/docs/composites/loading-state), [Modal](/docs/composites/modal), [DataTable](/docs/composites/data-table), and other components install for you. Those three already use it. To add it on its own, run:
 
 ```bash
 npx adire-ui add focus
@@ -13,124 +13,104 @@ npx adire-ui add focus
 
 ## Usage
 
-Import the hook from your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from your `lib/utils` folder:
 
 ```tsx
 import { useFocusHeldWhileInert } from "@/lib/utils/focus";
 ```
 
-Pass whether the content is inert and a ref to an element outside it, the holder. Spread the returned `onFocus` and `onBlur` on the element that turns inert:
+The `inert` attribute stops everything inside an element from being used, and takes focus away from it. The hook needs two elements: the content that turns inert, and a holder around it that keeps focus in the meantime.
+
+Pass a ref to the holder and whether the content is inert, and spread what the hook returns on the content:
 
 ```tsx
-const focusTracking = useFocusHeldWhileInert(holderRef, { inert: saving });
+const holderRef = useRef<HTMLDivElement>(null);
+const focusHandlers = useFocusHeldWhileInert(holderRef, { inert: isSaving });
 
 return (
   <div ref={holderRef}>
-    <div {...focusTracking} inert={saving || undefined}>
-      {/* the controls that wait */}
+    <div {...focusHandlers} inert={isSaving}>
+      {/* the form's fields and buttons */}
     </div>
   </div>
 );
 ```
 
-The handlers record the last control focused inside the content. When `inert` turns true while that control has focus, the hook moves focus to the holder. When `inert` turns false again, it moves focus back to the control.
+When `isSaving` turns `true`, focus moves from the button the reader pressed to the holder. When it turns `false`, focus goes back to that button. Nothing moves when focus was somewhere else.
+
+The hook makes the holder able to take focus while it needs to. Don't give the holder a `tabIndex` of its own, or focus stays on it when the wait ends.
 
 ## When to use it
 
-Use `useFocusHeldWhileInert` when you make content of your own `inert` while it waits, such as a form section during a save. A control inside `inert` content loses focus, and browsers move it to the page body. A keyboard reader then starts again from the top of the page. Use one of these instead, or with it:
+Use `useFocusHeldWhileInert` only when you set `inert` yourself, on a layout that the components here don't fit. These do nearby jobs, and the first is what most apps need:
 
-- **`BusyWrap`**, in the same file, calls this hook for you, and also dims the content, shows a spinner and announces the wait.
-- **[useReturnFocus](/docs/utilities/use-return-focus)** gives focus back to the control that opened a popover or menu when it closes.
-- **[keepFocusNearby](/docs/utilities/keep-focus-nearby)** moves focus to a neighbor when the focused element is removed, not made inert.
-
-Disabling each control in place of `inert` drops focus the same way, because a disabled control can't keep focus.
+- **[LoadingState](/docs/composites/loading-state)** with `overlay` covers any content while it saves or loads. It makes the content inert, keeps focus with this hook, and announces the wait.
+- **[DataTable](/docs/composites/data-table)**, **[CardGrid](/docs/composites/card-grid)**, and **[Modal](/docs/composites/modal)** do the same for their own content, with `busy`.
+- **[keepFocusNearby](/docs/utilities/keep-focus-nearby)** is for content that's removed, not inert.
 
 ## Examples
 
-### Hold focus while a save runs
+### Hold focus while a form saves
 
-Make the content `inert` for the length of the wait, and pass the same value to the hook. Press the button with the keyboard: focus waits on the holder during the save and returns to the button after it:
+Press the button with the keyboard. The form can't be used for two seconds, and then focus is back on the button:
 
 ```tsx preview
 import { useRef, useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { cn } from "@/lib/utils/cn";
 import { useFocusHeldWhileInert } from "@/lib/utils/focus";
 
-export default function HoldFocusWhileSaving() {
+export default function SaveOrder() {
+  const [isSaving, setIsSaving] = useState(false);
   const holderRef = useRef<HTMLDivElement>(null);
-  const [saving, setSaving] = useState(false);
-  const focusTracking = useFocusHeldWhileInert(holderRef, { inert: saving });
+  const focusHandlers = useFocusHeldWhileInert(holderRef, { inert: isSaving });
 
   const save = () => {
-    setSaving(true);
-    // Stands in for a request that takes two seconds.
-    setTimeout(() => setSaving(false), 2000);
+    setIsSaving(true);
+    setTimeout(() => setIsSaving(false), 2000);
   };
 
   return (
-    <div ref={holderRef} className="flex flex-col items-start gap-2">
+    <div
+      ref={holderRef}
+      role="group"
+      aria-label="Order"
+      className="w-full max-w-sm"
+    >
       <div
-        {...focusTracking}
-        inert={saving || undefined}
-        className={saving ? "opacity-50" : undefined}
+        {...focusHandlers}
+        inert={isSaving}
+        className={cn("grid gap-3", isSaving && "opacity-50")}
       >
-        <button
-          type="button"
-          onClick={save}
-          className="rounded-md border border-border px-3 py-1.5 text-text"
-        >
-          Save the pattern
-        </button>
+        <Input label="Length" name="length" defaultValue="Five yards" />
+        <Button onClick={save}>Save the order</Button>
       </div>
-      <p aria-live="polite" className="text-sm text-muted">
-        {saving ? "Saving…" : ""}
+      <p role="status" className="mt-3">
+        {isSaving ? "Saving…" : ""}
       </p>
     </div>
   );
 }
 ```
 
-### Put the holder outside the inert content
-
-The holder has to be outside the element that turns inert, because an element inside `inert` content can't take focus. A parent of that element works, as `BusyWrap` uses its outer box:
-
-```tsx
-<section ref={holderRef}>
-  <div {...focusTracking} inert={busy || undefined}>
-    {/* the controls that wait */}
-  </div>
-</section>
-```
-
-While it holds focus, the hook sets `tabIndex` to `-1` on a holder that has no `tabindex`, and removes it when the wait ends. A `tabindex` you set on the holder stays as it is.
-
-### Let BusyWrap do it
-
-`BusyWrap` runs the hook on its own box. It also dims the content, makes it inert, shows a spinner and announces `busyLabel` in a live region outside the inert content. Import it from `@/ui/composites/busy-shared`, as DataTable, CardGrid and the modal panels do:
-
-```tsx
-<BusyWrap busy={saving} busyLabel="Saving the pattern…">
-  {/* the form */}
-</BusyWrap>
-```
-
-Call the hook directly when the inert element can't sit inside `BusyWrap`. [Modal](/docs/composites/modal) does this for its footer: the footer row is the holder, and the row of buttons inside it turns inert.
+The timer stands in for your own save.
 
 ## Accessibility
 
-`useFocusHeldWhileInert` handles these, so focus order holds through the wait, as WCAG 2.4.3 asks:
+`useFocusHeldWhileInert` handles this:
 
-- Focus doesn't fall to the page body when the focused control turns inert. It waits on the holder, without scrolling the page.
-- Focus returns to the same control when the wait ends, as long as it's still in the page.
-- It moves focus only when the control inside still had it. If the reader moved focus elsewhere first, the hook leaves it there, and doesn't take it back after the wait.
+- A keyboard or screen reader user keeps their place through the wait, instead of starting again from the top of the page. That's what WCAG 2.4.3, Focus Order, asks for.
 
-Your part:
+The rest is yours:
 
-- Announce the wait and its end, such as with a polite live region outside the inert content. The holder is a plain element, so focus landing on it doesn't tell the reader why. `BusyWrap` does this for you.
-- Keep the wait short, or give the reader another way to continue, because nothing inside inert content can be used.
+- Give the holder a role and a name, such as `role="group"` and `aria-label="Order"`, because screen readers say it when focus moves there.
+- Say that something is happening, and keep that text outside the inert content. Screen readers can't read anything inside it.
+- Keep the wait short. The reader can't use the content until it ends.
 
 ## API reference
 
-`useFocusHeldWhileInert`, with its definition and doc comment, read from `lib/focus.ts`:
+This is the hook, what it takes, and what it returns:
 
 <ExportReference
   file="lib/focus.ts"
@@ -140,16 +120,13 @@ Your part:
 ## Related
 
 <Cards>
-  <Card title="DataTable" href="/docs/composites/data-table">
-    Rows that stay on screen, dimmed and inert, while the next page loads.
+  <Card title="LoadingState" href="/docs/composites/loading-state">
+    Covers content while it loads or saves, with focus already handled.
   </Card>
-  <Card title="Modal" href="/docs/composites/modal">
-    A modal panel whose body and footer hold focus while `busy`.
+  <Card title="keepFocusNearby" href="/docs/utilities/keep-focus-nearby">
+    Moves focus to the next control when something is removed.
   </Card>
   <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
-    Give focus back to a popover's opener when it closes.
-  </Card>
-  <Card title="Accessibility" href="/docs/guides/accessibility">
-    What every Adire UI component handles for keyboard and screen reader users.
+    Sends focus back to the button when a panel closes.
   </Card>
 </Cards>

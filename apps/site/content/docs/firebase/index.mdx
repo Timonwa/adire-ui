@@ -1,92 +1,185 @@
 ---
-title: "Overview"
-description: "DataTable, CardGrid and Pagination for lists read from Firestore by cursor, with Previous and Next in place of page numbers, from Adire UI's Firebase registry."
+title: "Firebase"
+description: "DataTable, CardGrid, and Pagination for lists read from Firestore by cursor, which move with Previous and Next instead of page numbers."
+sidebarTitle: "Overview"
 ---
 
-The Firebase registry, `@adire-ui-firebase`, holds versions of DataTable, CardGrid and Pagination for lists read from Firestore by cursor. A Firestore query returns a page and the cursors around it, not a total. So these versions move by direction, with Previous and Next, and show no page numbers. In every other way they match Adire UI's own components.
+These are versions of DataTable, CardGrid, and Pagination for lists you read from Firestore. Firestore pages by cursor: a query starts after one document and stops at a limit, and doesn't say how many pages there are. So these versions ask whether a page exists each way, and move with Previous and Next.
 
-They come from one way of reading Firestore, and Firebase apps are built in many ways, so they may not fit yours as they are. They install as source you own, so change them to suit your backend. They sit outside Adire UI's main library: the main registry, its docs and its support don't cover them.
+They work beside the rest of Adire UI, with the same theme. Only the paging differs, and your app can use both kinds.
 
-## Install a component
+They expect a query that returns a page and the cursors on each side of it. Firebase apps are built in many ways, so yours may need something else, and the files are yours to change. They have a registry of their own, `@adire-ui-firebase`, which Adire UI's main docs and support don't cover.
 
-The Firebase components take shared pieces, such as `cn`, `scales` and `checkbox`, from Adire UI's own registry. Set Adire UI up first with [`init`](/docs/cli/init):
+## Add a component
+
+In your app's folder, set up Adire UI first, if you haven't:
 
 ```bash
 npx adire-ui init
 ```
 
-Then add a component by its full name. The `@adire-ui-firebase/` prefix tells the CLI which registry to read:
+Then add a component by its full name:
 
 ```bash
-npx adire-ui add @adire-ui-firebase/data-table
+npx adire-ui add @adire-ui-firebase/card-grid
 ```
 
-The CLI installs the component, the cursor paging it runs on and the items it needs from Adire UI's own registry. [adire-ui.json](/docs/cli/adire-ui-json) records each Firebase item by its full name, such as `@adire-ui-firebase/data-table`, and [`remove`](/docs/cli/remove) and [`diff`](/docs/cli/diff) take the same name.
+`@adire-ui-firebase/` tells the CLI which registry to read. It adds the component, the paging it runs on, and the items it needs from Adire UI's own registry. [`remove`](/docs/cli/remove) and [`diff`](/docs/cli/diff) take the same full name.
 
-Each file keeps its `-firebase` name when it installs, beside Adire UI's components in your `ui/composites/` folder. The files import each other by those names, so import them the same way:
+Each file's name ends in `-firebase`, so it never replaces Adire UI's own. Import it by that name:
 
 ```tsx
-import { DataTable } from "@/ui/composites/data-table-firebase";
+import { CardGrid } from "@/ui/composites/card-grid-firebase";
 ```
 
-## What's in the registry
+## What you can add
 
-The registry has these items. Each one depends only on other Firebase items and on items from Adire UI's own registry. None depends on Adire UI's own DataTable, CardGrid or Pagination, so an app never gets two tables or two pagers:
+The registry has these components. Each also has a Storybook story, such as `@adire-ui-firebase/card-grid-story`, for apps that run Storybook:
 
-| Item                            | Installs                  | What it is                                                                                                                 | What it brings                                                                                                                                                                                           |
-| ------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@adire-ui-firebase/pagination` | `pagination-firebase.tsx` | [Pagination](/docs/firebase/pagination) that reports a direction instead of a page number.                                 | `link`, `cn` and `scales` from Adire UI's registry                                                                                                                                                       |
-| `@adire-ui-firebase/paging`     | `paging-firebase.tsx`     | The cursor paging DataTable and CardGrid run on. It installs with them; you don't use it directly.                         | The Firebase `pagination`, and `select`, `number` and `cn` from Adire UI's registry                                                                                                                      |
-| `@adire-ui-firebase/card-grid`  | `card-grid-firebase.tsx`  | [CardGrid](/docs/firebase/card-grid), paged by cursor.                                                                     | The Firebase `paging`, and `empty-state`, `loading-state`, `busy-shared`, `cn` and `scales`                                                                                                              |
-| `@adire-ui-firebase/data-table` | `data-table-firebase.tsx` | [DataTable](/docs/firebase/data-table), paged by cursor. It also re-exports the toolbar parts, such as `DataTableToolbar`. | The Firebase `paging` and `pagination`, and Adire UI's `data-table-shared`, `list-controls`, `checkbox`, `tooltip`, `skeleton`, `link`, `empty-state`, `loading-state`, `busy-shared`, `cn` and `scales` |
+| Item                            | File                      | What it is                                                                                            |
+| ------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `@adire-ui-firebase/data-table` | `data-table-firebase.tsx` | [DataTable](/docs/firebase/data-table): records as rows, with sorting, selection, and a toolbar       |
+| `@adire-ui-firebase/card-grid`  | `card-grid-firebase.tsx`  | [CardGrid](/docs/firebase/card-grid): records as a grid of your own cards                             |
+| `@adire-ui-firebase/pagination` | `pagination-firebase.tsx` | [Pagination](/docs/firebase/pagination): Previous and Next alone, for a list you lay out yourself     |
+| `@adire-ui-firebase/paging`     | `paging-firebase.tsx`     | The paging that DataTable and CardGrid share. It's added with them, so you don't need to add it alone |
 
-Each component also has a story item, `@adire-ui-firebase/<name>-story`, which installs its Storybook story with its interaction tests. The story imports Storybook's packages, so set up Storybook in your app before you add one.
+## Page a list by cursor
+
+The table or grid keeps the search, the filters, and the cursor. Your code runs the query and hands back one page.
+
+### Return a page and its cursors
+
+Your server answers each request with the page's records and a cursor for each side. A cursor is a string your server can turn back into a place in the list, such as the id of the document at that end. Use `null` when there's no page that way:
+
+```ts
+type PatternPage = {
+  items: { id: string; name: string }[];
+  nextCursor: string | null;
+  previousCursor: string | null;
+};
+```
+
+`useListControls` tells you which page to read, in `cursor`, `direction`, and `pageSize`. Each `direction` is a different Firestore query on the same `orderBy`, which `limitToLast` needs:
+
+| `direction` | The page to read                 | In Firestore                                      |
+| ----------- | -------------------------------- | ------------------------------------------------- |
+| `""`        | The first one. `cursor` is empty | `limit(pageSize)`                                 |
+| `"forward"` | The one after `cursor`           | `startAfter(document)` and `limit(pageSize)`      |
+| `"back"`    | The one before `cursor`          | `endBefore(document)` and `limitToLast(pageSize)` |
+| `"last"`    | The last one. `cursor` is empty  | `limitToLast(pageSize)`                           |
+
+`document` is the snapshot your server reads from the cursor. To know whether another page follows, ask for one more document than you need, and leave it out of the answer. With `limitToLast`, the extra one comes first.
+
+How to answer `search` is up to your server. Firestore's own [text search](https://firebase.google.com/docs/firestore/solutions/search) needs the Enterprise edition. On another edition, match the start of a field, or use a search service.
+
+### Connect the list
+
+Call [useListControls](/docs/utilities/use-list-controls) with `paging: "cursor"`, and give it the latest page's cursors. Fetch again when `list.params` changes, and pass the result as `list`. This component reads from an address of your own, `/api/patterns`:
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { CardGrid } from "@/ui/composites/card-grid-firebase";
+import { Card } from "@/ui/composites/card";
+import { useListControls } from "@/ui/composites/list-controls";
+
+type PatternPage = {
+  items: { id: string; name: string }[];
+  nextCursor: string | null;
+  previousCursor: string | null;
+};
+
+export function PatternsForSale() {
+  // The query is kept with its answer, to tell when a newer one is on its way.
+  const [result, setResult] = useState<{ query: string; page: PatternPage }>();
+  const page = result?.page;
+  const list = useListControls({
+    paging: "cursor",
+    search: { label: "Search patterns" },
+    pageSize: 12,
+    cursors: page && { next: page.nextCursor, previous: page.previousCursor },
+  });
+  const { search, cursor, direction, pageSize } = list.params;
+  const query = new URLSearchParams({
+    search,
+    cursor,
+    direction,
+    limit: String(pageSize),
+  }).toString();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/patterns?${query}`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then((page: PatternPage) => setResult({ query, page }))
+      .catch((error: unknown) => {
+        // An abort means the query changed. Show your reader anything else.
+        if (!controller.signal.aborted) console.error(error);
+      });
+    return () => controller.abort();
+  }, [query]);
+
+  return (
+    <CardGrid
+      list={list}
+      title="Patterns for sale"
+      label="Patterns for sale"
+      items={page?.items ?? []}
+      itemKey={(pattern) => pattern.id}
+      renderItem={(pattern) => <Card>{pattern.name}</Card>}
+      range={`Page ${list.pagination.page}`}
+      loading={page === undefined}
+      busy={page !== undefined && result?.query !== query}
+    />
+  );
+}
+```
+
+`loading` covers the first wait, and `busy` keeps the cards on screen, dimmed, through the later ones. A new search, filter, sort, or page size starts again from the first page, because the old cursors no longer fit. DataTable takes the same `list`, with `rows` in place of `items`.
+
+A data library works the same way, with `list.params` as its query key. To keep the search and the page in the address, [give `useListControls` your own state](/docs/utilities/use-list-controls#keep-the-state-in-the-url).
+
+### Add a button to the last page
+
+`showPaginationEdges` adds first and last buttons. Use it only when you also pass `totalCount`, from Firestore's own [`count()`](https://firebase.google.com/docs/firestore/query-data/aggregation-queries) or a count you keep in a document. Without the total, `useListControls` can't work out the last page's number: the page line is wrong from there, and Previous can turn off too early.
+
+### Page without useListControls
+
+For a list with no search or filters, pass `hasPreviousPage`, `hasNextPage`, and `onNavigate` instead of `list`. `onNavigate` receives `"first"`, `"previous"`, `"next"`, or `"last"`, and your code keeps the cursors. [CardGrid](/docs/firebase/card-grid#usage) and [Pagination](/docs/firebase/pagination#usage) show how.
 
 ## How they differ from Adire UI's own
 
-Only the paging differs. Each Firebase component reports which way the reader asked to move, and your app fetches the page with the cursor it holds for that direction. This table lists each difference:
+These are the differences that change your code:
 
-| Prop or behavior      | Adire UI's own                             | Firebase version                                                       |
-| --------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
-| Pagination's input    | `page` and `pageCount`                     | `hasPreviousPage` and `hasNextPage`                                    |
-| Pagination reports    | `onPageChange(page)`                       | `onNavigate(direction)`: `"first"`, `"previous"`, `"next"` or `"last"` |
-| Pagination links      | `href(page)`                               | `href(direction)`                                                      |
-| Pagination shapes     | `worded`, `summary`, `numbers` and `edges` | `worded`, `summary` and `edges`, with no page numbers                  |
-| Table and grid input  | `page`, `totalCount` and `hasNextPage`     | `hasPreviousPage` and `hasNextPage`                                    |
-| Table and grid report | `onPageChange(page)`                       | `onNavigate(direction)`                                                |
-| Table and grid links  | `pageHref(page)`                           | `pageHref(direction)`                                                  |
-| DataTable's `list`    | `useListControls` with page numbers        | `useListControls` with `paging: "cursor"`                              |
+| What                          | Adire UI's own                                 | Firebase version                          |
+| ----------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| Pagination takes              | `page` and `pageCount`                         | `hasPreviousPage` and `hasNextPage`       |
+| Pagination calls              | `onPageChange(page)`                           | `onNavigate(direction)`                   |
+| Pagination's links            | `href(page)`                                   | `href(direction)`                         |
+| Pagination's `variant`        | `numbers`, the default, `worded`, or `summary` | `worded`, the default, or `summary`       |
+| Pagination's `summary`        | Written for you, such as "Page 4 of 20"        | A prop, which your code writes            |
+| DataTable and CardGrid take   | `page`, with `totalCount` or `hasNextPage`     | `hasPreviousPage` and `hasNextPage`       |
+| DataTable and CardGrid call   | `onPageChange(page)`                           | `onNavigate(direction)`                   |
+| Their links                   | `pageHref(page)`                               | `pageHref(direction)`                     |
+| The line that says what shows | Written for you, such as "5–8 of 12"           | `range`, or `page` and `totalCount`       |
+| `list`                        | `useListControls`                              | `useListControls` with `paging: "cursor"` |
 
-DataTable and CardGrid still take `page` and `totalCount` when you know them, to write the range line, such as "21–40 of 120". Without them, pass `range`, such as "Page 3", to show the reader where they are. The slot names match Adire UI's own, so one rule in `overrides.css` styles both.
+Their parts have the same slot names, so one rule in your `overrides.css` styles both.
 
-## The components
-
-Each page covers one component, with live examples driven by local data shaped like a cursor query's answer:
-
-<Cards>
-  <Card title="DataTable" href="/docs/firebase/data-table">
-    Shows records read from Firestore in a real `<table>`, paged by cursor with Previous and Next, with sorting, selection and an optional toolbar.
-  </Card>
-  <Card title="CardGrid" href="/docs/firebase/card-grid">
-    Shows records read from Firestore as a grid of your own cards, paged by cursor with Previous and Next, with loading, busy and empty states.
-  </Card>
-  <Card title="Pagination" href="/docs/firebase/pagination">
-    Previous and next controls for a list paged by Firestore cursor: it takes whether a page exists each way and reports the direction the reader asked for.
-  </Card>
-</Cards>
-
-## Related
+## Next steps
 
 <Cards>
-  <Card title="add" href="/docs/cli/add">
-    Install components into your app, by name or by full name from another
-    registry.
+  <Card title="DataTable (Firebase)" href="/docs/firebase/data-table">
+    Firestore records in a table, with sorting and selection.
+  </Card>
+  <Card title="CardGrid (Firebase)" href="/docs/firebase/card-grid">
+    Firestore records as a grid of your own cards.
+  </Card>
+  <Card title="Pagination (Firebase)" href="/docs/firebase/pagination">
+    Previous and Next for a list you lay out yourself.
   </Card>
   <Card title="useListControls" href="/docs/utilities/use-list-controls">
-    The search, filter, sort and cursor state behind DataTable's toolbar.
-  </Card>
-  <Card title="DataTable" href="/docs/composites/data-table">
-    Adire UI's own DataTable, paged by page number, for a list that knows its
-    total.
+    Every option for the search, the filters, and the sort.
   </Card>
 </Cards>

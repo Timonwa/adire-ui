@@ -1,19 +1,19 @@
 ---
 title: "SkipLink"
-description: "A link to the page's main content, hidden until it has keyboard focus, so a keyboard user can skip past the header and navigation."
+description: "Lets people using a keyboard jump past your header and navigation to the main content. It stays hidden until it has focus."
 ---
 
 ```tsx preview
 import { SkipLink } from "@/ui/base/skip-link";
 
-export default function Skip() {
+export default function SkipToPriceList() {
   return (
     <div>
       <SkipLink href="#price-list" />
-      <p>Press Tab to see the skip link.</p>
-      <main id="price-list" tabIndex={-1}>
+      <p>Click this text, then press Tab to see the link.</p>
+      <p id="price-list" tabIndex={-1}>
         Price list
-      </main>
+      </p>
     </div>
   );
 }
@@ -23,40 +23,50 @@ export default function Skip() {
 
 <Install item="skip-link" />
 
-## Usage
-
-Import SkipLink from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { SkipLink } from "@/ui/base/skip-link";
 ```
 
-Render it first in `<body>`, before your header, and give your main content the `id` it points at:
+## Usage
+
+Put SkipLink first in `<body>`, before your header, so it's the first thing <kbd>Tab</kbd> reaches on every page. Then give your main content the `id` it points to:
 
 ```tsx
 <body>
   <SkipLink />
-  <Header />
+  <header>{/* your logo and navigation */}</header>
   <main id="main" tabIndex={-1}>
     {children}
   </main>
 </body>
 ```
 
-SkipLink renders an `<a href="#main">` with the text "Skip to main content". It's hidden until it has keyboard focus. Then it shows at the top of the page, at the start of the line, above everything else.
+`tabIndex={-1}` lets the browser move focus to `<main>`, without adding it to the Tab order. The next <kbd>Tab</kbd> then goes to the first control inside it.
+
+None of its props are required:
+
+- `href` is the `id` of your main content, with its `#`. It's `#main` by default.
+- `children` is the link's text. It's "Skip to main content" by default.
+
+Every other `<a>` attribute goes to the link, and so do `className` and `ref`.
+
+SkipLink works in a server component. It's always a plain `<a>`, never your router's link, because it moves within the page.
 
 ## When to use it
 
-Use SkipLink once per page, in any app with a header or navigation a keyboard user would otherwise tab through on every page. These do nearby jobs:
+Use one SkipLink in every app with a header or navigation that repeats from page to page. These do nearby jobs:
 
-- **[VisuallyHidden](/docs/base/visually-hidden)** with `focusable` shows any focusable content while it has focus, such as a link past a long list inside the page.
+- **[VisuallyHidden](/docs/base/visually-hidden)** hides any content from sight and keeps it for screen readers. Its `focusable` prop shows the content while something inside it has focus.
 - **[Link](/docs/base/link)** goes to another page, through your router.
+- **[TableOfContents](/docs/composites/table-of-contents)** lists links to the sections of a long page.
 
 ## Examples
 
-### Point it at your main content
+### Point to another element
 
-`href` takes the `id` of the element to skip to, with its `#`. It defaults to `"#main"`. Give the target `tabIndex={-1}`, so the browser can move focus to it, and screen readers start reading there:
+If your main content already has another `id`, pass it as `href`:
 
 ```tsx
 <SkipLink href="#content" />
@@ -65,11 +75,9 @@ Use SkipLink once per page, in any app with a header or navigation a keyboard us
 </main>
 ```
 
-SkipLink renders a plain `<a>`, not your router's link, since it moves within the page.
-
 ### Change the text
 
-Its children are the link's text, in place of "Skip to main content", such as a translation:
+Pass your own text as `children`, such as a translation, or what the page is for:
 
 ```tsx preview
 import { SkipLink } from "@/ui/base/skip-link";
@@ -77,43 +85,11 @@ import { SkipLink } from "@/ui/base/skip-link";
 export default function OwnText() {
   return (
     <div>
-      <SkipLink href="#order">Skip to your order</SkipLink>
-      <p>Press Tab to see the skip link.</p>
-      <main id="order" tabIndex={-1}>
-        Your order
-      </main>
-    </div>
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the focused link shows at the top right, where the page starts.
-
-This example's Arabic link says "Skip to main content", with `lang="ar"` so screen readers pronounce it in Arabic. Press <kbd>Tab</kbd> to see it. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { SkipLink } from "@/ui/base/skip-link";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar">
-      <SkipLink href="#prices-ar">انتقل إلى المحتوى الرئيسي</SkipLink>
-      <main id="prices-ar" tabIndex={-1}>
-        قائمة الأسعار
-      </main>
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div>
-      <SkipLink href="#prices-en">Skip to main content</SkipLink>
-      <main id="prices-en" tabIndex={-1}>
-        Price list
-      </main>
+      <SkipLink href="#patterns">Skip to the patterns</SkipLink>
+      <p>Click this text, then press Tab to see the link.</p>
+      <p id="patterns" tabIndex={-1}>
+        Patterns
+      </p>
     </div>
   );
 }
@@ -123,38 +99,42 @@ export function English() {
 
 SkipLink handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It's a native link, so screen readers read it as "Skip to main content, link", and <kbd>Enter</kbd> follows it.
-- It's hidden until it has focus, and shows in full while it does, with the focus ring, so a keyboard user sees where focus is.
-- It shows above everything else on the page, so a sticky header can't cover it.
+- It's hidden from sight but not from screen readers, which can find it and follow it at any time.
+- With focus, it shows at the top of the window, at the start of the line, over your header. Moving on hides it again.
 
 Your part:
 
-- Render it first in `<body>`, so it's the first Tab stop on every page.
-- Give the target the `id` it points at and `tabIndex={-1}`.
-- Translate its text with the rest of your interface.
+- Keep it first in `<body>`. Anything before it is one more stop on the way.
+- Check that the `id` in `href` is on every page. A link to a missing `id` goes nowhere.
+- Translate its text with the rest of your app's text.
+- Try it: load a page, then press <kbd>Tab</kbd>, <kbd>Enter</kbd>, and <kbd>Tab</kbd> again. Focus should be on the first control in your main content.
+
+If your header stays at the top of the window, set `--header-height` to its height in your own CSS, so it doesn't cover the start of the content. Without it, Adire UI leaves `5rem`.
 
 ### Keyboard
 
-| Key              | What it does                                  |
-| ---------------- | --------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves focus to the link and shows it.         |
-| <kbd>Enter</kbd> | Follows it, moving focus to the main content. |
+These keys come from the browser:
+
+| Key              | What it does                                                     |
+| ---------------- | ---------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the link, which shows it.                         |
+| <kbd>Enter</kbd> | Jumps to the main content. The next Tab stop is the first in it. |
 
 ## Styling
 
-`className` adds your classes to the `<a>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Its look applies only while it has focus, so prefix your classes with `focus:`. Here the link takes the accent color:
+`className` adds your classes to the link, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Start each one with `focus:`, because the link's own look applies only then. Here the link is in your theme's main color:
 
 ```tsx
 <SkipLink className="focus:bg-accent focus:text-on-accent" />
 ```
 
-To change every skip link, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
-
-SkipLink is your own file in `ui/base/skip-link.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+SkipLink is your own file, `skip-link.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
+
+`children` and the native attributes aren't in this table:
 
 <PropsTable item="skip-link" />
 
@@ -164,16 +144,18 @@ SkipLink is your own file in `ui/base/skip-link.tsx`, so you can also edit it di
 
 ### Tokens
 
-SkipLink reads these tokens from your [theme](/docs/theming/themes) while it has focus. The [Token reference](/docs/theming/tokens) lists every token.
+SkipLink reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token              | Used for                         |
-| ------------------ | -------------------------------- |
-| `--surface-raised` | The link's background            |
-| `--text`           | The link's text                  |
-| `--shadow-2`       | The shadow under the link        |
-| `--radius`         | The link's corners               |
-| `--border-focus`   | The focus ring                   |
-| `--z-toast`        | The layer it shows on, above all |
+| Token                  | Used for                                                      |
+| ---------------------- | ------------------------------------------------------------- |
+| `--surface-raised`     | The background                                                |
+| `--text`               | The text                                                      |
+| `--elevation-2`        | The shadow                                                    |
+| `--border-focus`       | The focus ring                                                |
+| `--radius`             | The corners. It works only for the whole app, not on the link |
+| `--density`            | The padding, and the distance from the window's edges         |
+| `--font-weight-medium` | The weight of the text                                        |
+| `--z-toast`            | Its layer, over a header that stays at the top of the window  |
 
 ### Types and exports
 
@@ -182,10 +164,13 @@ SkipLink reads these tokens from your [theme](/docs/theming/themes) while it has
 ## Related
 
 <Cards>
+  <Card title="Accessibility" href="/docs/guides/accessibility">
+    What Adire UI handles for you on every page, and what's left to do.
+  </Card>
   <Card title="VisuallyHidden" href="/docs/base/visually-hidden">
-    Hides content from sight, and shows it while focused with `focusable`.
+    Text for screen readers that isn't shown on the page.
   </Card>
   <Card title="Link" href="/docs/base/link">
-    A link to another page, through your router.
+    Links to other pages in your app and to other sites.
   </Card>
 </Cards>

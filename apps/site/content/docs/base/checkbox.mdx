@@ -1,13 +1,24 @@
 ---
 title: "Checkbox"
-description: "Turns one choice on or off with a native checkbox, with its label, hint and error wired to it, and a mixed state for a Select all box."
+description: "A box the reader ticks or clears, built on a native checkbox, with a label, a description, an error message, and a mixed state."
 ---
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
+import { Fieldset } from "@/ui/composites/fieldset";
 
-export default function NewPatterns() {
-  return <Checkbox label="Email me when a new pattern is listed" />;
+export default function EmailChoices() {
+  return (
+    <Fieldset legend="Email me about">
+      <Checkbox name="orders" label="My orders" defaultChecked />
+      <Checkbox
+        name="patterns"
+        label="New patterns"
+        description="One email a week, on Mondays"
+      />
+      <Checkbox name="workshops" label="Workshops near me" />
+    </Fieldset>
+  );
 }
 ```
 
@@ -15,46 +26,64 @@ export default function NewPatterns() {
 
 <Install item="checkbox" />
 
-## Usage
-
-Import Checkbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Checkbox } from "@/ui/base/checkbox";
 ```
 
-Pass the text beside the box as `label`:
+## Usage
+
+Give each checkbox a `label`, and a `name` for the form. When several sit together, put them in a [Fieldset](/docs/composites/fieldset), whose `legend` says what they're about:
 
 ```tsx
-<Checkbox label="Email me when a new pattern is listed" />
+<Fieldset legend="Email me about">
+  <Checkbox name="orders" label="My orders" defaultChecked />
+  <Checkbox
+    name="patterns"
+    label="New patterns"
+    description="One email a week, on Mondays"
+  />
+</Fieldset>
 ```
 
-Checkbox renders a native `<input type="checkbox">` with a `<label>` tied to it, so clicking the label ticks the box. A ticked box submits its `value` under `name`, or `on` when you set no `value`. `ref` and every `<input>` attribute you pass, such as `name`, `defaultChecked` or `onChange`, reach the `<input>`.
+Fieldset is a separate component, which you add with `npx adire-ui add fieldset`. A checkbox on its own, such as one for accepting terms, doesn't need it.
+
+These are the props most apps set:
+
+- `label` is the text beside the box, and the checkbox's name for screen readers. Clicking it ticks or clears the box.
+- `description` is a second line under the label. Leave it out when the label says enough.
+- `name` and `value` are what a form submits for a ticked box. Without a `value`, the form submits `on`. A clear box submits nothing, unless you [give it a value](#submit-a-value-when-its-clear).
+- `defaultChecked` ticks the box at first, and the browser keeps track of it from there. To hold the choice in your own state, see [Control the checkbox](#control-the-checkbox).
+- `required` adds an asterisk to the label and stops the form from submitting until the box is ticked.
+
+Every other `<input>` attribute, such as `onChange` or `disabled`, goes to the input, and so does `ref`. `className` goes to the element around the box and its text.
+
+Checkbox has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Checkbox for a choice the reader turns on or off before submitting a form, such as accepting terms. It also suits several choices that don't depend on each other. These do nearby jobs:
+Use Checkbox for a yes or no that the reader sends with a form, such as accepting terms. It also suits a few choices that don't depend on each other. These do nearby jobs:
 
-- **[Switch](/docs/base/switch)** turns a setting on or off, for a setting that takes effect as soon as the reader flips it.
-- **[Radio](/docs/base/radio)** picks exactly one option from a set.
-- **[Fieldset](/docs/composites/fieldset)** names a set of checkboxes that answer one question, with a `<legend>` screen readers announce with each box.
-- **[CheckboxGroup](/docs/base/checkbox-group)** renders that set from a list and reports the ticked values as one list.
-- **[ChoiceCard](/docs/base/choice-card)** shows a choice as a card with a title, a line under it and an icon.
+- **[CheckboxGroup](/docs/base/checkbox-group)** makes a whole set of checkboxes from a list, and gives you the ticked values as one array.
+- **[Switch](/docs/base/switch)** turns a setting on or off as soon as the reader presses it, with nothing to submit.
+- **[Radio](/docs/base/radio)** chooses one option from a set.
+- **[ChoiceCard](/docs/base/choice-card)** puts a checkbox in a card the reader can click anywhere, with an icon.
 
 ## Examples
 
-### Add a hint
+### Add a description
 
-`description` shows a hint under the label, such as what ticking the box does. Screen readers read it after the label when the box takes focus. It shows only with a visible `label`.
+`description` adds a smaller, quieter line under the label. Use it for what ticking the box means. It shows only when there's a `label`:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
 
-export default function Hint() {
+export default function WithDescription() {
   return (
     <Checkbox
-      label="Email me when a new pattern is listed"
-      description="One email a week, with every pattern listed that week."
+      label="Wash the cloth before you send it"
+      description="Removes loose indigo, and adds one day"
     />
   );
 }
@@ -62,147 +91,173 @@ export default function Hint() {
 
 ### Show an error
 
-`error` shows a message under the hint and outlines the box in your theme's danger color. It sets `aria-invalid` on the box, and screen readers read the message after the label, as part of the box's description:
+`error` adds a message under the description, outlines the box in your theme's danger color, and marks the checkbox as invalid. Show it after the reader submits the form, and say what to do:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
 
-export default function TermsError() {
+export default function WithError() {
   return (
     <Checkbox
-      label="I accept the market's terms for sellers"
+      label="I've checked my measurements"
       required
-      error="Tick the box to accept the terms."
+      error="Tick this box so we can cut the cloth."
     />
   );
 }
 ```
 
-The message doesn't announce itself when it appears. When the reader submits a form with errors, move focus to the first invalid field or to an error summary, and screen readers read it then.
+To mark the box without a message, pass `error={true}`.
 
-### Make a box required
+### Control the checkbox
 
-`required` sets the native attribute, and the browser stops the form from submitting until the box is ticked. Checkbox adds an asterisk after the label. Screen readers skip the asterisk, since they announce `required` from the box.
-
-```tsx preview
-import { Checkbox } from "@/ui/base/checkbox";
-
-export default function Required() {
-  return <Checkbox label="I accept the market's terms for sellers" required />;
-}
-```
-
-### Show a mixed state
-
-`indeterminate` shows the mixed state, for a Select all box when only some of its items are ticked. Screen readers announce it as mixed. It doesn't change what the form submits, and Checkbox doesn't work it out for you, so set it from your own state:
+To use the choice elsewhere on the page, keep it in state. Set `checked`, and update the state in `onChange`, which receives the input's change event:
 
 ```tsx preview
 import { useState } from "react";
 import { Checkbox } from "@/ui/base/checkbox";
 
-const DYES = ["Indigo", "Kola nut brown", "Camwood red"];
-
-export default function SelectAll() {
-  const [chosen, setChosen] = useState<string[]>(["Indigo"]);
-  const allChosen = chosen.length === DYES.length;
+export default function ControlTheCheckbox() {
+  const [isWrapped, setIsWrapped] = useState(false);
 
   return (
     <div className="grid gap-3">
       <Checkbox
-        label="Every dye"
-        checked={allChosen}
-        indeterminate={chosen.length > 0 && !allChosen}
-        onChange={(event) => setChosen(event.target.checked ? [...DYES] : [])}
+        label="Gift wrap the cloth, ₦1,500"
+        checked={isWrapped}
+        onChange={(event) => setIsWrapped(event.target.checked)}
       />
-      <div className="grid gap-3 ps-7">
-        {DYES.map((dye) => (
-          <Checkbox
-            key={dye}
-            label={dye}
-            checked={chosen.includes(dye)}
-            onChange={(event) =>
-              setChosen(
-                event.target.checked
-                  ? [...chosen, dye]
-                  : chosen.filter((name) => name !== dye),
-              )
-            }
-          />
-        ))}
-      </div>
+      <p role="status">Total: {isWrapped ? "₦13,500" : "₦12,000"}</p>
     </div>
   );
 }
 ```
 
-### Show a setting the reader can't change
+Resetting the form doesn't change your state, and a box with `checked` keeps showing what your state holds. To clear it as well, set the state in the form's `onReset`. A box without `checked` goes back to its `defaultChecked`.
 
-`readOnly` keeps the box focusable and readable, but stops the reader ticking or clearing it, such as for a setting their plan doesn't allow. A native checkbox ignores `readOnly`, so Checkbox blocks the change itself. It sets `aria-readonly`, and screen readers say "read only":
+### Show a mixed state
+
+`indeterminate` shows that only some of the boxes under this one are ticked. It changes how the box looks and what screen readers say, and never what a form submits. Pressing the box clears the mixed state, so work it out from your own state each time:
+
+```tsx preview
+import { useState } from "react";
+import { Checkbox } from "@/ui/base/checkbox";
+
+const ORDERS = ["Adeola Lawal", "Gbemi Haruna", "Chidi Okafor"];
+
+export default function MixedState() {
+  const [selected, setSelected] = useState(["Adeola Lawal"]);
+  const isAll = selected.length === ORDERS.length;
+
+  return (
+    <div className="grid gap-3">
+      <Checkbox
+        label="All orders"
+        checked={isAll}
+        indeterminate={selected.length > 0 && !isAll}
+        onChange={() => setSelected(isAll ? [] : ORDERS)}
+      />
+      {ORDERS.map((order) => (
+        <Checkbox
+          key={order}
+          label={order}
+          checked={selected.includes(order)}
+          onChange={(event) =>
+            setSelected(
+              event.target.checked
+                ? [...selected, order]
+                : selected.filter((name) => name !== order),
+            )
+          }
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+CheckboxGroup does all of this with its `selectAllLabel`, when the boxes answer one question.
+
+### Submit a value when it's clear
+
+A clear checkbox is missing from the submitted form, so your server can't tell "no" from a field that wasn't there. With `uncheckedValue`, a clear box submits that value under the same `name`. This one submits `yes` or `no`:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
 
-export default function PlanSetting() {
+export default function UncheckedValue() {
   return (
     <Checkbox
-      label="Show my dye works in the market directory"
-      description="Included with every plan."
-      readOnly
-      defaultChecked
+      name="gift-wrap"
+      value="yes"
+      uncheckedValue="no"
+      label="Gift wrap the cloth"
     />
   );
 }
 ```
 
-Unlike `disabled`, a read-only box keeps its normal look, stays in the Tab order and still submits its value.
+### Stop the reader from changing it
 
-### Submit a value when the box is clear
+`readOnly` keeps the box as it is, and the reader can still move focus to it. A form submits it as usual. `disabled` fades the box and its text, takes it out of the <kbd>Tab</kbd> order, and leaves it out of the form:
 
-A clear checkbox submits nothing, so a form can't tell "no" from "not answered". `uncheckedValue` submits a value of your own under `name` while the box is clear. Once it's ticked, the box's own `value` submits in its place:
+```tsx preview
+import { Checkbox } from "@/ui/base/checkbox";
 
-```tsx
-<Checkbox
-  label="Email me the weekly digest"
-  name="digest"
-  value="weekly"
-  uncheckedValue="never"
-/>
+export default function CannotChange() {
+  return (
+    <div className="grid gap-3">
+      <Checkbox
+        label="Email me a receipt"
+        description="Sent for every order"
+        defaultChecked
+        readOnly
+      />
+      <Checkbox
+        label="Rider delivery"
+        description="Not available outside Ibadan"
+        disabled
+      />
+    </div>
+  );
+}
 ```
-
-`uncheckedValue` needs `name`, since the form submits it under that name.
 
 ### Put the label first
 
-`labelPlacement="start"` puts the label before the box, as in a settings row. It defaults to `end`:
+`labelPlacement="start"` puts the label before the box. Add `justify-between` to push the box to the far end of the row:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
 
-export default function SettingsRow() {
+export default function LabelFirst() {
   return (
-    <Checkbox
-      label="Email me when a new pattern is listed"
-      labelPlacement="start"
-    />
+    <div className="w-full max-w-sm">
+      <Checkbox
+        label="Include sold patterns"
+        labelPlacement="start"
+        className="justify-between"
+      />
+    </div>
   );
 }
 ```
 
-Only the order on screen changes. Screen readers still meet the box first, then its label.
+### Set the tone
 
-### Choose a tone
-
-`tone` sets the color of the ticked box, from `primary`, the default, to `info`. Checkbox sets it through the CSS `accent-color`, so the browser draws the box and picks a check mark color that contrasts with it:
+`tone` sets the color of a ticked box: `primary`, `secondary`, or `neutral`. The default is `primary`:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
+
+const TONES = ["primary", "secondary", "neutral"] as const;
 
 export default function Tones() {
   return (
     <div className="grid gap-3">
-      <Checkbox tone="primary" label="Primary" defaultChecked />
-      <Checkbox tone="secondary" label="Secondary" defaultChecked />
-      <Checkbox tone="neutral" label="Neutral" defaultChecked />
+      {TONES.map((tone) => (
+        <Checkbox key={tone} tone={tone} label={tone} defaultChecked />
+      ))}
     </div>
   );
 }
@@ -210,122 +265,84 @@ export default function Tones() {
 
 ### Set the size
 
-`size` sets the box and the label's text size together, from `xs` to `3xl`. It defaults to `md`:
+`size` sets the box and its text together, from `xs` to `3xl`. The default is `md`:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
 
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
 export default function Sizes() {
   return (
     <div className="grid gap-3">
-      <Checkbox size="xs" label="xs" defaultChecked />
-      <Checkbox size="sm" label="sm" defaultChecked />
-      <Checkbox size="md" label="md" defaultChecked />
-      <Checkbox size="lg" label="lg" defaultChecked />
-      <Checkbox size="xl" label="xl" defaultChecked />
-      <Checkbox size="2xl" label="2xl" defaultChecked />
-      <Checkbox size="3xl" label="3xl" defaultChecked />
+      {SIZES.map((size) => (
+        <Checkbox key={size} size={size} label={size} defaultChecked />
+      ))}
     </div>
   );
 }
 ```
 
-### Use a box without a visible label
+### Use it without a visible label
 
-Pass `aria-label` in place of `label` when the page already shows what the box is for, such as a row's box in a table. The type requires one of the two, so a box always has a name. Without a label, Checkbox wraps the box in a `<label>` that makes the area you can press at least 24 by 24 pixels, even at the smaller sizes.
+Where what's beside the box already says what it's for, such as in a table row, leave `label` out and name the checkbox with `aria-label`. TypeScript reports an error when a checkbox has no `label`, `aria-label`, or `id`:
 
 ```tsx preview
 import { Checkbox } from "@/ui/base/checkbox";
 
 export default function NoVisibleLabel() {
-  return (
-    <div className="flex items-center gap-3">
-      <Checkbox aria-label="Select Adeola Lawal's order" size="sm" />
-      <span>Adeola Lawal, 4 yards of indigo</span>
-    </div>
-  );
+  return <Checkbox aria-label="Select Adeola Lawal's order" />;
 }
 ```
 
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the box sits to the right of its label, and the label and hint start at the right.
-
-This example's Arabic label and hint say "Email me when a new pattern is listed" and "One email a week", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { Checkbox } from "@/ui/base/checkbox";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar">
-      <Checkbox
-        label="راسلني عند إضافة نقش جديد"
-        description="رسالة واحدة في الأسبوع"
-      />
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div>
-      <Checkbox
-        label="Email me when a new pattern is listed"
-        description="One email a week"
-      />
-    </div>
-  );
-}
-```
+If you pass an `id`, name the checkbox with a [Label](/docs/base/label) whose `htmlFor` is the same.
 
 ## Accessibility
 
 Checkbox handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<input type="checkbox">`, and the browser gives it its role, its checked state, its key and form submission.
-- The `<label>` holds only the label text. The label is the accessible name, and clicking it ticks the box.
-- The hint and the error reach the box through `aria-describedby`, after any ids you pass in `aria-describedby`. `error` sets `aria-invalid`.
-- The type requires a `label` or an `aria-label`, so a box can't render without a name.
-- Without a visible label, a `<label>` around the box makes the area you can press at least 24 by 24 pixels.
-- `indeterminate` sets the box's `indeterminate` property, which screen readers announce as mixed.
-- `readOnly` sets `aria-readonly` and blocks a click, a click on the label and <kbd>Space</kbd> from changing the box.
-- The browser draws the box and its check mark, and both stay visible in forced colors mode. The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
+- The box is a native checkbox. The browser provides the role, the key, and the state, including mixed.
+- The checkbox is named by `label` alone. Screen readers read `description` and `error` after it, along with any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and `readOnly` sets `aria-readonly`.
+- The asterisk from `required` is hidden from screen readers, which announce the input's own `required` instead.
+- Without a visible label, the area that responds to a press is at least 24 by 24 pixels, even when the box is smaller.
 
 Your part:
 
-- Write a `label` that says what ticking the box does, such as "Email me when a new pattern is listed".
-- Wrap a set of boxes that answer one question in a [Fieldset](/docs/composites/fieldset), so screen readers announce the question with each box.
-- Give a box with no visible label an `aria-label` that names its row, such as "Select Adeola Lawal's order", not "Select".
-- Keep `indeterminate` in step with the boxes it stands for, from your own state.
-- When a form has errors on submit, move focus to the first invalid field or an error summary.
+- Write a `label` that says what ticking the box does, and that still makes sense when it's clear.
+- Put checkboxes that belong together in a Fieldset, so screen readers say what they're about.
+- Put a link, such as one to your terms, in the description. In the label, a press meant for the box could open it.
+- An error isn't announced when it appears. After a failed submit, move focus to the first field with one.
 
 ### Keyboard
 
 These keys come from the browser:
 
-| Key              | What it does                                                                     |
-| ---------------- | -------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves focus to the box. A `disabled` box is skipped; a `readOnly` box isn't.     |
-| <kbd>Space</kbd> | Ticks or clears the box, and clears the mixed state. A `readOnly` box stays put. |
+| Key              | What it does                                                        |
+| ---------------- | ------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the next checkbox. A disabled one is skipped.        |
+| <kbd>Space</kbd> | Ticks or clears the box. It does nothing when the box is read-only. |
 
 ## Styling
 
-`className` adds your classes to the root, the row that holds the box, the label, the hint and the error. Without a label, the root is the `<label>` around the box. Your classes are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `gap-4` widens the space between the box and its label:
+`className` adds your classes to the element around the box and its text, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This one gets a tinted background once it's ticked:
 
 ```tsx
-<Checkbox label="Email me when a new pattern is listed" className="gap-4" />
+<Checkbox
+  className="rounded-md px-3 py-2 has-checked:bg-accent-soft"
+  label="Gift wrap the cloth"
+/>
 ```
 
-To change every checkbox, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to set every label in a normal weight:
+To change every checkbox, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every description as dark as the label:
 
-```css
-[data-slot="checkbox-label"] {
-  font-weight: 400;
+```css title="overrides.css"
+[data-slot="checkbox-description"] {
+  color: var(--text);
 }
 ```
 
-Checkbox is your own file in `ui/base/checkbox.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Checkbox is your own file, `checkbox.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -339,19 +356,24 @@ Checkbox is your own file in `ui/base/checkbox.tsx`, so you can also edit it dir
 
 ### Tokens
 
-Checkbox reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--danger` and `--info`. The [Token reference](/docs/theming/tokens) lists every token.
+Checkbox reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                         |
-| ----------------------------- | ---------------------------------------------------------------- |
-| `--accent`                    | The ticked box and the mixed state                               |
-| `--accent-soft`               | The ring around the box on hover                                 |
-| `--border-focus`              | The focus ring                                                   |
-| `--text`                      | The label                                                        |
-| `--muted`                     | The hint                                                         |
-| `--danger`, `--danger-text`   | The asterisk, the error outline and the error message            |
-| `--radius`                    | The corners of the ring around the box on hover                  |
-| `--type-root`, `--type-ratio` | The label's, the hint's and the error's text size at each `size` |
-| `--density`                   | The box's size at each `size`                                    |
+| Token                                         | Used for                                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--accent`, `--secondary`, `--neutral`        | The fill of a ticked box, one for each `tone`                                                |
+| `--accent-soft`                               | The ring around the box on hover, in every tone                                              |
+| `--border-focus`                              | The focus ring                                                                               |
+| `--text`                                      | The label                                                                                    |
+| `--muted`                                     | The description                                                                              |
+| `--danger`                                    | The asterisk, and the outline around a box with an error                                     |
+| `--danger-text`                               | The error message                                                                            |
+| `--radius`                                    | The corners of the focus ring and the hover ring                                             |
+| `--density`                                   | The size of the box, and the space beside it                                                 |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the description and the error at `xs` |
+| `--font-weight-medium`                        | The weight of the label                                                                      |
+| `--duration-base`                             | How long the hover ring takes to appear                                                      |
+
+Some of these do nothing when you set them on the checkbox itself. Set `--color-accent-soft` and `--color-border-focus` there instead of the names without `color-`. For `--radius`, the text sizes, and `--duration-base`, see [which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area).
 
 ### Types and exports
 
@@ -360,16 +382,16 @@ Checkbox reads these tokens from your [theme](/docs/theming/themes). The color r
 ## Related
 
 <Cards>
-  <Card title="Switch" href="/docs/base/switch">
-    A setting the reader turns on or off, which takes effect at once.
+  <Card title="CheckboxGroup" href="/docs/base/checkbox-group">
+    A set of checkboxes from one list, with a box that ticks them all.
   </Card>
-  <Card title="Radio" href="/docs/base/radio">
-    Exactly one option picked from a set.
+  <Card title="Switch" href="/docs/base/switch">
+    A setting that turns on or off as soon as it's pressed.
   </Card>
   <Card title="Fieldset" href="/docs/composites/fieldset">
-    One question for a set of checkboxes, announced with each box.
+    Names a set of fields with a legend, and adds a description and an error.
   </Card>
-  <Card title="Build forms" href="/docs/guides/forms">
-    Fields, labels, errors and a submit button together in one form.
+  <Card title="Validate a form" href="/docs/guides/validate-a-form">
+    Required fields, error messages, and what happens on reset.
   </Card>
 </Cards>

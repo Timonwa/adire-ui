@@ -1,15 +1,22 @@
 ---
 title: "FileUpload"
-description: "Collects files from a file button or a drop, checks their kind, size and count, and lists them with a remove button each. It never uploads: your app or a form takes the files."
+description: "An area to press or drop files on. It says what it takes, checks each file, and lists them with a remove button, ready for a form or your own code to send."
 ---
 
 ```tsx preview
 import { FileUpload } from "@/ui/composites/file-upload";
 
-export default function Photos() {
+export default function UploadPhotos() {
   return (
-    <div className="max-w-md">
-      <FileUpload label="Photo of the cloth" />
+    <div className="w-full max-w-md">
+      <FileUpload
+        label="Photos of the cloth"
+        accept="image/*"
+        maxSize={5_000_000}
+        multiple
+        maxFiles={3}
+        locale="en-NG"
+      />
     </div>
   );
 }
@@ -19,78 +26,106 @@ export default function Photos() {
 
 <Install item="file-upload" />
 
-## Usage
-
-Import FileUpload from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { FileUpload } from "@/ui/composites/file-upload";
 ```
 
-Pass a `label`:
+## Usage
+
+Give it a `label` that says what the files are for, and the limits it checks each file against:
 
 ```tsx
-<FileUpload label="Photo of the cloth" />
+<FileUpload
+  label="Photos of the cloth"
+  accept="image/*"
+  maxSize={5_000_000}
+  multiple
+  maxFiles={3}
+  locale="en-NG"
+/>
 ```
 
-The reader adds a file with the button, which opens the platform's file picker, or by dropping it on the zone around it. `multiple` takes several. Each chosen file shows in a list with its size and a remove button. `onFilesChange` reports the files each time they change. FileUpload never sends anything anywhere: upload the files in your own code, or let a form submit them. To keep the files in your own state, pass `files` with `onFilesChange`.
+The area writes the limits out itself, here as "Images up to 5 MB each, 3 files at most". Each file that's added shows under the area with its name, its size, and a button that removes it.
+
+FileUpload doesn't send anything to a server. Either give it a `name` and [submit the files with a form](#submit-the-files-with-a-form), or read them from `onFilesChange` and send them yourself.
+
+These are the props most apps set:
+
+- `label` names the field, in view and for screen readers. It's the only required prop.
+- `accept` lists the kinds of file to take, as on a native file input, such as `"image/*"` or `".pdf,.docx"`.
+- `multiple` lets the reader add several files. Without it, a new file replaces the one before.
+- `maxSize` and `minSize` are the largest and smallest file, in bytes. One megabyte is `1_000_000`.
+- `maxFiles` is how many files can be added in all. It needs `multiple`.
+- `locale` sets how file sizes are written. Pass one when your server renders the page, or the server and the browser can write the sizes differently.
+- `name` submits the files with a form.
+- `onFilesChange` receives the new list of files when the reader adds or removes one.
+
+Every other `<input>` attribute, such as `required`, goes to the file input, and so does `ref`. `className` goes to the drop area, and `wrapperClassName` to the box around the whole field.
+
+FileUpload has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onFilesChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use FileUpload to collect files from the reader, such as photos of a cloth for a listing. These do nearby jobs:
+Use FileUpload where files are the main thing on the form, such as photos for a listing. This does a nearby job:
 
-- **[Input](/docs/base/input)** with `type="file"` is the browser's own file field, with no drop zone or list.
-- **[Button](/docs/base/button#style-another-element-as-a-button)** can style a file input's label as a button, for a single file with no list.
+- **[FileInput](/docs/base/file-input)** is a field one line tall, for a file or two among other fields. It doesn't check, list, or remove files for you.
 
 ## Examples
 
-### Limit the kind, size and number
+### Turn away the wrong files
 
-`accept` takes the kinds of file the native input does, such as `"image/*,.pdf"`. `maxSize` sets the largest file in bytes, and `maxFiles` how many files in all, with `multiple`. A file that breaks a rule isn't added, and a message says why, such as "huge.png is larger than 5 MB.", read aloud as it appears. `onReject` reports those files and their reasons:
+A file that breaks a limit isn't added. A message under the area says why, such as "huge.pdf is larger than 2 MB.", and screen readers announce it. `onReject` receives the same files, each with a `reason` of `type`, `too-small`, `too-large`, or `count`:
 
 ```tsx preview
+import { useState } from "react";
 import { FileUpload } from "@/ui/composites/file-upload";
 
-export default function Limits() {
+export default function CheckFiles() {
+  const [rejected, setRejected] = useState(0);
+
   return (
-    <div className="max-w-md">
+    <div className="grid w-full max-w-md gap-3">
       <FileUpload
         label="Pattern sheets"
         accept=".pdf"
         maxSize={2_000_000}
         multiple
         maxFiles={2}
-        description="Two PDFs at most, 2 MB each."
+        locale="en-NG"
+        onReject={(rejections) => setRejected(rejected + rejections.length)}
       />
+      <p>Files turned away: {rejected}</p>
     </div>
   );
 }
 ```
 
-Without `multiple`, a new file replaces the one before.
+These checks read only the file's name, its size, and the kind the browser reports. Check the files again on your server.
 
-### Submit it with a form
+### Submit the files with a form
 
-`name` reaches the native file input, which holds the chosen files, dropped ones included, so a form submits them as it would its own:
+With a `name`, the files go with the form, dropped ones included. Read them with `formData.getAll()`:
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
 import { FileUpload } from "@/ui/composites/file-upload";
 
-export default function SubmitAForm() {
-  const [sent, setSent] = useState("");
+export default function SubmitTheFiles() {
+  const [sent, setSent] = useState<string[]>([]);
 
   return (
     <form
-      className="grid max-w-md gap-4"
+      className="grid w-full max-w-md justify-items-start gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        const files = new FormData(event.currentTarget).getAll("photos");
+        const photos = new FormData(event.currentTarget).getAll("photos");
         setSent(
-          files
-            .map((file) => (file instanceof File ? file.name : ""))
-            .join(", "),
+          photos.flatMap((photo) =>
+            photo instanceof File && photo.size > 0 ? [photo.name] : [],
+          ),
         );
       }}
     >
@@ -99,67 +134,157 @@ export default function SubmitAForm() {
         name="photos"
         accept="image/*"
         multiple
+        wrapperClassName="w-full"
       />
-      <Button type="submit" className="justify-self-start">
-        Send the photos
-      </Button>
-      {sent && <p>The form sent {sent}.</p>}
+      <Button type="submit">Send the photos</Button>
+      <p role="status">{sent.length > 0 && `Sent: ${sent.join(", ")}`}</p>
     </form>
   );
 }
 ```
 
-### Add a hint and an error
+With no file chosen, the browser still submits one empty file, which is why the code checks `size`. Resetting the form puts back the files the field started with.
 
-`description` adds a hint under the drop zone, such as the kinds and sizes taken, and `error` a message under it, which marks the input invalid. `locale` sets how file sizes are written:
+### Keep the files in state
+
+To use the files elsewhere on the page, pass them as `files` and update them in `onFilesChange`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { FileUpload } from "@/ui/composites/file-upload";
+
+export default function KeepTheFiles() {
+  const [photos, setPhotos] = useState<File[]>([]);
+
+  return (
+    <div className="grid w-full max-w-md justify-items-start gap-4">
+      <FileUpload
+        label="Photos of the cloth"
+        accept="image/*"
+        multiple
+        files={photos}
+        onFilesChange={setPhotos}
+        wrapperClassName="w-full"
+      />
+      <Button
+        variant="outline"
+        disabled={photos.length === 0}
+        onClick={() => setPhotos([])}
+      >
+        Remove all
+      </Button>
+    </div>
+  );
+}
+```
+
+Each item is a browser `File`, so you can also add them to a `FormData` and send that with `fetch`.
+
+### Add a description and an error
+
+`description` is a line under the area. The area already says the kinds and sizes it takes, so use it for something else. `error` adds a message under that, turns the area's border to the danger color, and marks the input invalid:
 
 ```tsx preview
 import { FileUpload } from "@/ui/composites/file-upload";
 
-export default function HintAndError() {
+export default function WithError() {
   return (
-    <div className="max-w-md">
+    <div className="w-full max-w-md">
       <FileUpload
         label="Photos of the cloth"
         accept="image/*"
-        description="JPEG or PNG."
-        error="Add at least one photo."
-        locale="en-NG"
+        description="Take the photo in daylight, so the blue shows true."
+        error="Add a photo of the cloth."
       />
     </div>
   );
 }
 ```
 
-### Lay it out right to left
+### Change the icon
 
-In a right-to-left (RTL) layout, the label and a file's name start at the right, and its remove button sits at the left.
+`icon` replaces the one at the top of the area, and `icon={false}` leaves it out. The field's `size` sets the icon's, so pass it without a size class. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
 
-This example's Arabic text says "Photos of the cloth", with `lang="ar"` so screen readers pronounce it in Arabic. `labels` gives the button and messages in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+```tsx preview
+import { Camera } from "lucide-react";
+import { FileUpload } from "@/ui/composites/file-upload";
+
+export default function ChangeTheIcon() {
+  return (
+    <div className="w-full max-w-md">
+      <FileUpload
+        label="Photo of your stall"
+        accept="image/*"
+        icon={<Camera aria-hidden />}
+      />
+    </div>
+  );
+}
+```
+
+### Change the words
+
+`labels` replaces any of the field's words and keeps the rest. Use it to translate the field, or to say something closer to your app:
 
 ```tsx preview
 import { FileUpload } from "@/ui/composites/file-upload";
 
-export default function RightToLeft() {
+export default function ChangeTheWords() {
   return (
-    <div dir="rtl" lang="ar" className="max-w-md">
+    <div className="w-full max-w-md">
       <FileUpload
-        label="صور القماش"
-        accept="image/*"
+        label="Receipt from the market"
+        accept="image/*,.pdf"
         labels={{
-          choose: "اختر الملفات",
-          drop: "أو أفلتها هنا",
-          remove: "إزالة",
+          choose: "Choose a receipt",
+          limits: () => "A photo or a PDF",
         }}
       />
     </div>
   );
 }
+```
 
-export function English() {
+`limits` and `rejected` are functions, so the words can change with the limits and the file. [Types and exports](#types-and-exports) has every label under `FileUploadLabels`.
+
+### Turn the field off
+
+`disabled` fades the field and takes no file, chosen or dropped. The form leaves it out:
+
+```tsx preview
+import { FileUpload } from "@/ui/composites/file-upload";
+
+export default function Disabled() {
   return (
-    <div className="max-w-md">
-      <FileUpload label="Photos of the cloth" accept="image/*" />
+    <div className="w-full max-w-md">
+      <FileUpload
+        label="Photos of the cloth"
+        description="You can add photos once the order is paid for."
+        disabled
+      />
+    </div>
+  );
+}
+```
+
+Put `disabled` on the FileUpload itself. Inside a disabled [Fieldset](/docs/composites/fieldset), the area doesn't fade and still takes a dropped file.
+
+### Set the size
+
+`size` sets the text, the icon, and the space around them, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { FileUpload } from "@/ui/composites/file-upload";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-md gap-5">
+      {SIZES.map((size) => (
+        <FileUpload key={size} size={size} label={size} />
+      ))}
     </div>
   );
 }
@@ -169,34 +294,47 @@ export function English() {
 
 FileUpload handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The button is the label of a native file input, so it takes focus with <kbd>Tab</kbd>, opens the platform's picker with <kbd>Enter</kbd> or <kbd>Space</kbd>, and a screen reader names it by `label` and the button's words.
-- Dropping is an extra way to add files; everything works from the button alone.
-- A file that isn't added is explained in a `status` region, so a screen reader reads the reason as it appears, and the input points at it through `aria-describedby`.
-- Each file's remove button is named by the file, such as "Remove eleko.jpg", and focus returns to the input after one is removed.
+- Inside the area is a native file input, hidden from view. The area is its `<label>`, so a press anywhere on it opens the file picker, and nobody has to drag a file.
+- The input is named by `label` and the words that invite a file, such as "Photos of the cloth Choose files". The limits, the description, and the error are its description, along with any `aria-describedby` you pass.
+- Screen readers announce why a file was turned away, without moving focus.
+- Each remove button's name includes its file's, such as "Remove indigo.jpg". After a file is removed, focus goes to the file input, so the reader doesn't lose their place.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
 
 Your part:
 
-- Say in `description` which kinds and sizes are taken, so readers know before they choose.
-- Pass `labels` in your app's language, including `rejected`, which writes each message.
+- Say in `label` what the files are for. If a file is required, say that too, because `required` adds no asterisk here.
+- After a failed submit, move focus to the first field with an error. A message in `error` isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
+- Add `aria-hidden` to an icon of your own.
 
 ### Keyboard
 
-| Key                                | What it does                                       |
-| ---------------------------------- | -------------------------------------------------- |
-| <kbd>Tab</kbd>                     | Moves to the file button, then each remove button. |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens the file picker, or removes a file.          |
+These keys come from the browser:
+
+| Key                                | What it does                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves focus to the area, then to each file's remove button. Skips a disabled field. |
+| <kbd>Space</kbd>                   | On the area, opens the file picker.                                                 |
+| <kbd>Space</kbd>, <kbd>Enter</kbd> | On a remove button, removes its file.                                               |
 
 ## Styling
 
-`className` adds your classes to the drop zone, and `wrapperClassName` to the box around the label, the zone and the list, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. While a file is dragged over it, the zone has `data-dragging`. To change every file field, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+`className` adds your classes to the drop area, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This makes the area taller:
 
-```css
-[data-slot="file-upload"][data-dragging] {
+```tsx
+<FileUpload className="py-16" label="Photos of the cloth" />
+```
+
+To change every FileUpload, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule draws the area's border as a solid line:
+
+```css title="overrides.css"
+[data-slot="file-upload"] {
   border-style: solid;
 }
 ```
 
-FileUpload is your own file in `ui/composites/file-upload.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+While a file is held over the area, it has the `data-dragging` attribute, so `[data-slot="file-upload"][data-dragging]` selects it then.
+
+FileUpload is your own file, `file-upload.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -210,17 +348,28 @@ FileUpload is your own file in `ui/composites/file-upload.tsx`, so you can also 
 
 ### Tokens
 
-FileUpload reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+FileUpload reads these tokens from your [theme](/docs/theming/themes), and its remove buttons read [CloseButton's](/docs/base/close-button#tokens). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                             | Used for                                                   |
-| --------------------------------- | ---------------------------------------------------------- |
-| `--field`, `--border-strong`      | The drop zone's fill and dashed border                     |
-| `--border-focus`, `--accent-soft` | The zone's border and fill while a file is dragged over it |
-| `--surface`, `--neutral-soft`     | The button's fill, and its hover                           |
-| `--border`                        | Each file's border in the list                             |
-| `--text`, `--muted`               | The label and file names, and the hints and sizes          |
-| `--danger`, `--danger-text`       | The zone's border with an error, and the messages          |
-| `--border-focus`                  | The button's focus ring                                    |
+| Token                                         | Used for                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--field`                                     | The fill of the drop area                                                                                |
+| `--border-strong`                             | The area's dashed border                                                                                 |
+| `--border-focus`                              | The area's border on hover, on focus, and while a file is over it                                        |
+| `--accent-soft`                               | The circle behind the icon, the area's fill while a file is over it, and the ring around it on focus     |
+| `--accent-text`                               | The icon, and the words that invite a file                                                               |
+| `--danger`, `--danger-soft`                   | The area's border with an error, and its ring on focus                                                   |
+| `--danger-text`                               | The error, and the messages for files turned away                                                        |
+| `--text`                                      | The label, the words after the invitation, and the files' names                                          |
+| `--muted`                                     | The limits, the description, and the files' sizes                                                        |
+| `--border`                                    | The border around each file in the list                                                                  |
+| `--radius`                                    | The corners of the area and of each file                                                                 |
+| `--density`                                   | The padding, the gaps, and the size of the icon                                                          |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the limits, the description, and messages at `xs` |
+| `--font-weight-medium`                        | The weight of the label                                                                                  |
+| `--font-weight-semibold`                      | The weight of the words that invite a file                                                               |
+| `--duration-base`                             | How long the border and the focus ring take to change                                                    |
+
+`--radius`, `--type-root`, `--type-ratio`, and `--duration-base` do nothing when you set them on one field, and the focus ring keeps your theme's `--accent-soft` and `--danger-soft`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) says what to set instead.
 
 ### Types and exports
 
@@ -229,10 +378,13 @@ FileUpload reads these tokens from your [theme](/docs/theming/themes). The [Toke
 ## Related
 
 <Cards>
-  <Card title="Input" href="/docs/base/input">
-    The browser's own file field.
+  <Card title="FileInput" href="/docs/base/file-input">
+    The browser's own file field, one line tall.
   </Card>
-  <Card title="CloseButton" href="/docs/base/close-button">
-    The remove button on each file.
+  <Card title="Image" href="/docs/base/image">
+    Shows a picture, with a fallback when it doesn't load.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

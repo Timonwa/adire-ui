@@ -1,13 +1,13 @@
 ---
 title: "LoadingState"
-description: "Stands in for content still loading, with a spinner and a label it announces politely, or covers content being saved or refreshed. It waits before it shows, so a quick fetch never flashes it."
+description: "Shows a spinner and a message where content is still loading, or over content that's being saved, and waits a moment first so a quick load doesn't flash."
 ---
 
 ```tsx preview
 import { LoadingState } from "@/ui/composites/loading-state";
 
-export default function LoadingOrders() {
-  return <LoadingState />;
+export default function LoadingPatterns() {
+  return <LoadingState label="Loading the patterns…" />;
 }
 ```
 
@@ -15,46 +15,90 @@ export default function LoadingOrders() {
 
 <Install item="loading-state" />
 
-## Usage
-
-Import LoadingState from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { LoadingState } from "@/ui/composites/loading-state";
 ```
 
-Wrap the content it stands in for, and pass whether it's still loading:
+## Usage
+
+Wrap the content, and say whether it's still loading with `loading`. The panel shows until `loading` is `false`, and then the content takes its place:
 
 ```tsx
-<LoadingState loading={isLoading}>
-  <OrderList orders={orders} />
+<LoadingState loading={isLoading} label="Loading the patterns…">
+  <PatternList patterns={patterns} />
 </LoadingState>
 ```
 
-LoadingState renders a centered panel with a spinner and its label, "Loading…" by default, which it announces politely. It waits 250 milliseconds before showing, so a fetch that ends quickly never flashes a spinner. Once `loading` is `false`, the children show in its place. With `overlay`, the children stay on screen under it instead.
+`PatternList` stands for your own list. When your code already chooses what to render, leave out `loading` and the content:
+
+```tsx
+{
+  isLoading ? (
+    <LoadingState label="Loading the patterns…" />
+  ) : (
+    <PatternList patterns={patterns} />
+  );
+}
+```
+
+Every prop is optional, and these are the ones most apps set:
+
+- `label` says what's loading, on screen and to screen readers. Without one, it says "Loading…".
+- `loading` is `true` by default. The content you wrap isn't on the page while it's `true`, so anything typed or opened in it is lost. To keep it there, use [`overlay`](#cover-content-while-it-saves).
+- `delay` is how long to wait before the panel shows, 250 milliseconds by default. Nothing renders in that time.
+- `actions` holds buttons under the label, such as one that cancels.
+
+Every other `<div>` attribute goes to the panel, and so do `ref` and `className`. With `overlay`, they go to the element around the content instead.
+
+LoadingState has `"use client"` at the top of its file. A server component can render it, such as [in a Suspense fallback](#use-it-with-suspense).
 
 ## When to use it
 
-Use LoadingState in place of a region that's loading, such as a list or a report, when you don't know its shape. Add `overlay` when the content is already there and is being saved or refreshed. These do nearby jobs:
+Use LoadingState for a whole area that's waiting, such as a report or a page's main content, when you can't say what shape it will have. These do nearby jobs:
 
-- **[Skeleton](/docs/base/skeleton)** shows placeholders in the shape of the content that's coming, so nothing moves when it arrives.
-- **[Spinner](/docs/base/spinner)** shows a wait in a small space, such as part of a card, with or without words.
-- **[ErrorState](/docs/composites/error-state)** stands in for content that failed to load.
+- **[Skeleton](/docs/base/skeleton)** holds the place with the shape of what's coming, so the page doesn't jump when it arrives.
+- **[Spinner](/docs/base/spinner)** is the turning circle alone, for a small space or a line of text.
+- **[ProgressBar](/docs/base/progress-bar)** shows how much of a task is done, when you can measure it.
+- **[ErrorState](/docs/composites/error-state)** is for content that failed to load.
+
+[Button](/docs/base/button), [DataTable](/docs/composites/data-table), and [CardGrid](/docs/composites/card-grid) have loading looks of their own, so check the component you're loading first.
 
 ## Examples
 
-### Say what's loading
+### Show the content when it arrives
 
-`label` is the text under the spinner, which is also announced. Say what's loading, such as "Loading orders…". `hideLabel` hides it on screen and still announces it, for a region where the spinner alone is clear:
+With `loading` and the content inside, LoadingState swaps one for the other. Set a height on the area around it if the page would jump:
 
 ```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { LoadingState } from "@/ui/composites/loading-state";
 
-export default function Labels() {
+export default function ShowTheContent() {
+  const [isLoading, setIsLoading] = useState(false);
+
+  function load() {
+    setIsLoading(true);
+    setTimeout(() => setIsLoading(false), 2000);
+  }
+
   return (
-    <div className="grid gap-6">
-      <LoadingState label="Loading the price list…" delay={0} />
-      <LoadingState label="Loading the price list…" hideLabel delay={0} />
+    <div className="grid w-full justify-items-center gap-4">
+      <Button
+        variant="outline"
+        tone="neutral"
+        loading={isLoading}
+        onClick={load}
+      >
+        Load the stalls again
+      </Button>
+      <div className="grid min-h-32 place-items-center">
+        <LoadingState loading={isLoading} label="Loading the stalls…">
+          <p>Adeola, Gbemi, and Ronke have stalls open tonight.</p>
+        </LoadingState>
+      </div>
     </div>
   );
 }
@@ -62,140 +106,185 @@ export default function Labels() {
 
 ### Cover content while it saves
 
-`overlay` keeps the children on screen and covers them while `loading` is `true`. The content is dimmed and can't be clicked or reached with the keyboard, and the spinner and label sit over it in a box. The children stay mounted, so a form keeps what was typed:
+With `overlay`, the content stays on the page, dimmed under the panel, so what the reader typed is still there afterwards. It can't be clicked, typed in, or reached with the keyboard from the moment `loading` is `true`:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
 import { LoadingState } from "@/ui/composites/loading-state";
 
-export default function SavingAPattern() {
-  const [saving, setSaving] = useState(false);
-
-  function save() {
-    setSaving(true);
-    setTimeout(() => setSaving(false), 2000);
-  }
+export default function CoverTheForm() {
+  const [isSaving, setIsSaving] = useState(false);
 
   return (
     <LoadingState
       overlay
-      loading={saving}
+      loading={isSaving}
       label="Saving the pattern…"
       size="sm"
       className="w-full max-w-sm"
     >
-      <div className="grid gap-4 rounded-lg border border-border p-6">
-        <label className="grid gap-1">
-          Pattern name
-          <input
-            defaultValue="Night market"
-            className="rounded-md border border-border px-3 py-2"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={save}
-          className="justify-self-start rounded-md border border-border px-3 py-1.5"
-        >
-          Save pattern
-        </button>
-      </div>
+      <form
+        className="grid gap-4 p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setIsSaving(true);
+          setTimeout(() => setIsSaving(false), 2000);
+        }}
+      >
+        <Input label="Name" name="name" defaultValue="Moonlight" />
+        <Input label="Dyer" name="dyer" defaultValue="Adeola Lawal" />
+        <Button type="submit">Save the pattern</Button>
+      </form>
     </LoadingState>
   );
 }
 ```
 
-The content is blocked as soon as `loading` turns `true`, and the cover appears after `delay`, so a quick save shows nothing. Set `radius` to match the corners of what it covers; it defaults to `lg`. The box needs room, so use a small `size` over a small area.
+Use it for a refresh too, so a list stays readable while new rows arrive.
 
 ### Change the wait before it shows
 
-`delay` sets how many milliseconds to wait before rendering anything. It defaults to `250`. Use `0` for a wait known to be long, such as a report, so the panel shows at once:
+A panel that shows for a tenth of a second reads as a flicker, so LoadingState waits 250 milliseconds before it renders anything. Set `delay` to wait longer, or to `0` when the wait is sure to be long:
 
 ```tsx
 <LoadingState delay={0} label="Building the yearly report…" />
 ```
 
-### Keep it on screen long enough to read
+### Keep it from flashing
 
-`minDuration` sets the least time the panel stays once it has shown, before it makes way for the children. A fetch that ends just after the panel appears then doesn't flash it on and off. It defaults to `0`:
-
-```tsx preview
-import { useState } from "react";
-import { LoadingState } from "@/ui/composites/loading-state";
-
-export default function Held() {
-  const [loading, setLoading] = useState(true);
-  return (
-    <div className="grid w-full gap-3">
-      <button
-        type="button"
-        onClick={() => setLoading(!loading)}
-        className="justify-self-start rounded-md border border-border px-3 py-1.5"
-      >
-        {loading ? "Finish loading" : "Load again"}
-      </button>
-      <LoadingState
-        loading={loading}
-        delay={0}
-        minDuration={600}
-        label="Loading stalls…"
-      >
-        <p>Twelve dyers have stalls open tonight.</p>
-      </LoadingState>
-    </div>
-  );
-}
-```
-
-`delay` and `minDuration` work together: nothing shows for a quick fetch, and a panel that does show stays long enough to read.
-
-### Add a cancel button
-
-`actions` adds buttons under the label, such as a way to stop a long wait:
+Content that arrives a moment after the panel shows makes it flash on and off. `minDuration` is the least time the panel stays once it has shown, in milliseconds, and is `0` by default. It works with the content inside, because the panel has to hold the content back:
 
 ```tsx
 <LoadingState
-  delay={0}
-  label="Importing 3,000 orders…"
-  actions={
-    <button type="button" onClick={cancelImport}>
-      Cancel
-    </button>
-  }
-/>
+  loading={isLoading}
+  minDuration={500}
+  label="Loading the patterns…"
+>
+  <PatternList patterns={patterns} />
+</LoadingState>
 ```
 
-### Draw a box, set the size and corners
+### Let the reader cancel
 
-`variant` sets whether the panel draws a box: `plain`, the default, `outline` or `dashed`. `size` sets the padding, gaps, text and spinner together, from `xs` to `3xl`, and defaults to `md`. `radius` sets the box's corners:
+Put a button in `actions` for a wait the reader may want to end:
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { LoadingState } from "@/ui/composites/loading-state";
 
-export default function Boxed() {
-  return <LoadingState variant="dashed" size="sm" radius="lg" delay={0} />;
+export default function CancelTheWait() {
+  return (
+    <LoadingState
+      label="Uploading 12 photos…"
+      actions={
+        <Button size="sm" variant="outline" tone="neutral">
+          Cancel
+        </Button>
+      }
+    />
+  );
 }
 ```
 
-### Lay it out right to left
+### Hide the label
 
-In a right-to-left (RTL) layout, the panel stays centered; nothing in it mirrors.
-
-This example's Arabic label says "Loading orders…", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`hideLabel` takes the words off the screen, for a place where the spinner says enough. Screen readers still announce them, so keep the `label`:
 
 ```tsx preview
 import { LoadingState } from "@/ui/composites/loading-state";
 
-export default function RightToLeft() {
+export default function HiddenLabel() {
+  return <LoadingState hideLabel label="Loading the patterns…" />;
+}
+```
+
+### Use it with Suspense
+
+LoadingState works as the `fallback` of React's `<Suspense>`. If your app renders on a server, set `delay={0}`. Otherwise the server's page has nothing in that place until your JavaScript runs:
+
+```tsx
+<Suspense fallback={<LoadingState delay={0} label="Loading the patterns…" />}>
+  <PatternList />
+</Suspense>
+```
+
+### Draw a box
+
+`variant` draws a border around the panel. `plain` is the default, and has none:
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+const VARIANTS = ["plain", "outline", "dashed"] as const;
+
+export default function Variants() {
   return (
-    <div dir="rtl" lang="ar">
-      <LoadingState label="جارٍ تحميل الطلبات…" delay={0} />
+    <div className="grid w-full gap-4">
+      {VARIANTS.map((variant) => (
+        <LoadingState key={variant} variant={variant} label={variant} />
+      ))}
     </div>
   );
 }
+```
 
-export function English() {
-  return <LoadingState label="Loading orders…" delay={0} />;
+With `overlay`, the panel always has a border and a fill, so the label can be read over any content. `plain` is drawn as `outline` there.
+
+### Set the size
+
+`size` sets the spinner, the text, the padding, and the gaps together, from `xs` to `3xl`. The default is `md`. The spinner stops growing at `xl`:
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full gap-4">
+      {SIZES.map((size) => (
+        <LoadingState key={size} size={size} variant="outline" label={size} />
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the corners of the `outline` and `dashed` boxes, from `none` to `full`. The default is `lg`. With `overlay`, it also rounds the layer over the content, so match it to the content's own corners:
+
+```tsx preview
+import { LoadingState } from "@/ui/composites/loading-state";
+
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
+
+export default function Radii() {
+  return (
+    <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3">
+      {RADII.map((radius) => (
+        <LoadingState
+          key={radius}
+          radius={radius}
+          variant="outline"
+          size="sm"
+          label={radius}
+        />
+      ))}
+    </div>
+  );
 }
 ```
 
@@ -203,25 +292,41 @@ export function English() {
 
 LoadingState handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- Its label is announced politely from a status region, without moving focus.
-- The region appears empty and gets its label one render later, so screen readers hear it.
-- The spinner is hidden from screen readers, so only the label is read.
-- With `overlay`, the covered content is `inert`, so no click, key or screen reader reaches it. Focus inside it waits on LoadingState and goes back to the same control afterwards.
-- With `overlay`, the label has a solid background, so it stays readable over any content.
-- With reduced motion turned on, the spinner stops spinning.
+- The label is a polite announcement, with `role="status"`. Screen readers read it once they finish what they're saying, and focus doesn't move.
+- The label is added a moment after the panel appears, because screen readers often skip a message that arrives already filled in.
+- The spinner is hidden from screen readers, and the buttons in `actions` aren't part of the announcement.
+- With `overlay`, the covered content is `inert`, so screen readers skip it too. If focus was inside, it waits on the element around the content, so it isn't lost.
+- With reduced motion turned on, the spinner stays still.
 
 Your part:
 
-- Write a `label` that says what's loading.
-- When the content arrives, announce anything that needs it, such as a count of results.
+- Say what's loading, such as "Loading the patterns…". "Loading…" alone doesn't help on a page with several areas.
+- Tell the reader how it ended when they can't see it, such as with a `role="status"` line that says "12 patterns found". LoadingState doesn't announce that the content arrived.
+- With `overlay`, focus stays on that element when the content is uncovered, and <kbd>Tab</kbd> moves to the first control inside. To put the reader back where they were, focus the control in your own code.
+- Without `overlay`, keep the button that starts the loading outside the content you wrap. A button that leaves the page takes focus with it.
 
-LoadingState takes no keyboard input; buttons in `actions` keep their own.
+LoadingState takes no keys of its own. Buttons in `actions` keep theirs.
 
 ## Styling
 
-`className` adds your classes to the panel, or with `overlay`, to the element around the content and the panel. They're merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every loading panel, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This makes the panel fill most of the window, for a page that's loading:
 
-LoadingState is your own file in `ui/composites/loading-state.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+```tsx
+<LoadingState
+  className="min-h-[60vh] justify-center"
+  label="Opening the shop…"
+/>
+```
+
+To change every loading panel, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every label heavier:
+
+```css title="overrides.css"
+[data-slot="loading-state-description"] {
+  font-weight: var(--font-weight-medium);
+}
+```
+
+LoadingState is your own file, `loading-state.tsx` in your `ui/composites` folder, so you can also edit it there. The layout it shares with EmptyState and ErrorState is in `state-shared.tsx`, in the same folder, and a change there reaches all three. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -235,18 +340,23 @@ LoadingState is your own file in `ui/composites/loading-state.tsx`, so you can a
 
 ### Tokens
 
-LoadingState reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+LoadingState reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                    |
-| ----------------------------- | ----------------------------------------------------------- |
-| `--accent`                    | The spinner                                                 |
-| `--overlay`                   | The dimming over the content, with `overlay`                |
-| `--surface-raised`            | The box over the content, with `overlay`                    |
-| `--muted`                     | The label                                                   |
-| `--border`                    | The `outline` and `dashed` borders                          |
-| `--radius`                    | The corners of the box and the cover at every `radius` step |
-| `--type-root`, `--type-ratio` | The text size at each `size`                                |
-| `--density`                   | The padding and gaps at each `size`                         |
+| Token                                                        | Used for                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `--accent`                                                   | The spinner                                                  |
+| `--muted`                                                    | The label                                                    |
+| `--border`                                                   | The border of `outline` and `dashed`                         |
+| `--overlay`                                                  | The color over the content, with `overlay`                   |
+| `--surface-raised`                                           | The panel's background, with `overlay`                       |
+| `--depth-y`, `--depth-blur`, `--depth-alpha`, `--shadow-hue` | The panel's shadow, with `overlay`                           |
+| `--z-overlay`                                                | The layer of the panel over the content, with `overlay`      |
+| `--radius`                                                   | The corners at every `radius` step from `xs` to `3xl`        |
+| `--density`                                                  | The padding, the gaps, and the size of the spinner           |
+| `--type-root`, `--type-ratio`                                | The label's text size at each `size`                         |
+| `--duration-base`, `--duration-fast`                         | How long the color over the content takes to fade in and out |
+
+`--radius`, `--type-root`, `--type-ratio`, the two durations, and the four shadow tokens work only for the whole app. Set on one panel, they do nothing. [Customize with overrides.css](/docs/theming/overrides#know-which-variables-work-in-an-area) says what to set there instead.
 
 ### Types and exports
 
@@ -255,13 +365,16 @@ LoadingState reads these tokens from your [theme](/docs/theming/themes). The [To
 ## Related
 
 <Cards>
-  <Card title="Spinner" href="/docs/base/spinner">
-    A spinner for a small space, with or without words.
-  </Card>
   <Card title="Skeleton" href="/docs/base/skeleton">
     Placeholders in the shape of the content that's coming.
   </Card>
+  <Card title="Spinner" href="/docs/base/spinner">
+    The spinner alone, in every shape, size, and speed.
+  </Card>
   <Card title="ErrorState" href="/docs/composites/error-state">
-    Stands in for content that failed to load.
+    What to show when the content doesn't arrive.
+  </Card>
+  <Card title="EmptyState" href="/docs/composites/empty-state">
+    What to show when it arrives with nothing in it.
   </Card>
 </Cards>

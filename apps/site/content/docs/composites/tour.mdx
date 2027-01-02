@@ -1,39 +1,50 @@
 ---
 title: "Tour"
-description: "A guided tour, one step at a time, each a panel beside the element it explains, with Back, Next and Done."
+description: "Shows a new reader around a page one step at a time, with a panel beside each element it explains."
 ---
 
 ```tsx preview
 import { useState } from "react";
 import { Button } from "@/ui/base/button";
-import { Tour } from "@/ui/composites/tour";
+import { Tour, type TourStep } from "@/ui/composites/tour";
+
+const STEPS: TourStep[] = [
+  {
+    target: "#tour-new",
+    title: "Start a pattern",
+    content: "Draw on a blank sheet, or begin with a photo of a cloth.",
+  },
+  {
+    target: "#tour-dye",
+    title: "Choose the dye",
+    content: "Indigo is set for you. Change it here at any time.",
+    side: "top",
+  },
+  {
+    target: "#tour-share",
+    title: "Share it",
+    content: "Send the pattern to your dyers when it's ready.",
+  },
+];
 
 export default function EditorTour() {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className="grid justify-items-start gap-6">
-      <Button onClick={() => setOpen(true)}>Take the tour</Button>
-      <div className="flex gap-4">
-        <Button id="demo-new">New pattern</Button>
-        <Button id="demo-share">Share</Button>
+      <Button onClick={() => setIsOpen(true)}>Take the tour</Button>
+      <div className="flex flex-wrap gap-3">
+        <Button id="tour-new" variant="outline" tone="neutral">
+          New pattern
+        </Button>
+        <Button id="tour-dye" variant="outline" tone="neutral">
+          Dye
+        </Button>
+        <Button id="tour-share" variant="outline" tone="neutral">
+          Share
+        </Button>
       </div>
-      <Tour
-        open={open}
-        onOpenChange={setOpen}
-        steps={[
-          {
-            target: "#demo-new",
-            title: "Start a pattern",
-            content: "Every cloth starts here.",
-          },
-          {
-            target: "#demo-share",
-            title: "Share with the dyers",
-            content: "Send it to the workshop.",
-          },
-        ]}
-      />
+      {isOpen && <Tour steps={STEPS} open onOpenChange={setIsOpen} />}
     </div>
   );
 }
@@ -43,89 +54,214 @@ export default function EditorTour() {
 
 <Install item="tour" />
 
+Import it from your `ui` folder:
+
+```tsx
+import { Tour, type TourStep } from "@/ui/composites/tour";
+```
+
 ## Usage
 
-Import Tour from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+List the steps, each with the element it points at, a `title`, and `content`:
 
 ```tsx
-import { Tour } from "@/ui/composites/tour";
+const STEPS: TourStep[] = [
+  {
+    target: "#new-pattern",
+    title: "Start a pattern",
+    content: "Draw on a blank sheet, or begin with a photo of a cloth.",
+  },
+  {
+    target: "#dye",
+    title: "Choose the dye",
+    content: "Indigo is set for you. Change it here at any time.",
+    side: "top",
+  },
+];
 ```
 
-Keep whether the tour shows in your own state, and pass its `steps`. Each step points at an element through `target`, a CSS selector or a function that returns the element, and has a `title` and `content`:
+Then keep whether the tour is showing in state, and render Tour while it is:
 
 ```tsx
-const [open, setOpen] = useState(false);
+const [isOpen, setIsOpen] = useState(false);
 
-<Tour
-  open={open}
-  onOpenChange={setOpen}
-  steps={[
-    {
-      target: "#new-pattern",
-      title: "Start a pattern",
-      content: "Every cloth starts here.",
-    },
-  ]}
-/>;
+return (
+  <>
+    <Button onClick={() => setIsOpen(true)}>Take the tour</Button>
+    {isOpen && <Tour steps={STEPS} open onOpenChange={setIsOpen} />}
+  </>
+);
 ```
 
-Each step opens a panel beside its element, scrolls the element into view, and moves focus to the panel. Next and Back move between the steps, and Done on the last step ends the tour. <kbd>Escape</kbd> or the close button ends it early, and focus goes back where it was.
+Rendering it only while it shows starts every tour at the first step. A Tour that stays on the page with `open` set to `false` remembers the last step it showed.
+
+These are the parts of a step, and the props every tour needs:
+
+- `target` is the element the step points at: a CSS selector, such as `"#dye"`, or a function that returns the element.
+- `title` and `content` are what the panel says. `content` can hold more than text, such as a picture or a link.
+- `side` and `align` are optional, and say where the panel opens. [Place each step](#place-each-step) covers them.
+- `onOpenChange` runs with `false` when the reader closes the tour, finishes it, or presses <kbd>Escape</kbd>.
+
+Each step scrolls its element into view and opens a panel beside it. A press outside the panel doesn't close it, so the reader can try what the step describes.
+
+Every element has to be on the page when its step comes up. A step whose element is missing opens in the wrong place, or doesn't show at all. Leave it out of `steps` when its element isn't there.
+
+Tour has `"use client"` at the top of its file, and takes a handler, so render it from a client component. [Server components](/docs/guides/server-components) covers the difference.
 
 ## When to use it
 
-Use Tour to show a first-time reader around a screen with a few parts that aren't obvious, such as a pattern editor. Keep it short and let the reader leave at any step. These do nearby jobs:
+Use Tour the first time someone opens a screen with parts they couldn't work out alone, such as a pattern editor. Three or four short steps are enough, and the reader can leave at any of them. These do nearby jobs:
 
-- **[Popover](/docs/composites/popover)** explains one thing when the reader asks for it.
-- **[Tooltip](/docs/composites/tooltip)** names a control on hover or focus.
+- **[Popover](/docs/composites/popover)** explains one thing, when the reader asks for it.
+- **[Tooltip](/docs/composites/tooltip)** names a control, or adds a few words about it.
+- **[EmptyState](/docs/composites/empty-state)** says what to do first on a screen with nothing in it, which often does the job of a tour.
 
 ## Examples
 
 ### Place each step
 
-A step's `side` sets which side of its element the panel opens on, `bottom` unless you set it, and `align` where it sits along that side. The panel flips to the other side when there's no room:
+A step's `side` is the edge of its element the panel opens from: `bottom`, `top`, `start`, or `end`. `align` is where the panel sits along it: `start`, `center`, or `end`. Without them, the panel opens under the element, lined up with its start. When there's no room on that side, the panel opens on the opposite one:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Tour, type TourStep } from "@/ui/composites/tour";
+
+const STEPS: TourStep[] = [
+  {
+    target: "#place-orders",
+    title: "Your orders",
+    content: "This panel opens under its button, lined up in the middle.",
+    align: "center",
+  },
+  {
+    target: "#place-dyers",
+    title: "Your dyers",
+    content: "This one opens over its button, lined up at the end.",
+    side: "top",
+    align: "end",
+  },
+];
+
+export default function PlaceSteps() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="grid justify-items-center gap-6">
+      <Button onClick={() => setIsOpen(true)}>Take the tour</Button>
+      <div className="flex gap-3">
+        <Button id="place-orders" variant="outline" tone="neutral">
+          Orders
+        </Button>
+        <Button id="place-dyers" variant="outline" tone="neutral">
+          Dyers
+        </Button>
+      </div>
+      {isOpen && <Tour steps={STEPS} open onOpenChange={setIsOpen} />}
+    </div>
+  );
+}
+```
+
+<Callout type="warning" title="Change the side or the alignment between steps">
+
+Give each step a different `side` or `align` from the step before it. When both are the same, the panel stays beside the previous step's element.
+
+</Callout>
+
+### Show it once
+
+`onFinish` runs when the reader presses Done on the last step, and not when they leave early. To show the tour only once, save that the reader has seen it in `onOpenChange`, which runs either way:
 
 ```tsx
 <Tour
-  open={open}
-  onOpenChange={setOpen}
-  steps={[
-    {
-      target: "#dye",
-      title: "Choose the dye",
-      content: "Indigo is the default.",
-      side: "end",
-    },
-    {
-      target: "#share",
-      title: "Share",
-      content: "Send it to the dyers.",
-      side: "top",
-      align: "center",
-    },
-  ]}
+  steps={STEPS}
+  open
+  onOpenChange={(open) => {
+    setIsOpen(open);
+    localStorage.setItem("editor-tour", "seen");
+  }}
 />
 ```
 
-### Track and finish the tour
+Keep a button or a link that starts the tour again, for someone who closed it too soon.
 
-`step` with `onStepChange` keeps the step in your own state, such as to resume where the reader stopped. `onFinish` runs when the reader presses Done, so you can remember the tour is done:
+### Pick up where the reader stopped
+
+`defaultStep` starts the tour at a later step, counted from 0. `onStepChange` runs with the new step when the reader presses Next or Back, so you can save it. Here, closing the tour and opening it again returns to the same step:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Tour, type TourStep } from "@/ui/composites/tour";
+
+const STEPS: TourStep[] = [
+  {
+    target: "#resume-orders",
+    title: "Your orders",
+    content: "New orders show here. Press Next, then close the tour.",
+  },
+  {
+    target: "#resume-dyers",
+    title: "Your dyers",
+    content: "Open the tour again, and it starts here.",
+    side: "top",
+  },
+];
+
+export default function ResumeTour() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [lastStep, setLastStep] = useState(0);
+
+  return (
+    <div className="grid justify-items-start gap-6">
+      <Button onClick={() => setIsOpen(true)}>Take the tour</Button>
+      <div className="flex gap-3">
+        <Button id="resume-orders" variant="outline" tone="neutral">
+          Orders
+        </Button>
+        <Button id="resume-dyers" variant="outline" tone="neutral">
+          Dyers
+        </Button>
+      </div>
+      {isOpen && (
+        <Tour
+          steps={STEPS}
+          open
+          onOpenChange={setIsOpen}
+          defaultStep={lastStep}
+          onStepChange={setLastStep}
+          onFinish={() => setLastStep(0)}
+        />
+      )}
+    </div>
+  );
+}
+```
+
+To move between the steps from your own code, hold the step in state and pass it as `step`, with `onStepChange`.
+
+### Change the words
+
+`labels` changes the words on the buttons, the close button's name, and the step count. Pass only the ones you want to change, and the rest stay in English:
 
 ```tsx
 <Tour
-  open={open}
-  onOpenChange={setOpen}
-  steps={steps}
-  step={step}
-  onStepChange={setStep}
-  onFinish={() => saveTourSeen()}
+  steps={STEPS}
+  open
+  onOpenChange={setIsOpen}
+  labels={{
+    done: "Start dyeing",
+    progress: (step, total) => `${step} of ${total}`,
+  }}
 />
 ```
+
+`progress` is a function, because word order and plurals differ between languages. Its `step` counts from 1.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the panel's text starts at the right, Back sits at the right of Next, and `side="end"` opens to the left of the element.
-
-This example's Arabic text says the step and its buttons, with `lang="ar"` so screen readers pronounce it in Arabic. `labels` gives the buttons and the count in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, `side="end"` opens the panel to the left of its element. This step's title says "Your orders", its content says "New orders show here", and `labels` holds the rest in Arabic:
 
 ```tsx preview
 import { useState } from "react";
@@ -133,95 +269,116 @@ import { Button } from "@/ui/base/button";
 import { Tour } from "@/ui/composites/tour";
 
 export default function RightToLeft() {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div dir="rtl" lang="ar" className="grid justify-items-start gap-6">
-      <Button onClick={() => setOpen(true)}>ابدأ الجولة</Button>
-      <Button id="demo-ar-new" variant="outline" tone="neutral">
-        نقش جديد
+    <div
+      dir="rtl"
+      lang="ar"
+      className="grid w-full max-w-lg justify-items-start gap-6"
+    >
+      <Button onClick={() => setIsOpen(true)}>ابدأ الجولة</Button>
+      <Button id="rtl-orders" variant="outline" tone="neutral">
+        الطلبات
       </Button>
-      <Tour
-        open={open}
-        onOpenChange={setOpen}
-        labels={{
-          next: "التالي",
-          back: "السابق",
-          done: "تم",
-          close: "أغلق الجولة",
-          progress: (step, total) => `الخطوة ${step} من ${total}`,
-        }}
-        steps={[
-          {
-            target: "#demo-ar-new",
-            title: "ابدأ نقشًا",
-            content: "كل قماش يبدأ من هنا.",
-          },
-        ]}
-      />
+      {isOpen && (
+        <Tour
+          open
+          onOpenChange={setIsOpen}
+          steps={[
+            {
+              target: "#rtl-orders",
+              title: "طلباتك",
+              content: "تظهر الطلبات الجديدة هنا.",
+              side: "end",
+            },
+          ]}
+          labels={{
+            next: "التالي",
+            back: "السابق",
+            done: "تم",
+            close: "إغلاق الجولة",
+            progress: (step, total) => `الخطوة ${step} من ${total}`,
+          }}
+        />
+      )}
     </div>
   );
 }
 
 export function English() {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="grid justify-items-start gap-6">
-      <Button onClick={() => setOpen(true)}>Take the tour</Button>
-      <Button id="demo-en-new" variant="outline" tone="neutral">
-        New pattern
+    <div className="grid w-full max-w-lg justify-items-start gap-6">
+      <Button onClick={() => setIsOpen(true)}>Take the tour</Button>
+      <Button id="ltr-orders" variant="outline" tone="neutral">
+        Orders
       </Button>
-      <Tour
-        open={open}
-        onOpenChange={setOpen}
-        steps={[
-          {
-            target: "#demo-en-new",
-            title: "Start a pattern",
-            content: "Every cloth starts here.",
-          },
-        ]}
-      />
+      {isOpen && (
+        <Tour
+          open
+          onOpenChange={setIsOpen}
+          steps={[
+            {
+              target: "#ltr-orders",
+              title: "Your orders",
+              content: "New orders show here.",
+              side: "end",
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }
 ```
 
+[Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your whole app.
+
 ## Accessibility
 
 Tour handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- Each step is a non-modal `dialog` named by its `title` and described by its `content`, so a screen reader reads both when focus lands on it.
-- Focus moves to the panel at each step, and returns to where it was when the tour ends.
-- The page stays usable, since the panel doesn't block it, and <kbd>Escape</kbd> or the close button ends the tour at any step.
-- The step count, such as "Step 2 of 4", tells the reader how far they've come.
+- Each step is a dialog named by its `title` and described by its `content`. Focus moves to it at every step, so screen readers read both.
+- The dialog doesn't block the page, and focus isn't trapped in it.
+- When the tour ends, focus goes back to where it was before, unless the reader has moved it somewhere else.
+- The step count, such as "Step 2 of 4", is text in the panel.
 
 Your part:
 
-- Start the tour only when the reader asks, or once for a new reader, never on every visit.
-- Keep the elements the steps point at on the page while the tour shows.
-- Pass `labels` in your app's language, and set `headingLevel` to fit the page's outline.
+- Start the tour from a button, or once for someone new, never on every visit.
+- Say which part of the page a step is about in its `title`. A screen reader user can't see what the panel is beside.
+- Set `headingLevel` so the titles fit your page's outline. They're level 2 by default.
+- Pass `labels` in your app's language.
 
 ### Keyboard
 
-| Key                                | What it does                       |
-| ---------------------------------- | ---------------------------------- |
-| <kbd>Tab</kbd>                     | Moves through the panel's buttons. |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses Back, Next, Done or close. |
-| <kbd>Escape</kbd>                  | Ends the tour.                     |
+These keys work while a step is showing:
+
+| Key                                | What it does                                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves through the panel's buttons, then on to the page. The tour stays open.                    |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses the button that has focus.                                                              |
+| <kbd>Escape</kbd>                  | Ends the tour, wherever focus is on the page. With a Tooltip or a Menu open, closes that first. |
 
 ## Styling
 
-`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every tour, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to widen the panel:
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `w-96` makes the panel wider:
 
-```css
-[data-slot="tour"] {
-  width: 24rem;
+```tsx
+<Tour className="w-96" steps={STEPS} open onOpenChange={setIsOpen} />
+```
+
+To change every tour, or a part of its panel, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. A step's title takes the size your theme gives its heading level, which is large at level 2. This rule makes it smaller without changing the level:
+
+```css title="overrides.css"
+[data-slot="tour-title"] {
+  font-size: var(--text-lg);
 }
 ```
 
-Tour is your own file in `ui/composites/tour.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Tour is your own file, `tour.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -235,14 +392,26 @@ Tour is your own file in `ui/composites/tour.tsx`, so you can also edit it direc
 
 ### Tokens
 
-Tour reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Tour reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                           | Used for                            |
-| ----------------------------------------------- | ----------------------------------- |
-| `--surface-raised`, `--border`, `--elevation-3` | The panel's fill, border and shadow |
-| `--heading`                                     | The step's title                    |
-| `--text`, `--muted`                             | The step's text, and the count      |
-| `--radius`                                      | The panel's corners                 |
+| Token                                | Used for                                                          |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `--surface-raised`                   | The panel's background                                            |
+| `--border`                           | The panel's border                                                |
+| `--elevation-3`                      | The shadow                                                        |
+| `--heading`                          | The title's color                                                 |
+| `--heading-2` to `--heading-5`       | The title's size at each `headingLevel`. Levels 5 and 6 share one |
+| `--text`                             | The step's content                                                |
+| `--muted`                            | The step count                                                    |
+| `--radius`                           | The corners                                                       |
+| `--density`                          | The width, the padding, and the gaps                              |
+| `--type-root`, `--type-ratio`        | The text size of the content and the count                        |
+| `--font-weight-semibold`             | The title's weight                                                |
+| `--duration-fast`, `--ease-out-expo` | How the panel fades and grows as the tour opens                   |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the panel itself. Set the step it uses instead, such as `--radius-lg` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
+The buttons read the tokens of a [Button](/docs/base/button#tokens) and a [CloseButton](/docs/base/close-button).
 
 ### Types and exports
 
@@ -252,9 +421,12 @@ Tour reads these tokens from your [theme](/docs/theming/themes). The [Token refe
 
 <Cards>
   <Card title="Popover" href="/docs/composites/popover">
-    One explanation when the reader asks.
+    A panel beside a button, for one explanation at a time.
   </Card>
   <Card title="Tooltip" href="/docs/composites/tooltip">
-    A control's name on hover or focus.
+    A few words about a control, on hover or focus.
+  </Card>
+  <Card title="EmptyState" href="/docs/composites/empty-state">
+    What to show, and what to do first, when there's nothing on a screen.
   </Card>
 </Cards>

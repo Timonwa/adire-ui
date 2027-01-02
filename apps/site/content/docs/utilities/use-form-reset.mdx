@@ -1,0 +1,151 @@
+---
+title: "useFormReset"
+description: "Runs your function after the form around a field is reset, so a field you built goes back with the rest. `useCheckedAfterReset` does it for a checkbox."
+---
+
+## Install
+
+Both hooks are in the `state` item, which [Input](/docs/base/input), [Checkbox](/docs/base/checkbox), and most other fields install for you. To add it on its own, run:
+
+```bash
+npx adire-ui add state
+```
+
+## Usage
+
+Import the one you need from your `lib/utils` folder:
+
+```tsx
+import { useCheckedAfterReset, useFormReset } from "@/lib/utils/state";
+```
+
+Give `useFormReset` a ref to any element in your field, and what to do:
+
+```tsx
+useFormReset(fieldRef, () => setDips(defaultValue));
+```
+
+The hook finds the form around that element by itself. Your function runs just after the browser has put its own fields back, so reading a field there gives its new value. It doesn't run when your code cancels the reset with `event.preventDefault()`. React also resets a form once its `action` succeeds, and your function runs then too.
+
+These are hooks, so in an app with server components, their file needs `"use client"` at the top.
+
+## When to use it
+
+Use `useFormReset` in a field of your own that keeps something in state, such as a number shown beside a slider. A reset puts back only what the browser holds, so your state would stay as it was. These do nearby jobs:
+
+- **[useControllableState](/docs/utilities/use-controllable-state)** has a `resetWith` option, for a field whose whole value is in that hook.
+- **`onReset` on your `<form>`** is enough when the form and the state are in the same component. It runs before the browser changes the fields, so don't read them there.
+
+Adire UI's own fields already follow a reset.
+
+## Examples
+
+### Put a label back with its field
+
+This field shows its value in words, from state. Move the slider, then press **Start again**: the browser puts the slider back, and the hook puts the words back:
+
+```tsx preview
+import { useRef, useState } from "react";
+import { Button } from "@/ui/base/button";
+import { useFormReset } from "@/lib/utils/state";
+
+function DipsField({ defaultValue }: { defaultValue: number }) {
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const [dips, setDips] = useState(defaultValue);
+
+  useFormReset(fieldRef, () => setDips(defaultValue));
+
+  return (
+    <div className="flex items-center gap-3">
+      <input
+        ref={fieldRef}
+        type="range"
+        name="dips"
+        aria-label="Dips in the indigo"
+        min={1}
+        max={10}
+        defaultValue={defaultValue}
+        onChange={(event) => setDips(event.target.valueAsNumber)}
+      />
+      <span>{dips} dips</span>
+    </div>
+  );
+}
+
+export default function DyeForm() {
+  return (
+    <form className="grid justify-items-start gap-4">
+      <DipsField defaultValue={4} />
+      <Button type="reset" variant="outline">
+        Start again
+      </Button>
+    </form>
+  );
+}
+```
+
+### Keep a checkbox showing your state
+
+When your app holds `checked`, a reset makes a native checkbox or radio show what it showed at first, while your state still says something else. `useCheckedAfterReset` makes it show your state again:
+
+```tsx title="components/stock-checkbox.tsx"
+"use client";
+
+import { useRef } from "react";
+import { useCheckedAfterReset } from "@/lib/utils/state";
+
+interface StockCheckboxProps {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+export function StockCheckbox({
+  checked,
+  onCheckedChange,
+}: StockCheckboxProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useCheckedAfterReset(inputRef, checked);
+
+  return (
+    <label>
+      <input
+        ref={inputRef}
+        type="checkbox"
+        name="in-stock"
+        checked={checked}
+        onChange={(event) => onCheckedChange(event.target.checked)}
+      />
+      In stock
+    </label>
+  );
+}
+```
+
+It doesn't change your state. To clear the state as well, set it in the form's `onReset`.
+
+With `checked` left `undefined`, the hook does nothing, and the browser resets the checkbox as usual.
+
+## API reference
+
+<ExportReference
+  file="lib/state.ts"
+  names="useFormReset, useCheckedAfterReset"
+/>
+
+## Related
+
+<Cards>
+  <Card
+    title="useControllableState"
+    href="/docs/utilities/use-controllable-state"
+  >
+    Holds a value that the page can keep or leave to your component.
+  </Card>
+  <Card title="Checkbox" href="/docs/base/checkbox">
+    A finished checkbox, with its label, description, and error.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Put fields, errors, and a submit button together.
+  </Card>
+</Cards>

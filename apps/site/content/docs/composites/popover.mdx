@@ -1,25 +1,28 @@
 ---
 title: "Popover"
-description: "A panel of content or controls anchored to what opened it, and non-modal: the page behind stays live, Escape and an outside press close it, and focus goes into the panel."
+description: "A panel of text or controls beside the button that opens it, such as a few filters, while the page behind stays usable."
 ---
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
 import { Popover } from "@/ui/composites/popover";
 
-export default function DyerCard() {
+export default function FilterPatterns() {
   return (
     <Popover
-      label="Dyer"
+      label="Filter the patterns"
       trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          Adeola Lawal
-        </button>
+        <Button variant="outline" tone="neutral">
+          Filter
+        </Button>
       }
     >
-      Dyes indigo cloth at the night market, stall 12.
+      <div className="grid gap-3">
+        <Checkbox label="In stock" defaultChecked />
+        <Checkbox label="Dyed to order" />
+        <Checkbox label="Made in Abeokuta" />
+      </div>
     </Popover>
   );
 }
@@ -29,141 +32,267 @@ export default function DyerCard() {
 
 <Install item="popover" />
 
-## Usage
-
-Import Popover from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Popover } from "@/ui/composites/popover";
 ```
 
-Pass the control that opens it as `trigger`, a `label` that names the panel, and the panel's content as children:
+The button that opens it is a separate component. If you don't have one, add it with `npx adire-ui add button`.
+
+## Usage
+
+Pass the button as `trigger`, a `label` that names the panel, and what goes in the panel as `children`:
 
 ```tsx
-<Popover label="Filter patterns" trigger={<Button>Filter</Button>}>
-  <FilterForm />
+<Popover
+  label="Filter the patterns"
+  trigger={
+    <Button variant="outline" tone="neutral">
+      Filter
+    </Button>
+  }
+>
+  <div className="grid gap-3">
+    <Checkbox label="In stock" defaultChecked />
+    <Checkbox label="Dyed to order" />
+  </div>
 </Popover>
 ```
 
-Popover renders the trigger as given and adds `aria-expanded`, `aria-controls` and a click that opens and closes the panel. The panel opens below the trigger in the browser's top layer, and focus moves to its first control. It keeps track of being open itself.
+These are the props most apps set:
+
+- `trigger` is the button that opens the panel. Popover adds a click that opens and closes it, and the attributes that tell screen readers whether it's open. If the trigger is a component of your own, pass the props it gets on to its `<button>`.
+- `label` is the panel's name for screen readers. It isn't visible unless you add `showLabel`.
+- `side` and `align` say where the panel opens: under the button and lined up with its start, by default.
+- `onOpenChange` runs each time the panel opens or closes. To open or close it from your own code, see [Close it from inside](#close-it-from-inside).
+
+The panel opens above everything else on the page, so a scrolling area around it can't cut it off. It stays beside its button as the page scrolls, and scrolls inside itself when it's taller than the space on screen.
+
+What you put in the panel stays in the page while the panel is closed. A field keeps what the reader typed, and a ticked box stays ticked.
+
+Every other `<div>` attribute goes to the panel, and so do `className` and `ref`.
+
+Popover has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onOpenChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Popover for content that's neither a list nor a sentence, such as a filter form, a profile card or a color picker. These do nearby jobs:
+Use Popover for something small that belongs to one button, such as a few filters, a short form, or a profile card. The reader can ignore it and carry on with the page. These do nearby jobs:
 
-- **[Menu](/docs/composites/menu)** is a list of actions.
-- **[Select](/docs/composites/select)** chooses one value from a list.
-- **[Tooltip](/docs/composites/tooltip)** shows a short phrase on hover or focus.
-- **[Modal](/docs/composites/modal)** blocks the page behind it, for a task the reader must finish or cancel.
+- **[Menu](/docs/composites/menu)** is a list of actions, with arrow keys between them.
+- **[Select](/docs/composites/select)** chooses a value from a list.
+- **[Tooltip](/docs/composites/tooltip)** shows a short phrase about a control, with nothing in it to press.
+- **[Modal](/docs/composites/modal)** blocks the page behind it, for a task the reader finishes or cancels.
+- **[Collapsible](/docs/base/collapsible)** opens in place and moves the page down, instead of covering it.
 
 ## Examples
 
-### Show a heading and a close button
+### Close it from inside
 
-`showLabel` shows `label` as a heading at the top of the panel, with a close button beside it. Without it, `label` still names the panel for screen readers:
+To close the panel from a button inside it, keep whether it's open in state. Pass `open` and `onOpenChange`, and set the state yourself when the form is done:
 
 ```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { Popover } from "@/ui/composites/popover";
+
+export default function RenamePattern() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover
+      label="Rename the pattern"
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button>Rename</Button>}
+    >
+      <form
+        className="grid gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setOpen(false);
+        }}
+      >
+        <Input label="Name" name="name" defaultValue="Moon and stars" />
+        <Button type="submit" size="sm">
+          Save
+        </Button>
+      </form>
+    </Popover>
+  );
+}
+```
+
+`onOpenChange` still runs when the reader clicks the trigger, presses <kbd>Escape</kbd>, or presses outside the panel, so your state always matches what's on screen.
+
+### Show a heading and a close button
+
+`showLabel` shows `label` as a heading at the top of the panel, with a close button beside it. Use it when the panel holds more than a line or two:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
 import { Popover } from "@/ui/composites/popover";
 
 export default function WithHeading() {
   return (
     <Popover
-      label="Filter patterns"
+      label="Washing indigo cloth"
       showLabel
-      defaultOpen
       trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          Filter
-        </button>
+        <Button variant="outline" tone="neutral">
+          Care notes
+        </Button>
       }
     >
-      <label className="grid gap-1 text-sm">
-        Dyer
-        <input className="rounded-md border border-border px-2 py-1" />
-      </label>
+      Wash it alone in cold water the first few times, and dry it in the shade.
     </Popover>
   );
 }
 ```
 
-`closeLabel` is the close button's accessible name, "Close" by default.
-
-### Control the open state
-
-`open` and `onOpenChange` let your component hold the panel's state, such as to close it after a form is applied. `onOpenChange` is called with `true` or `false` on a trigger click, and with `false` on Escape, an outside press or the close button. `defaultOpen` opens it at first when you don't control it:
-
-```tsx
-const [open, setOpen] = useState(false);
-
-<Popover
-  label="Filter patterns"
-  open={open}
-  onOpenChange={setOpen}
-  trigger={<Button>Filter</Button>}
->
-  <FilterForm onApply={() => setOpen(false)} />
-</Popover>;
-```
+`closeLabel` changes the close button's name for screen readers, which is "Close" by default.
 
 ### Open on hover
 
-`openOnHover` opens the panel while the pointer rests on the trigger, too, such as for a profile card. A click still opens and closes it. `delay` and `closeDelay` set how long the pointer rests before it opens and how long it stays after the pointer leaves, and default to `300` and `150` milliseconds:
+`openOnHover` also opens the panel when a mouse rests on the trigger, such as for a card about a person. A click still works, and so do touch and the keyboard:
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { Popover } from "@/ui/composites/popover";
 
-export default function HoverCard() {
+export default function DyerCard() {
   return (
     <Popover
-      label="Dyer"
+      label="About Adeola Lawal"
       openOnHover
-      arrow
-      trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          Adeola Lawal
-        </button>
-      }
+      trigger={<Button variant="link">Adeola Lawal</Button>}
     >
-      Dyes indigo cloth at the night market, stall 12.
+      Dyes indigo cloth in Abeokuta, and sells at Itoku market on Fridays.
     </Popover>
   );
 }
 ```
 
-Touch doesn't open on hover, since a tap already opens it.
+`delay` is how long the pointer rests before the panel opens, and `closeDelay` how long the panel stays after the pointer leaves. They're 300 and 150 milliseconds by default.
 
-### Place the panel
+Keep `openOnHover` for something to read. The panel closes when the pointer leaves it, even when the reader is halfway through a field. Opening also moves keyboard focus into the panel, which interrupts someone typing elsewhere on the page.
 
-`side` sets the edge of the trigger the panel opens from: `bottom`, the default, `top`, `start` or `end`. It flips when there's no room. `align` sets where it sits along that edge, and defaults to `start`. `offset` sets the space between them, in pixels, `arrow` draws an arrow pointing at the trigger, and `matchAnchorWidth` makes the panel at least as wide as the trigger:
+### Choose the side
+
+`side` is the edge of the trigger the panel opens from: `bottom`, `top`, `start`, or `end`. When there's no room there, the panel opens from the opposite edge:
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { Popover } from "@/ui/composites/popover";
 
-export default function Placed() {
+const SIDES = ["top", "bottom", "start", "end"] as const;
+
+export default function Sides() {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      {SIDES.map((side) => (
+        <Popover
+          key={side}
+          side={side}
+          size="xs"
+          label={`Opens from the ${side}`}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {side}
+            </Button>
+          }
+        >
+          Indigo from Abeokuta.
+        </Popover>
+      ))}
+    </div>
+  );
+}
+```
+
+`offset` is the space between the trigger and the panel, 6 pixels by default.
+
+### Line it up with the trigger
+
+`align` says where the panel sits along that side. `start` lines up their starts, `center` their middles, and `end` their ends:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Popover } from "@/ui/composites/popover";
+
+const ALIGNS = ["start", "center", "end"] as const;
+
+export default function Aligns() {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      {ALIGNS.map((align) => (
+        <Popover
+          key={align}
+          align={align}
+          size="xs"
+          label={`Lined up at the ${align}`}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {align}
+            </Button>
+          }
+        >
+          Indigo from Abeokuta.
+        </Popover>
+      ))}
+    </div>
+  );
+}
+```
+
+### Point an arrow at the trigger
+
+`arrow` draws a small arrow on the panel's edge. It follows the side the panel opened from:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Popover } from "@/ui/composites/popover";
+
+export default function WithArrow() {
+  return (
+    <Popover
+      label="Why the price changed"
+      arrow
+      align="center"
+      trigger={
+        <Button variant="soft" tone="neutral">
+          Price changed
+        </Button>
+      }
+    >
+      Indigo costs more in the dry season.
+    </Popover>
+  );
+}
+```
+
+### Match the trigger's width
+
+`matchAnchorWidth` makes the panel at least as wide as its trigger, such as under a wide button:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Popover } from "@/ui/composites/popover";
+
+export default function MatchWidth() {
   return (
     <Popover
       label="Recent searches"
-      side="top"
-      offset={10}
-      arrow
       matchAnchorWidth
       size="xs"
       trigger={
-        <button
-          type="button"
-          className="w-72 rounded-md border border-border px-3 py-1.5"
-        >
-          Search patterns
-        </button>
+        <Button variant="outline" tone="neutral" className="w-80">
+          Search the patterns
+        </Button>
       }
     >
-      Indigo wax, kola nut.
+      Moon and stars, cassava leaf, and combs.
     </Popover>
   );
 }
@@ -171,60 +300,122 @@ export default function Placed() {
 
 ### Choose where focus starts
 
-Focus moves to the panel's first control when it opens, or to an element with `autoFocus`. `initialFocus` takes a ref to the element to focus instead, such as the Apply button of a form whose fields are filled in:
+When the panel opens, focus moves to the first control in it, or to the panel when it has none. To start somewhere else, pass a ref to that element as `initialFocus`. React's `autoFocus` doesn't work here, because the panel's content is already in the page:
 
-```tsx
-const applyRef = useRef<HTMLButtonElement>(null);
+```tsx preview
+import { useRef } from "react";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { Popover } from "@/ui/composites/popover";
 
-<Popover
-  label="Filter patterns"
-  initialFocus={applyRef}
-  trigger={<Button>Filter</Button>}
->
-  <FilterForm />
-  <Button ref={applyRef}>Apply</Button>
-</Popover>;
+export default function InitialFocus() {
+  const priceRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <Popover
+      label="Edit the price"
+      initialFocus={priceRef}
+      trigger={<Button>Edit the price</Button>}
+    >
+      <div className="grid gap-3">
+        <Input label="Cloth" defaultValue="Five yards of indigo" />
+        <Input label="Price" defaultValue="₦28,000" ref={priceRef} />
+      </div>
+    </Popover>
+  );
+}
 ```
 
-### Set the size and corners
+`defaultOpen` opens the panel when the page loads, and focus moves into it then too. Use it only when the panel is the reason the reader came.
 
-`size` sets the panel's width, padding and text together, from `xs` to `3xl`, and defaults to `md`. `radius` sets its corners, from `none` to `2xl`, and defaults to `lg`:
+### Set the size
 
-```tsx
-<Popover
-  label="Dyer"
-  size="sm"
-  radius="md"
-  trigger={<Button>Adeola Lawal</Button>}
->
-  Dyes indigo cloth.
-</Popover>
+`size` sets the panel's width, padding, and text together, from `xs` to `3xl`. The default is `md`. On a narrow screen, every size stops short of the edges:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Popover } from "@/ui/composites/popover";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {SIZES.map((size) => (
+        <Popover
+          key={size}
+          size={size}
+          label={`Size ${size}`}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {size}
+            </Button>
+          }
+        >
+          Indigo from Abeokuta, tied with raffia and dyed four times.
+        </Popover>
+      ))}
+    </div>
+  );
+}
+```
+
+For a width between two sizes, pass a width class, such as `className="w-96"`.
+
+### Round the corners
+
+`radius` sets the panel's corners, from `none` to `3xl`. The default is `lg`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Popover } from "@/ui/composites/popover";
+
+const RADII = ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Radii() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {RADII.map((radius) => (
+        <Popover
+          key={radius}
+          radius={radius}
+          label={`Corners ${radius}`}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {radius}
+            </Button>
+          }
+        >
+          Indigo from Abeokuta.
+        </Popover>
+      ))}
+    </div>
+  );
+}
 ```
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, `align="start"` lines the panel up with the trigger's right edge, and `side="end"` opens it to the left.
-
-This example's Arabic trigger and panel name a dyer, with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, `start` and `end` change places, so `side="end"` opens the panel to the left of its trigger. The button here says "Care notes", and the panel says "Wash it alone in cold water":
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { Popover } from "@/ui/composites/popover";
 
 export default function RightToLeft() {
   return (
     <div dir="rtl" lang="ar">
       <Popover
-        label="الصباغة"
+        label="ملاحظات العناية"
+        side="end"
+        size="xs"
         trigger={
-          <button
-            type="button"
-            className="rounded-md border border-border px-3 py-1.5"
-          >
-            ليلى حسن
-          </button>
+          <Button variant="outline" tone="neutral">
+            ملاحظات العناية
+          </Button>
         }
       >
-        تصبغ القماش النيلي في السوق الليلي.
+        اغسله وحده بماء بارد.
       </Popover>
     </div>
   );
@@ -232,51 +423,74 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <Popover
-      label="Dyer"
-      trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          Laila Hassan
-        </button>
-      }
-    >
-      Dyes indigo cloth at the night market.
-    </Popover>
+    <div>
+      <Popover
+        label="Care notes"
+        side="end"
+        size="xs"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            Care notes
+          </Button>
+        }
+      >
+        Wash it alone in cold water.
+      </Popover>
+    </div>
   );
 }
 ```
+
+[Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your whole app.
 
 ## Accessibility
 
 Popover handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The trigger gets `aria-expanded` and `aria-controls`, and its own Enter and Space open the panel.
-- The panel is a `group` named by `label`, not a `dialog`, since the page behind stays usable.
-- Focus moves into the panel when it opens, and back to the trigger when it closes, if focus would otherwise be lost.
-- Escape closes the innermost open layer only, so a Popover inside a dialog leaves the dialog open.
-- A press outside the panel closes it, and it never traps focus.
+- Screen readers say whether the panel is open when they reach the trigger.
+- The panel is a group named by `label`, which screen readers say as focus enters it. It isn't a dialog, because the page behind it still works.
+- Focus moves into the panel when it opens. When it closes, focus goes back to the trigger, unless the reader has already moved it somewhere else.
+- Focus is never trapped. Moving past the last control goes on to the page, and the panel closes.
 
 Your part:
 
-- Pass a trigger that's an element, such as a button; a string can't open the panel, and Popover warns in development.
-- Write a `label` that names what the panel holds.
+- Pass a real button as `trigger`. Text can't open the panel, and Popover warns about it in the console while you develop.
+- Write a `label` that says what the panel is for, such as "Filter the patterns", not "Options".
+- Don't put something the reader has to see only in a Popover, because they may never open it.
 
 ### Keyboard
 
-| Key                                | What it does                                       |
-| ---------------------------------- | -------------------------------------------------- |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens or closes the panel from the trigger.        |
-| <kbd>Tab</kbd>                     | Moves through the panel's controls, then out.      |
-| <kbd>Escape</kbd>                  | Closes the panel and returns focus to the trigger. |
+These keys work while focus is on the trigger or in the panel:
+
+| Key                                | What it does                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the trigger, opens or closes the panel.                                                                       |
+| <kbd>Tab</kbd>                     | Moves through the controls in the panel, then on to the page, which closes the panel.                            |
+| <kbd>Escape</kbd>                  | Closes the panel and returns focus to the trigger. With a Tooltip or a Select open inside it, closes that first. |
 
 ## Styling
 
-`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and every other `<div>` attribute goes on it too, `ref` included. To change every panel, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+`className` adds your classes to the panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `text-center` centers the text:
 
-Popover is your own file in `ui/composites/popover.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+```tsx
+<Popover
+  className="text-center"
+  label="Opening hours"
+  trigger={<Button>Opening hours</Button>}
+>
+  Every day but Sunday, from eight to six.
+</Popover>
+```
+
+To change every panel, or a part of one, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives every panel a stronger border:
+
+```css title="overrides.css"
+[data-slot="popover"] {
+  border-color: var(--border-strong);
+}
+```
+
+Popover is your own file, `popover.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -290,19 +504,24 @@ Popover is your own file in `ui/composites/popover.tsx`, so you can also edit it
 
 ### Tokens
 
-Popover reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Popover reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                | Used for                                          |
-| ------------------------------------ | ------------------------------------------------- |
-| `--surface-raised`                   | The panel's fill, and its arrow                   |
-| `--border`                           | The panel's border                                |
-| `--elevation-3`                      | The shadow under the panel                        |
-| `--text`                             | The heading, with `showLabel`                     |
-| `--border-focus`                     | The focus ring, when the panel itself takes focus |
-| `--radius`                           | The panel's corners, at every `radius` step       |
-| `--type-root`, `--type-ratio`        | The text size at each `size`                      |
-| `--density`                          | The panel's width and padding at each `size`      |
-| `--duration-fast`, `--ease-out-expo` | The fade and scale as the panel opens and closes  |
+| Token                                | Used for                                                      |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `--surface-raised`                   | The background of the panel and its arrow                     |
+| `--border`                           | The border of the panel and its arrow                         |
+| `--elevation-3`                      | The shadow                                                    |
+| `--text`                             | The heading, with `showLabel`                                 |
+| `--border-focus`                     | The focus ring, when the panel has no control and takes focus |
+| `--radius`                           | The corners at every `radius` step from `xs` to `3xl`         |
+| `--density`                          | The width, the padding, and the gaps                          |
+| `--type-root`, `--type-ratio`        | The text size at each `size`                                  |
+| `--font-weight-semibold`             | The weight of the heading                                     |
+| `--duration-fast`, `--ease-out-expo` | How the panel fades and grows as it opens                     |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the panel itself. Set the step it uses instead, such as `--radius-lg` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
+The close button reads the tokens of a [CloseButton](/docs/base/close-button).
 
 ### Types and exports
 
@@ -312,9 +531,15 @@ Popover reads these tokens from your [theme](/docs/theming/themes). The [Token r
 
 <Cards>
   <Card title="Menu" href="/docs/composites/menu">
-    A list of actions, anchored to its trigger.
+    A list of actions that opens from a button.
   </Card>
   <Card title="Tooltip" href="/docs/composites/tooltip">
-    A short phrase on hover or focus.
+    A short phrase about a control, on hover or focus.
+  </Card>
+  <Card title="Modal" href="/docs/composites/modal">
+    A dialog that blocks the page until the reader is done with it.
+  </Card>
+  <Card title="useAnchoredPanel" href="/docs/utilities/use-anchored-panel">
+    Places a panel of your own beside a button, the way Popover does.
   </Card>
 </Cards>

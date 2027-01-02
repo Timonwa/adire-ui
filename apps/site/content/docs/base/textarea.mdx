@@ -1,15 +1,20 @@
 ---
 title: "Textarea"
-description: "Takes text over several lines in a native `<textarea>` that can grow as the reader types, with its label, hint, error and character count wired to it."
+description: "A text field for several lines, with its label, description, error, and character count, that can grow as the reader types."
 ---
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
 
-export default function PatternNotes() {
+export default function NoteToTheDyer() {
   return (
-    <div className="w-full max-w-sm">
-      <Textarea label="Pattern notes" />
+    <div className="w-full max-w-md">
+      <Textarea
+        label="Note to the dyer"
+        name="note"
+        hint="Optional"
+        description="Colors, sizes, or a pattern you'd like them to follow."
+      />
     </div>
   );
 }
@@ -19,55 +24,57 @@ export default function PatternNotes() {
 
 <Install item="textarea" />
 
-## Usage
-
-Import Textarea from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Textarea } from "@/ui/base/textarea";
 ```
 
-Pass the text above the field as `label`:
+## Usage
+
+Give the field a `label`, and a `name` for the form to submit it under:
 
 ```tsx
-<Textarea label="Pattern notes" />
+<Textarea
+  label="Note to the dyer"
+  name="note"
+  hint="Optional"
+  description="Colors, sizes, or a pattern you'd like them to follow."
+/>
 ```
 
-Textarea renders a native `<textarea>` with a `<label>` tied to it. `ref` and every `<textarea>` attribute you pass, such as `name`, `placeholder` or `maxLength`, reach the `<textarea>`. With a `name`, the form submits its text with no extra code.
+These are the props most apps set:
+
+- `label` is the text above the field, and the field's name for screen readers. To leave it out, pass an `aria-label`, or an `id` that a [Label](/docs/base/label) of your own points at. The type refuses a field with none of the three.
+- `hint` is a short note at the end of the label's row, such as "Optional".
+- `description` is a line under the field that says what to write.
+- `rows` is how many lines of text the field shows, and is 3 by default. The reader can write more, and the field scrolls.
+- `defaultValue` is the text at first, and the browser keeps track of it from there. To hold the text in your own state, set `value` and `onChange`, as in [Count the characters](#count-the-characters).
+
+Every other `<textarea>` attribute, such as `placeholder` or `onChange`, goes to the textarea, and so do `ref` and `className`. `wrapperClassName` goes to the box around the field and its label.
+
+Textarea has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Textarea for text that runs over more than one line, such as notes, a message or a description. For one line, such as a name or an email address, use [Input](/docs/base/input), which also takes an icon or a prefix inside the field.
+Use Textarea for an answer that may run over one line, such as a comment, a description, or a delivery note. These do nearby jobs:
+
+- **[Input](/docs/base/input)** takes one line, and can hold an icon or a button.
+- **[Field](/docs/composites/field)** adds a label and messages to a control from another package, such as an editor with bold text and links.
 
 ## Examples
 
-### Set the number of rows
+### Set the height
 
-`rows` sets how many lines of text the field shows before it scrolls. It defaults to 3:
+`rows` sets the height in lines of text. Match it to the answer you expect, because the size of the field tells the reader how much to write:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
 
 export default function Rows() {
   return (
-    <div className="w-full max-w-sm">
-      <Textarea label="Message to the dyer" rows={6} />
-    </div>
-  );
-}
-```
-
-### Choose how the reader resizes it
-
-`resize` sets which way the reader can drag the field's corner: `vertical`, the default, `none`, `horizontal` or `both`. Use `none` where the layout around the field can't make room:
-
-```tsx preview
-import { Textarea } from "@/ui/base/textarea";
-
-export default function FixedSize() {
-  return (
-    <div className="w-full max-w-sm">
-      <Textarea label="Stall sign" rows={2} resize="none" />
+    <div className="w-full max-w-md">
+      <Textarea label="The story of this pattern" rows={6} />
     </div>
   );
 }
@@ -75,98 +82,139 @@ export default function FixedSize() {
 
 ### Grow with the text
 
-`autoGrow` makes the field grow with its text in place of scrolling, and turns off the resize handle whatever `resize` says. `maxRows` sets the most rows it grows to, after which it scrolls. Without `maxRows`, it keeps growing.
+`autoGrow` makes the field taller as the reader types, so they see everything they've written. It starts at `rows`. `maxRows` stops it growing at that many lines, and the field scrolls from there:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
 
-export default function GrowWithTheText() {
+export default function AutoGrow() {
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-md">
       <Textarea
-        label="Pattern notes"
+        label="Market news"
+        description="Press Enter a few times to see it grow."
+        defaultValue="The night market moves to Friday."
         rows={2}
+        maxRows={8}
         autoGrow
-        maxRows={6}
-        description="The field grows up to 6 rows."
       />
     </div>
   );
 }
 ```
-
-Textarea also resizes when your code changes a controlled `value`, such as a reset or a template it fills in.
 
 ### Count the characters
 
-`showCount` shows how many characters the field holds, under the field at its end. With `maxLength`, it shows the count against the limit, such as `12/200`, and turns to the danger color at the limit. Screen readers read the count with the field.
+`showCount` shows how many characters the field holds. With `maxLength`, it shows the most the field takes as well, and turns to the danger color there. The count follows `value` too, such as when a button clears the field:
 
 ```tsx preview
+import { useState } from "react";
 import { Textarea } from "@/ui/base/textarea";
 
-export default function CountCharacters() {
+export default function WithCount() {
+  const [review, setReview] = useState("The blue is even deeper in person.");
+
   return (
-    <div className="w-full max-w-sm">
-      <Textarea label="Stall description" showCount maxLength={200} />
-    </div>
-  );
-}
-```
-
-When you control the field with `value`, the count follows `value`, so text your code sets without a keystroke is counted too.
-
-### Add a hint
-
-`description` shows a hint under the field. Screen readers read it after the label when the field takes focus.
-
-```tsx preview
-import { Textarea } from "@/ui/base/textarea";
-
-export default function Hint() {
-  return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-md">
       <Textarea
-        label="Care instructions"
-        description="Buyers see these on the pattern's page."
+        label="Your review"
+        value={review}
+        onChange={(event) => setReview(event.target.value)}
+        maxLength={120}
+        showCount
       />
     </div>
   );
 }
 ```
+
+Resetting the form doesn't change your state. To clear the text as well, set the state in the form's `onReset`.
 
 ### Show an error
 
-`error` shows a message under the hint and sets `aria-invalid` on the textarea, which turns its border to your theme's danger color. Keep `description` when you add an error, so the reader still sees the rule while fixing the text:
+`error` shows a message under the description, marks the field as invalid, and turns its border to the danger color. It shows what your app found, and doesn't check anything itself:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
 
-export default function ErrorMessage() {
+export default function WithError() {
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-full max-w-md">
       <Textarea
-        label="Care instructions"
-        description="Buyers see these on the pattern's page."
-        error="Add at least one line on washing the cloth."
+        label="What's wrong with the order?"
+        description="We reply within a day."
+        error="Tell us what's wrong, so we can put it right."
+        required
       />
     </div>
   );
 }
 ```
 
-The message doesn't announce itself when it appears; screen readers read it as part of the field's description. When the reader submits a form with errors, move focus to the first invalid field or to an error summary.
+`required` adds the asterisk, and stops the browser from submitting the form while the field is empty.
 
-### Mark a field as required
+### Choose how the reader resizes it
 
-`required` sets the native attribute, and the browser stops the form from submitting while the field is empty. Textarea adds an asterisk after the label that screen readers skip, since they announce `required` from the textarea.
+The reader can drag the field's bottom corner to make it taller. `resize` changes that to `horizontal`, `both`, or `none`. With `autoGrow`, there's no corner to drag:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
 
-export default function Required() {
+const RESIZES = ["vertical", "horizontal", "both", "none"] as const;
+
+export default function Resizes() {
   return (
-    <div className="w-full max-w-sm">
-      <Textarea label="Reason for the return" required />
+    <div className="grid w-full max-w-md gap-5">
+      {RESIZES.map((resize) => (
+        <Textarea key={resize} resize={resize} label={resize} rows={2} />
+      ))}
+    </div>
+  );
+}
+```
+
+### Stop the reader from changing it
+
+`readOnly` keeps the text as it is, and the reader can still move to the field and copy from it. `disabled` turns the field off: it's faded, <kbd>Tab</kbd> skips it, and the form leaves it out:
+
+```tsx preview
+import { Textarea } from "@/ui/base/textarea";
+
+export default function ReadOnlyAndDisabled() {
+  return (
+    <div className="grid w-full max-w-md gap-5">
+      <Textarea
+        label="Care instructions"
+        defaultValue="Wash in cold water, on its own. Dry in the shade."
+        rows={2}
+        readOnly
+      />
+      <Textarea
+        label="Reply to Kemi"
+        description="This chat has ended."
+        rows={2}
+        disabled
+      />
+    </div>
+  );
+}
+```
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills the field with a tint and no border, so an empty field is harder to spot:
+
+```tsx preview
+import { Textarea } from "@/ui/base/textarea";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="grid w-full max-w-md gap-5">
+      {VARIANTS.map((variant) => (
+        <Textarea key={variant} variant={variant} label={variant} rows={2} />
+      ))}
     </div>
   );
 }
@@ -174,111 +222,73 @@ export default function Required() {
 
 ### Set the size
 
-`size` sets the padding and text size together, from `xs` to `3xl`. It defaults to `md`. The height comes from `rows`, or from the text with `autoGrow`:
+`size` sets the padding and the text together, from `xs` to `3xl`. The default is `md`. The height still comes from `rows`:
 
 ```tsx preview
 import { Textarea } from "@/ui/base/textarea";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
 export default function Sizes() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
-      <Textarea size="xs" label="xs" rows={2} />
-      <Textarea size="md" label="md" rows={2} />
-      <Textarea size="xl" label="xl" rows={2} />
-      <Textarea size="3xl" label="3xl" rows={2} />
+    <div className="grid w-full max-w-md gap-4">
+      {SIZES.map((size) => (
+        <Textarea
+          key={size}
+          size={size}
+          label={size}
+          rows={2}
+          defaultValue="Wash in cold water."
+        />
+      ))}
     </div>
   );
 }
 ```
 
-### Use a field without a visible label
-
-Pass `aria-label` in place of `label` when the page already shows what the field is for, such as a reply box under a message. The type requires one of the two, so a field always has a name.
-
-```tsx preview
-import { Textarea } from "@/ui/base/textarea";
-
-export default function NoVisibleLabel() {
-  return (
-    <div className="w-full max-w-sm">
-      <Textarea aria-label="Reply to Adeola Lawal" rows={2} />
-    </div>
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the label, the text and the hint start at the right, and the count sits at the left.
-
-This example's Arabic label says "Pattern notes", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { Textarea } from "@/ui/base/textarea";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="w-full max-w-sm">
-      <Textarea label="ملاحظات النقش" showCount maxLength={200} />
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div className="w-full max-w-sm">
-      <Textarea label="Pattern notes" showCount maxLength={200} />
-    </div>
-  );
-}
-```
+Safari on an iPhone zooms in when a field with text smaller than 16 pixels takes focus. The text is always at least that large at `md`. It's smaller at `xs` and `sm`, and in the Compact and Crisp styles at `lg` and `xl` too, so use `md` on pages people open on a phone.
 
 ## Accessibility
 
 Textarea handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<textarea>` with a `<label>` tied to it. The label is the field's accessible name, and clicking it focuses the field.
-- The type requires a `label` or an `aria-label`, so a field can't render without a name.
-- The hint, the error and the count reach the textarea through `aria-describedby`, and the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the textarea.
-- `required` sets the native attribute. The asterisk after the label is hidden from screen readers.
-- On focus, the border turns to your theme's `--border-focus` with a ring around it. In forced colors mode, which drops the border color and the ring, an outline shows instead.
-- At `md`, the text is never smaller than 16px, so iOS Safari doesn't zoom in when the field takes focus.
+- The label is tied to the native `<textarea>`, so it names the field, and a click on it moves focus there.
+- Screen readers read the hint, the description, the error, and the character count as the field's description, along with any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
+- `required` is the native attribute, which screen readers announce. They skip the asterisk.
 
 Your part:
 
-- Write a `label` that names what to enter. A placeholder isn't a label: it disappears once the reader types.
-- Write an `error` that says how to fix the text, not only that it's wrong.
-- After a failed submit, move focus to the first field with an error. `ref` reaches the `<textarea>`, so `ref.current.focus()` works.
-- Set `maxLength` with `showCount`, so the reader learns the limit before reaching it.
+- After a failed submit, move focus to the first field with an error. A message that appears isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
+- Say a limit in the description as well as with `showCount`, because the count isn't announced as it changes.
+- Where long answers are likely, set `autoGrow` or enough `rows`. The corner can only be dragged with a pointer, so it's no help to someone using a keyboard.
 
 ### Keyboard
 
-These keys come from the browser, as on any textarea:
+These keys come from the browser:
 
-| Key              | What it does                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves focus to the field. A `disabled` field is skipped, and a `readOnly` one isn't.   |
-| <kbd>Enter</kbd> | Starts a new line. It doesn't submit the form.                                         |
-| Arrow keys       | Move the caret through the text, and scroll the field when the caret reaches its edge. |
+| Key              | What it does                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the field, and out of it again. It never types a tab. Skips a disabled field. |
+| <kbd>Enter</kbd> | Starts a new line. It doesn't submit the form.                                               |
 
 ## Styling
 
-`className` adds your classes to the `<textarea>` after Textarea's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `wrapperClassName` adds classes to the outer box that holds the label, the textarea and the hints. Here `font-mono` sets the text in your theme's monospace font:
+`className` adds your classes to the textarea, and `wrapperClassName` to the box around the whole field. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This one shows its text in the theme's code font:
 
 ```tsx
-<Textarea label="Dye recipe" className="font-mono leading-relaxed" />
+<Textarea label="Notes for the printer" className="font-mono" />
 ```
 
-To change every textarea, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to give long text more space between its lines:
+To change every textarea, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule keeps every textarea from being dragged smaller than a few lines:
 
-```css
+```css title="overrides.css"
 [data-slot="textarea"] {
-  line-height: 1.7;
+  min-height: 6rem;
 }
 ```
 
-Textarea is your own file in `ui/base/textarea.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Textarea is your own file, `textarea.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -290,27 +300,35 @@ Textarea is your own file in `ui/base/textarea.tsx`, so you can also edit it dir
 
 <SlotsTable item="textarea" />
 
+The label is a [Label](/docs/base/label#slots), with slots of its own.
+
 ### Tokens
 
-Textarea reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Textarea reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                   |
-| ----------------------------- | ---------------------------------------------------------- |
-| `--field`                     | The field's fill                                           |
-| `--border-strong`             | The field's border                                         |
-| `--accent`                    | The border on hover                                        |
-| `--border-focus`              | The border on focus                                        |
-| `--accent-soft`               | The ring around the field on focus                         |
-| `--danger`                    | The border with an error, and the asterisk after the label |
-| `--danger-soft`               | The ring around the field on focus with an error           |
-| `--danger-text`               | The error message, and the count at the limit              |
-| `--text`                      | The label                                                  |
-| `--muted`                     | The hint                                                   |
-| `--subtle`                    | The placeholder and the count                              |
-| `--bg-subtle`                 | The fill of a `readOnly` field                             |
-| `--radius`                    | The field's corners                                        |
-| `--type-root`, `--type-ratio` | The text sizes at each `size`                              |
-| `--density`                   | The field's padding, and the space under the label         |
+| Token                                          | Used for                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--field`                                      | The fill of the `outline` variant                                                                        |
+| `--neutral-soft`                               | The fill of the `soft` variant                                                                           |
+| `--bg-subtle`                                  | The fill of a read-only field                                                                            |
+| `--border-strong`                              | The border                                                                                               |
+| `--accent`                                     | The border on hover, and the text cursor                                                                 |
+| `--border-focus`, `--accent-soft`              | The border and the ring around it on focus                                                               |
+| `--danger`, `--danger-soft`                    | The border of a field with an error, and its ring on focus. `--danger` also colors the required asterisk |
+| `--danger-text`                                | The error message, and the count at its limit                                                            |
+| `--text`                                       | The label and the text in the field                                                                      |
+| `--muted`                                      | The description, and the placeholder in the `soft` variant                                               |
+| `--subtle`                                     | The hint, the count, and the placeholder                                                                 |
+| `--radius`                                     | The corners                                                                                              |
+| `--density`                                    | The padding and the gaps                                                                                 |
+| `--type-root`, `--type-ratio`, `--type-floor`  | The text size at each `size`. `--type-floor` sets only the description, the error, and the count at `xs` |
+| `--prose-leading`                              | The height of a line, and so of each row                                                                 |
+| `--font-weight-medium`, `--font-weight-normal` | The weight of the label, and of the hint                                                                 |
+| `--duration-base`                              | How long the border and the focus ring take to change                                                    |
+
+Set the fill, border, and focus colors in your theme. `--field`, `--bg-subtle`, `--border-strong`, `--accent`, `--border-focus`, `--accent-soft`, and `--danger-soft` do nothing when you set them on one field or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead.
+
+`--radius`, the three `--type-` tokens, `--prose-leading`, and `--duration-base` work only in your theme too. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -320,9 +338,12 @@ Textarea reads these tokens from your [theme](/docs/theming/themes). The [Token 
 
 <Cards>
   <Card title="Input" href="/docs/base/input">
-    A field for one line of text, wired the same way.
+    One line of text, with an icon, a unit, or a button inside.
   </Card>
-  <Card title="Build forms" href="/docs/guides/forms">
-    Fields, labels, errors and a submit button together in one form.
+  <Card title="Field" href="/docs/composites/field">
+    A label and messages for a control from another package.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>
