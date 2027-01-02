@@ -14,7 +14,7 @@ import { LABEL_TEXT, TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
 
 /** A value of `size`: the chips and the label together, from `xs` to `3xl`. */
 export type ChipGroupSize = ChipSize;
-/** A value of `variant`: how a chip looks while it isn't pressed. */
+/** A value of `variant`: how each chip looks while it isn't selected. */
 export type ChipGroupVariant = ChipVariant;
 /** A value of `radius`: the chips' corners. */
 export type ChipGroupRadius = ChipRadius;
@@ -25,9 +25,9 @@ export interface ChipGroupOption {
   value: string;
   /** The chip's text. */
   label: ReactNode;
-  /** An icon before the text. Give it `aria-hidden`, since the text names the chip. */
+  /** An icon before the text, sized to match `size`. Add `aria-hidden` to it, since the text names the chip. */
   start?: ReactNode;
-  /** Keeps the chip in the group but stops the reader pressing it. */
+  /** Shows the chip, dimmed, but stops the reader from pressing it. */
   disabled?: boolean;
 }
 
@@ -36,34 +36,41 @@ export interface ChipGroupProps extends Omit<
   ComponentProps<"div">,
   "onChange" | "defaultValue"
 > {
-  /** The group's name, shown above the chips, such as "Dye". It names the group for screen readers too. */
+  /** The group's name, shown above the chips, such as "Pattern". It also names the group for screen readers. */
   label: string;
   /** Hides `label` from view but keeps it as the group's name, for chips a heading nearby already names. */
   hideLabel?: boolean;
   /** The chips, in order. */
   options: readonly ChipGroupOption[];
   /**
-   * Lets the reader press several chips at once. Without it, pressing a chip lifts the
-   * one pressed before, and pressing the pressed chip lifts it.
+   * Lets the reader select several chips at once. Without it, selecting a chip clears the
+   * one before, and pressing the selected chip clears it.
    * @default false
    */
   multiple?: boolean;
-  /** The pressed values, to control the group. Pair it with `onValueChange`. Only the first counts without `multiple`. */
+  /** The selected values, when you keep them in your own state. Update them from `onValueChange`. Without `multiple`, only the first one counts. */
   value?: string[];
   /**
-   * The values pressed at first, when you don't pass `value`.
+   * The values selected at first, when you don't pass `value`.
    * @default []
    */
   defaultValue?: string[];
-  /** Called with the new list of pressed values, in the options' order, whether or not you pass `value`. */
+  /** Called with the new list of selected values, whether or not you pass `value`. With `multiple`, they're in the order of `options`. */
   onValueChange?: (value: string[]) => void;
-  /** Submits each pressed value with a form under this name, through hidden inputs. */
+  /** The name each selected value is submitted under in a form. Without it, the group submits nothing. */
   name?: string;
-  /** How every chip looks while it isn't pressed. */
+  /**
+   * How every chip looks while it isn't selected: `outline` draws a border, and `soft`
+   * fills it with a gray tint.
+   * @default "outline"
+   */
   variant?: ChipGroupVariant;
-  /** Sets the chips and the label size together. */
+  /** Sets the size of the chips and the label together. */
   size?: ChipGroupSize;
-  /** Sets every chip's corners. */
+  /**
+   * Sets every chip's corners. `full` makes them pills.
+   * @default "lg"
+   */
   radius?: ChipGroupRadius;
   /** Turns off every chip in the group. */
   disabled?: boolean;
@@ -72,7 +79,7 @@ export interface ChipGroupProps extends Omit<
 /**
  * A set of chips the reader presses to choose one value or several, such as filters over
  * a list. Each chip is a toggle button with `aria-pressed`, in a group named by `label`,
- * and the pressed values submit with a form through hidden inputs.
+ * and with `name`, the selected values submit with a form.
  */
 export function ChipGroup({
   label,

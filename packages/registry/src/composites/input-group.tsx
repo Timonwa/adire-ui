@@ -80,16 +80,16 @@ export interface InputGroupBaseProps extends Omit<
   size?: InputGroupSize;
   /** How the frame is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: InputGroupVariant;
-  /** What sits before the input, inside the frame: text through `InputGroupText`, an `InputGroupSelect`, a Button or an IconButton. */
+  /** What sits before the input, inside the frame: an InputGroupText, an InputGroupSelect, a Button, or an IconButton. */
   start?: ReactNode;
-  /** What sits after the input, inside the frame, taking the same parts as `start`. */
+  /** What sits after the input, inside the frame, made of the same parts as `start`. */
   end?: ReactNode;
-  /** Fills each addon with a subtle background, so it reads as a box joined to the input rather than part of it. */
+  /** Fills `start` and `end` with a subtle background, so each looks like a box joined to the input. */
   attached?: boolean;
 }
 
 /**
- * InputGroup's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * InputGroup's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so the input always has an accessible name.
  */
 export type InputGroupProps = InputGroupBaseProps &
@@ -167,7 +167,7 @@ export function InputGroup({
       value={{ size, describedBy, invalid: Boolean(error), disabled }}
     >
       <span
-        /* The frame holding the input and its addons, which draws the border and focus ring. */
+        /* The frame around the input and what's beside it, which draws the border and the focus ring. */
         data-slot="input-group-frame"
         className={cn(
           `${FIELD_FRAME} flex w-full items-stretch overflow-hidden`,
@@ -178,7 +178,7 @@ export function InputGroup({
       >
         {start && (
           <span
-            /* What sits before the input, divided from it by a rule. */
+            /* The box for `start`, with a line between it and the input. */
             data-slot="input-group-start"
             className={cn(addonClasses, "border-e")}
           >
@@ -186,7 +186,7 @@ export function InputGroup({
           </span>
         )}
         <input
-          /* The input, which takes `className`. */
+          /* The input. It takes `className`. */
           data-slot="input-group"
           id={inputId}
           disabled={disabled}
@@ -204,7 +204,7 @@ export function InputGroup({
         />
         {end && (
           <span
-            /* What sits after the input, divided from it by a rule. */
+            /* The box for `end`, with a line between it and the input. */
             data-slot="input-group-end"
             className={cn(addonClasses, "border-s")}
           >
@@ -247,12 +247,12 @@ export function InputGroup({
 /** InputGroupText's props, plus a `<span>`'s attributes. */
 export type InputGroupTextProps = ComponentProps<"span">;
 
-/** Text inside the frame, before or after the input, such as a currency sign, a unit or `https://`. Screen readers read it with the label, so repeat it there when it matters. */
+/** Text inside the frame, before or after the input, such as a currency sign, a unit, or `https://`. It isn't part of the input's name or description, so say it in the `label` or the `description` too when it matters. */
 export function InputGroupText({ className, ...props }: InputGroupTextProps) {
   const { size } = use(InputGroupContext);
   return (
     <span
-      /* Text inside the frame, such as a unit or a prefix. */
+      /* The text in an InputGroupText. */
       data-slot="input-group-text"
       className={cn(
         "flex items-center whitespace-nowrap",
@@ -264,16 +264,16 @@ export function InputGroupText({ className, ...props }: InputGroupTextProps) {
   );
 }
 
-/** InputGroupSelect's props: Select's, except the size, variant, description and error, which come from the InputGroup around it. */
+/** InputGroupSelect's props: Select's, except `label`, `size`, `variant`, `description`, and `error`, because the last four come from the InputGroup around it. */
 export type InputGroupSelectProps = Omit<
   SelectProps,
   "size" | "variant" | "label" | "description" | "error"
 > & {
-  /** The select's accessible name, such as "Currency". The group's visible label names only the input. */
+  /** The select's accessible name, such as "Currency". The group's `label` names only the input. */
   "aria-label": string;
 };
 
-/** Adire UI's Select, bare inside the frame, for a choice that goes with the input, such as a currency or a dial code. */
+/** A Select with no border of its own, inside the frame, for a choice that goes with the input, such as a currency or a dial code. */
 export function InputGroupSelect({
   className,
   disabled,

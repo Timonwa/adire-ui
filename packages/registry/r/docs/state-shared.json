@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "StatePanel",
-      "description": "The panel EmptyState, LoadingState and ErrorState are built on: media, title, description and actions in one centered stack. Use one of those three; this keeps them alike.",
+      "description": "The panel EmptyState, LoadingState, and ErrorState are built on: media, title, description, and actions in one centered stack. Use one of those three; this keeps them alike.",
       "props": [
         {
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon, spinner or illustration above the title, in place of the component's own. Size it to match `size`."
+          "description": "A picture or illustration above the title, in place of the component's own icon. It has no badge, so size it yourself."
         },
         {
           "name": "title",
@@ -49,7 +49,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, gaps and text size together."
+          "description": "The padding, gaps, and text size together."
         },
         {
           "name": "variant",

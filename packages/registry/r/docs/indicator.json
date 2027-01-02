@@ -36,7 +36,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Hides the badge while keeping the element"
+          "description": "Hides the badge and its `label` while keeping the element"
         },
         {
           "name": "placement",
@@ -71,7 +71,7 @@
           "name": "label",
           "type": "string",
           "required": false,
-          "description": "Words screen readers read for the badge"
+          "description": "Words screen readers read for the badge; without them, they skip it"
         }
       ],
       "passesThrough": [

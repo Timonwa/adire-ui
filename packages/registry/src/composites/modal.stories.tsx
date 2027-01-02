@@ -42,7 +42,7 @@ const meta = {
     onOpenChange: {
       control: false,
       description:
-        "Called when the reader closes the modal with the close button, a backdrop click or Escape",
+        "Called when the reader closes the modal with the close button, a backdrop click, or Escape",
     },
     children: { control: false, description: "The modal's content" },
     label: {
@@ -56,7 +56,7 @@ const meta = {
     width: {
       control: "select",
       options: [...MODAL_WIDTHS],
-      description: "The panel's maximum width, apart from the padding",
+      description: "The panel's maximum width, which `size` doesn't change",
     },
     radius: {
       control: "select",
@@ -70,12 +70,13 @@ const meta = {
     },
     padded: {
       control: "boolean",
-      description: "False drops the padding, for content that meets the edges",
+      description:
+        "`false` drops the padding, for content that meets the panel's edges",
     },
     dismissible: {
       control: "boolean",
       description:
-        "False removes the close button and the backdrop click, and Escape does nothing",
+        "`false` removes the close button, and a backdrop click and Escape do nothing",
     },
     busy: {
       control: "boolean",
@@ -84,16 +85,17 @@ const meta = {
     },
     busyLabel: {
       control: "text",
-      description: "Announced while busy",
+      description: "What screen readers announce while `busy`",
     },
     hideClose: {
       control: "boolean",
       description:
-        "Removes the close button; the backdrop click and Escape still close",
+        "Removes the close button. A backdrop click and Escape still close the modal",
     },
     closeOnBackdrop: {
       control: "boolean",
-      description: "False stops a click on the backdrop closing the modal",
+      description:
+        "`false` stops a click on the backdrop from closing the modal",
     },
     closeLabel: {
       control: "text",
@@ -101,17 +103,17 @@ const meta = {
     },
     title: {
       control: "text",
-      description: "A title at the top that also names the modal",
+      description: "The heading at the top, which also names the modal",
     },
     fullScreen: {
       control: "boolean",
-      description: "Fills the whole window, with no corners or border",
+      description: "Fills the whole window, with square corners and no border",
     },
     headingLevel: {
       control: "select",
       options: [1, 2, 3, 4, 5, 6],
       description:
-        "The level of the title's heading. Match it to your page outline",
+        "The level of the title's heading. Match it to your page's outline",
     },
     initialFocus: {
       control: false,
@@ -128,11 +130,11 @@ const meta = {
     ref: { control: false, description: "A ref to the `<dialog>` element" },
     header: {
       control: false,
-      description: "A row pinned above a body that scrolls",
+      description: "Content that stays above the body while the body scrolls",
     },
     footer: {
       control: false,
-      description: "A row pinned below a body that scrolls",
+      description: "Content that stays below the body while the body scrolls",
     },
     bodyKey: {
       control: false,
@@ -350,7 +352,7 @@ export const Widths: Story = {
   },
 };
 
-/** `fullScreen` fills the whole window, such as for a long form on a phone. */
+/** `fullScreen` fills the whole window, such as for a long form. */
 export const FullScreen: Story = {
   args: { fullScreen: true },
 };

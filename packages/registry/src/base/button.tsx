@@ -45,7 +45,7 @@ export const ButtonToneContext = createContext<ButtonTone | undefined>(
 
 /** The props a Button takes whether it renders a `<button>` or, with `href`, an `<a>`. */
 export interface ButtonCommonProps extends ButtonStyleProps {
-  /** Shows a spinner and ignores clicks, while keeping the button focusable and setting `aria-busy`. */
+  /** Shows a spinner and ignores clicks, while keeping the button focusable and setting `aria-busy`. With `href`, the link still works. */
   loading?: boolean;
   /** The label while `loading`, such as "Saving…", in place of `children`. */
   loadingText?: ReactNode;
@@ -62,7 +62,8 @@ export interface ButtonCommonProps extends ButtonStyleProps {
   spinner?: ReactNode;
   /**
    * Keeps a disabled button in the Tab order with `aria-disabled` in place of `disabled`, so a
-   * tooltip can say why it's unavailable. Presses are ignored as they are while `loading`.
+   * tooltip can say why it's unavailable. Presses are ignored, as they are while `loading`. It does
+   * nothing with `href`.
    */
   focusableWhenDisabled?: boolean;
   /**

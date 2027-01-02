@@ -16,14 +16,14 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */
+/** A value of `size`: the height, padding, text size, and icon size together, from `xs` to `3xl`. */
 export type ChipSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type ChipRadius = Radius;
 
-/** The values of `variant`: how an unselected chip is painted. */
+/** The values of `variant`, in order: `outline`, then `soft`. */
 export const CHIP_VARIANTS = ["outline", "soft"] as const;
-/** A value of `variant`: `outline`, a border, or `soft`, a gray tint. A selected chip takes your theme's main color either way. */
+/** How a chip is painted while it isn't selected: `outline` draws a border, and `soft` fills it with a gray tint. A selected chip looks the same in both. */
 export type ChipVariant = (typeof CHIP_VARIANTS)[number];
 
 const IDLE_CLASSES: Record<ChipVariant, string> = {
@@ -44,30 +44,31 @@ const SIZES: Record<ChipSize, string> = {
 
 /** Chip's props. Every other `<button>` prop passes through, such as `onClick` and `disabled`. */
 export interface ChipProps extends ComponentProps<"button"> {
-  /** The chip's text, which is also its accessible name, so it's required. */
+  /** The chip's text, which is also its accessible name. It doesn't wrap, so keep it short. */
   children: ReactNode;
-  /** Whether the chip is pressed, to control it. Pair it with `onSelectedChange`. A pressed chip shows a check mark in your theme's main color, and sets `aria-pressed`. */
+  /** Whether the chip is selected, when you keep that in your own state. Update it from `onSelectedChange`. Leave it out and the chip keeps its own state. */
   selected?: boolean;
-  /** Whether the chip starts pressed, when you don't control it with `selected`. */
+  /** Whether the chip is selected at first, when you don't pass `selected`. */
   defaultSelected?: boolean;
-  /** Called with the new state when the chip is pressed, whether or not you pass `selected`. */
+  /** Called with the new state when the reader presses the chip, whether or not you pass `selected`. */
   onSelectedChange?: (selected: boolean) => void;
   /**
-   * How the chip is painted while it isn't pressed.
+   * How the chip is painted while it isn't selected: `outline` draws a border, and `soft`
+   * fills it with a gray tint.
    * @default "outline"
    */
   variant?: ChipVariant;
   /** An icon before the text, sized to match `size`. Add `aria-hidden` to it, since the text names the chip. */
   start?: ReactNode;
-  /** Sets the height, padding, text size and icon size together. */
+  /** Sets the height, padding, text size, and icon size together. */
   size?: ChipSize;
-  /** Sets the corners. */
+  /** Sets the corners. `full` makes the chip a pill. */
   radius?: ChipRadius;
 }
 
 /**
  * A button that toggles on and off, such as a filter above a list. It keeps its own state,
- * or follows `selected` when you pass it. For a label that isn't pressed, use Tag or Badge.
+ * or follows `selected` when you pass it. For a label the reader doesn't press, use Tag or Badge.
  */
 export function Chip({
   selected: selectedProp,

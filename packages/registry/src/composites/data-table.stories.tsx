@@ -164,7 +164,7 @@ const STATUS_OPTIONS = [
 ];
 
 /**
- * A table driven by one list state. The filtering, sorting and paging below stand in
+ * A table driven by one list state. The filtering, sorting, and paging below stand in
  * for the app's own fetch: the table never does them itself.
  */
 function ListTable({
@@ -241,13 +241,15 @@ const meta = {
   argTypes: {
     locale: {
       control: "text",
-      description: "The locale numbers are written in, such as de-DE",
+      description:
+        "The locale the row counts are written in, such as `de-DE`; the words stay as they are",
     },
     columns: { control: false, description: "The columns, in order" },
     rows: { control: false, description: "The rows to show" },
     rowKey: {
       control: false,
-      description: "Returns a stable, unique id for a row",
+      description:
+        "Returns a stable, unique id for a row, which selection reports",
     },
     caption: {
       control: "text",
@@ -255,9 +257,14 @@ const meta = {
     },
     showCaption: {
       control: "boolean",
-      description: "Shows the caption above the table",
+      description:
+        "Shows the caption above the table; screen readers hear it either way",
     },
-    headerFilled: { control: "boolean", description: "Tints the header row" },
+    headerFilled: {
+      control: "boolean",
+      description:
+        "Tints the header row; on by default with `outline` and `bordered`",
+    },
     footerFilled: {
       control: "boolean",
       description: "Tints the column footer row",
@@ -270,16 +277,20 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The cell padding and text size",
+      description:
+        "The cell padding and text size, which set how many rows fit on screen",
     },
-    striped: { control: "boolean", description: "Tints every other row" },
+    striped: {
+      control: "boolean",
+      description: "Tints every other row, for looks alone",
+    },
     className: {
       control: "text",
       description: "Classes for the box holding the table and its paging bar",
     },
     tableClassName: {
       control: "text",
-      description: "Classes for the <table> alone",
+      description: "Classes for the `<table>` alone",
     },
     radius: {
       control: "select",
@@ -307,11 +318,12 @@ const meta = {
       control: "inline-radio",
       options: [...TABLE_VARIANTS],
       description:
-        "Which lines the table draws, from one between rows to one around every cell",
+        "Which lines the table draws: between rows, with a frame, or around every cell",
     },
     onRowAction: {
       control: false,
-      description: "Called with a row when the reader presses it",
+      description:
+        "Called with a row when the reader presses it; needs a `rowHeader` column",
     },
     hiddenColumns: {
       control: false,
@@ -351,7 +363,11 @@ const meta = {
       control: false,
       description: "Called with the new list of selected ids",
     },
-    rowLabel: { control: false, description: "Names one row's checkbox" },
+    rowLabel: {
+      control: false,
+      description:
+        "Returns the name of a row's checkbox; required with selection",
+    },
     getSelectionDisabledReason: {
       control: false,
       description:
@@ -363,11 +379,13 @@ const meta = {
     },
     rowHref: {
       control: false,
-      description: "Returns the address each row opens",
+      description:
+        "Returns the address each row opens; needs a `rowHeader` column",
     },
     linkAs: {
       control: false,
-      description: "Replaces the router link for this table's links",
+      description:
+        "Replaces the router link for the row and page links, such as `a`",
     },
     layout: {
       control: "inline-radio",
@@ -375,7 +393,10 @@ const meta = {
       description:
         "How the browser sizes the columns; `fixed` holds them still",
     },
-    pageSize: { control: "number", description: "Rows on one page" },
+    pageSize: {
+      control: "number",
+      description: "Rows on one page, when you keep the size in state",
+    },
     pageSizeOptions: {
       control: false,
       description: "Shows a rows-per-page control with these choices",
@@ -426,7 +447,8 @@ const meta = {
     },
     busy: {
       control: "boolean",
-      description: "New data is on its way; the rows stay, dimmed and inert",
+      description:
+        "New data is on its way; the rows stay, dimmed, and can't be used",
     },
   },
   parameters: { layout: "padded" },
@@ -539,7 +561,7 @@ export const Alignments: Story = {
   },
 };
 
-/** Text wraps by default. A column of codes, dates or amounts stays on one line with `nowrap`. */
+/** Text wraps by default. A column of codes, dates, or amounts stays on one line with `nowrap`. */
 export const NowrapColumn: Story = {
   args: {
     columns: [
@@ -765,7 +787,7 @@ export const WithPaginationEdges: Story = {
 };
 
 /**
- * With `list`, the table brings a title, a search field, filters, sort, filter chips and
+ * With `list`, the table brings a title, a search field, filters, sort, filter chips, and
  * paging, all from one state.
  */
 export const WithToolbar: Story = {

@@ -15,29 +15,31 @@ const meta = {
       control: "text",
       description: "Classes for the `<label>` element itself",
     },
-    children: { control: "text", description: "The caption text" },
+    children: { control: "text", description: "The label's text" },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The caption's text size; match it to the control's size",
+      description:
+        "The label's text size; match it to the `size` of the control",
     },
     required: {
       control: "boolean",
       description:
-        "Adds an asterisk screen readers skip; set required on the control too",
+        "Adds an asterisk, which screen readers skip; set `required` on the control too",
     },
     hint: {
       control: "text",
       description:
-        "A short note at the end of the row, outside the label, such as Optional",
+        "A short note at the end of the row, outside the label, such as `Optional`",
     },
     hintId: {
       control: "text",
-      description: "The hint's id, for the control's aria-describedby",
+      description:
+        "The hint's `id`, which you also pass to the control's `aria-describedby`",
     },
     htmlFor: {
       control: "text",
-      description: "The id of the control the caption names",
+      description: "The `id` of the control the label names",
     },
   },
 } satisfies Meta<typeof Label>;
@@ -87,7 +89,7 @@ export const Required: Story = {
   args: { required: true },
 };
 
-/** `className` styles the label's own words, not the line around the label and its hint, here with small, spaced capitals in a gradient. */
+/** `className` styles the label itself, not the row around the label and its hint, here with small, spaced capitals in a gradient. */
 export const CustomClasses: Story = {
   args: {
     className:

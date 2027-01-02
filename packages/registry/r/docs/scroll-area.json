@@ -9,7 +9,7 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "Names the area for screen readers"
+          "description": "Names the area for screen readers, such as Order history; the area is a Tab stop"
         },
         {
           "name": "orientation",

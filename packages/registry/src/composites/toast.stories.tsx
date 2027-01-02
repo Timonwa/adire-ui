@@ -54,7 +54,7 @@ const meta = {
     max: {
       control: "number",
       description:
-        "The most toasts shown at once; past it, the oldest stop showing",
+        "The most toasts shown at once; the older ones wait and come back as the newer ones close",
     },
     duration: {
       control: "number",

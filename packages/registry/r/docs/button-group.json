@@ -16,7 +16,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Sets the buttons apart in place of joining them"
+          "description": "Sets the buttons apart in place of joining them, for `ghost` and `link` buttons or a group that may wrap"
         },
         {
           "name": "orientation",

@@ -22,7 +22,7 @@ const meta = {
     wrapperClassName: {
       control: false,
       description:
-        "Classes for the `<figure>` that holds the quote and its attribution",
+        "Classes for the `<figure>` around the quote and its attribution. Without an `attribution` there's no figure, so they do nothing.",
     },
   },
 } satisfies Meta<typeof Blockquote>;

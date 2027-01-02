@@ -8,12 +8,12 @@ export type SeparatorOrientation = (typeof SEPARATOR_ORIENTATIONS)[number];
 
 /** The values of `variant`: how the line is drawn. */
 export const SEPARATOR_VARIANTS = ["solid", "dashed", "dotted"] as const;
-/** A value of `variant`: a `solid`, `dashed` or `dotted` line. */
+/** A value of `variant`: a `solid`, `dashed`, or `dotted` line. */
 export type SeparatorVariant = (typeof SEPARATOR_VARIANTS)[number];
 
 /** The values of `thickness`: how heavy the line is. */
 export const SEPARATOR_THICKNESSES = ["thin", "medium", "thick"] as const;
-/** A value of `thickness`: `thin` (1px), `medium` (2px) or `thick` (4px). */
+/** A value of `thickness`: `thin` (1px), `medium` (2px), or `thick` (4px). */
 export type SeparatorThickness = (typeof SEPARATOR_THICKNESSES)[number];
 
 /** The values of `labelPlacement`: where the label sits along the line. */
@@ -32,7 +32,7 @@ export interface SeparatorProps extends ComponentProps<"div"> {
    * with `label` is always announced, since the label is text the reader sees.
    */
   semantic?: boolean;
-  /** Text on the line, such as "or", which also names the separator. Horizontal only. */
+  /** Text on the line, such as "or", which also names the separator. A vertical separator ignores it. */
   label?: ReactNode;
   /**
    * Where `label` sits along the line.

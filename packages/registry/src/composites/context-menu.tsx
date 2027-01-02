@@ -19,43 +19,43 @@ import {
   type MenuSize,
 } from "@/ui/composites/menu-shared";
 
-/** A value of `size`: the items' padding, the text size and the panel's width, from `xs` to `3xl`. */
+/** A value of `size`: the items' padding, the text size, and the panel's width, from `xs` to `3xl`. */
 export type ContextMenuSize = MenuSize;
 /** A value of `radius`: the panel's corners. */
 export type ContextMenuRadius = MenuRadius;
 
-/** ContextMenu's props, plus every `<div>` attribute, which lands on the area. */
+/** ContextMenu's props, plus every `<div>` attribute, which goes to the area. */
 export interface ContextMenuProps extends Omit<
   ComponentProps<"div">,
   "onSelect" | "children"
 > {
-  /** The area a right-click, a long press or Shift+F10 opens the menu over, such as a card or a row. */
+  /** What the menu is for, such as a card. A right-click, a long press, or Shift+F10 anywhere in it opens the menu. */
   children: ReactNode;
-  /** The menu's items, the same shape Menu takes, submenus included. */
+  /** The menu's items, in order. They're Menu's items, with every option Menu's have, submenus included. */
   items: MenuItem[];
-  /** The menu's accessible name: what the actions are for, such as "Pattern actions". */
+  /** The menu's name for screen readers: what the actions are for, such as "Pattern actions". It isn't shown. */
   label: string;
-  /** Whether the menu is open, to control it. Pair it with `onOpenChange`. It opens where the reader last asked for it. */
+  /** Whether the menu is open, for a menu you control. Pair it with `onOpenChange`. It opens where the reader last asked for it, or in the window's top left corner when they haven't. */
   open?: boolean;
   /** Called with `true` when the reader opens the menu and `false` when it closes. */
   onOpenChange?: (open: boolean) => void;
-  /** Called with the item the reader chose, after the item's own `onSelect`. */
+  /** Called with the item the reader chose, after the item's own `onSelect`, so one handler can serve the whole menu. */
   onSelect?: (item: MenuItem) => void;
   /**
-   * Whether choosing an action closes the menu. An item's own `closeOnSelect` wins.
+   * Whether choosing an action closes the menu. An item's own `closeOnSelect` wins, and checkbox and radio items stay open unless theirs is `true`.
    * @default true
    */
   closeOnSelect?: boolean;
   /**
-   * How long a touch has to be held to open the menu, in milliseconds.
+   * How long the reader holds a finger on the area to open the menu, in milliseconds.
    * @default 500
    */
   longPressDelay?: number;
-  /** Leaves the browser's own context menu in place, for a moment the actions don't apply. */
+  /** Turns the menu off and leaves the browser's own in place, for when none of the actions apply. */
   disabled?: boolean;
-  /** Sets the items' padding, the text size and the panel's width together. */
+  /** Sets the items' padding, the text size, and the panel's narrowest width together. */
   size?: ContextMenuSize;
-  /** Rounds the panel's corners. */
+  /** Rounds the panel's corners. The items' own corners follow, square at `none`. */
   radius?: ContextMenuRadius;
 }
 
@@ -126,7 +126,7 @@ export function ContextMenu({
     <>
       <div
         {...props}
-        /* The area the menu opens over. It takes `className`. */
+        /* The area around `children` that the menu opens over. It takes `className`. */
         data-slot="context-menu"
         className={cn(className)}
         onContextMenu={(event: MouseEvent<HTMLDivElement>) => {

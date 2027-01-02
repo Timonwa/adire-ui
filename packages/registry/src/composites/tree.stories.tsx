@@ -34,33 +34,47 @@ const meta = {
     onSelectedChange: fn(),
   },
   argTypes: {
-    items: { control: false, description: "The top-level items, in order" },
-    label: { control: "text", description: "The tree's accessible name" },
+    items: {
+      control: false,
+      description:
+        "The items at the top level, in order, each with its own items in `children`",
+    },
+    label: {
+      control: "text",
+      description: "The tree's name for screen readers",
+    },
     expanded: {
       control: false,
-      description: "The open items, to control them",
+      description:
+        "The ids of the open items, to control them. Pair it with `onExpandedChange`",
     },
-    defaultExpanded: { control: false, description: "The items open at first" },
+    defaultExpanded: {
+      control: false,
+      description: "The ids of the items open at first",
+    },
     onExpandedChange: {
       control: false,
-      description: "Called with the new list of open items",
+      description:
+        "Called with the ids of every open item when the reader opens or closes one",
     },
     selected: {
       control: false,
-      description: "The selected item, to control it",
+      description:
+        "The id of the selected item, to control it, or an empty string for none",
     },
     defaultSelected: {
       control: "text",
-      description: "The item selected at first",
+      description:
+        "The id of the item selected at first. Open the items around it as well",
     },
     onSelectedChange: {
       control: false,
-      description: "Called with the selected item's id",
+      description: "Called with an item's id when the reader selects it",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The rows' padding and text",
+      description: "The rows' padding and text size together",
     },
   },
   parameters: { layout: "padded" },
@@ -73,7 +87,7 @@ type Story = StoryObj<typeof meta>;
 /** Files in folders that open and close. */
 export const Default: Story = {};
 
-/** Each size sets the items' height, icons and text together. */
+/** Each size sets the rows' padding and text together, and the icons follow the text. */
 export const Sizes: Story = {
   args: { defaultExpanded: ["patterns"] },
   render: (args) => (

@@ -7,7 +7,7 @@ import type { ReactNode, Ref } from "react";
 export interface LightboxPhoto {
   /** The image's address. */
   src: string;
-  /** Describes the picture. It's the image's text alternative in the viewer. */
+  /** Describes the picture for screen readers, as the image's `alt`. */
   alt: string;
   /** The image's natural width in pixels. */
   width?: number;
@@ -78,32 +78,32 @@ export interface LightboxLabels {
    */
   zoomOut?: string;
   /**
-   * The viewer's word for the thumbnail strip.
+   * The accessible name of the thumbnail strip.
    * @default "Thumbnails"
    */
   thumbnails?: string;
   /**
-   * The name of the button that shows the thumbnails.
+   * The name of a button that shows the thumbnails, which this viewer doesn't have.
    * @default "Show thumbnails"
    */
   showThumbnails?: string;
   /**
-   * The name of the button that hides the thumbnails.
+   * The name of a button that hides the thumbnails, which this viewer doesn't have.
    * @default "Hide thumbnails"
    */
   hideThumbnails?: string;
   /**
-   * The viewer's word for a caption.
+   * The role screen readers announce for a caption.
    * @default "Caption"
    */
   caption?: string;
   /**
-   * The name of the button that shows the captions.
+   * The name of a button that shows the captions, which this viewer doesn't have.
    * @default "Show captions"
    */
   showCaptions?: string;
   /**
-   * The name of the button that hides the captions.
+   * The name of a button that hides the captions, which this viewer doesn't have.
    * @default "Hide captions"
    */
   hideCaptions?: string;
@@ -133,7 +133,7 @@ export interface LightboxProps {
   /** Called with `false` when the reader closes the viewer. Pass your state's setter. */
   onOpenChange: (open: boolean) => void;
   /**
-   * The index of the photo on screen, such as the one clicked in a grid.
+   * The index of the photo on screen, counted from 0, such as the one clicked in a grid.
    * @default 0
    */
   index?: number;
@@ -145,12 +145,12 @@ export interface LightboxProps {
    */
   thumbnails?: boolean;
   /**
-   * Lets the reader zoom in with a pinch, the scroll wheel or a double-click.
+   * Lets the reader zoom in with two toolbar buttons, a pinch, a double-click, or Ctrl and the scroll wheel.
    * @default true
    */
   zoom?: boolean;
   /**
-   * Shows the photo's position in the set, such as "3 of 12", in the corner.
+   * Shows the photo's position in the set, such as "3 / 12", in the corner.
    * @default true
    */
   counter?: boolean;
@@ -183,8 +183,8 @@ const LightboxViewer = lazy(() =>
 
 /**
  * Shows one photo at a time over the whole screen, with buttons and Arrow keys to move
- * through the set. It wraps `yet-another-react-lightbox`, which supplies zoom, swipe and
- * the focus trap, and colors it from your theme.
+ * through the set. It wraps `yet-another-react-lightbox`, which supplies the zoom, the
+ * swipes, and the keys, and takes its colors from your theme.
  *
  * Set `open` and the `index` of the photo to show, such as the one PhotoGrid's
  * `onPhotoClick` reports. The viewer's code loads the first time it opens.

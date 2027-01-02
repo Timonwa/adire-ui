@@ -61,7 +61,7 @@
     },
     {
       "name": "ModalPanel",
-      "description": "The modal surface AlertDialog, Modal and Drawer are built on: a native `<dialog>` opened with `showModal()`, with the shared widths, corners, padding and close button, and every way the panel can and can't be closed.",
+      "description": "The modal surface AlertDialog, Modal, and Drawer are built on: a native `<dialog>` opened with `showModal()`, with the shared widths, corners, padding, and close button, and every way the panel can and can't be closed.",
       "props": [
         {
           "name": "open",
@@ -73,7 +73,7 @@
           "name": "onOpenChange",
           "type": "(open: boolean, reason?: PanelCloseReason) => void",
           "required": true,
-          "description": "Called with `false` and how the reader closed the panel: the close button, a backdrop click or Escape."
+          "description": "Called with `false` and how the reader closed the panel: the close button, a backdrop click, or Escape."
         },
         {
           "name": "label",
@@ -170,28 +170,28 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Sets the padding and the close button's size together."
+          "description": "Sets the padding and the close button's size together. It doesn't change the panel's width."
         },
         {
           "name": "dismissible",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Set to `false` for a panel the reader has to finish: it removes the close button and\nthe backdrop click, and Escape does nothing. Give the content its own way out."
+          "description": "Set to `false` for a panel the reader has to finish. It removes the close button, and\na backdrop click and Escape do nothing, so give the content its own way out."
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks work inside as running. The close button, a backdrop click and Escape stop\nclosing the panel, so it can't be closed while the work runs."
+          "description": "Marks work inside as running, such as a save. The close button, a backdrop click, and\nEscape do nothing until it's `false` again."
         },
         {
           "name": "hideClose",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Removes the close button. The backdrop click and Escape still close the panel."
+          "description": "Removes the close button. A backdrop click and Escape still close the panel."
         },
         {
           "name": "closeLabel",
@@ -211,13 +211,13 @@
           "name": "initialFocus",
           "type": "RefObject<HTMLElement | null>",
           "required": false,
-          "description": "The control to focus when the panel opens, in place of the panel's own first choice."
+          "description": "A ref to the control to focus when the panel opens, in place of the panel's own first choice."
         },
         {
           "name": "finalFocus",
           "type": "RefObject<HTMLElement | null>",
           "required": false,
-          "description": "The control to focus when the panel closes, in place of the one that opened it, such as when that one is gone."
+          "description": "A ref to the control to focus when the panel closes, for when the one that opened it is gone, such as after a delete."
         },
         {
           "name": "className",
@@ -239,7 +239,7 @@
     {
       "name": "useModalDialog",
       "signature": "useModalDialog( dialogRef: RefObject<HTMLDialogElement | null>, { open, onClose, initialFocus, finalFocus }: ModalDialogOptions, )",
-      "description": "Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns true and closes it when `open` turns false. It calls `onClose` only when the dialog closes itself, such as on Escape, and puts focus back on whatever had it before the dialog opened. Focus starts on `initialFocus`, or else on the element marked `data-initial-focus`: React's `autoFocus` does nothing on a control already mounted when the dialog opens."
+      "description": "Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns `true`, and closes it when `open` turns `false`. It calls `onClose` only when the browser closes the dialog, such as on Escape, and puts focus back on whatever had it before the dialog opened. Focus starts on `initialFocus`, or else on the first element marked `data-initial-focus`. React's `autoFocus` does nothing on a control already mounted when the dialog opens."
     },
     {
       "name": "isOnBackdrop",
@@ -253,6 +253,6 @@
     }
   ],
   "types": [
-    "interface ModalDialogOptions {\n  /** Whether the dialog is open. It opens with `showModal()` when this turns true. */\n  open: boolean;\n  /** Called when the dialog closes itself, such as on Escape, so your state can follow. */\n  onClose: () => void;\n  /** The element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */\n  initialFocus?: RefObject<HTMLElement | null>;\n  /** The element to focus when the dialog closes, in place of the one that had focus before it opened. */\n  finalFocus?: RefObject<HTMLElement | null>;\n}"
+    "interface ModalDialogOptions {\n  /** Whether the dialog is open. It opens with `showModal()` when this turns true. */\n  open: boolean;\n  /** Called when the browser closes the dialog, such as on Escape. Set your `open` state to `false` here, or the dialog can't open again. */\n  onClose: () => void;\n  /** A ref to the element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */\n  initialFocus?: RefObject<HTMLElement | null>;\n  /** A ref to the element to focus when the dialog closes, in place of the one that had focus before it opened. */\n  finalFocus?: RefObject<HTMLElement | null>;\n}"
   ]
 }

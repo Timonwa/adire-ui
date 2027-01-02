@@ -59,7 +59,11 @@ const meta = {
   },
   argTypes: {
     label: { control: "text", description: "The visible label above the list" },
-    options: { control: false, description: "The options, in order" },
+    options: {
+      control: false,
+      description:
+        "The options, in order, with option groups listed under their headings",
+    },
     multiple: {
       control: "boolean",
       description: "Lets the reader choose several options",
@@ -70,11 +74,13 @@ const meta = {
     },
     defaultValue: {
       control: false,
-      description: "The value or values chosen at first",
+      description:
+        "The value or values chosen at first without `value`, and what a form reset returns to",
     },
     onValueChange: {
       control: false,
-      description: "Called with the chosen value, or the list of them",
+      description:
+        "Called with the chosen value, or with the list of them when `multiple` is on",
     },
     description: {
       control: "text",
@@ -82,17 +88,22 @@ const meta = {
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description; sets `aria-invalid` and the danger border",
     },
     name: {
       control: "text",
       description: "The name each chosen value submits under",
     },
-    disabled: { control: "boolean", description: "Turns the list off" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Takes the list out of the Tab order and its values out of the form",
+    },
     variant: {
       control: "inline-radio",
       options: [...FIELD_VARIANTS],
-      description: "How the field is painted: with a border, or as a soft tint",
+      description: "How the list is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",

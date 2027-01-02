@@ -15,7 +15,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "The visible label beside the box. Leave it out and pass `aria-label` for a box on its own",
+        "The visible label beside the box. Without one, name the checkbox with `aria-label`",
     },
     description: {
       control: "text",
@@ -35,11 +35,12 @@ const meta = {
     indeterminate: {
       control: "boolean",
       description:
-        "Shows the mixed state, for a Select all box when only some items are ticked",
+        'Shows the mixed state, for a "Select all" box when only some of its items are ticked',
     },
     disabled: {
       control: "boolean",
-      description: "Dims the checkbox and takes it out of the Tab order",
+      description:
+        "Fades the checkbox, takes it out of the Tab order, and leaves it out of a form",
     },
     error: {
       control: "text",

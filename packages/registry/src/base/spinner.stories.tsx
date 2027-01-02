@@ -20,12 +20,13 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: [...SPINNER_VARIANTS],
-      description: "The spinner's shape: a ring, dots or bars",
+      description: "The spinner's shape: a ring, dots, or bars",
     },
     thickness: {
       control: "inline-radio",
       options: [...SPINNER_THICKNESSES],
-      description: "How heavy the ring's line is",
+      description:
+        "How heavy the ring's line is; the dots and bars don't use it",
     },
     speed: {
       control: "inline-radio",
@@ -105,7 +106,7 @@ function ShowsOnPress() {
  */
 export const Default: Story = {};
 
-/** Each shape: a ring, dots and bars. */
+/** Each shape: a ring, dots, and bars. */
 export const Variants: Story = {
   args: { size: "xl" },
   render: (args) => (

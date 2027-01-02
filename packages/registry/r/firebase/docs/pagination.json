@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Pagination",
-      "description": "Controls for moving through a list paged by cursor: a `<nav>` landmark around previous and next, with an optional summary between. A dead end stays in the row, disabled. Pass `href` for links, or `onNavigate` for buttons. It slices no data: it reports the way the reader asked to go.",
+      "description": "Controls for moving through a list paged by cursor: a `<nav>` landmark around previous and next, with an optional summary between. A direction with no page stays in the row, turned off. Pass `href` for links, or `onNavigate` for buttons. It slices no data: it reports the way the reader asked to go.",
       "props": [
         {
           "name": "hasPreviousPage",
@@ -37,7 +37,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The controls' height, padding, text size and icon size together"
+          "description": "The controls' height, padding, text size, and icon size together"
         },
         {
           "name": "radius",
@@ -62,7 +62,7 @@
           "type": "string",
           "required": false,
           "default": "\"Pagination\"",
-          "description": "The navigation landmark's accessible name"
+          "description": "The navigation landmark's accessible name, such as Pattern pages"
         },
         {
           "name": "variant",
@@ -124,11 +124,11 @@
   "slots": [
     {
       "slot": "pagination-item",
-      "part": "One control: previous, next, first or last."
+      "part": "One control: previous, next, first, or last."
     },
     {
       "slot": "pagination-icon",
-      "part": "A chevron in a previous, next, first or last control."
+      "part": "The arrow in a previous, next, first, or last control."
     },
     {
       "slot": "pagination",

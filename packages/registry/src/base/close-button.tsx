@@ -35,7 +35,7 @@ function CloseIcon() {
 }
 
 /**
- * The button that closes or dismisses something, such as a panel, a banner or a toast: a
+ * The button that closes or dismisses something, such as a panel, a banner, or a toast: a
  * ghost IconButton with an ✕ and the name "Close". Use one close control everywhere, so
  * every panel closes the same way.
  */

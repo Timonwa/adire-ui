@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Modal",
-      "description": "A modal panel that holds your own content, such as a form, an editor or a photo. It's the panel AlertDialog is built on, without AlertDialog's title and buttons. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside.",
+      "description": "A panel over the page that holds your own content, such as a form, an editor, or a photo. For a question with a confirm button, use AlertDialog. It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside, blocks the page behind, and closes it on Escape. Focus starts on the control marked `data-initial-focus`, or else on the first control inside, usually the close button.",
       "props": [
         {
           "name": "open",
@@ -15,47 +15,47 @@
           "name": "onOpenChange",
           "type": "(open: boolean, reason?: ModalCloseReason) => void",
           "required": true,
-          "description": "Called when the reader closes the modal with the close button, a backdrop click or Escape"
+          "description": "Called when the reader closes the modal with the close button, a backdrop click, or Escape"
         },
         {
           "name": "headingLevel",
           "type": "ModalHeadingLevel",
           "required": false,
           "default": "2",
-          "description": "The level of the title's heading. Match it to your page outline"
+          "description": "The level of the title's heading. Match it to your page's outline"
         },
         {
           "name": "fullScreen",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Fills the whole window, with no corners or border"
+          "description": "Fills the whole window, with square corners and no border"
         },
         {
           "name": "padded",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False drops the padding, for content that meets the edges"
+          "description": "`false` drops the padding, for content that meets the panel's edges"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
           "default": "\"Working…\"",
-          "description": "Announced while busy"
+          "description": "What screen readers announce while `busy`"
         },
         {
           "name": "header",
           "type": "ReactNode",
           "required": false,
-          "description": "A row pinned above a body that scrolls"
+          "description": "Content that stays above the body while the body scrolls"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "A row pinned below a body that scrolls"
+          "description": "Content that stays below the body while the body scrolls"
         },
         {
           "name": "bodyKey",
@@ -83,7 +83,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The panel's maximum width, apart from the padding"
+          "description": "The panel's maximum width, which `size` doesn't change"
         },
         {
           "name": "radius",
@@ -123,7 +123,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False removes the close button and the backdrop click, and Escape does nothing"
+          "description": "`false` removes the close button, and a backdrop click and Escape do nothing"
         },
         {
           "name": "busy",
@@ -137,7 +137,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Removes the close button; the backdrop click and Escape still close"
+          "description": "Removes the close button. A backdrop click and Escape still close the modal"
         },
         {
           "name": "closeLabel",
@@ -151,7 +151,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False stops a click on the backdrop closing the modal"
+          "description": "`false` stops a click on the backdrop from closing the modal"
         },
         {
           "name": "initialFocus",
@@ -193,7 +193,7 @@
           "name": "title",
           "type": "ReactNode",
           "required": false,
-          "description": "A title at the top that also names the modal"
+          "description": "The heading at the top, which also names the modal"
         }
       ],
       "passesThrough": []
@@ -214,19 +214,19 @@
     },
     {
       "slot": "modal-header",
-      "part": "The region pinned above the body: the title and the close button in one row, with `header` under them, or beside the button without a title."
+      "part": "The area above the body, with the title, the close button, and `header`."
     },
     {
       "slot": "modal-body",
-      "part": "The body that scrolls between the header and the footer."
+      "part": "The body, which scrolls and holds `children`."
     },
     {
       "slot": "modal-busy",
-      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+      "part": "The box inside the body that dims and shows a spinner while `busy`."
     },
     {
       "slot": "modal-footer",
-      "part": "The row pinned below the body, with `footer`."
+      "part": "The area below the body, with `footer`."
     }
   ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Image } from \"@/ui/base/image\";\nimport { Input } from \"@/ui/base/input\";\nimport {\n  MODAL_RADII,\n  MODAL_WIDTHS,\n  Modal,\n  type ModalWidth,\n} from \"@/ui/composites/modal\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst swatch = (w: number, h: number) =>\n  `data:image/svg+xml,${encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\"><rect width=\"${w}\" height=\"${h}\" fill=\"hsl(250 45% 55%)\"/></svg>`,\n  )}`;\n\nconst LONG_NOTES = Array.from({ length: 24 }, (_, index) => (\n  <p key={index}>\n    Batch {index + 1}: the cloth went into the indigo pot at dawn and came out a\n    shade darker than the last.\n  </p>\n));\n\nfunction SlottedModal({ savingMs }: { savingMs?: number }) {\n  const [open, setOpen] = useState(false);\n  const [batch, setBatch] = useState(1);\n  const [isSaving, setIsSaving] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal\n        label=\"Dye log\"\n        open={open}\n        busy={isSaving}\n        onOpenChange={setOpen}\n        bodyKey={batch}\n        header={<h2 className=\"font-semibold text-heading text-lg\">Dye log</h2>}\n        footer={\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setBatch(batch + 1)}\n            >\n              Next batch\n            </Button>\n            <Button\n              onClick={() => {\n                if (savingMs === undefined) return;\n                setIsSaving(true);\n                setTimeout(() => setIsSaving(false), savingMs);\n              }}\n            >\n              Save\n            </Button>\n          </div>\n        }\n      >\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" placeholder=\"Who dyed this batch?\" />\n          {LONG_NOTES}\n        </div>\n      </Modal>\n    </>\n  );\n}",
@@ -258,7 +258,7 @@
     {
       "name": "FullScreen",
       "kind": "example",
-      "description": "`fullScreen` fills the whole window, such as for a long form on a phone.",
+      "description": "`fullScreen` fills the whole window, such as for a long form.",
       "code": "function Example() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <Button onClick={() => setOpen(true)}>Open modal</Button>\n      <Modal title=\"Edit pattern\" fullScreen open={open} onOpenChange={setOpen}>\n        <div className=\"flex flex-col gap-3\">\n          <Input label=\"Dyer\" defaultValue=\"Adeola Lawal\" />\n          <Input label=\"Price\" defaultValue=\"₦24,000\" />\n          <div className=\"flex justify-end gap-2\">\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button onClick={() => setOpen(false)}>Save</Button>\n          </div>\n        </div>\n      </Modal>\n    </>\n  );\n}"
     },
     {

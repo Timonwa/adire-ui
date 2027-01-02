@@ -43,13 +43,13 @@
           "type": "string",
           "required": false,
           "default": "The first option that isn't disabled",
-          "description": "The option chosen at first, when you don't keep the value; the first that isn't disabled when you leave it out"
+          "description": "The option chosen at first, when you don't pass `value`; the first that isn't disabled when you leave it out"
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "The chosen value, when you keep it; pair it with `onValueChange`"
+          "description": "The chosen value, when you keep it in state; pair it with `onValueChange`"
         },
         {
           "name": "onValueChange",
@@ -71,7 +71,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Each option's height, padding, text size and icon size"
+          "description": "Each option's height, padding, text, and icon size"
         },
         {
           "name": "radius",
@@ -132,7 +132,7 @@
   "slots": [
     {
       "slot": "segmented-control",
-      "part": "The `<fieldset>` around the whole control."
+      "part": "The `<fieldset>` around the whole control. It takes `className`."
     },
     {
       "slot": "segmented-control-label",

@@ -261,7 +261,7 @@
       "name": "number",
       "type": "registry:lib",
       "title": "number",
-      "description": "Number helpers the components share: clamp into a range, format for a locale, add and round decimals exactly, and work out a percentage.",
+      "description": "Formats prices, counts, and percentages for a locale, reads a number someone typed, adds and rounds decimals exactly, and keeps a number in a range.",
       "files": [
         {
           "path": "src/lib/number.ts",
@@ -273,7 +273,7 @@
       "name": "dom",
       "type": "registry:lib",
       "title": "dom",
-      "description": "Small DOM helpers the components share: joinIds for aria-describedby lists, getNodeText for a node's text, isRightToLeft, getArrowKeyIndex for moving between items with the arrow keys, FOCUSABLE_SELECTOR, isFocusable and isShown, and composeEventHandlers to run an app's handler before a component's.",
+      "description": "Helpers for a control of your own: getArrowKeyIndex moves through items with the arrow keys, joinIds builds an aria-describedby list, isFocusable finds what can take focus, and isRightToLeft reads the direction. The components use a few more.",
       "files": [
         {
           "path": "src/lib/dom.ts",
@@ -285,7 +285,7 @@
       "name": "state",
       "type": "registry:lib",
       "title": "state",
-      "description": "useControllableState: a value a component's caller may control through value, defaultValue, and onValueChange, held in one place so every component handles both the same way, and put back to its start when the form is reset. useFormReset: runs a function after a form is reset. useCheckedAfterReset: keeps a native checkbox or radio showing the checked your app holds when its form is reset. useRangeMessage: the browser's own message for a native field whose value is outside its min and max.",
+      "description": "useControllableState lets a component take value or defaultValue, as a native field does. useFormReset runs a function after a form is reset, and useCheckedAfterReset keeps a checkbox or radio showing the checked your app holds.",
       "files": [
         {
           "path": "src/lib/state.ts",
@@ -297,7 +297,7 @@
       "name": "focus",
       "type": "registry:lib",
       "title": "focus",
-      "description": "Focus helpers: useReturnFocus gives focus back to a panel's opener when it closes, useFocusHeldWhileInert keeps focus off the page while content is inert, and keepFocusNearby moves focus to a neighbor when a focused element is removed.",
+      "description": "Keeps a keyboard user's place. useReturnFocus sends focus back to the button when a panel closes, keepFocusNearby moves it to the next control when something is removed, and useFocusHeldWhileInert holds it while content is inert.",
       "files": [
         {
           "path": "src/lib/focus.ts",
@@ -310,7 +310,7 @@
       "name": "button-classes",
       "type": "registry:lib",
       "title": "button-classes",
-      "description": "getButtonClasses returns Button's classes for an element that can't be a Button, and getRowClasses returns a ghost Button's for one row of a list. Both work in a server component.",
+      "description": "Button's classes for an element that can't be a Button, such as a file input's label. getButtonClasses returns them, and getRowClasses returns the classes for one row of a list. Both work in a server component.",
       "files": [
         {
           "path": "src/lib/button-classes.ts",
@@ -323,7 +323,7 @@
       "name": "dismiss",
       "type": "registry:lib",
       "title": "dismiss",
-      "description": "useEscapeKey closes only the newest open layer on Escape, and useDismiss closes a panel on a press or focus outside it, or on Escape.",
+      "description": "Closes panels of your own. useDismiss closes one on a press or focus outside it, or on Escape, and useEscapeKey on Escape alone. With several open, only the newest answers Escape.",
       "files": [
         {
           "path": "src/lib/dismiss.ts",
@@ -349,7 +349,7 @@
       "name": "refs",
       "type": "registry:lib",
       "title": "refs",
-      "description": "useMergedRefs: one ref for an element that both a component and its caller need.",
+      "description": "useMergedRefs puts two refs on one element, for a component that needs its own element and passes on its caller's ref.",
       "files": [
         {
           "path": "src/lib/refs.ts",
@@ -361,7 +361,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "Shows a person's photo, their initials, or a silhouette. The initials take a color made from the name, so a person keeps one color everywhere, and a photo that fails to load falls back to the initials. With href, it's a link, such as to a profile.",
+      "description": "A person's photo, or their initials when there's no photo or it fails to load. The initials take a color made from the name, so a person keeps one color everywhere. With href, it's a link, such as to a profile.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/image",
@@ -382,7 +382,7 @@
       "name": "avatar-group",
       "type": "registry:ui",
       "title": "Avatar group",
-      "description": "A row of overlapping avatars with a count for anyone not shown, including a server `total`. It renders a named list, so a screen reader reads each person's name and hears the count in words, such as \"2 more\", with the hidden names when you ask. `ringClassName` matches the ring to the surface the group sits on.",
+      "description": "A row of overlapping avatars with a count of the people it doesn't show. Screen readers read it as a named list, with each person's name and the count in words.",
       "registryDependencies": [
         "@adire-ui/avatar",
         "@adire-ui/cn",
@@ -402,7 +402,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "A short label for a status, a category, or a count, as a fill, a tint, or an outline in any tone, with an optional status dot. For a label the reader presses, use chip.",
+      "description": "A short label for a status, a category, or a count, in a color from your theme, with an optional dot or icon. With href, it's a link. For a label the reader presses, use chip.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -452,7 +452,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A native checkbox with its label and description wired to it, in every size. It has a mixed state for a Select all box, and a 24-pixel target when it has no visible label.",
+      "description": "A native checkbox with a label, a description, and an error message, for a yes or no sent with a form. It has a mixed state for a \"Select all\" box, and can submit a value when it's clear.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -474,7 +474,7 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "A button that toggles on and off, such as a filter above a list. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`; an unselected one stays gray.",
+      "description": "A button that turns one option on or off, such as a filter above a list. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`.",
       "registryDependencies": [
         "@adire-ui/button-classes",
         "@adire-ui/cn",
@@ -495,7 +495,7 @@
       "name": "choice-switch",
       "type": "registry:ui",
       "title": "Choice switch",
-      "description": "Chooses between two named values, such as Retail and Wholesale, with a switch-style track between their labels. It's built from native radios, so it announces as a choice rather than an on or off switch.",
+      "description": "Chooses between two named options, such as Retail and Wholesale, with a switch-style track between them. It's built from native radios, so screen readers announce a choice, not an on or off switch.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/scales",
@@ -515,7 +515,7 @@
       "name": "icon-tile",
       "type": "registry:ui",
       "title": "Icon tile",
-      "description": "One icon in a tinted tile, for feature lists, stat cards, and empty states. Screen readers skip it unless you pass a label.",
+      "description": "One icon in a colored tile, for feature lists, stat cards, and empty states. Screen readers skip it unless you pass a label.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
@@ -613,7 +613,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "A caption for a form control you lay out yourself, with an optional required asterisk and a hint that stays out of the control's accessible name. Input, Checkbox, and the other fields render their own.",
+      "description": "A `<label>` for a form control you lay out yourself, with an optional asterisk for a required one and a hint that stays out of the control's accessible name. Input, Select, and the other fields show their own.",
       "registryDependencies": ["@adire-ui/cn", "@adire-ui/scales"],
       "files": [
         {
@@ -665,7 +665,7 @@
       "name": "radio",
       "type": "registry:ui",
       "title": "Radio",
-      "description": "Native radios in a RadioGroup, a fieldset whose legend names the set. The group gives every radio its name, tone, and size, and controls the selection with `value` and `onValueChange`.",
+      "description": "One option chosen from a few, as native radios in a RadioGroup whose legend asks the question. The group gives every radio its name, tone, and size, and holds the choice with `value` and `onValueChange`.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -760,7 +760,7 @@
       "name": "swatch-picker",
       "type": "registry:ui",
       "title": "Swatch picker",
-      "description": "Picks one decorative color from a set of swatches, the default palette or your own, and reports it as a key, such as `teal`. A stored key reads plainly and survives a theme change; paint it with `SWATCH_COLORS`. The swatches are one Tab stop with arrow keys.",
+      "description": "Picks one color from a set of swatches, the built-in palette or your own, and reports it as a short key to store, such as `teal`. Paint a stored key with `SWATCH_COLORS`. The swatches are one Tab stop, with arrow keys between them.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -782,7 +782,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Turns one setting on or off. It renders a native checkbox with `role=\"switch\"`, drawn as a track and thumb in any size, with an optional description and a thumb that mirrors in right to left.",
+      "description": "Turns one setting on or off at once. It's a native checkbox with `role=\"switch\"`, drawn as a track and a thumb, with a label, a description, and an error message.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -804,7 +804,7 @@
       "name": "tag",
       "type": "registry:ui",
       "title": "Tag",
-      "description": "Labels something chosen, such as a keyword, an applied filter, or a person. It takes an optional icon and remove button, and the button's name includes the tag's text.",
+      "description": "A label for a keyword, an applied filter, or a person, with an optional icon, link, and remove button. The remove button's name includes the tag's text.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/focus",
@@ -850,7 +850,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Kbd",
-      "description": "A key on the keyboard, such as Enter or ⌘, drawn as a keycap. Wrap several in a <kbd> for a shortcut, and give a symbol a label so screen readers say its name.",
+      "description": "A key on the keyboard, such as Enter or ⌘, drawn as a keycap. Wrap several in a `<kbd>` for a shortcut, and give a symbol a `label` so screen readers say its name.",
       "files": [
         {
           "path": "src/base/kbd.tsx",
@@ -880,7 +880,7 @@
       "name": "code",
       "type": "registry:ui",
       "title": "Code",
-      "description": "A short piece of code inside a line of text, such as a prop name or a command, in a monospace font and a tinted box. A long token wraps rather than overflowing.",
+      "description": "A short piece of code inside a sentence, such as a command or a file name, in a monospace font and a tinted box. Long code wraps instead of overflowing.",
       "files": [
         {
           "path": "src/base/code.tsx",
@@ -910,7 +910,7 @@
       "name": "mark",
       "type": "registry:ui",
       "title": "Mark",
-      "description": "Highlights the text that's relevant here, such as the words that matched a search, in a tint of your theme's main color and the system's highlight color in forced colors mode.",
+      "description": "Highlights words inside a text, such as the ones that matched a search, in a tint of your theme's main color. In forced colors mode it takes the system's highlight colors.",
       "files": [
         {
           "path": "src/base/mark.tsx",
@@ -940,7 +940,7 @@
       "name": "visually-hidden",
       "type": "registry:ui",
       "title": "Visually hidden",
-      "description": "Hides content from sight but keeps it for screen readers, such as the words that finish an icon's meaning. With focusable, it shows while something inside has focus.",
+      "description": "Hides text from view but keeps it for screen readers, such as the words that finish an icon's meaning. With `focusable`, it shows while something inside it has focus.",
       "files": [
         {
           "path": "src/base/visually-hidden.tsx",
@@ -1020,7 +1020,7 @@
       "name": "checkbox-group",
       "type": "registry:ui",
       "title": "Checkbox group",
-      "description": "A set of checkboxes that answer one question together, in a fieldset with its legend, description, and error, reporting the ticked values as one list. An optional box above them ticks or clears them all and shows a mixed state, and every ticked box submits its value under one name.",
+      "description": "A set of checkboxes that answer one question, made from a list of options. It reports the ticked values as one list, takes a description and an error, and can add a box that ticks them all.",
       "files": [
         {
           "path": "src/base/checkbox-group.tsx",
@@ -1056,7 +1056,7 @@
       "name": "chip-group",
       "type": "registry:ui",
       "title": "Chip group",
-      "description": "A set of chips the reader presses to choose one value or several, such as filters over a list. Each chip is a toggle button in a group named by its label, the group reports the pressed values as one list, and each pressed value submits with a form through a hidden input.",
+      "description": "A labeled set of chips for choosing one value or several, such as filters over a list. It reports the selected values as one list and, with a `name`, submits them with a form.",
       "files": [
         {
           "path": "src/base/chip-group.tsx",
@@ -1077,7 +1077,7 @@
       "name": "choice-card",
       "type": "registry:ui",
       "title": "Choice card",
-      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it, and an icon. It's a label around a native checkbox or radio, so the keys and a form work as they do in HTML.",
+      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a label, a description, and an icon. It's a label around a native checkbox or radio, so the keys and a form work as they do in HTML.",
       "files": [
         {
           "path": "src/base/choice-card.tsx",
@@ -1147,7 +1147,7 @@
       "name": "file-input",
       "type": "registry:ui",
       "title": "File input",
-      "description": "A field for choosing files on the browser's own file input, with a label, description, and error, as tall as an Input at each size. For a drop area that checks and lists the files, use File upload.",
+      "description": "A field one line tall for choosing files, on the browser's own file input, with a label, a description, and an error. For an area to drop files on that checks and lists them, use File upload.",
       "files": [
         {
           "path": "src/base/file-input.tsx",
@@ -1181,7 +1181,7 @@
       "name": "color-input",
       "type": "registry:ui",
       "title": "Color input",
-      "description": "A field for one color on the browser's own color input, with a label, description, and error. Pressing it opens the browser's own picker, and the value is always #rrggbb.",
+      "description": "A small square that opens the browser's own color picker, with a label, a description, and an error. The value is always `#rrggbb`, and it's never empty.",
       "files": [
         {
           "path": "src/base/color-input.tsx",
@@ -1349,7 +1349,7 @@
       "name": "blockquote",
       "type": "registry:ui",
       "title": "Blockquote",
-      "description": "A quotation set apart from the text around it, by a line at its start or a tinted box and, with attribution, who said it underneath in a <figure>.",
+      "description": "A quotation set apart from the text around it by a line or a tinted box. With `attribution`, who said it shows underneath, in a `<figure>`.",
       "files": [
         {
           "path": "src/base/blockquote.tsx",
@@ -1409,7 +1409,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell, and caption parts, in four looks from no lines to one around every cell, with sizes, stripes, and a scrolling box.",
+      "description": "A styled native table for data you show as it is, such as a price list, built from header, body, footer, row, cell, and caption parts. It has three looks, from a line between rows to one around every cell, with sizes, stripes, and a scrolling box.",
       "files": [
         {
           "path": "src/base/table.tsx",
@@ -1473,7 +1473,7 @@
       "name": "copy-button",
       "type": "registry:ui",
       "title": "Copy button",
-      "description": "A button that copies text to the clipboard, shows a check while it's copied, and announces Copied to screen readers without moving focus.",
+      "description": "A button that copies text to the clipboard, shows a check, and announces \"Copied\" to screen readers without moving focus. Its words can be changed or translated.",
       "files": [
         {
           "path": "src/base/copy-button.tsx",
@@ -1537,7 +1537,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button group",
-      "description": "A set of related Buttons or IconButtons, joined into one shape or, with spaced, set apart, in a row or a column, named for screen readers as a group.",
+      "description": "Related Buttons or IconButtons joined into one shape, or set apart with spaced, in a row or a column, and named as a group for screen readers.",
       "files": [
         {
           "path": "src/base/button-group.tsx",
@@ -1665,7 +1665,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Panels that open and close, built on native <details> and <summary> elements, each with a real heading for its title: set apart by lines, inside one border, or each on its own. Accordion takes a list of items, AccordionItem builds a panel by hand, and `exclusive` lets one panel open at a time. It needs no client JavaScript unless a panel is disabled, so a server component can render it.",
+      "description": "A stack of panels that open and close under their headings, such as a page of questions, on the browser's own <details> element. Accordion takes a list of items, AccordionItem is one panel you write yourself, and exclusive keeps one open at a time. It needs no client JavaScript unless a panel is disabled.",
       "registryDependencies": [
         "@adire-ui/accordion-trigger",
         "@adire-ui/cn",
@@ -1685,7 +1685,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "Shows a message about the content beside it, such as a saved form or a failed payment. Takes a tone with a matching icon, a title, actions, and a close button, and `live` sets how screen readers announce it.",
+      "description": "A message about the content beside it, such as a payment that failed, with an icon and a color for its status. It can have a title, buttons, and a close button, be announced, and scroll itself into view.",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/close-button",
@@ -1711,7 +1711,7 @@
       "name": "breadcrumbs",
       "type": "registry:ui",
       "title": "Breadcrumbs",
-      "description": "The trail of pages from the top of your app down to the current one. It renders a nav landmark around an ordered list, with the current page as text marked aria-current=\"page\", and a long trail wraps, scrolls, or collapses behind a \"…\" button.",
+      "description": "The trail of pages from the top of your app to the current one, as links in a navigation landmark. A long trail wraps, scrolls sideways, or collapses behind a \"…\" button.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/icon-button",
@@ -1732,7 +1732,7 @@
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented control",
-      "description": "A row or column of options where the reader picks one, such as a sort order or a view. It's a fieldset of native radios, so the arrow keys move between options, the legend names the group, and a form submits the choice, read-only too. With defaultValue it works before any JavaScript loads. Options can show their icon alone, keeping the label as the accessible name.",
+      "description": "A few short options in one row or column, where one is always chosen, such as a sort order or a view. It's built from native radios, so the arrow keys and a form work as they do in HTML. Options can show their icons alone.",
       "registryDependencies": [
         "@adire-ui/button-classes",
         "@adire-ui/cn",
@@ -1753,7 +1753,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle group",
-      "description": "A row of toggle buttons that stay pressed, such as text styles or an alignment in a toolbar, with one value or several on. The group is one Tab stop, the arrow keys move between its buttons, each button reports its state with aria-pressed, and the pressed values submit with a form through hidden inputs.",
+      "description": "A row of buttons that stay pressed, such as the text styles in an editor's toolbar, with one on at a time or several. The group is one Tab stop, with arrow keys between the buttons, and a form can submit the pressed values.",
       "files": [
         {
           "path": "src/composites/toggle-group.tsx",
@@ -1775,7 +1775,7 @@
       "name": "toolbar",
       "type": "registry:ui",
       "title": "Toolbar",
-      "description": "A named row of controls, such as formatting buttons over an editor, following the ARIA toolbar pattern: one Tab stop, arrow keys between the controls, and Tab back to the one used last. It takes buttons, toggle buttons, links, and Selects, with a separator between groups.",
+      "description": "A named row of buttons, toggle buttons, and links, such as formatting controls over an editor. It's one Tab stop, the arrow keys move between the controls, and Tab comes back to the one used last. Groups can have a separator between them.",
       "files": [
         {
           "path": "src/composites/toolbar.tsx",
@@ -1815,7 +1815,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number input",
-      "description": "A field for one number with buttons that step it down and up. It shows and reads the number in the reader's locale, keeps it between a minimum and a maximum, steps with the arrow and Page keys as a spin button, and submits the plain number through a hidden input.",
+      "description": "A field for one number, with buttons that step it up and down. It can show a currency, a percentage, or a unit, keeps the number between a minimum and a maximum, and submits the plain number with a form.",
       "files": [
         {
           "path": "src/composites/number-input.tsx",
@@ -1856,7 +1856,7 @@
       "name": "code-input",
       "type": "registry:ui",
       "title": "Code input",
-      "description": "A row of boxes for a one-time code, one character each. Typing moves to the next box, Backspace to the one before, a pasted or autofilled code spreads across them all, and the whole code submits through a hidden input.",
+      "description": "A row of boxes for a one-time code or a PIN. Focus moves along as the reader types, a pasted or autofilled code fills every box, and the whole code submits as one value with a form.",
       "files": [
         {
           "path": "src/composites/code-input.tsx",
@@ -1878,7 +1878,7 @@
       "name": "color-picker",
       "type": "registry:ui",
       "title": "Color picker",
-      "description": "A color field: the browser's own color picker, a hex field that takes three or six digits, and optional swatches to pick in one press, all showing the same color. The value is always lowercase #rrggbb, submitted through a hidden input.",
+      "description": "A field for any color: the browser's own color picker beside a hex code the reader can type, with optional swatches to choose in one press. The value is always lowercase #rrggbb, and a form can submit it.",
       "files": [
         {
           "path": "src/composites/color-picker.tsx",
@@ -1917,7 +1917,7 @@
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File upload",
-      "description": "An area to press or drop files on, with an icon and the kinds, sizes, and number of files it takes. It checks the files against those limits, says why any were turned away, and lists the rest with a remove button each. It never uploads: the app reads the files, or a form submits them from the native input.",
+      "description": "An area to press or drop files on, which says the kinds, sizes, and number of files it takes. It checks each file, says why any were turned away, and lists the rest with a remove button each. It never uploads: a form submits the files, or your app reads them.",
       "files": [
         {
           "path": "src/composites/file-upload.tsx",
@@ -2025,7 +2025,7 @@
       "name": "tree",
       "type": "registry:ui",
       "title": "Tree",
-      "description": "A tree of items that open and close, such as folders of files, following the ARIA tree view pattern: one Tab stop, Up and Down through the open items, Right to open or go in, Left to close or go up, typeahead, and Enter or a click to select.",
+      "description": "Items inside other items, such as files in folders, that open and close, with one selected at a time. It follows the ARIA tree view pattern, with one Tab stop, and arrow keys and typing to move between items.",
       "files": [
         {
           "path": "src/composites/tree.tsx",
@@ -2152,7 +2152,7 @@
       "name": "rating",
       "type": "registry:ui",
       "title": "Rating",
-      "description": "Stars the reader chooses a rating with, each a native radio in a fieldset, so the arrow keys and a form work as they do in HTML. A read-only mode shows a rating, fractions included, as one picture named by its value in words.",
+      "description": "Stars for giving a score, each a native radio, so the arrow keys and a form work as they do in HTML. With readOnly, it shows a score someone else gave, fractions included, with its value in words.",
       "files": [
         {
           "path": "src/composites/rating.tsx",
@@ -2216,7 +2216,7 @@
       "name": "table-of-contents",
       "type": "registry:ui",
       "title": "Table of contents",
-      "description": "A page's headings as links in a named nav landmark, with the one the reader has scrolled to marked as the current location, nested by level, with an offset for a sticky header.",
+      "description": "Links to the headings on a long page, with the one the reader has scrolled to marked as they read. Smaller headings can be indented, and an offset makes room for a sticky header.",
       "files": [
         {
           "path": "src/composites/table-of-contents.tsx",
@@ -2286,7 +2286,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Tabs that each show a panel on the same page, following the ARIA tabs pattern, in a line or pill look. The arrow keys move between tabs, Home and End jump to the ends, and every panel stays in the page so what the reader typed survives a switch, or renders on first visit with `lazy`. Horizontal or vertical, with automatic or manual selection.",
+      "description": "A row or column of tabs that each show a panel in the same space on the page, underlined or as pills. The arrow keys move between tabs, and every panel stays in the page, so what the reader typed is kept. Tabs can have icons, counts, and controls at the end of the row.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -2343,7 +2343,7 @@
       "name": "tabs-nav",
       "type": "registry:ui",
       "title": "Tabs navigation",
-      "description": "A row of links that looks like tabs, for sections that are each their own page. It renders a nav landmark with the current page's link marked aria-current=\"page\", and needs no \"use client\", so it can sit in a server-rendered layout.",
+      "description": "A row or column of links that looks like tabs, for sections that each have a page of their own. It's a navigation landmark with the current page marked, and a server component can render it.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -2363,7 +2363,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A surface that groups content about one subject, with CardImage, CardHeader, CardTitle, CardDescription, CardBody, and CardFooter as separate parts, stacked or across, in three looks: outline, soft, or an opaque `raised` one. An image reaches the card's edges at every size and density. With `href` the whole card is one link and one Tab stop.",
+      "description": "A box that groups content about one subject, with parts for a picture, a title, a description, text, and a footer, stacked or side by side. An image reaches the card's edges. With `href`, the whole card is one link and one Tab stop.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",
@@ -2399,7 +2399,7 @@
       "name": "banner",
       "type": "registry:ui",
       "title": "Banner",
-      "description": "Shows news about your whole site in a bar at the top of the page, above the header. Renders a named `aside` with a message, one action, and a close button, or one link with `href`, and can close itself with `dismissible`.",
+      "description": "A bar across the top of the page for news about your whole site, such as a launch or a holiday closing. It holds a message, an icon, one link or button, and a close button, or is one link itself.",
       "registryDependencies": [
         "@adire-ui/close-button",
         "@adire-ui/cn",
@@ -2423,7 +2423,7 @@
       "name": "card-grid",
       "type": "registry:ui",
       "title": "Card grid",
-      "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics, and the loading, busy, and empty states, pages with the same props as data-table, and takes each card from renderItem. With useListControls it adds the same toolbar, filter chips, and \"Nothing matches\" state as DataTable, and it takes a load-more slot for a list grown in place.",
+      "description": "Shows records as a grid of your own cards, split into pages, with loading, updating, and empty states built in. It pages a list in memory or from your server, with the same props as DataTable. With useListControls, it adds a toolbar for search, filters, and sort. A ",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/cn",
@@ -2449,7 +2449,7 @@
       "name": "list-filter-menu",
       "type": "registry:ui",
       "title": "List filter menu",
-      "description": "A list's filters and sort in one panel behind a single button. It takes any number of filters, each a select or a set of checkboxes, and the trigger shows a dot and says so in its name while a filter is applied. Options can show a result count, and the panel can open under your control. The clear button stays in one place and turns on once something is applied, and every word can be replaced.",
+      "description": "One button that opens a list's filters and sort in a small panel, with a dot on it while a filter is on. Each filter takes one value or several, options can show a result count, and a button clears them all.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/button",
@@ -2478,7 +2478,7 @@
       "name": "theme-mode-provider",
       "type": "registry:ui",
       "title": "Theme mode provider",
-      "description": "Keeps the page's mode current after it loads: saves a new choice, follows the system setting while the choice is system, and hears a choice made in another tab. Ships useThemeMode, with setMode, toggleMode, and resetMode.",
+      "description": "Changes light and dark mode while the app is open and saves the choice, follows the device while the choice is system, and hears a choice made in another tab. Ships useThemeMode, with the mode on screen, setMode, toggleMode, and resetMode.",
       "registryDependencies": ["@adire-ui/theme-mode-script"],
       "files": [
         {
@@ -2494,7 +2494,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "Input group",
-      "description": "One frame holding an input and the parts that belong to it: text such as a currency sign or a domain, a select such as a currency or a dial code, or a button such as copy. The frame draws the border, focus ring, and danger border from aria-invalid, and each part stays a real control.",
+      "description": "A text field that shares one frame with text, a select, or a button, such as an amount and its currency, or a link and its copy button. The frame draws the border, the focus ring, and the error look.",
       "files": [
         {
           "path": "src/composites/input-group.tsx",
@@ -2536,7 +2536,7 @@
       "name": "password-input",
       "type": "registry:ui",
       "title": "Password input",
-      "description": "A native password input with a toggle button that shows or hides what was typed. The toggle keeps one name and reports its state through aria-pressed, and the input stays type=\"password\" for password managers and autofill. Whether it shows can be controlled. The type refuses a field with no accessible name.",
+      "description": "A password field with a button inside that shows or hides what was typed. It's a native password input, so password managers can fill it, and your app can control whether the password shows.",
       "registryDependencies": [
         "@adire-ui/icon-button",
         "@adire-ui/input",
@@ -2571,7 +2571,7 @@
       "name": "range-slider",
       "type": "registry:ui",
       "title": "Range slider",
-      "description": "A low and a high value on one track, with two thumbs to drag and a typed field for each, inside a fieldset with one legend. Each thumb has the slider role, its bounds, and a formatted value for screen readers. It works controlled or not, keeps a minimum gap between the thumbs, lets a press on the track drag the nearer thumb, and reports a committed range when let go. The step, snapping, key, and parsing helpers are exported, and the typed fields can be hidden for a compact filter row.",
+      "description": "Sets a lowest and a highest value on one track, such as a price filter, with two thumbs to drag and a field to type each value in. It can keep the thumbs apart, hide the fields, and report the range once, when the reader lets go.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -2609,7 +2609,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "One value on a track that fills up to the thumb, such as a depth, a volume, or an opacity. It's a native range input, so the keys, form submission, and what a screen reader says come from the browser, and the track fills from the right in right to left. It runs across or up, fills from any origin, takes labeled marks, and reports a committed value when let go. It shares its track and thumb sizes with range-slider.",
+      "description": "Sets one value by dragging a thumb along a track, such as a depth or a volume. It's a native range input, so the keys and a form work as they do in HTML. It runs across or upright, takes labeled marks, and can report a value once, when the reader lets go.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/label",
@@ -2650,7 +2650,7 @@
       "name": "search-input",
       "type": "registry:ui",
       "title": "Search input",
-      "description": "A native search input with a magnifier at its start, a button that clears the text, and a spinner while results load. The clear button and Escape empty it, controlled or not, and focus returns to the input. Enter calls onSubmit with the text. The type refuses a field with no accessible name.",
+      "description": "A search field with a magnifier, a button that clears it, and a spinner while results load. Escape clears it too, and Enter calls `onSubmit` with the text.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/icon-button",
@@ -2687,7 +2687,7 @@
       "name": "theme-mode-toggle",
       "type": "registry:ui",
       "title": "Theme mode toggle",
-      "description": "Light, dark, or follow the system, as a radio group for a settings page, icons only, one button that cycles, or one button that opens a menu of the modes. Reads and saves ThemeModeProvider's mode, or takes mode and onModeChange from an app that keeps it.",
+      "description": "A control for choosing light mode, dark mode, or the device's own, as a row of options, one button that moves to the next, or a button that opens a menu. It changes ThemeModeProvider's mode, or takes mode and onModeChange from an app that keeps the choice.",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/dom",
@@ -2730,7 +2730,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table",
-      "description": "Rows of records in a real table, with paging built in. Sorting and selection report to your code instead of changing the rows, so a list your server pages is sorted on the server. With useListControls it adds a toolbar for search, filters, and sort, removable filter chips, and an announced result count. Rows can open a page, run an action, or carry their own actions, columns can be hidden from a columns menu or resized, selected rows get a bar of actions, and DataTableSkeleton or loading=\"skeleton\" holds the table's shape while its rows load. It's framed with a filled header by default, or draws no lines, lines between rows, or lines around every cell.",
+      "description": "A table built from your rows and columns, with paging built in. Sorting, selection, and filters report to your code, so they work with a list your server pages. With useListControls, it adds a search box, filters, and a sort. Rows can open a page or have their own actions, and columns can be hidden, resized, or frozen.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/button",
@@ -2765,7 +2765,7 @@
       "name": "paging",
       "type": "registry:ui",
       "title": "Paging (shared)",
-      "description": "The paging DataTable and CardGrid share. It holds the usePaging hook, which works out the page, its items, and its range for a list paged in memory or by your server, announces each move once its rows arrive, and PageBar, the count line, rows-per-page control, and page controls under the list.",
+      "description": "The paging that DataTable and CardGrid share. The usePaging hook splits a list into pages, in memory or from your server, and writes the line that says which items show. PageBar draws that line and the page controls.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/number",
@@ -2787,7 +2787,7 @@
       "name": "list-controls",
       "type": "registry:ui",
       "title": "List controls (shared)",
-      "description": "The state a list's toolbar, chips, header, and pager read from: search, single and multi-choice filters with removable chips and values that may hold a comma, sort, paged or cursor pagination, the range line, and a status for the empty states. Keeps its own state, or reads the app's (from the URL through its router, for example). Installed with DataTable, or on its own for a list you build yourself.",
+      "description": "The useListControls hook. It keeps a list's search, filters, sort, and page together, and gives your code what to fetch. It pages by number or by cursor, and keeps its state itself or in the URL through your router. DataTable and CardGrid install it.",
       "registryDependencies": [
         "@adire-ui/dom",
         "@adire-ui/number",
@@ -2807,7 +2807,7 @@
       "name": "data-table-shared",
       "type": "registry:ui",
       "title": "Data table parts (shared)",
-      "description": "The parts a table with a list state draws around itself: the toolbar (title, search form, one button for filters and sort), removable filter chips, the \"nothing matches\" state, and a polite announcement of the result count. Installed with DataTable; not meant to be used directly.",
+      "description": "The toolbar, filter chips, and result messages that DataTable and CardGrid share. Installed with them, and not meant to be used directly.",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/cn",
@@ -2891,7 +2891,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "A form field that picks one value from a list drawn in your theme, with a label, description, error, and loading state, and optionally clearable or read-only. It follows the ARIA select-only combobox pattern, so focus stays on the field while the keys move through the options, and its open state can be controlled. A hidden native select carries name, required, autofill, and form reset, so it works in any form, and the list sits in the top layer.",
+      "description": "A form field that opens a list to choose one option from, drawn in your theme, so it looks the same on every device. Options can have icons, descriptions, and group headings, and the field takes a label, a description, and an error. It submits with a form, and it can be required, cleared, read-only, or loading. For several choices, use combobox or listbox.",
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/close-button",
@@ -2913,7 +2913,7 @@
         }
       ],
       "meta": {
-        "keywords": ["dropdown", "choose", "picker", "multiselect"]
+        "keywords": ["dropdown", "choose", "picker"]
       }
     },
     {
@@ -2941,7 +2941,7 @@
       "name": "listbox",
       "type": "registry:ui",
       "title": "Listbox",
-      "description": "A list of options shown in place where the reader chooses one or several, with one Tab stop, arrow keys, and typeahead. Groups, a description, and an error are supported, and the chosen values submit with a form through hidden inputs.",
+      "description": "A list of options that's always open on the page, for choosing one or several. It's one Tab stop, with arrow keys and typing to move through it, and it takes group headings, a description, and an error, and submits with a form.",
       "files": [
         {
           "path": "src/composites/listbox.tsx",
@@ -2983,7 +2983,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
-      "description": "A text field that filters a list of options as the reader types, choosing one, or several shown as removable tags. It can add what's typed as a value of its own, take results from a server with its own filtering off, show loading and empty messages, and submit through hidden inputs.",
+      "description": "A text field that narrows a list of options as the reader types, for choosing one, or several shown as removable tags. It can add what's typed as a new option, show results from a server, and submit with a form.",
       "files": [
         {
           "path": "src/composites/combobox.tsx",
@@ -3037,7 +3037,7 @@
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command menu",
-      "description": "A command palette in a modal: a search field over a list of commands in groups, narrowed by each typed word and the commands' keywords, run with Enter. A shortcut such as Cmd+K opens it, each command can show its own keyboard shortcut, and a footer shows the keys to use or your own content. Commands can open pages as links, and your own search, such as one on a server, can supply the results, with a loading state and your own message when there are none.",
+      "description": "A dialog where the reader searches for an action or a page and runs it with Enter, opened by a button or a shortcut such as Cmd+K. Commands can be grouped and can have icons, descriptions, and links, and results can come from a server.",
       "files": [
         {
           "path": "src/composites/command-menu.tsx",
@@ -3081,7 +3081,7 @@
       "name": "photo-grid",
       "type": "registry:ui",
       "title": "Photo grid",
-      "description": "Shows photos in rows that fill the width, in equal columns, or as a masonry wall, each at its own proportions, so none is cropped. Built on react-photo-album, with a named region, captions, buttons that report which photo was pressed, your own controls over each photo, locked photos, and loading, busy, and empty states.",
+      "description": "Shows photos in rows that fill the width, in columns that end level, or as masonry, each at its own shape, so none is cropped. Photos can have captions, buttons over them, and a press that reports which one it was. It has loading, busy, and empty states, and is built on react-photo-album.",
       "dependencies": ["react-photo-album"],
       "registryDependencies": [
         "@adire-ui/busy-shared",
@@ -3124,7 +3124,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Shows a short message in a corner of the screen after an action, then removes it with an exit animation. Call `toast()`, `toast.update`, or `toast.promise` from any code with no provider, or pass `toasts` and `onDismiss` from your own state. Timers pause while the pointer or focus is inside, F6 reaches the stack, and a toast with an action stays until closed.",
+      "description": "A short message in a corner of the screen that says how an action turned out, then leaves on its own. Call `toast()` from any code in the browser, with no provider. It can have an Undo button, follow a promise, and be reached with F6, and its timer pauses while the reader is on it.",
       "registryDependencies": [
         "@adire-ui/close-button",
         "@adire-ui/cn",
@@ -3147,7 +3147,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Ties a label, a hint, a description, and an error to one control that has no props for them, such as a control you built or one from another package. It gives the control an id, aria-describedby, aria-invalid, aria-required, and disabled, and points its label at that id. The label sits above the control or beside it, with the hint at the end of its row. Input, Select, and Textarea take these props themselves and don't need it.",
+      "description": "Adds a label, a hint, a description, and an error to one control that has none of its own, such as one you built or one from another package. It gives the control an `id`, `aria-describedby`, `aria-invalid`, `aria-required`, and `disabled`. Input, Select, and Textarea take these props themselves.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -3169,7 +3169,7 @@
       "name": "fieldset",
       "type": "registry:ui",
       "title": "Fieldset",
-      "description": "Names several controls that answer one question together, such as the lines of an address, with a fieldset and legend. Takes a shared description and error, and lays the controls out in a stack, a wrapping row, or columns that drop as the space narrows, with an optional border. Disabling the group disables every control inside.",
+      "description": "Groups controls that answer one question, such as the lines of an address, in a native `<fieldset>` with a legend, a description, and an error. It stacks them, sets them side by side, or puts them in columns, with an optional border. `disabled` turns off every native control inside.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/dom",
@@ -3189,7 +3189,7 @@
       "name": "modal-dialog",
       "type": "registry:ui",
       "title": "Modal panel (shared)",
-      "description": "The modal panel AlertDialog, Modal, and Drawer share: a native <dialog> opened with showModal(), which traps focus, blocks the page behind, and closes on Escape. It keeps React's open state in step with the dialog, returns focus on close, and starts focus on initialFocus or the control marked data-initial-focus, and reports why it closed.",
+      "description": "The panel AlertDialog, Modal, and Drawer share, on a native <dialog> opened with showModal(). Its useModalDialog hook keeps a dialog of your own in step with React's open state, and returns focus on close.",
       "registryDependencies": [
         "@adire-ui/close-button",
         "@adire-ui/cn",
@@ -3210,7 +3210,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "A panel of text or controls beside the button that opened it, without blocking the page behind, opened by a click or, with openOnHover, a rest of the pointer. Focus moves into the panel, and Escape, a click outside, or tabbing away closes it and hands focus back. The panel is a named group in the top layer, so no scrolling container can clip it.",
+      "description": "A panel of text or controls beside the button that opens it, while the page behind stays usable. Focus moves into the panel, and Escape, or a press or focus outside it, closes it. With openOnHover, a mouse resting on the button opens it too.",
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/close-button",
@@ -3236,7 +3236,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "A short phrase about a control, shown when the pointer rests on it or it takes focus, but never on touch. It's wired as the control's description, or its name with asLabel. The pointer can move onto the tip, Escape hides it without moving focus, and it can draw an arrow.",
+      "description": "A short phrase about a control, shown when a mouse rests on it or the keyboard reaches it, but never on touch. Screen readers read it with the control, or as its name with asLabel. Escape hides it.",
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/cn",
@@ -3285,7 +3285,7 @@
       "name": "menu",
       "type": "registry:ui",
       "title": "Menu",
-      "description": "A list of actions behind a button, each running an action, opening a page, or toggling as a checkbox or radio item. It follows the ARIA menu pattern: arrow keys move focus between items and wrap, Home and End jump, typing cycles through matching labels, Escape closes and returns focus, and Tab closes and moves on. Items can have separators, group headings, icons, descriptions, shortcuts, a danger or success tone, and a submenu that opens beside them.",
+      "description": "A list of actions that opens from a button. Items can run an action, open a page, turn a setting on or off, or open a submenu, and can have icons, descriptions, shortcuts, group headings, and a danger or success color. It follows the ARIA menu pattern, with arrow keys and typing to move between items.",
       "registryDependencies": [
         "@adire-ui/anchor",
         "@adire-ui/dismiss",
@@ -3308,7 +3308,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context menu",
-      "description": "A menu of actions over an area, opened where the reader right-clicks or long-presses, or with Shift+F10 or the menu key from inside it. Its items, keys, and submenus are Menu's.",
+      "description": "A menu of actions that opens where the reader right-clicks, or presses and holds, on an area such as a card. Shift+F10 and the menu key open it from the keyboard. Its items, keys, and submenus are Menu's.",
       "files": [
         {
           "path": "src/composites/context-menu.tsx",
@@ -3349,7 +3349,7 @@
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
-      "description": "A row of menus, as at the top of an editor, following the ARIA menubar pattern: one Tab stop, left and right arrows along the bar, Down, Enter, or Space to open a menu, and with one open, the arrows and the pointer move to the next. Its menus are Menu's, submenus included.",
+      "description": "A bar of menus, such as File, Edit, and View at the top of an editor. The bar is one Tab stop, and the arrow keys move from one menu to the next. Its items and submenus are Menu's.",
       "files": [
         {
           "path": "src/composites/menubar.tsx",
@@ -3390,7 +3390,7 @@
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation menu",
-      "description": "A site's header navigation: links in a bar, and groups whose buttons show a panel of links, one at a time. It follows the ARIA disclosure navigation pattern, closes on Escape, a press outside, or focus leaving, marks the current page with aria-current, and routes its links through Link.",
+      "description": "The main links in a site's header, in a bar, with groups whose buttons open a panel of links. It marks the current page, sends its links through your router, and closes an open panel on Escape or a press outside.",
       "files": [
         {
           "path": "src/composites/navigation-menu.tsx",
@@ -3429,7 +3429,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert dialog",
-      "description": "Asks the reader one question in a modal panel with role=\"alertdialog\", with its consequence and a cancel and a confirm button. Focus starts on cancel, so Enter never confirms by accident, onOpenChange reports why it closed, and confirmDisabled holds the confirm button until something inside is done.",
+      "description": "Asks the reader one question over the page, such as whether to delete something, with a cancel and a confirm button. Focus starts on cancel, so Enter never confirms by accident. onOpenChange reports why it closed, and confirmDisabled holds the confirm button until something inside is done.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/button",
@@ -3452,7 +3452,7 @@
       "name": "modal",
       "type": "registry:ui",
       "title": "Modal",
-      "description": "A modal panel for your own content, such as a form, an editor, or a photo. It takes a title, widths from xs to 3xl or the whole screen, optional padding, and an optional header and footer that stay in view while the body scrolls. onOpenChange reports why it closed.",
+      "description": "A panel over the page for your own content, such as a form or a photo. It takes a title, widths from xs to 3xl or the whole window, and a header and a footer that stay in view while the body scrolls. onOpenChange reports why it closed.",
       "registryDependencies": [
         "@adire-ui/busy-shared",
         "@adire-ui/cn",
@@ -3496,7 +3496,7 @@
       "name": "lightbox",
       "type": "registry:ui",
       "title": "Lightbox",
-      "description": "Shows photos one at a time over the whole screen, with buttons, Arrow keys, swipes, and zoom, and optional thumbnails, full screen, and download buttons. Built on yet-another-react-lightbox, it takes its colors from your theme, opens on the index you pass, as PhotoGrid reports it, and has a labels prop for every word it says.",
+      "description": "Shows photos one at a time over the whole screen, with buttons, arrow keys, swipes, and zoom, and optional captions, thumbnails, full screen, and download. Built on yet-another-react-lightbox, it takes its colors from your theme and has a labels prop for its words.",
       "dependencies": ["yet-another-react-lightbox"],
       "registryDependencies": [],
       "files": [
@@ -3517,7 +3517,7 @@
       "name": "empty-state",
       "type": "registry:ui",
       "title": "Empty state",
-      "description": "Takes the place of a list, table, or region with nothing in it, with an icon tile, a title, a description, and actions. Its default words work as they are; `live` announces it when it replaces content.",
+      "description": "Fills the place of a list or a page with nothing in it, with an icon, a title, a description, and buttons. It can be announced when it replaces content.",
       "registryDependencies": ["@adire-ui/icon-tile", "@adire-ui/state-shared"],
       "files": [
         {
@@ -3533,7 +3533,7 @@
       "name": "loading-state",
       "type": "registry:ui",
       "title": "Loading state",
-      "description": "Takes the place of content that's still loading, with a spinner and a label it announces politely. It renders nothing for its first 250 milliseconds, so a quick load never flashes a spinner, and with `children` and `loading` it swaps to the content, after `minDuration` on screen. With `overlay`, it covers content being saved or refreshed instead, dimmed and out of reach, and focus returns to the same control. For placeholders shaped like the content, use Skeleton.",
+      "description": "Shows a spinner and an announced message where content is still loading, then the content when it arrives. It waits 250 milliseconds first, so a quick load doesn't flash. With `overlay`, it covers content that's being saved or refreshed. For placeholders in the content's shape, use skeleton.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/focus",
@@ -3557,7 +3557,7 @@
       "name": "error-state",
       "type": "registry:ui",
       "title": "Error state",
-      "description": "Takes the place of content that failed to load, with a warning badge, a retry button that shows `retrying`, and technical details in a closed disclosure with a copy button. Render it as your error boundary's fallback and pass its reset as `onRetry`; it's announced politely by default.",
+      "description": "Fills the place of content that failed to load, with what went wrong, a button to try again, and technical details the reader can open and copy. It works as an error boundary's fallback, and it's announced when it appears.",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/button-classes",
@@ -3582,7 +3582,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Previous and next controls for a paged list, with a summary or a row of page numbers between them, in a nav landmark with the current page marked aria-current=\"page\". Three shapes, numbers, worded, and summary, each with first and last page controls through showEdges. Pass href for links or onPageChange for buttons, never both; it slices no data, only reports the page asked for.",
+      "description": "Previous and Next for a list, with a control for each page or a line such as ",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/button-classes",
@@ -3604,7 +3604,7 @@
       "name": "stepper",
       "type": "registry:ui",
       "title": "Stepper",
-      "description": "Progress through a flow as an ordered list of finished, current, and upcoming steps, with the current one marked aria-current=\"step\", each finished one named in words, and steps marked as errors or optional. Read-only by default; pass onStepChange or href and finished steps become controls in a nav landmark.",
+      "description": "The steps of a flow, such as a checkout, in a row or a column, with finished steps ticked, the current one marked, and steps that have an error or are optional. Pass onStepChange or href and finished steps become buttons or links that go back.",
       "registryDependencies": [
         "@adire-ui/cn",
         "@adire-ui/link",

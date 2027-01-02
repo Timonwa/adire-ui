@@ -44,7 +44,7 @@ const meta = {
     },
     hidden: {
       control: "boolean",
-      description: "Hides the badge while keeping the element",
+      description: "Hides the badge and its `label` while keeping the element",
     },
     placement: {
       control: "select",
@@ -58,7 +58,8 @@ const meta = {
     },
     label: {
       control: "text",
-      description: "Words screen readers read for the badge",
+      description:
+        "Words screen readers read for the badge; without them, they skip it",
     },
   },
 } satisfies Meta<typeof Indicator>;

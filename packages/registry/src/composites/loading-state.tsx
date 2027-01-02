@@ -34,14 +34,14 @@ const SPINNER_SIZES: Record<StateSize, SpinnerSize> = {
   "3xl": "3xl",
 };
 
-/** LoadingState's props: the shared panel props, less the ones the label replaces, plus `label`, `hideLabel`, `overlay`, the timing and the content it stands in for. */
+/** LoadingState's props: the shared panel props, less the ones the label replaces, plus `label`, `hideLabel`, `overlay`, the timing, and the content it stands in for. */
 export interface LoadingStateProps extends Omit<
   StatePanelProps,
   "media" | "live" | "title" | "description" | "headingLevel" | "children"
 > {
   /** The text shown under the spinner and announced. Say what's loading, such as "Loading orders…". */
   label?: string;
-  /** Hides the label on screen and still announces it, for a region where the spinner alone is clear. */
+  /** Hides the label on screen and still announces it, for a place where the spinner alone is clear. */
   hideLabel?: boolean;
   /**
    * Keeps `children` on screen and covers them while loading, for content that's being saved

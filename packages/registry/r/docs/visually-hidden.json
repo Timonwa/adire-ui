@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "VisuallyHidden",
-      "description": "Hides content from sight but keeps it for screen readers, such as words that finish an icon's meaning. The content stays in the page, so it's read, found by search and translated.",
+      "description": "Hides content from sight but keeps it for screen readers, such as words that finish an icon's meaning. The content stays in the page, so translation tools translate it too.",
       "props": [
         {
           "name": "focusable",

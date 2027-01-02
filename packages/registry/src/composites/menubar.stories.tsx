@@ -54,21 +54,28 @@ const meta = {
     onSelect: fn(),
   },
   argTypes: {
-    menus: { control: false, description: "The menus, in order along the bar" },
-    label: { control: "text", description: "The bar's accessible name" },
+    menus: {
+      control: false,
+      description:
+        "The menus, in order along the bar, each with a name and its items",
+    },
+    label: {
+      control: "text",
+      description: "The bar's name for screen readers",
+    },
     onSelect: {
       control: false,
-      description: "Called with the item chosen in any menu",
+      description: "Called with the item the reader chose in any menu",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The bar's and menus' size",
+      description: "The padding and the text size of the bar and its menus",
     },
     radius: {
       control: "select",
       options: [...MENU_RADII],
-      description: "The bar's and menus' corners",
+      description: "The corners of the bar and its menus",
     },
   },
   parameters: { layout: "padded" },

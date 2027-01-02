@@ -70,42 +70,55 @@ const meta = {
     onSelect: fn(),
   },
   argTypes: {
-    children: { control: false, description: "The area the menu opens over" },
+    children: {
+      control: false,
+      description: "What the menu is for, and the area it opens over",
+    },
     items: {
       control: false,
-      description: "The menu's items, the shape Menu takes",
+      description: "The menu's items, in order, with every option Menu's have",
     },
-    label: { control: "text", description: "The menu's accessible name" },
+    label: {
+      control: "text",
+      description: "The menu's name for screen readers",
+    },
     open: {
       control: false,
-      description: "Whether the menu is open, to control it",
+      description: "Whether the menu is open, for a menu you control",
     },
     onOpenChange: {
       control: false,
-      description: "Called when the menu opens or closes",
+      description:
+        "Called with `true` when the menu opens and `false` when it closes",
     },
-    onSelect: { control: false, description: "Called with the chosen item" },
+    onSelect: {
+      control: false,
+      description:
+        "Called with the item the reader chose, after its own `onSelect`",
+    },
     closeOnSelect: {
       control: "boolean",
-      description: "Whether choosing an action closes the menu",
+      description:
+        "Whether choosing an action closes the menu; an item's own `closeOnSelect` wins",
     },
     longPressDelay: {
       control: "number",
-      description: "How long a touch is held to open",
+      description: "How long a touch is held to open the menu, in milliseconds",
     },
     disabled: {
       control: "boolean",
-      description: "Leaves the browser's own menu in place",
+      description: "Turns the menu off and leaves the browser's own in place",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The items' and panel's size",
+      description:
+        "The items' padding, the text size, and the panel's narrowest width together",
     },
     radius: {
       control: "select",
       options: [...MENU_RADII],
-      description: "The panel's corners",
+      description: "The panel's corners, which the items' own follow",
     },
   },
   parameters: { layout: "padded" },

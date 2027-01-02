@@ -65,7 +65,7 @@ export interface ComboboxLabels {
   loading: string;
   /** The option that adds what's typed, with `allowCustomValue`, such as `Add "indigo"`. */
   create: (text: string) => string;
-  /** The first word of each tag's remove button, which ends with the tag's text. */
+  /** The first word of the accessible name of each tag's remove button, which ends with the tag's text. */
   remove: string;
   /** Read aloud, and never shown, when a chosen value is taken off, given its text, such as "Eleko removed". */
   removed: (text: string) => string;
@@ -80,7 +80,7 @@ export const DEFAULT_COMBOBOX_LABELS: ComboboxLabels = {
   removed: (text) => `${text} removed`,
 };
 
-/** Whether an option shows for what's typed. The default matches its text anywhere, ignoring case. */
+/** Decides whether an option shows for the typed text. It isn't called while the field is empty. */
 export type ComboboxFilter = (option: SelectOption, text: string) => boolean;
 
 /* The slots of each option's parts, which the shared list draws. */
@@ -114,7 +114,7 @@ const MIN_HEIGHTS: Record<ComboboxSize, string> = {
   "3xl": "min-h-16",
 };
 
-/** The default filter: the option's text contains what's typed, ignoring case. */
+/** The default filter: the option's text contains what's typed, ignoring case. Call it in a `filter` of your own to match more than the text. */
 export const matchOptionText: ComboboxFilter = (option, text) =>
   getOptionText(option).toLocaleLowerCase().includes(text.toLocaleLowerCase());
 
@@ -124,7 +124,7 @@ export interface ComboboxSingleProps {
   multiple?: false;
   /** The chosen value, to control the field, or `""` for none. Pair it with `onValueChange`. */
   value?: string;
-  /** The value chosen at first, when you don't pass `value`. */
+  /** The value chosen at first, when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string;
   /** Called with the chosen option's `value`, or `""` when the reader clears the field. */
   onValueChange?: (value: string) => void;
@@ -136,7 +136,7 @@ export interface ComboboxMultipleProps {
   multiple: true;
   /** The chosen values, to control the field. Pair it with `onValueChange`. */
   value?: string[];
-  /** The values chosen at first, when you don't pass `value`. */
+  /** The values chosen at first, when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string[];
   /** Called with the new list of chosen values, in the order they were chosen. */
   onValueChange?: (value: string[]) => void;
@@ -151,7 +151,7 @@ export interface ComboboxBaseProps extends Omit<
   options: readonly (SelectOption | SelectOptionGroup)[];
   /** The typed text, to control it, such as to fetch results for it. Pair it with `onInputValueChange`. */
   inputValue?: string;
-  /** Called with the typed text as the reader types, and when choosing an option fills it in. */
+  /** Called with the field's text as the reader types, and when the field changes it, such as to fill in the chosen option. */
   onInputValueChange?: (text: string) => void;
   /**
    * Which options show for the typed text. Pass `false` when you filter them yourself,
@@ -165,7 +165,7 @@ export interface ComboboxBaseProps extends Omit<
   open?: boolean;
   /** Called with `true` when the list opens and `false` when it closes. */
   onOpenChange?: (open: boolean) => void;
-  /** Shows that the options are arriving: a spinner in the field, and `labels.loading` in the list. */
+  /** Shows that the options are arriving: a spinner in the field, and `labels.loading` in the list in place of the options. */
   loading?: boolean;
   /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
   hint?: ReactNode;
@@ -186,7 +186,7 @@ export interface ComboboxBaseProps extends Omit<
 }
 
 /**
- * Combobox's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at, and
+ * Combobox's props. Pass a visible `label`, an `aria-label`, or an `id` your own Label points at, and
  * `multiple` to choose several: the value is then a list of strings.
  */
 export type ComboboxProps = ComboboxBaseProps &

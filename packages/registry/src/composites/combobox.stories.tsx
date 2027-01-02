@@ -64,7 +64,11 @@ const meta = {
       control: "text",
       description: "The visible label above the field",
     },
-    options: { control: false, description: "The options, in order" },
+    options: {
+      control: false,
+      description:
+        "The options, in order, with option groups listed under their headings",
+    },
     multiple: {
       control: "boolean",
       description: "Lets the reader choose several, shown as tags",
@@ -75,27 +79,33 @@ const meta = {
     },
     defaultValue: {
       control: false,
-      description: "The value or values chosen at first",
+      description:
+        "The value or values chosen at first without `value`, and what a form reset returns to",
     },
     onValueChange: {
       control: false,
-      description: "Called with the chosen value, or the list of them",
+      description:
+        "Called with the chosen value, or with the list of them when `multiple` is on",
     },
     inputValue: {
       control: false,
-      description: "The typed text, to control it",
+      description:
+        "The typed text, to control it; pair it with `onInputValueChange`",
     },
     onInputValueChange: {
       control: false,
-      description: "Called with the typed text",
+      description:
+        "Called with the field's text as the reader types, and when the field changes it",
     },
     filter: {
       control: false,
-      description: "Which options show for the typed text",
+      description:
+        "Decides which options show for the typed text, or `false` when you filter them yourself",
     },
     allowCustomValue: {
       control: "boolean",
-      description: "Lets the reader add what they typed",
+      description:
+        "Lets the reader add what they typed, through an option at the end of the list",
     },
     open: {
       control: false,
@@ -107,7 +117,8 @@ const meta = {
     },
     loading: {
       control: "boolean",
-      description: "Shows that the options are arriving",
+      description:
+        "Options still arriving: a spinner in the field, and a message in the list in their place",
     },
     placeholder: {
       control: "text",
@@ -124,7 +135,8 @@ const meta = {
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description; sets `aria-invalid` and the danger border",
     },
     name: { control: "text", description: "The name the value submits under" },
     disabled: { control: "boolean", description: "Turns the field off" },

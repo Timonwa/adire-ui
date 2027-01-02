@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 
 /** Figure's props, plus a `<figure>`'s attributes. */
 export interface FigureProps extends ComponentProps<"figure"> {
-  /** What the caption is about, such as an Image, a quotation or a code sample. */
+  /** What the caption is about, such as an Image, a quotation, or a code sample. */
   children: ReactNode;
   /** The text under the content, such as what a picture shows or where a code sample goes. */
   caption: ReactNode;
@@ -12,7 +12,7 @@ export interface FigureProps extends ComponentProps<"figure"> {
 }
 
 /**
- * A picture, quotation or code sample with a caption under it, on a native `<figure>` and
+ * A picture, quotation, or code sample with a caption under it, on a native `<figure>` and
  * `<figcaption>`, so the two stay together for screen readers.
  */
 export function Figure({

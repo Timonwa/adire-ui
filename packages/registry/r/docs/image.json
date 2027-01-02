@@ -22,7 +22,7 @@
     },
     {
       "name": "Image",
-      "description": "Shows an image in a sized frame with a fixed shape, a shimmer while it loads and a fallback in place of the browser's broken-image icon. Size it with `wrapperClassName`, such as `w-64`.",
+      "description": "Shows an image in a frame with a fixed shape, a shimmer while it loads, and a fallback in place of the browser's broken-image icon. Size it with `wrapperClassName`, such as `w-64`.",
       "props": [
         {
           "name": "src",
@@ -41,7 +41,7 @@
           "type": "ImageAspect",
           "required": false,
           "default": "\"auto\"",
-          "description": "The frame's shape: `auto`, `square`, `video`, `portrait`, `wide` or a ratio such as `\"4/3\"`"
+          "description": "The frame's shape: `auto`, `square`, `video`, `portrait`, `wide`, or a ratio such as `\"4/3\"`"
         },
         {
           "name": "fit",
@@ -122,7 +122,7 @@
     {
       "name": "useImageLoadingStatus",
       "signature": "useImageLoadingStatus( src: string | null | undefined, onLoadingStatusChange?: (status: ImageLoadingStatus) => void, ): ImageLoadingState",
-      "description": "Tracks whether the image at `src` has loaded or failed, for your own components that show a fallback as Image and Avatar do. A new `src` starts again at `loading`."
+      "description": "Tracks whether the image at `src` has loaded or failed, for your own components that show a fallback as Image and Avatar do. A new `src` starts again at `loading`. `onLoadingStatusChange` is called with `loaded` or `error` when the image settles."
     }
   ],
   "types": [
@@ -132,7 +132,7 @@
   "slots": [
     {
       "slot": "image-frame",
-      "part": "The frame that sets the size, shape and corners, and clips the picture."
+      "part": "The frame that sets the size, shape, and corners, and clips the picture."
     },
     {
       "slot": "image-fallback",
@@ -148,7 +148,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Loaded only as the reader nears it, in a frame that keeps its shape so the page doesn't jump when the file arrives.",
+      "description": "A picture at its own shape, loaded only as the reader nears it.",
       "code": "<Image src={DEMO_SRC} alt=\"Rows of pale rings on dark blue\" />"
     },
     {

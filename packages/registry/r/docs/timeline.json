@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Timeline",
-      "description": "Items in order, each with a marker joined to the next by a rule, beside content of your own: the steps of a how-to, or events by date. No item is done or current; use Stepper for a flow's progress. Each item numbers itself, so the list works from MDX.",
+      "description": "Items in order, each with a marker joined to the next by a line, beside content of your own: the steps of a how-to, or events by date. No item is done or current, so use Stepper for progress through a task. CSS numbers the items, so you never pass an index.",
       "props": [
         {
           "name": "marker",
@@ -23,13 +23,13 @@
     },
     {
       "name": "TimelineItem",
-      "description": "One item of a `Timeline`: its marker, joined to the next by a rule, beside your content.",
+      "description": "One item of a Timeline: its marker, joined to the next by a line, beside your content.",
       "props": [
         {
           "name": "icon",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon in the marker's circle for this item, in place of its number or dot, such as a tick."
+          "description": "An icon in this item's marker, in place of its number or dot, such as a tick."
         },
         {
           "name": "tone",
@@ -44,7 +44,7 @@
             "info"
           ],
           "required": false,
-          "description": "Colors the item's marker, such as `success` for a delivered order. A status tone\nneeds words or an icon that say the same, since color alone says nothing to some readers."
+          "description": "Colors the item's marker, such as `success` for a delivered order. Say the same in the\nitem's words, because some readers can't tell the colors apart and screen readers skip the marker."
         }
       ],
       "passesThrough": [
@@ -59,15 +59,15 @@
     },
     {
       "slot": "timeline-item",
-      "part": "One item, with its marker, its content and the rule joining it to the next."
+      "part": "One item, with its marker, its content, and the line joining it to the next. It takes the item's `className`."
     },
     {
       "slot": "timeline-marker",
-      "part": "An item's marker: its number, a dot or its icon."
+      "part": "An item's marker: its number, a dot, or its icon."
     },
     {
       "slot": "timeline-rule",
-      "part": "The rule joining an item's marker to the next one's."
+      "part": "The line joining an item's marker to the next one's."
     },
     {
       "slot": "timeline-content",

@@ -71,10 +71,7 @@ export interface SwatchPickerProps<Key extends string = SwatchKey> extends Omit<
   swatches?: readonly Swatch<Key>[];
   /** The chosen swatch's key, such as `"teal"`, or `""` for none. Pass it with `onValueChange` to control the picker. */
   value?: Key | "";
-  /**
-   * The swatch chosen at first when `value` isn't passed.
-   * @default ""
-   */
+  /** The swatch chosen at first when `value` isn't passed. */
   defaultValue?: Key | "";
   /** Called with the key of the swatch the reader picks, or `""` when they press the chosen swatch again to clear it. */
   onValueChange?: (value: Key | "") => void;
@@ -82,7 +79,7 @@ export interface SwatchPickerProps<Key extends string = SwatchKey> extends Omit<
   size?: SwatchSize;
   /** Rounds each swatch's corners: `full` for circles, down to `none` for squares. */
   radius?: SwatchRadius;
-  /** Draws a check mark on the chosen swatch, along with the ring around it. */
+  /** Draws a check mark on the chosen swatch, along with its ring. */
   showCheck?: boolean;
   /** Lays the swatches out in this many columns, and the up and down arrow keys move by a row. Without it, the swatches wrap in a row. */
   columns?: number;
@@ -159,7 +156,7 @@ export function SwatchPicker<Key extends string = SwatchKey>({
   return (
     <div
       ref={mergedRef}
-      /* The group holding every swatch. */
+      /* The group that holds every swatch. It takes `className`. */
       data-slot="swatch-picker"
       role="group"
       aria-label={label}

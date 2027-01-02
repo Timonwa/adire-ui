@@ -22,7 +22,7 @@ const meta = {
     wrapperClassName: {
       control: "text",
       description:
-        "Classes for the outer box holding the label, the textarea and the lines under it",
+        "Classes for the outer box holding the label, the textarea, and the lines under it",
     },
     label: {
       control: "text",
@@ -32,7 +32,7 @@ const meta = {
     hint: {
       control: "text",
       description:
-        "A short note at the end of the label's row, such as Optional, read as part of the description",
+        "A short note at the end of the label's row, such as `Optional`, which screen readers read as part of the description",
     },
     description: {
       control: "text",
@@ -94,7 +94,7 @@ type Story = StoryObj<typeof meta>;
 
 const textareaRef = createRef<HTMLTextAreaElement>();
 
-/** Label, control and message in one field, wired together. */
+/** Label, control, and message in one field, wired together. */
 export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */
@@ -173,7 +173,7 @@ export const Required: Story = {
   args: { required: true },
 };
 
-/** The message is announced and the control is marked invalid. */
+/** The message is read with the field, which is marked invalid. */
 export const WithError: Story = {
   args: { error: "Market news cannot be empty." },
 };

@@ -21,7 +21,7 @@
           "name": "lines",
           "type": "number",
           "required": false,
-          "description": "With `shape=\"text\"`, the number of lines to stack, the last one shorter"
+          "description": "With `shape=\"text\"`, the number of lines to stack; the last one is shorter"
         },
         {
           "name": "radius",
@@ -38,14 +38,14 @@
             "full"
           ],
           "required": false,
-          "description": "The placeholder's corners, in place of the shape's own"
+          "description": "The placeholder's corners, in place of the ones its shape comes with"
         },
         {
           "name": "animated",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Whether the shimmer moves"
+          "description": "Whether the shimmer moves; under reduced motion it holds still either way"
         },
         {
           "name": "loading",
@@ -69,7 +69,7 @@
   "slots": [
     {
       "slot": "skeleton",
-      "part": "The placeholder, shaped by the hidden content inside it."
+      "part": "The placeholder, or the stack of lines with `lines`."
     }
   ],
   "setup": "import { Skeleton } from \"@/ui/base/skeleton\";\nimport { RADIUS_STEPS } from \"@/lib/utils/scales\";",
@@ -77,7 +77,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A single placeholder bone. Compose several to trace the shape of what is coming.",
+      "description": "One placeholder. Put several together to match the shape of the content that's coming.",
       "code": "<Skeleton className=\"h-24 w-64\" />"
     },
     {
@@ -89,7 +89,7 @@
     {
       "name": "Shapes",
       "kind": "example",
-      "description": "Each shape: a circle, a box and lines of text.",
+      "description": "Each shape: a circle, a rectangle, and lines of text.",
       "code": "<div style={{ display: \"flex\", gap: \"1rem\", alignItems: \"center\" }}>\n  <Skeleton shape=\"circle\" className=\"size-12\" />\n  <Skeleton shape=\"rect\" className=\"h-16 w-28\" />\n  <div style={{ width: \"10rem\" }}>\n    <Skeleton shape=\"text\" lines={3} />\n  </div>\n</div>"
     },
     {

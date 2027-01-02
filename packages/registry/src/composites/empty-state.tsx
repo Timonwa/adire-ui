@@ -21,8 +21,8 @@ const DEFAULT_ICON = (
 /** EmptyState's props: the shared panel props, plus `icon`. */
 export interface EmptyStateProps extends StatePanelProps {
   /**
-   * The icon inside the badge above the title, or `false` for no badge. Pass `media`
-   * instead for an illustration that shouldn't sit in a badge.
+   * The icon inside the badge above the title, or `false` for no badge. The badge sizes it
+   * and hides it from screen readers. For a picture with no badge, pass `media` instead.
    * @default An inbox icon
    */
   icon?: ReactNode | false;
@@ -42,7 +42,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <StatePanel
-      /* The panel: its media, words and actions in one centered stack. */
+      /* The panel: its media, words, and actions in one centered stack. */
       data-slot="empty-state"
       slots={{
         title: {

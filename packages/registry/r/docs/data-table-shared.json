@@ -9,7 +9,7 @@
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "title",
@@ -43,13 +43,13 @@
     },
     {
       "name": "DataTableSearch",
-      "description": "The list's search box, as a search landmark; Enter submits. Nothing when the list has no search.",
+      "description": "The list's search box, in a search landmark. Enter searches at once. It renders nothing when the list has no `search`.",
       "props": [
         {
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "className",
@@ -64,13 +64,13 @@
     },
     {
       "name": "DataTableFilterMenu",
-      "description": "Every filter and the sort in one panel behind an icon button. Nothing when the list has neither.",
+      "description": "Every filter and the sort in one panel behind an icon button. It renders nothing when the list has neither.",
       "props": [
         {
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "className",
@@ -89,7 +89,7 @@
     },
     {
       "name": "DataTableFilter",
-      "description": "One filter behind a button carrying its name, for a toolbar that shows each filter on its own.",
+      "description": "One filter behind a button with its name, for a toolbar that shows each filter on its own. It renders nothing when the list has no filter with that key.",
       "props": [
         {
           "name": "filter",
@@ -101,7 +101,7 @@
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "className",
@@ -120,7 +120,7 @@
     },
     {
       "name": "DataTableSortMenu",
-      "description": "The sort alone, behind a \"Sort\" button. Nothing when the list has one fixed order.",
+      "description": "The sort alone, behind a \"Sort\" button. It renders nothing when the list has no `sortOptions`.",
       "props": [
         {
           "name": "label",
@@ -133,7 +133,7 @@
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "className",
@@ -152,13 +152,13 @@
     },
     {
       "name": "DataTableChips",
-      "description": "One removable tag per applied filter value, and a way to clear them all. Nothing when none apply.",
+      "description": "One removable tag for each applied filter value, and a button that clears them all with the search. It renders nothing when no filter applies.",
       "props": [
         {
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "labels",
@@ -179,7 +179,7 @@
     },
     {
       "name": "DataTableNoMatches",
-      "description": "The body when a search or filter matches nothing — with the way out beside it.",
+      "description": "The state shown when a search or filter matches nothing, with a button that clears both.",
       "props": [
         {
           "name": "onClear",
@@ -215,7 +215,7 @@
           "name": "media",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon, spinner or illustration above the title, in place of the component's own. Size it to match `size`."
+          "description": "A picture or illustration above the title, in place of the component's own icon. It has no badge, so size it yourself."
         },
         {
           "name": "size",
@@ -231,7 +231,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, gaps and text size together."
+          "description": "The padding, gaps, and text size together."
         },
         {
           "name": "variant",
@@ -250,7 +250,7 @@
           "type": "ReactNode | false",
           "required": false,
           "default": "An inbox icon",
-          "description": "The icon inside the badge above the title, or `false` for no badge. Pass `media`\ninstead for an illustration that shouldn't sit in a badge."
+          "description": "The icon inside the badge above the title, or `false` for no badge. The badge sizes it\nand hides it from screen readers. For a picture with no badge, pass `media` instead."
         },
         {
           "name": "headingLevel",
@@ -277,13 +277,13 @@
     },
     {
       "name": "DataTableAnnouncer",
-      "description": "A polite status line, out of sight, that says how many results there are after a search, filter or page change (WCAG 4.1.3), so the reader hears the outcome without leaving the search box.",
+      "description": "A polite status line, out of sight, that says how many results there are after a search, filter, or page change (WCAG 4.1.3), so the reader hears the outcome without leaving the search box.",
       "props": [
         {
           "name": "list",
           "type": "DataTableListControls",
           "required": true,
-          "description": "The list's state from `useListControls`, with the page's data handed over."
+          "description": "The list's state from `useListControls`."
         },
         {
           "name": "labels",
@@ -305,7 +305,7 @@
     }
   ],
   "types": [
-    "interface DataTableListLabels {\n  /** The button after the chips that removes every applied filter. */\n  clearAll: string;\n  /** The title of the state shown when a search or filter matches nothing. */\n  noMatchesTitle: string;\n  /** The line under that title. */\n  noMatchesDescription: string;\n  /** The button in that state that clears the search and every filter. */\n  clearSearchAndFilters: string;\n  /** Announced after the list changes. Given the number, so a replacement can pluralize. */\n  results: (count: number) => string;\n}"
+    "interface DataTableListLabels {\n  /** The button after the chips that removes every applied filter and the search. */\n  clearAll: string;\n  /** The title of the state shown when a search or filter matches nothing. */\n  noMatchesTitle: string;\n  /** The line under that title. */\n  noMatchesDescription: string;\n  /** The button in that state that clears the search and every filter. */\n  clearSearchAndFilters: string;\n  /** Announced after the list changes. Given the number, so a replacement can pluralize. */\n  results: (count: number) => string;\n}"
   ],
   "slots": [
     {

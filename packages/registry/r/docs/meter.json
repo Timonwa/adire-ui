@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Meter",
-      "description": "Shows how much of a quota is used: a labeled bar with the numbers beside it. Set `thresholds` to take it from green to amber and then red as it fills. It renders `role=\"meter\"`, a level within a range; use ProgressBar for a task moving to completion. The numbers are always shown and read to screen readers, so the state never depends on color alone.",
+      "description": "Shows how much of a limit is used: a labeled bar with the amounts beside it. Set `thresholds` to take it from green to amber and then red as it fills. Use ProgressBar for a task that moves toward an end. The amounts are always in words, so the level never depends on color alone.",
       "props": [
         {
           "name": "value",
           "type": "number",
           "required": true,
-          "description": "How much is used, in the same unit as limit"
+          "description": "How much is used, in the same unit as `limit`"
         },
         {
           "name": "limit",
@@ -34,7 +34,7 @@
           "type": "{ warning: number; danger: number } | false",
           "required": false,
           "default": "false",
-          "description": "The fractions of the limit at which the bar goes from green to amber, then red; left out, it keeps its tone"
+          "description": "The fractions of the limit at which the bar goes from green to amber, then to red. Without them, it keeps its tone"
         },
         {
           "name": "tone",
@@ -53,7 +53,7 @@
           "name": "thresholdTones",
           "type": "{ warning?: Tone; danger?: Tone }",
           "required": false,
-          "description": "Your own tones past each threshold, for amber and red"
+          "description": "Your own tones past each threshold, in place of amber and red"
         },
         {
           "name": "sections",
@@ -83,7 +83,7 @@
           "name": "locale",
           "type": "string",
           "required": false,
-          "default": "DEFAULT_LOCALE",
+          "default": "\"en-US\"",
           "description": "The locale the default formatter writes numbers in"
         },
         {
@@ -106,7 +106,7 @@
           "name": "summary",
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the line beside the label"
+          "description": "Replaces the amounts beside the label"
         },
         {
           "name": "description",
@@ -137,7 +137,7 @@
   "slots": [
     {
       "slot": "meter",
-      "part": "The box holding the label row, the bar and the description."
+      "part": "The box holding the label, the bar, and the lines under it. It takes `className`."
     },
     {
       "slot": "meter-label",
@@ -233,7 +233,7 @@
     {
       "name": "WithThresholdTones",
       "kind": "example",
-      "description": "`tone` and `thresholdTones` replace the green, amber and red, here for a meter where filling up is good news.",
+      "description": "`tone` and `thresholdTones` replace the green, amber, and red, here for a meter where filling up is good news.",
       "code": "<Meter\n  label=\"Indigo used\"\n  value={4.2}\n  limit={10}\n  formatValue={kg}\n  thresholds={THRESHOLDS}\n  tone=\"neutral\"\n  thresholdTones={{ warning: \"primary\", danger: \"success\" }}\n/>"
     },
     {

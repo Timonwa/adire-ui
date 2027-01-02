@@ -17,11 +17,15 @@ const meta = {
   },
   argTypes: {
     count: { control: "number", description: "How many things are selected" },
-    total: { control: "number", description: "How many there are in all" },
+    total: {
+      control: "number",
+      description: 'How many there are in all, for "3 of 12 selected"',
+    },
     children: { control: false, description: "The actions for the selection" },
     onClear: {
       control: false,
-      description: "Shows a clear button that calls this",
+      description:
+        "Adds a clear button that calls this, to empty the selection",
     },
     placement: {
       control: "inline-radio",
@@ -31,7 +35,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The bar's padding and text",
+      description: "The bar's padding, and the size of the count",
     },
     labels: {
       control: false,

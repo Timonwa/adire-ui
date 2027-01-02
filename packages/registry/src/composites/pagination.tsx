@@ -14,7 +14,7 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the controls' height, padding, text and icons together, from `xs` to `3xl`. */
+/** A value of `size`: the controls' height, padding, text, and icons together, from `xs` to `3xl`. */
 export type PaginationSize = Size;
 /**
  * The values of `variant`, the shape the controls take. Every shape moves between pages
@@ -26,7 +26,7 @@ export type PaginationSize = Size;
  * - `summary`: chevrons around "Page 4 of 20". The same idea, narrower.
  */
 export const PAGINATION_VARIANTS = ["numbers", "worded", "summary"] as const;
-/** A value of `variant`: `numbers`, `worded` or `summary`. `PAGINATION_VARIANTS` describes each. */
+/** A value of `variant`: `numbers`, `worded`, or `summary`. `PAGINATION_VARIANTS` describes each. */
 export type PaginationVariant = (typeof PAGINATION_VARIANTS)[number];
 /** A value of `radius`: the corners of each control, from `none` to `full`. */
 export type PaginationRadius = Radius;
@@ -93,7 +93,7 @@ export interface PageItemsOptions {
 /**
  * Returns the pages the `numbers` shape shows, given the current page and the page count:
  * every page while they fit, otherwise the pages at each end, the current page's
- * neighbors and a gap for each stretch left out.
+ * neighbors, and a gap for each stretch left out. Keep `page` between 1 and `pageCount`.
  */
 export function getPageItems(
   page: number,
@@ -143,17 +143,17 @@ export interface PaginationBaseProps extends Omit<
 > {
   /** The page the reader is on, counting from one. A value outside the pages is held to the first or last. */
   page: number;
-  /** How many pages there are. */
+  /** How many pages there are. Below 1, nothing renders. */
   pageCount: number;
   /** How many pages the `numbers` shape shows on each side of the current page. */
   siblingCount?: number;
   /** How many pages the `numbers` shape always shows at each end, so the first and last pages stay one click away. */
   boundaryCount?: number;
-  /** Sets the controls' height, padding, text size and icon size together. */
+  /** Sets the controls' height, padding, text size, and icon size together. */
   size?: PaginationSize;
   /** The corners of each control. */
   radius?: PaginationRadius;
-  /** The navigation landmark's accessible name. */
+  /** The navigation landmark's accessible name. Say what the pages hold, such as "Pattern pages". */
   label?: string;
   /** The shape the controls take. `PAGINATION_VARIANTS` describes each. */
   variant?: PaginationVariant;
@@ -169,7 +169,7 @@ export interface PaginationBaseProps extends Omit<
    * long list where the ends matter.
    */
   showEdges?: boolean;
-  /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
+  /** Turns off every control, such as while the next page loads. They stay in place, marked unavailable, and buttons stay focusable. */
   disabled?: boolean;
 }
 
@@ -288,7 +288,7 @@ export function Pagination({
     const shared = {
       "aria-label": name,
       "aria-current": isCurrent ? ("page" as const) : undefined,
-      /* One control: previous, next, first, last or a page. */
+      /* One control: previous, next, first, last, or a page. */
       "data-slot": "pagination-item",
     };
 
@@ -343,7 +343,7 @@ export function Pagination({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        /* A chevron in a previous, next, first or last control. */
+        /* The arrow in a previous, next, first, or last control. */
         data-slot="pagination-icon"
         /* Sideways chevrons point the wrong way in RTL, so they flip. */
         className="shrink-0 rtl:-scale-x-100"

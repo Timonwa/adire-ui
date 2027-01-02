@@ -61,7 +61,7 @@ export interface ColorInputBaseProps extends Omit<
 }
 
 /**
- * ColorInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * ColorInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type ColorInputProps = ColorInputBaseProps &
@@ -90,7 +90,7 @@ export type ColorInputProps = ColorInputBaseProps &
 
 /**
  * A field for one color, on the browser's own `<input type="color">`, with Input's label,
- * description and error. Pressing it opens the browser's own picker, and the value is always
+ * description, and error. Pressing it opens the browser's own picker, and the value is always
  * `#rrggbb`. To type the code as well, use ColorPicker; for a fixed set of colors, SwatchPicker.
  */
 export function ColorInput({
@@ -112,7 +112,7 @@ export function ColorInput({
       : undefined;
   return (
     <Input
-      /* The `<input type="color">` itself, renamed from Input's slot; the label, description and error keep Input's. */
+      /* The `<input type="color">` itself, renamed from Input's slot; the label, description, and error keep Input's slots. */
       data-slot="color-input"
       {...props}
       type="color"

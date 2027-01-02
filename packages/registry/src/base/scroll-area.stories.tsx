@@ -22,7 +22,8 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "Names the area for screen readers",
+      description:
+        "Names the area for screen readers, such as Order history; the area is a Tab stop",
     },
     orientation: {
       control: "inline-radio",

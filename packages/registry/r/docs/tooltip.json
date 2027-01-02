@@ -3,19 +3,19 @@
   "components": [
     {
       "name": "Tooltip",
-      "description": "A short phrase about the control under the pointer or focus. Takes text only: a pointer cannot reach the tip without leaving the control that triggered it, so anything interactive inside would be unreachable. Use `Popover` for content with controls in it. Wired with `aria-describedby`, so a screen reader reads the control's own name and then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.",
+      "description": "A short phrase about a control, shown when a mouse rests on it or the keyboard moves focus to it, but never on touch. Screen readers read it after the control's name. It holds text only, because the keyboard can't reach anything inside it. For links or controls, use Popover.",
       "props": [
         {
           "name": "children",
           "type": "ReactElement<OverlayTriggerProps>",
           "required": true,
-          "description": "The one focusable element the tip describes, such as a Button"
+          "description": "The one control the tip describes, such as a Button. It has to take focus"
         },
         {
           "name": "onClick",
           "type": "MouseEventHandler<HTMLElement>",
           "required": false,
-          "description": "Runs after the child's own `onClick`, unless that calls `preventDefault()`; a Popover or Menu wrapped around the Tooltip opens through it"
+          "description": "Runs after the child's own `onClick`, unless that calls `preventDefault()`. A Popover or Menu wrapped around the Tooltip opens through it"
         },
         {
           "name": "content",
@@ -34,7 +34,7 @@
           ],
           "required": false,
           "default": "\"top\"",
-          "description": "The edge of the child the tip opens from; it flips when there's no room"
+          "description": "The edge of the control the tip opens from. It opens from the opposite edge when there's no room"
         },
         {
           "name": "align",
@@ -46,7 +46,7 @@
           ],
           "required": false,
           "default": "\"center\"",
-          "description": "Where the tip sits along that edge"
+          "description": "Where the tip sits along that edge, lined up with the control's start, center, or end"
         },
         {
           "name": "size",
@@ -62,27 +62,27 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The tip's padding and text size together"
+          "description": "Sets the tip's padding and text size together"
         },
         {
           "name": "delay",
           "type": "number",
           "required": false,
           "default": "400",
-          "description": "Milliseconds of hover before the tip shows; keyboard focus shows it at once"
+          "description": "How long the pointer rests before the tip shows, in milliseconds. Keyboard focus shows it at once"
         },
         {
           "name": "closeDelay",
           "type": "number",
           "required": false,
           "default": "150",
-          "description": "Milliseconds the tip stays after the pointer leaves"
+          "description": "How long the tip stays after the pointer leaves, in milliseconds"
         },
         {
           "name": "open",
           "type": "boolean",
           "required": false,
-          "description": "Whether the tip shows, for a tip you control"
+          "description": "Whether the tip shows, for a tip you control. Pair it with `onOpenChange`"
         },
         {
           "name": "defaultOpen",
@@ -102,7 +102,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Stops the tip showing"
+          "description": "Stops the tip from showing. Screen readers still read it"
         },
         {
           "name": "arrow",
@@ -123,19 +123,19 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Makes the tip the child's accessible name instead of its description"
+          "description": "Makes the tip the control's accessible name instead of its description, for a button with only an icon"
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the tip itself"
+          "description": "Classes for the tip itself. The arrow takes the same background color"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the box around the child, such as `flex-1` where the child must fill a flex row"
+          "description": "Classes for the box around the control, such as `flex-1` where the control fills its share of a flex row"
         },
         {
           "name": "ref",
@@ -150,15 +150,15 @@
   "slots": [
     {
       "slot": "tooltip-trigger",
-      "part": "The box around the child, which the tip is placed against. It takes `wrapperClassName`."
+      "part": "The box around the control, which the tip is placed against. It takes `wrapperClassName`."
     },
     {
       "slot": "tooltip",
-      "part": "The tip, in the top layer. It takes `className`."
+      "part": "The tip. It takes `className`."
     },
     {
       "slot": "tooltip-arrow",
-      "part": "The arrow pointing at the control, on the edge facing it."
+      "part": "The small arrow pointing at the control, with `arrow`."
     }
   ],
   "setup": "import { IconButton } from \"@/ui/base/icon-button\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tooltip } from \"@/ui/composites/tooltip\";\nimport { SIZES } from \"@/lib/utils/scales\";\nimport { ANCHOR_ALIGNS, ANCHOR_SIDES } from \"@/lib/utils/anchor\";",

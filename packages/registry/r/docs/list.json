@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "List",
-      "description": "A bulleted, numbered or plain list, with markers in a tone's color. Put each point in a `ListItem`; nest a List inside one for sub-points.",
+      "description": "A bulleted, numbered, or plain list, with markers in a tone's color. Put each point in a `ListItem`; nest a List inside one for sub-points.",
       "props": [
         {
           "name": "marker",
@@ -22,7 +22,7 @@
           ],
           "required": false,
           "default": "\"disc\"",
-          "description": "What marks each item; a numbered or lettered marker renders an `<ol>`, so `start` and `reversed` apply"
+          "description": "What marks each item; a numbered or lettered marker renders an `<ol>`, which also takes `start` and `reversed`"
         },
         {
           "name": "icon",
@@ -57,7 +57,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The text size, the marker size and the space between items together"
+          "description": "The text size, the marker size, and the space between items together"
         },
         {
           "name": "markerAlign",
@@ -148,13 +148,13 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the text, the marker and the space between items together.",
+      "description": "Each size sets the text, the marker, and the space between items together.",
       "code": "<div className=\"grid gap-6\">\n  {SIZES.map((size) => (\n    <List marker=\"dot\" tone=\"primary\" key={size} size={size}>\n      <ListItem>Size {size}, first line</ListItem>\n      <ListItem>\n        Size {size}, a longer point that wraps onto a second line, with its dot\n        beside the first line\n      </ListItem>\n    </List>\n  ))}\n</div>"
     },
     {
       "name": "Markers",
       "kind": "example",
-      "description": "Every marker, from the browser's bullets and numbers to the tone dot and none.",
+      "description": "Every marker: the browser's bullets, numbers, and letters, the dot in the tone's color, and none.",
       "code": "<div className=\"grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-6\">\n  {LIST_MARKERS.map((marker) => (\n    <List key={marker} marker={marker}>\n      <ListItem>{marker}, first</ListItem>\n      <ListItem>{marker}, second</ListItem>\n    </List>\n  ))}\n</div>"
     },
     {

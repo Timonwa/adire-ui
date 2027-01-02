@@ -12,7 +12,7 @@ const meta = {
       control: "inline-radio",
       options: [...CODE_VARIANTS],
       description:
-        "Whether the code sits in a tinted box or shows in the monospace font alone",
+        "Whether the code sits in a box: `soft` draws a tinted box with a border, and `plain` shows the monospace font alone",
     },
   },
 } satisfies Meta<typeof Code>;

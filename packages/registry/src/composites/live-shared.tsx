@@ -10,7 +10,7 @@ const subscribeToNothing = () => () => {};
  * Renders a live region's text one commit after the region mounts, because screen readers
  * often skip a region that arrives with its text already in it. Rendered on the server, or
  * hydrating server HTML, it shows the text at once, so the page has its words without
- * JavaScript. Alert, Toast and the state panels render their words through it; it isn't
+ * JavaScript. Alert, Toast, and the state panels render their words through it; it isn't
  * meant to be used on its own.
  */
 export function LiveText({ children }: { children: ReactNode }) {

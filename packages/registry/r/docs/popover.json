@@ -3,53 +3,53 @@
   "components": [
     {
       "name": "Popover",
-      "description": "A panel of content or controls anchored to what opened it, and non-modal: the page behind stays live, so a reader can scroll it, click it and keep working. That is the whole difference from a dialog, and it decides everything else: no scrim, no focus trap, Escape closes, a click outside closes, and focus goes into the panel so its controls can be reached without a mouse. For choosing one value, use `Select`; for a list of actions, `Menu`; for a short phrase on hover, `Tooltip`. Use Popover when the content is neither a list nor a sentence, such as a filter form, a profile card or a date picker.",
+      "description": "A panel of text or controls beside the button that opens it. The page behind stays usable, and focus moves into the panel. Escape, or a press or focus outside it, closes it. Use it for a few filters, a short form, or a profile card. To choose one value, use Select; for a list of actions, Menu; for a short phrase about a control, Tooltip.",
       "props": [
         {
           "name": "trigger",
           "type": "ReactNode",
           "required": true,
-          "description": "The control that opens the panel, such as a Button, wired with `aria-expanded` and a click that toggles"
+          "description": "The control that opens the panel, such as a Button. Popover adds `aria-expanded`, `aria-controls`, and a click that toggles the panel"
         },
         {
           "name": "open",
           "type": "boolean",
           "required": false,
-          "description": "Whether the panel is open, kept in your state"
+          "description": "Whether the panel is open, for a panel you control. Pair it with `onOpenChange`"
         },
         {
           "name": "defaultOpen",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Whether the panel is open at first, when `open` isn't passed"
+          "description": "Whether the panel is open at first, when `open` isn't passed. Focus then moves into it as the page loads"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "description": "Called with the new open state on a trigger click, or `false` on Escape, an outside press or the close button"
+          "description": "Called with the new open state on a trigger click, or `false` on Escape, a press or focus outside, or the close button"
         },
         {
           "name": "openOnHover",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Opens the panel while the pointer rests on the trigger, too"
+          "description": "Opens the panel while a mouse rests on the trigger, too. Focus moves into it then as well"
         },
         {
           "name": "delay",
           "type": "number",
           "required": false,
           "default": "300",
-          "description": "With `openOnHover`, milliseconds of hover before it opens"
+          "description": "With `openOnHover`, how long the pointer rests before the panel opens, in milliseconds"
         },
         {
           "name": "closeDelay",
           "type": "number",
           "required": false,
           "default": "150",
-          "description": "With `openOnHover`, milliseconds it stays after the pointer leaves"
+          "description": "With `openOnHover`, how long the panel stays after the pointer leaves, in milliseconds"
         },
         {
           "name": "offset",
@@ -102,7 +102,7 @@
           ],
           "required": false,
           "default": "\"bottom\"",
-          "description": "The edge of the trigger the panel opens from; it flips when there's no room"
+          "description": "The edge of the trigger the panel opens from. It opens from the opposite edge when there's no room"
         },
         {
           "name": "align",
@@ -114,7 +114,7 @@
           ],
           "required": false,
           "default": "\"start\"",
-          "description": "Where the panel sits along that edge"
+          "description": "Where the panel sits along that edge, lined up with the trigger's start, center, or end"
         },
         {
           "name": "size",
@@ -130,7 +130,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The panel's width, padding and text size together"
+          "description": "Sets the panel's width, padding, and text size together"
         },
         {
           "name": "radius",
@@ -147,7 +147,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The panel's corners"
+          "description": "Rounds the panel's corners"
         },
         {
           "name": "closeLabel",
@@ -160,13 +160,13 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the panel, merged after Popover's own."
+          "description": "Classes for the panel, merged with Popover's own."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "What the panel holds: text, a form or other controls"
+          "description": "What the panel holds: text, a form, or other controls. It stays in the page while the panel is closed"
         }
       ],
       "passesThrough": [
@@ -177,19 +177,19 @@
   "slots": [
     {
       "slot": "popover-trigger",
-      "part": "The wrapper around the trigger, which the panel is placed against."
+      "part": "The box around the trigger, which the panel is placed against."
     },
     {
       "slot": "popover",
-      "part": "The panel, a named group in the top layer."
+      "part": "The panel, a named group. It takes `className`."
     },
     {
       "slot": "popover-header",
-      "part": "The row holding the heading and the close button, with `showLabel`."
+      "part": "The row with the heading and the close button, shown with `showLabel`."
     },
     {
       "slot": "popover-title",
-      "part": "The heading, which shows `label`."
+      "part": "The heading, which shows `label`, with `showLabel`."
     },
     {
       "slot": "popover-close",
@@ -197,11 +197,11 @@
     },
     {
       "slot": "popover-body",
-      "part": "The box holding `children`."
+      "part": "The box around `children`. It scrolls when `arrow` is set and the content is too tall."
     },
     {
       "slot": "popover-arrow",
-      "part": "The arrow pointing at the trigger, on the edge facing it."
+      "part": "The small arrow pointing at the trigger, with `arrow`."
     }
   ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Input } from \"@/ui/base/input\";\nimport { Popover, POPOVER_RADII } from \"@/ui/composites/popover\";\nimport { SIZES, type Size } from \"@/lib/utils/scales\";\nimport {\n  ANCHOR_ALIGNS,\n  ANCHOR_SIDES,\n  type AnchorAlign,\n  type AnchorSide,\n} from \"@/lib/utils/anchor\";",

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Slider",
-      "description": "One value on a track that fills up to the thumb, such as a volume or an opacity. It's a native range, so the keys, form submission and what a screen reader says come from the browser. In right to left, the track fills from the right.",
+      "description": "One value on a track that fills up to the thumb, such as a volume or an opacity. It's a native range, so the keys, form submission, and what a screen reader says come from the browser. In a right-to-left layout, the track fills from the right.",
       "props": [
         {
           "name": "label",
@@ -55,7 +55,7 @@
           "name": "onValueCommit",
           "type": "(value: number) => void",
           "required": false,
-          "description": "Called with the value once the reader lets go"
+          "description": "Called with the value once the reader lets go of the thumb or a key"
         },
         {
           "name": "orientation",
@@ -73,13 +73,13 @@
           "type": "number",
           "required": false,
           "default": "min",
-          "description": "The value the fill starts from"
+          "description": "The value the fill starts from, `min` unless you set it"
         },
         {
           "name": "marks",
           "type": "SliderMark[]",
           "required": false,
-          "description": "Labeled points along the track"
+          "description": "Points marked along the track, each with an optional label"
         },
         {
           "name": "size",
@@ -95,7 +95,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The track height, thumb size and label text"
+          "description": "The track's height, the thumb's size, and the text"
         },
         {
           "name": "tone",
@@ -120,7 +120,7 @@
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Submits the value under this name"
+          "description": "The name the value submits under"
         },
         {
           "name": "formatValue",
@@ -182,7 +182,7 @@
     },
     {
       "slot": "slider-input",
-      "part": "The native range input: the track, fill and thumb."
+      "part": "The native range input: the track, the fill, and the thumb."
     },
     {
       "slot": "slider-marks",
@@ -210,7 +210,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the track, the handle and the label together.",
+      "description": "Each size sets the track, the thumb, and the text together.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <Slider defaultValue={60} key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
@@ -228,7 +228,7 @@
     {
       "name": "FormattedValue",
       "kind": "example",
-      "description": "`formatValue` writes the value your way, such as a currency, a unit or a percentage. A screen reader hears the same text.",
+      "description": "`formatValue` writes the value your way, such as a currency, a unit, or a percentage. A screen reader hears the same text.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  <Slider\n    label=\"Currency\"\n    max={50_000}\n    step={500}\n    defaultValue={12_500}\n    formatValue={(naira) => NAIRA.format(naira)}\n  />\n  <Slider\n    label=\"Unit\"\n    max={50}\n    defaultValue={20}\n    formatValue={(km) => `${km} km`}\n  />\n  <Slider\n    label=\"Percent\"\n    max={1}\n    step={0.05}\n    defaultValue={0.6}\n    formatValue={(share) => `${Math.round(share * 100)}%`}\n  />\n</div>"
     },
     {

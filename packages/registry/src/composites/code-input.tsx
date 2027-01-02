@@ -73,30 +73,21 @@ export interface CodeInputProps extends Omit<
   ComponentProps<"div">,
   "onChange" | "defaultValue"
 > {
-  /** The group's name, shown above the boxes, such as "Verification code". */
+  /** The name of the whole group, shown above the boxes, such as "Verification code". */
   label: string;
   /** Hides `label` from view but keeps it as the group's name. */
   hideLabel?: boolean;
-  /**
-   * How many boxes, one character each.
-   * @default 6
-   */
+  /** How many boxes there are, one for each character. */
   length?: number;
-  /**
-   * Which characters the boxes take. Others are dropped as they're typed or pasted.
-   * @default "numeric"
-   */
+  /** Which characters the boxes take: digits, or letters and digits. Any other is dropped as it's typed or pasted. */
   type?: CodeInputType;
   /** The code, to control the boxes. Pair it with `onValueChange`. */
   value?: string;
-  /**
-   * The code shown at first, when you don't pass `value`.
-   * @default ""
-   */
+  /** The code shown at first, when you don't pass `value`. */
   defaultValue?: string;
   /** Called with the code so far each time it changes, whether or not you pass `value`. */
   onValueChange?: (value: string) => void;
-  /** Called once with the whole code when the last box fills, such as to check it straight away. */
+  /** Called with the whole code when every box is filled, and again if the reader changes a character after that. Use it to check the code without a button. */
   onComplete?: (value: string) => void;
   /** Submits the code with a form under this name, through a hidden input. */
   name?: string;
@@ -104,17 +95,17 @@ export interface CodeInputProps extends Omit<
   mask?: boolean;
   /** A description under the boxes. Screen readers read it on entering the group. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on every box. Pass `true` to mark them invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` and the danger border on every box. Pass `true` to mark them invalid with no message. */
   error?: ReactNode;
   /** Sets each box's size and text, and the label's. */
   size?: CodeInputSize;
   /** How each box is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: CodeInputVariant;
-  /** Turns off every box. */
+  /** Turns off every box, and leaves the code out of the form. */
   disabled?: boolean;
   /** Focuses the first box when the boxes first render, for a screen that asks for the code alone. */
   autoFocus?: boolean;
-  /** The boxes' accessible names, merged over `DEFAULT_CODE_INPUT_LABELS`. */
+  /** The boxes' accessible names, to change or translate. Without it, they're the English in `DEFAULT_CODE_INPUT_LABELS`. */
   labels?: Partial<CodeInputLabels>;
 }
 
@@ -257,7 +248,7 @@ export function CodeInput({
       aria-labelledby={labelId}
       aria-describedby={describedBy}
       aria-disabled={disabled || undefined}
-      /* The group holding the label, the boxes and the lines under them. It takes `className`. */
+      /* The group around the label, the boxes, and the lines under them. It takes `className`. */
       data-slot="code-input"
       className={cn("flex flex-col", className)}
       {...props}

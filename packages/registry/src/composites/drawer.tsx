@@ -35,11 +35,11 @@ export type DrawerRadius = PanelRadius;
 
 /* How far a swipe down on a bottom drawer must travel to close it, in pixels. */
 const SWIPE_CLOSE_PX = 80;
-/** A value of `size`: the padding, title, description and close button together, from `xs` to `3xl`. */
+/** A value of `size`: the padding, title, description, and close button together, from `xs` to `3xl`. */
 export type DrawerSize = Size;
 /** A value of `headingLevel`: the level of the title's heading. */
 export type DrawerHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-/** How the reader closed the drawer: `"close-button"`, `"backdrop"`, `"escape"` or `"swipe"`. */
+/** How the reader closed the drawer: `"close-button"`, `"backdrop"`, `"escape"`, or `"swipe"`. Drawer never sends `"cancel"`, which AlertDialog uses. */
 export type DrawerCloseReason = PanelCloseReason;
 
 /* Everything inside that has a size: the padding of each region, the heading and the
@@ -171,17 +171,17 @@ const INNER_CORNERS: Record<DrawerEdge, Record<DrawerRadius, string>> = {
 export interface DrawerProps extends Omit<PanelAxes, "width" | "radius"> {
   /** Whether the drawer is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` and how the reader closed the drawer: the close button, a backdrop click, Escape or a swipe. Pass your state's setter. */
+  /** Called with `false` and how the reader closed the drawer: the close button, a backdrop click, Escape, or a swipe down on a bottom drawer. Pass your state's setter. */
   onOpenChange: (open: boolean, reason?: DrawerCloseReason) => void;
   /** The heading, at `headingLevel`. It's also the drawer's accessible name. */
   title: ReactNode;
   /**
-   * The level of the title's heading.
+   * The level of the title's heading. Match it to your page's outline.
    * @default 2
    */
   headingLevel?: DrawerHeadingLevel;
   /**
-   * The corners away from the screen's edge. The corners against it stay square.
+   * The corners away from the screen's edge, from `none` to `3xl`. The corners against the edge stay square.
    * @default "lg"
    */
   radius?: DrawerRadius;
@@ -189,28 +189,28 @@ export interface DrawerProps extends Omit<PanelAxes, "width" | "radius"> {
   description?: ReactNode;
   /** The side the drawer comes in from. `end` is the right in a left-to-right page and the left in a right-to-left one. */
   edge?: DrawerEdge;
-  /** How far the drawer comes in: its width from `start` or `end`, its height from `top` or `bottom`. */
+  /** How far the drawer can come in: its greatest width from `start` or `end`, or its greatest height from `top` or `bottom`. `full` covers the whole screen. */
   depth?: DrawerDepth;
-  /** A row pinned below the body, for the drawer's actions. It stays in view while the body scrolls. */
+  /** A row below the body, for the drawer's actions. It stays in view while the body scrolls. */
   footer?: ReactNode;
   /**
-   * Set to `false` to drop the body's padding, for content pinned to the top of the body,
-   * such as a tab strip that has to meet the header. That content sets its own spacing.
+   * Set to `false` to drop the body's padding, for content that has to meet the header or
+   * the drawer's sides, such as a row of tabs. That content sets its own spacing.
    */
   padded?: boolean;
-  /** Announced to screen readers while `busy`, and shown as the title of the layer over the blocked content. */
+  /** What screen readers announce while `busy`, and the tooltip over the dimmed content. */
   busyLabel?: string;
   /** The drawer's content, in the body that scrolls. */
   children: ReactNode;
 }
 
 /**
- * A modal panel that slides in from an edge of the screen, with a heading, a body that
- * scrolls and an optional footer: for filters, a record's details or a form.
+ * A panel that slides in from an edge of the screen, with a title, a body that scrolls,
+ * and an optional footer, for filters, a record's details, or a form.
  *
- * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, blocks
- * the page behind and closes it on Escape. Focus starts on the close button; with
- * `dismissible={false}` there's none, so mark the control to start on `data-initial-focus`.
+ * It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside,
+ * blocks the page behind, and closes it on Escape. Focus starts on the close button. To
+ * start it somewhere else, pass `initialFocus`.
  */
 export function Drawer({
   open,
@@ -293,7 +293,7 @@ export function Drawer({
       /* Read by the stylesheet, which slides the drawer in from the edge it is pinned
 			   to — so it goes back the way it came rather than fading on the spot. */
       closeProps={{
-        /* The close button, where focus starts: the way out is what a reader wants first. */
+        /* The close button, where focus starts. */
         "data-slot": "drawer-close",
         "data-initial-focus": "",
       }}
@@ -331,7 +331,7 @@ export function Drawer({
       {(close) => (
         <>
           <div
-            /* The region pinned above the body: the title and the close button in one row, with the description under them. */
+            /* The area above the body, with the title, the close button, and the description. */
             data-slot="drawer-header"
             {...swipe}
             className={cn(
@@ -364,7 +364,7 @@ export function Drawer({
           </div>
 
           <BusyWrap
-            /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+            /* The box around the body and the footer, which dims and shows a spinner while `busy`. */
             data-slot="drawer-busy"
 
             busy={busy}
@@ -375,7 +375,7 @@ export function Drawer({
             {/* Focusable so a keyboard reader can scroll a body with nothing focusable
                 in it (2.1.1), and named by the heading so it isn't announced bare. */}
             <div
-              /* The body that scrolls, holding `children`. */
+              /* The body, which scrolls and holds `children`. */
               data-slot="drawer-body"
               role="region"
               aria-labelledby={headingId}
@@ -391,7 +391,7 @@ export function Drawer({
 
             {footer && (
               <div
-                /* The row pinned below the body, with `footer`. */
+                /* The row below the body, with `footer`. */
                 data-slot="drawer-footer"
                 className={cn(
                   "flex flex-wrap items-center justify-end gap-2 border-t border-border",

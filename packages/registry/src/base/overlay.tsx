@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 
 /** The values of `opacity`: how strongly the scrim dims the page, from `light` to `dark`. */
 export const OVERLAY_OPACITIES = ["light", "medium", "dark"] as const;
-/** A value of `opacity`: `light`, `medium` or `dark`. */
+/** A value of `opacity`: `light`, `medium`, or `dark`. */
 export type OverlayOpacity = (typeof OVERLAY_OPACITIES)[number];
 
 /* Layered over the theme's --overlay scrim color, so themes tint the dim. */
@@ -15,7 +15,7 @@ const OPACITIES: Record<OverlayOpacity, string> = {
   dark: "opacity-100 brightness-50",
 };
 
-/** Overlay's props: a `<div>`'s attributes, plus whether it shows, the blur and the opacity. */
+/** Overlay's props: a `<div>`'s attributes, plus whether it shows, its blur, and its opacity. */
 export interface OverlayProps extends ComponentProps<"div"> {
   /** Shows the scrim. When it turns `false`, the scrim fades out, then renders nothing. */
   open: boolean;
@@ -32,7 +32,7 @@ export interface OverlayProps extends ComponentProps<"div"> {
 
 /**
  * A scrim that covers the viewport, or one area with `contained`, and dims what's behind it,
- * for a panel you build without a `<dialog>`. It has no role, focus or keys of its own; the
+ * for a panel you build without a `<dialog>`. It has no role, focus, or keys of its own; the
  * panel above it owns them. It sits at the theme's `--z-overlay` level.
  */
 export function Overlay({

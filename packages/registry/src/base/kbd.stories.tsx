@@ -18,7 +18,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "The words a screen reader says in place of the key's symbol, such as `Command` for ⌘",
+        "What a screen reader says in place of the key's symbol, such as `Command` for ⌘. Leave it out when the key shows a word.",
     },
   },
 } satisfies Meta<typeof Kbd>;

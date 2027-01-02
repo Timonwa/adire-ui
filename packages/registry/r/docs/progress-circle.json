@@ -9,7 +9,7 @@
           "name": "value",
           "type": "number",
           "required": true,
-          "description": "How far along the work is, between `min` and `max`"
+          "description": "How far along the work is, from `min` to `max`"
         },
         {
           "name": "min",
@@ -36,7 +36,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows the value as text in the middle"
+          "description": "Shows the value as text in the middle, a percentage unless `valueLabel` writes it"
         },
         {
           "name": "valueLabel",
@@ -50,7 +50,7 @@
           "type": "string",
           "required": false,
           "default": "DEFAULT_LOCALE",
-          "description": "The locale numbers are written in, such as de-DE"
+          "description": "The locale the percentage is written in, such as tr-TR, which sets where the percent sign goes"
         },
         {
           "name": "tone",

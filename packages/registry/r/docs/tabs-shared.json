@@ -34,7 +34,7 @@
     }
   ],
   "types": [
-    "interface TabsAxes {\n  /** Sets each tab's padding, text size and icon size together. */\n  size?: TabsSize;\n  /** Lays the tabs out in a row, or in a column for a sidebar. */\n  orientation?: TabsOrientation;\n  /** Spreads horizontal tabs evenly across the full width instead of fitting each to its label. */\n  fullWidth?: boolean;\n  /**\n   * How the tabs and the selected one are drawn.\n   * @default \"line\"\n   */\n  variant?: TabsVariant;\n}",
+    "interface TabsAxes {\n  /** Sets each tab's padding, text size, and icon size together. */\n  size?: TabsSize;\n  /** Lays the tabs out in a row, or in a column, such as in a sidebar. */\n  orientation?: TabsOrientation;\n  /** Shares the full width evenly between the tabs in a row, instead of fitting each one to its label. */\n  fullWidth?: boolean;\n  /**\n   * How the selected tab is marked: `line` underlines it on a rule, and `pills` raises it in a tinted tray.\n   * @default \"line\"\n   */\n  variant?: TabsVariant;\n}",
     "type TabsSize = Size;",
     "type TabsOrientation = (typeof TABS_ORIENTATIONS)[number];",
     "type TabsVariant = (typeof TABS_VARIANTS)[number];"

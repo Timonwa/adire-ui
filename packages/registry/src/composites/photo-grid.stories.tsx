@@ -101,7 +101,8 @@ const meta = {
     layout: {
       control: "inline-radio",
       options: [...PHOTO_GRID_LAYOUTS],
-      description: "Rows that fill the width, equal columns, or a masonry wall",
+      description:
+        "Rows that fill the width, columns that end level, or masonry columns of one width",
     },
     columns: {
       control: "number",
@@ -113,7 +114,8 @@ const meta = {
     },
     rowHeight: {
       control: "number",
-      description: "The height each row aims for, in pixels",
+      description:
+        "The height each row aims for, in pixels, with the `rows` layout",
     },
     gap: {
       control: "inline-radio",
@@ -136,7 +138,7 @@ const meta = {
     },
     loading: {
       control: "boolean",
-      description: "Shows a skeleton in the same rows, for a first load",
+      description: "Shows rows of placeholders, for a first load",
     },
     busy: {
       control: "boolean",
@@ -144,7 +146,7 @@ const meta = {
     },
     busyLabel: {
       control: "text",
-      description: "Announced while busy",
+      description: "Read aloud while busy",
     },
     empty: {
       control: false,
@@ -232,7 +234,7 @@ export const Layouts: Story = {
   ),
 };
 
-/** `columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid picks by its width. */
+/** `columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid chooses by its width. */
 export const CustomColumns: Story = {
   args: { layout: "masonry" },
   render: (args) => (
@@ -285,7 +287,7 @@ export const WithALockedPhoto: Story = {
   },
 };
 
-/** The first load: gray shapes in the same rows. */
+/** The first load: rows of gray shapes. */
 export const Loading: Story = {
   args: { loading: true },
 };

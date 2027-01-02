@@ -65,7 +65,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The field's height, padding and text size, on the same steps as Input",
+        "The field's height, padding, and text size, on the same steps as Input",
     },
     loading: {
       control: "boolean",
@@ -75,7 +75,7 @@ const meta = {
     onClear: {
       control: false,
       description:
-        "Called after the field is cleared, by the clear button or by Escape",
+        "Called after the reader clears the field, with the clear button or Escape",
     },
     onSubmit: {
       control: false,
@@ -143,7 +143,7 @@ export const Variants: Story = {
   ),
 };
 
-/** Each size sets the height, the text and the icons together. */
+/** Each size sets the height, the text, and the icons together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", width: "20rem" }}>

@@ -91,17 +91,17 @@ const meta = {
     defaultValue: {
       control: "text",
       description:
-        "The option chosen at first, when you don't keep the value; the first that isn't disabled when you leave it out",
+        "The option chosen at first, when you don't pass `value`; the first that isn't disabled when you leave it out",
     },
     value: {
       control: false,
       description:
-        "The chosen value, when you keep it; pair it with `onValueChange`",
+        "The chosen value, when you keep it in state; pair it with `onValueChange`",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Each option's height, padding, text size and icon size",
+      description: "Each option's height, padding, text, and icon size",
     },
     radius: {
       control: "select",

@@ -13,7 +13,7 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size, from `xs` to `3xl`. */
 export type SearchInputSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type SearchInputVariant = FieldVariant;
@@ -63,32 +63,31 @@ export interface SearchInputBaseProps extends Omit<
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /** Sets the field's height, padding and text size, and the clear button's size with them. */
+  /** Sets the field's height, padding, and text size, and the clear button's size with them. */
   size?: SearchInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  /**
+   * How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot.
+   * @default "outline"
+   */
   variant?: SearchInputVariant;
   /**
    * Marks results as on their way: the input sets `aria-busy` and a spinner shows at the
    * end, inside the clear button when there is one, which then ignores presses.
-   * @default false
    */
   loading?: boolean;
   /**
-   * Called after the field is cleared, by the clear button or by Escape. The field
-   * empties itself either way, and `onChange` hears the empty value.
+   * Called after the reader clears the field, with the clear button or Escape. The field
+   * empties itself, and `onChange` runs first with the empty text.
    */
   onClear?: () => void;
-  /** Called with the text when the reader presses Enter, such as to run the search. */
+  /** Called with the text when the reader presses Enter, such as to run the search. Inside a `<form>`, Enter submits the form as well. */
   onSubmit?: (value: string) => void;
-  /**
-   * The clear button's accessible name.
-   * @default "Clear search"
-   */
+  /** The clear button's accessible name, to change or translate. */
   clearLabel?: string;
 }
 
 /**
- * SearchInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * SearchInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type SearchInputProps = SearchInputBaseProps &
@@ -160,7 +159,7 @@ export function SearchInput({
 
   return (
     <Input
-      /* The search input itself, renamed from Input's slot; the label, icon, description and error keep Input's. */
+      /* The input. The label, the icon, the clear button's box, and the lines under the field keep Input's slots. */
       data-slot="search-input"
       {...props}
       ref={mergedRef}

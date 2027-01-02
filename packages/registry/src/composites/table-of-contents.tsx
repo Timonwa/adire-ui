@@ -12,12 +12,12 @@ export type TableOfContentsSize = Size;
 
 /** One heading in the list. */
 export interface TableOfContentsItem {
-  /** The heading's `id` on the page, which the link points at as `#id`. */
+  /** The heading's `id` on the page, which the link goes to as `#id`. */
   id: string;
   /** The link's text, usually the heading's own text. */
   label: string;
   /**
-   * How deep the heading sits, from 1 for the outermost in the list. Deeper ones indent.
+   * How deep the heading sits, from 1 for the outermost in the list. Each level down indents the link, up to five levels.
    * @default 1
    */
   level?: number;
@@ -36,27 +36,27 @@ const TEXT: Record<TableOfContentsSize, { label: string; link: string }> = {
 /* Written out, since a class built from the level compiles to nothing. */
 const INDENTS = ["ps-3", "ps-6", "ps-9", "ps-12", "ps-15"] as const;
 
-/** TableOfContents' props, plus every `<nav>` attribute. */
+/** TableOfContents' props, plus every other `<nav>` attribute, which goes to the navigation landmark. */
 export interface TableOfContentsProps extends Omit<
   ComponentProps<"nav">,
   "children"
 > {
-  /** The page's headings, in order. */
+  /** The page's headings, in the order they come on the page. */
   items: readonly TableOfContentsItem[];
   /**
-   * The list's heading, which also names the `<nav>` landmark.
+   * The title over the list, which also names the navigation landmark for screen readers.
    * @default "On this page"
    */
   label?: string;
-  /** Hides `label` from view but keeps it as the landmark's name. */
+  /** Hides `label` from view, and keeps it as the landmark's name. */
   hideLabel?: boolean;
-  /** The heading marked as current, to control it, such as from your own scroll tracking. Pair it with `onActiveChange`. */
+  /** The `id` of the heading marked as current, to choose it yourself, such as when the page scrolls inside an element and not the window. */
   activeId?: string;
-  /** Called with a heading's `id` when scrolling makes it the current one. */
+  /** Called with a heading's `id` when scrolling the window makes it the current one. */
   onActiveChange?: (id: string) => void;
   /**
-   * How far from the top of the window a heading counts as reached, in pixels, such as a
-   * sticky header's height. The current heading is the last one above this line.
+   * How far from the top of the window a heading counts as reached, in pixels. The current
+   * heading is the last one above this line. Raise it to the height of a taller sticky header.
    * @default 80
    */
   offset?: number;
@@ -66,8 +66,8 @@ export interface TableOfContentsProps extends Omit<
 
 /**
  * A page's headings as links, with the one the reader has scrolled to marked as current.
- * It's a named `<nav>` of in-page links, so the browser scrolls and moves focus itself,
- * and the current link carries `aria-current`, which screen readers read.
+ * It's a named `<nav>` of links to parts of the page, so the browser does the scrolling, and
+ * the current link carries `aria-current`, which screen readers read.
  */
 export function TableOfContents({
   items,
@@ -130,7 +130,7 @@ export function TableOfContents({
     >
       <p
         id={labelId}
-        /* The list's heading. */
+        /* The title over the list. */
         data-slot="table-of-contents-label"
         className={cn(
           hideLabel

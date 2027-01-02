@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Rating",
-      "description": "Stars the reader chooses a rating with, from one to `max`. Each star is a native radio in a fieldset, so the arrow keys, a form and what a screen reader says come from the browser. With `readOnly`, it shows a rating, fractions included, with its value in words.",
+      "description": "Stars the reader chooses a rating with, from one to `max`. Each star is a native radio in a fieldset, so the arrow keys, a form, and what a screen reader says come from the browser. With `readOnly`, it shows a rating, fractions included, with its value in words.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What's rated"
+          "description": "What's rated, read by screen readers even when hidden"
         },
         {
           "name": "showLabel",
@@ -29,14 +29,14 @@
           "name": "value",
           "type": "number",
           "required": false,
-          "description": "The rating, to control it"
+          "description": "The rating, when you keep it in state"
         },
         {
           "name": "defaultValue",
           "type": "number",
           "required": false,
           "default": "0",
-          "description": "The rating at first"
+          "description": "The rating at first, when you don't pass `value`"
         },
         {
           "name": "onValueChange",
@@ -49,14 +49,14 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets the chosen star clear the rating"
+          "description": "Lets the reader press the chosen star again to clear the rating"
         },
         {
           "name": "readOnly",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows the rating as a picture with its value in words"
+          "description": "Shows a rating that can't be changed, with its value in words"
         },
         {
           "name": "name",
@@ -84,7 +84,7 @@
           "name": "labels",
           "type": "Partial<RatingLabels>",
           "required": false,
-          "description": "The words for the stars and the value"
+          "description": "The words screen readers read for the stars and the value"
         },
         {
           "name": "disabled",
@@ -109,10 +109,11 @@
     },
     {
       "slot": "rating",
-      "part": "The fieldset holding the stars, named by its legend. It takes `className`."
+      "part": "The `<fieldset>` holding the stars, named by its legend. It takes `className`."
     },
     {
-      "slot": "rating-label"
+      "slot": "rating-label",
+      "part": "The `<legend>` that says what's rated, hidden unless `showLabel`."
     }
   ],
   "setup": "import { Rating } from \"@/ui/composites/rating\";\nimport { SIZES } from \"@/lib/utils/scales\";",

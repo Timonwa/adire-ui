@@ -25,11 +25,11 @@ const CELL_SIZES: Record<TableSize, string> = {
 
 /** Table's props, plus a `<table>`'s attributes. */
 export interface TableProps extends ComponentProps<"table"> {
-  /** The lines the table draws: `plain` one between rows, `outline` a frame and a filled header as well, and `bordered` one around every cell. */
+  /** The lines the table draws: `plain` draws one between rows, `outline` adds a frame and a filled header, and `bordered` also draws one around every cell. */
   variant?: TableVariant;
   /** Sets every cell's padding and text size together, on the same steps as DataTable. */
   size?: TableSize;
-  /** Shades every other body row, for a wide table that's hard to follow across. */
+  /** Shades every other body row, which helps the reader follow a row across a wide table. */
   striped?: boolean;
   /** Names the scrolling box around the table, such as "Price list", and makes it a Tab stop, so keyboard users can scroll a table wider than the screen. */
   regionLabel?: string;
@@ -39,8 +39,8 @@ export interface TableProps extends ComponentProps<"table"> {
 
 /**
  * A styled native table for data you show as it is, such as a price list. Build it from
- * TableHeader, TableBody, TableRow, TableHead, TableCell and the other parts. For sorting,
- * paging and selection, use DataTable.
+ * TableHeader, TableBody, TableRow, TableHead, TableCell, and the other parts. For sorting,
+ * paging, and selection, use DataTable.
  */
 export function Table({
   variant = "plain",
@@ -162,7 +162,7 @@ const CELL = "border-0 px-(--cell-x) py-(--cell-y)";
 /** TableHead's props, plus a `<th>`'s attributes. */
 export type TableHeadProps = ComponentProps<"th">;
 
-/** A header cell, naming its column or row. Set `scope` to `"row"` for a header at the start of a row. */
+/** A header cell, which names its column. Set `scope="row"` on one that names its row. */
 export function TableHead({
   className,
   scope = "col",

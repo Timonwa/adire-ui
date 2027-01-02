@@ -25,15 +25,15 @@ export type TreeSize = Size;
 
 /** One item in the tree, with its own items under it. */
 export interface TreeNode {
-  /** A unique id for the item, which `selected`, `expanded` and the callbacks use. */
+  /** A unique id for the item, with no spaces in it. `selected`, `expanded`, and the callbacks use it. */
   id: string;
-  /** The item's text, which is also its accessible name and what typing a letter matches. */
+  /** The item's text. It also names the item for screen readers, and typing its first letters moves to it. */
   label: ReactNode;
   /** An icon before the label, such as a folder, sized to match `size`. Add `aria-hidden` to it, because the label names the item. */
   icon?: ReactNode;
-  /** The items under this one. An item with them opens and closes. */
+  /** The items under this one, which make it open and close. With an empty list, it doesn't. */
   children?: readonly TreeNode[];
-  /** Keeps the item in the tree and in arrow-key order, but stops it being selected. */
+  /** Stops the reader selecting the item. The arrow keys still reach it, and its own items still open and close. */
   disabled?: boolean;
 }
 
@@ -66,14 +66,14 @@ function visibleNodes(
   ]);
 }
 
-/** Tree's props, plus every `<ul>` attribute. */
+/** Tree's props, plus every other `<ul>` attribute, which goes to the tree. */
 export interface TreeProps extends Omit<
   ComponentProps<"ul">,
   "children" | "onSelect"
 > {
-  /** The top-level items, in order. */
+  /** The items at the top level, in order, each with its own items in `children`. */
   items: readonly TreeNode[];
-  /** The tree's accessible name, such as "Pattern files". */
+  /** The tree's name for screen readers, such as "Pattern files". It isn't shown. */
   label: string;
   /** The ids of the open items, to control them. Pair it with `onExpandedChange`. */
   expanded?: string[];
@@ -82,24 +82,24 @@ export interface TreeProps extends Omit<
    * @default []
    */
   defaultExpanded?: string[];
-  /** Called with the new list of open ids when the reader opens or closes an item. */
+  /** Called with the ids of every open item when the reader opens or closes one. */
   onExpandedChange?: (expanded: string[]) => void;
-  /** The selected item's id, to control it, or `""` for none. Pair it with `onSelectedChange`. */
+  /** The id of the selected item, to control it, or `""` for none. Pair it with `onSelectedChange`. */
   selected?: string;
   /**
-   * The item selected at first, when you don't pass `selected`.
+   * The id of the item selected at first, when you don't pass `selected`. Open the items around it with `defaultExpanded`.
    * @default ""
    */
   defaultSelected?: string;
-  /** Called with an item's id when the reader selects it, with Enter, Space or a click. */
+  /** Called with an item's id when the reader selects it, with Enter, Space, or a click. Selecting the same item again doesn't call it. */
   onSelectedChange?: (id: string) => void;
-  /** Sets the rows' padding and text. */
+  /** Sets the rows' padding and text size together. Icons follow the text. */
   size?: TreeSize;
 }
 
 /**
  * A tree of items that open and close, such as folders of pattern files. It's the ARIA
- * tree view pattern: one Tab stop, Up and Down through the open items, Right to open or
+ * tree view pattern: one Tab stop, Up and Down through the items that show, Right to open or
  * go in, Left to close or go up, typing to jump, and Enter or Space to select.
  */
 export function Tree({
@@ -230,7 +230,7 @@ export function Tree({
             itemRefs.current.set(node.id, element);
           }}
           role="treeitem"
-          /* One item: the row with its label, and the group of items under it while open. */
+          /* One item: its row, and the group of items under it while it's open. */
           data-slot="tree-item"
           /* Named by its own label, not by the items inside it. */
           aria-labelledby={labelId}
@@ -245,7 +245,7 @@ export function Tree({
           className="outline-hidden"
         >
           <div
-            /* The item's row: the arrow, the icon and the label. */
+            /* The item's row: the arrow, the icon, and the label. */
             data-slot="tree-item-row"
             onClick={() => {
               focusItem(node.id);
@@ -310,7 +310,11 @@ export function Tree({
             </span>
           </div>
           {isOpen && node.children && (
-            <ul role="group" data-slot="tree-group">
+            <ul
+              role="group"
+              /* The items under an open item. */
+              data-slot="tree-group"
+            >
               {renderNodes(node.children, level + 1)}
             </ul>
           )}

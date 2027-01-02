@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "MenuList",
-      "description": "One level of a menu and its submenus beside it: the panel, its items and their keys. Menu, ContextMenu and Menubar place it against their own trigger. Submenus render after the panel, not inside it, since a menu can only hold items, groups and separators.",
+      "description": "One level of a menu and its submenus beside it: the panel, its items, and their keys. Menu, ContextMenu, and Menubar place it against their own trigger. Submenus render after the panel, not inside it, since a menu can only hold items, groups, and separators.",
       "props": [
         {
           "name": "id",
@@ -71,7 +71,7 @@
             "3xl"
           ],
           "required": true,
-          "description": "The items' padding, the text size and the panel's width."
+          "description": "The items' padding, the text size, and the panel's width."
         },
         {
           "name": "radius",
@@ -164,7 +164,7 @@
   "slots": [
     {
       "slot": "menu-item",
-      "part": "One item, a button or a link."
+      "part": "One item: a button, or a link when it has `href`."
     },
     {
       "slot": "menu-item-label",
@@ -176,23 +176,23 @@
     },
     {
       "slot": "menu-item-shortcut",
-      "part": "The shortcut at the item's end, drawn as keys."
+      "part": "The shortcut at the item's end, drawn as a key."
     },
     {
       "slot": "menu-item-submenu-icon",
-      "part": "The arrow at the end of an item that opens a submenu."
+      "part": "The arrow at the end of an item that opens a submenu. It flips in right-to-left."
     },
     {
       "slot": "menu-item-indicator",
-      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+      "part": "The space at the end for a checkbox or radio item's tick. In a menu that has one, every item keeps the space, so shortcuts line up."
     },
     {
       "slot": "menu",
-      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+      "part": "The panel that holds the items. A submenu's panel has the same slot."
     },
     {
       "slot": "menu-separator",
-      "part": "The rule above an item with `separatorBefore`."
+      "part": "The line above an item with `separatorBefore`."
     },
     {
       "slot": "menu-group",

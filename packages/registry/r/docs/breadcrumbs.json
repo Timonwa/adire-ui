@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Breadcrumbs",
-      "description": "The trail of pages from the top of your app down to the current one: a `<nav>` landmark around an ordered list, with the current page as text marked `aria-current=\"page\"`. A long trail wraps, scrolls or collapses behind a \"…\" button rather than running off the screen.",
+      "description": "The trail of pages from the top of your app down to the current one: a `<nav>` landmark around an ordered list, with the current page as text marked `aria-current=\"page\"`. A long trail wraps, scrolls, or collapses behind a \"…\" button rather than running off the screen.",
       "props": [
         {
           "name": "items",
@@ -25,27 +25,27 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The text, icons, separators and spacing together"
+          "description": "The text, icons, separators, and spacing together"
         },
         {
           "name": "separator",
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the chevron between entries, such as a slash"
+          "description": "Replaces the chevron between entries, such as a slash. It isn't flipped in right-to-left"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Breadcrumb\"",
-          "description": "The navigation landmark's accessible name"
+          "description": "The navigation landmark's name for screen readers"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for every link in the trail"
+          "description": "Replaces the router link for every link in the trail, such as `a` so the browser handles the addresses"
         },
         {
           "name": "overflow",
@@ -56,7 +56,7 @@
           ],
           "required": false,
           "default": "\"wrap\"",
-          "description": "What a trail too wide for its container does: wrap onto more lines, or scroll sideways"
+          "description": "What a trail too wide for its container does: wrap onto more lines, or scroll sideways on one line"
         },
         {
           "name": "maxItems",
@@ -76,13 +76,13 @@
           "type": "number",
           "required": false,
           "default": "1",
-          "description": "How many entries a collapsed trail keeps after the … button"
+          "description": "How many entries a collapsed trail keeps after the … button, the current page included"
         },
         {
           "name": "onNavigate",
           "type": "( entry: BreadcrumbEntry, event: MouseEvent<HTMLAnchorElement>, ) => void",
           "required": false,
-          "description": "Called when a link is pressed, with its entry and the click; prevent the click to navigate in your own code"
+          "description": "Called when a link is pressed, with its entry and the click. Prevent the click to navigate in your own code"
         },
         {
           "name": "expandLabel",

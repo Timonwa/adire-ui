@@ -19,7 +19,7 @@ import {
   CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the box when it's ticked, `primary`, `secondary` or `neutral`. */
+/** A value of `tone`: the color of the box when it's ticked, `primary`, `secondary`, or `neutral`. */
 export type CheckboxTone = BrandTone;
 /** A value of `size`: the box and its text together, from `xs` to `3xl`. */
 export type CheckboxSize = Size;
@@ -85,10 +85,7 @@ export interface CheckboxBaseProps extends Omit<
   indeterminate?: boolean;
   /** An error message under the description. It marks the checkbox invalid and reaches screen readers through `aria-describedby`. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /**
-   * The side of the box the label sits on. `start` puts the label first, as in a settings row.
-   * @default "end"
-   */
+  /** The side of the box the label sits on. `start` puts the label first, as in a settings row. */
   labelPlacement?: CheckboxLabelPlacement;
   /**
    * Keeps the checkbox focusable and readable but stops the reader changing it, with
@@ -100,25 +97,25 @@ export interface CheckboxBaseProps extends Omit<
 }
 
 /**
- * Checkbox's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * Checkbox's props. Pass a visible `label`, an `aria-label`, or an `id` your own Label points at: the type
  * refuses a checkbox with none of them, so every checkbox has an accessible name.
  */
 export type CheckboxProps = CheckboxBaseProps &
   (
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
+        /** The visible label beside the box. Clicking it ticks or clears the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label"?: string;
       }
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
+        /** The visible label beside the box. Clicking it ticks or clears the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label": string;
       }
     | {
-        /** The visible label beside the box. Clicking it ticks the box. Required unless you pass `aria-label` or name it with a Label of your own. */
+        /** The visible label beside the box. Clicking it ticks or clears the box. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
         /** The checkbox's accessible name when it has no visible label, such as a row's checkbox in a table. */
         "aria-label"?: string;
@@ -127,7 +124,7 @@ export type CheckboxProps = CheckboxBaseProps &
       }
   );
 
-/** A native checkbox with its label and description wired to it, for one setting the reader turns on or off before submitting. */
+/** A native checkbox tied to its label, description, and error, for a yes or no the reader sends with a form, such as accepting terms. */
 export function Checkbox({
   label,
   description,
@@ -238,7 +235,7 @@ export function Checkbox({
   if (!label)
     return (
       <label
-        /* The checkbox, with its hit area. It takes `className`. */
+        /* The checkbox with its label, description, and error, or the checkbox alone. It takes `className`. */
         data-slot="checkbox"
         className={cn("inline-flex", TARGET_FLOOR, className)}
       >
@@ -251,7 +248,7 @@ export function Checkbox({
 	   the description reaches the control via aria-describedby, not the name. */
   return (
     <span
-      /* The checkbox with its label, description and error. It takes `className`. */
+      /* The checkbox with its label, description, and error. It takes `className`. */
       data-slot="checkbox"
       className={cn(
         "flex items-start gap-2.5",

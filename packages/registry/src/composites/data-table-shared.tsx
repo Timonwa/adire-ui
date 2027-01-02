@@ -15,9 +15,9 @@ import { TITLE_TEXT } from "@/lib/utils/scales";
 /** A value of `headingLevel`: the level of the toolbar's title, to fit your page's outline. */
 export type DataTableHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
-/** The list parts' words: the chips' clear button, the "Nothing matches" state and the result count. */
+/** The list parts' words: the chips' clear button, the "Nothing matches" state, and the result count. */
 export interface DataTableListLabels {
-  /** The button after the chips that removes every applied filter. */
+  /** The button after the chips that removes every applied filter and the search. */
   clearAll: string;
   /** The title of the state shown when a search or filter matches nothing. */
   noMatchesTitle: string;
@@ -47,7 +47,7 @@ export function getListLabels(
 /** The list parts' English words, which `labels` replaces one by one. */
 export const DEFAULT_LIST_LABELS: DataTableListLabels = getListLabels();
 
-/** The list result the parts read, with the page's data already handed over. */
+/** What the toolbar parts take as `list`: the result of `useListControls`, paged or by cursor. */
 export type DataTableListControls = UseListControlsResult<string>;
 
 /** DataTableToolbar's props. Every other `<div>` prop passes through to the toolbar's row. */
@@ -55,7 +55,7 @@ export interface DataTableToolbarProps extends Omit<
   ComponentProps<"div">,
   "title"
 > {
-  /** The list's state from `useListControls`, with the page's data handed over. */
+  /** The list's state from `useListControls`. */
   list: DataTableListControls;
   /** A visible title at the toolbar's start, as a heading at `headingLevel`. */
   title?: string;
@@ -117,13 +117,13 @@ export interface DataTableSearchProps extends Omit<
   ComponentProps<"form">,
   "children"
 > {
-  /** The list's state from `useListControls`, with the page's data handed over. */
+  /** The list's state from `useListControls`. */
   list: DataTableListControls;
   /** Classes for the search form, merged with its own. */
   className?: string;
 }
 
-/** The list's search box, as a search landmark; Enter submits. Nothing when the list has no search. */
+/** The list's search box, in a search landmark. Enter searches at once. It renders nothing when the list has no `search`. */
 export function DataTableSearch({
   list,
   className,
@@ -159,7 +159,7 @@ export function DataTableSearch({
 
 /** The props the toolbar's filter and sort buttons share. */
 export interface DataTablePartProps {
-  /** The list's state from `useListControls`, with the page's data handed over. */
+  /** The list's state from `useListControls`. */
   list: DataTableListControls;
   /** Classes for the panel the button opens, merged with its own. */
   className?: string;
@@ -167,7 +167,7 @@ export interface DataTablePartProps {
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** Every filter and the sort in one panel behind an icon button. Nothing when the list has neither. */
+/** Every filter and the sort in one panel behind an icon button. It renders nothing when the list has neither. */
 export function DataTableFilterMenu({
   list,
   className,
@@ -194,7 +194,7 @@ export interface DataTableFilterProps extends DataTablePartProps {
   filter: string;
 }
 
-/** One filter behind a button carrying its name, for a toolbar that shows each filter on its own. */
+/** One filter behind a button with its name, for a toolbar that shows each filter on its own. It renders nothing when the list has no filter with that key. */
 export function DataTableFilter({
   list,
   filter: key,
@@ -230,7 +230,7 @@ export interface DataTableSortMenuProps extends DataTablePartProps {
   label?: string;
 }
 
-/** The sort alone, behind a "Sort" button. Nothing when the list has one fixed order. */
+/** The sort alone, behind a "Sort" button. It renders nothing when the list has no `sortOptions`. */
 export function DataTableSortMenu({
   list,
   label = "Sort",
@@ -256,7 +256,7 @@ export interface DataTableChipsProps extends Omit<
   ComponentProps<"div">,
   "children"
 > {
-  /** The list's state from `useListControls`, with the page's data handed over. */
+  /** The list's state from `useListControls`. */
   list: DataTableListControls;
   /** The chips' words, to replace any of the English defaults. */
   labels?: Partial<DataTableListLabels>;
@@ -264,7 +264,7 @@ export interface DataTableChipsProps extends Omit<
   className?: string;
 }
 
-/** One removable tag per applied filter value, and a way to clear them all. Nothing when none apply. */
+/** One removable tag for each applied filter value, and a button that clears them all with the search. It renders nothing when no filter applies. */
 export function DataTableChips({
   list,
   labels,
@@ -317,7 +317,7 @@ export interface DataTableNoMatchesProps extends Omit<
   labels?: Partial<DataTableListLabels>;
 }
 
-/** The body when a search or filter matches nothing — with the way out beside it. */
+/** The state shown when a search or filter matches nothing, with a button that clears both. */
 export function DataTableNoMatches({
   onClear,
   labels,
@@ -345,7 +345,7 @@ export interface DataTableAnnouncerProps extends Omit<
   ComponentProps<"p">,
   "children"
 > {
-  /** The list's state from `useListControls`, with the page's data handed over. */
+  /** The list's state from `useListControls`. */
   list: DataTableListControls;
   /** The announcement's words, such as `results`, to replace the English default. */
   labels?: Partial<DataTableListLabels>;
@@ -353,7 +353,7 @@ export interface DataTableAnnouncerProps extends Omit<
 
 /**
  * A polite status line, out of sight, that says how many results there are after a
- * search, filter or page change (WCAG 4.1.3), so the reader hears the outcome
+ * search, filter, or page change (WCAG 4.1.3), so the reader hears the outcome
  * without leaving the search box.
  */
 export function DataTableAnnouncer({

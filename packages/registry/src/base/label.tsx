@@ -3,14 +3,14 @@ import { cn } from "@/lib/utils/cn";
 import type { Size } from "@/lib/utils/scales";
 import { LABEL_TEXT, TEXT_DENSE_CLASSES } from "@/lib/utils/scales";
 
-/** A value of `size`: the caption's text size, from `xs` to `3xl`, the same steps the form fields take. */
+/** A value of `size`: the label's text size, from `xs` to `3xl`, the same steps the form fields take. */
 export type LabelSize = Size;
 
-/** Label's props: a `<label>`'s attributes, plus the size, the required marker and the hint. */
+/** Label's props: a `<label>`'s attributes, plus the size, the required marker, and the hint. */
 export interface LabelProps extends ComponentProps<"label"> {
-  /** The caption's text size. Match it to the `size` of the control it names. */
+  /** The label's text size. Match it to the `size` of the control it names. */
   size?: LabelSize;
-  /** Adds an asterisk that screen readers skip. Set `required` on the control too, which is what they announce. */
+  /** Adds an asterisk, which screen readers skip. Set `required` on the control too, because that's what they announce. */
   required?: boolean;
   /** A short note at the end of the row, such as "Optional" or a character count. It sits outside the `<label>`, so it never joins the control's name. */
   hint?: ReactNode;
@@ -19,8 +19,8 @@ export interface LabelProps extends ComponentProps<"label"> {
 }
 
 /**
- * A caption for a control you lay out yourself, with an optional required marker and hint.
- * Input, Select and the other fields take a `label` and a `hint` and show them with this. Set `htmlFor` to the control's `id`.
+ * A `<label>` for a control you lay out yourself, with an optional required marker and hint.
+ * Input, Select, and the other fields take a `label` and a `hint` of their own and show them with this. Set `htmlFor` to the control's `id`.
  */
 export function Label({
   size = "md",
@@ -40,7 +40,7 @@ export function Label({
 	   aria-describedby on the control instead. */
   return (
     <span
-      /* The row holding the caption and the hint. */
+      /* The row holding the label and the hint. */
       data-slot="label-row"
       className={cn(
         "flex items-baseline justify-between gap-2",
@@ -48,7 +48,7 @@ export function Label({
       )}
     >
       <label
-        /* The caption, tied to its control by `htmlFor`. It takes `className`. */
+        /* The label itself, tied to its control by `htmlFor`. It takes `className`. */
         data-slot="label"
         /* Named after its control, so the list a Select or Combobox opens can take its name from here. */
         id={id ?? controlLabelId}
@@ -66,7 +66,7 @@ export function Label({
       </label>
       {hint && (
         <span
-          /* The note at the end of the row, outside the caption. */
+          /* The note at the end of the row, outside the `<label>`. */
           data-slot="label-hint"
           id={hintId}
           className="font-normal text-subtle"

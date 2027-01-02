@@ -23,38 +23,38 @@ export type MenubarSize = MenuSize;
 /** A value of `radius`: the corners of the bar and its menus. */
 export type MenubarRadius = MenuRadius;
 
-/** One menu in the bar: its name in the bar and its items. */
+/** One menu in the bar: its name and its items. */
 export interface MenubarMenu {
   /** A unique id for the menu, used as its React key. */
   id: string;
-  /** The menu's name in the bar, such as "File". It also names its menu. */
+  /** The menu's name in the bar, such as "File". It also names the open menu for screen readers. */
   label: string;
-  /** The menu's items, the shape Menu takes, submenus included. */
+  /** The menu's items, in order. They're Menu's items, with every option Menu's have, submenus included. */
   items: MenuItem[];
-  /** Keeps the menu in the bar but stops it opening. */
+  /** Keeps the menu's name in the bar but stops it from opening. The arrow keys pass over it. */
   disabled?: boolean;
 }
 
-/** Menubar's props, plus every `<div>` attribute. */
+/** Menubar's props, plus every `<div>` attribute, which goes to the bar. */
 export interface MenubarProps extends Omit<
   ComponentProps<"div">,
   "onSelect" | "children"
 > {
   /** The menus, in order along the bar. */
   menus: readonly MenubarMenu[];
-  /** The bar's accessible name, such as "Pattern editor". */
+  /** The bar's name for screen readers: what its menus are for, such as "Pattern editor". It isn't shown. */
   label: string;
-  /** Called with the item the reader chose in any menu, after the item's own `onSelect`. */
+  /** Called with the item the reader chose in any menu, after the item's own `onSelect`, so one handler can serve the whole bar. */
   onSelect?: (item: MenuItem) => void;
-  /** Sets the bar's and the menus' padding and text together. */
+  /** Sets the padding and the text size of the bar and its menus together. */
   size?: MenubarSize;
-  /** Sets the corners of the bar and its menus together. */
+  /** Rounds the corners of the bar and its menus together. */
   radius?: MenubarRadius;
 }
 
 /**
  * A row of menus, as at the top of an editor: File, Edit, View. It's the ARIA menubar
- * pattern: one Tab stop, the left and right arrows move along the bar, Down, Enter or
+ * pattern: one Tab stop, the left and right arrows move along the bar, Down, Enter, or
  * Space opens a menu, and with one open, the arrows and the pointer move to the next.
  */
 export function Menubar({

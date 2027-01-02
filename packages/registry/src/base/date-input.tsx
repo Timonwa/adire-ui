@@ -10,7 +10,7 @@ import {
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useRangeMessage } from "@/lib/utils/state";
 
-/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size, from `xs` to `3xl`. */
 export type DateInputSize = InputSize;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type DateInputVariant = InputVariant;
@@ -30,14 +30,20 @@ export interface DateInputBaseProps extends Omit<
   min?: string;
   /** The latest date the reader may choose, as `YYYY-MM-DD`. A later one can still be typed, and shows an error. */
   max?: string;
-  /** Sets the height, padding and text size together, matching Input. */
+  /**
+   * Sets the height, padding, and text size together, matching Input's at the same step.
+   * @default "md"
+   */
   size?: DateInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  /**
+   * How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot.
+   * @default "outline"
+   */
   variant?: DateInputVariant;
 }
 
 /**
- * DateInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * DateInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type DateInputProps = DateInputBaseProps &
@@ -66,7 +72,7 @@ export type DateInputProps = DateInputBaseProps &
 
 /**
  * A field for one date, on the browser's own `<input type="date">`, with Input's label,
- * description and error. The browser shows the date in the reader's own format and opens its
+ * description, and error. The browser shows the date in the reader's own format and opens its
  * own picker, and the value is always `YYYY-MM-DD`, whatever the format on screen.
  * Leaving the field with a date outside `min` and `max` shows the browser's own message.
  */
@@ -86,7 +92,7 @@ export function DateInput({
     <Input
       {...props}
       ref={mergedRef}
-      /* The `<input type="date">` itself, renamed from Input's slot; the label, description and error keep Input's. */
+      /* The `<input type="date">` itself, renamed from Input's slot; the label, description, and error keep Input's slots. */
       data-slot="date-input"
       type="date"
       error={error || rangeMessage}

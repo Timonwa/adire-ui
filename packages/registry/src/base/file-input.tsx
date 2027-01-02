@@ -24,7 +24,7 @@ const BUTTON_SIZES: Record<FileInputSize, string> = {
   "3xl": "file:me-6 file:px-6",
 };
 
-/** The props FileInput takes besides its name, plus every `<input>` attribute except `type`, `size` and the ones a file field ignores. */
+/** The props FileInput takes besides its name, plus every `<input>` attribute except `type`, `size`, and the ones a file field ignores. */
 export interface FileInputBaseProps extends Omit<
   InputBaseProps,
   | "type"
@@ -40,20 +40,23 @@ export interface FileInputBaseProps extends Omit<
   | "loading"
   | "loadingPlacement"
 > {
-  /** The kinds of file the browser's picker offers, such as `"image/*,.pdf"`. A reader can still get past it, so check the files yourself too. */
+  /** The kinds of file the browser's picker offers, such as `"image/*,.pdf"`. A reader can still choose another kind, so check the files yourself too. */
   accept?: string;
-  /** Lets the reader choose several files at once. */
+  /** Lets the reader choose several files at once. Without it, each choice replaces the last. */
   multiple?: boolean;
   /** Called with the chosen files, or an empty list when the reader clears them. */
   onFilesChange?: (files: File[]) => void;
-  /** Sets the height, padding and text size together, matching Input's height at the same step. */
+  /** Sets the height, padding, and text size together, matching Input's height at the same step. */
   size?: FileInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border. */
+  /**
+   * How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border.
+   * @default "outline"
+   */
   variant?: FileInputVariant;
 }
 
 /**
- * FileInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * FileInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type FileInputProps = FileInputBaseProps &
@@ -82,7 +85,7 @@ export type FileInputProps = FileInputBaseProps &
 
 /**
  * A field for choosing files, on the browser's own `<input type="file">`, with Input's
- * label, description and error. The browser writes its button and the chosen file's name, in the
+ * label, description, and error. The browser writes its button and the chosen file's name, in the
  * reader's language. For a drop area that checks and lists the files, use FileUpload.
  */
 export function FileInput({
@@ -102,7 +105,7 @@ export function FileInput({
       : undefined;
   return (
     <Input
-      /* The `<input type="file">` itself, renamed from Input's slot; the label, description and error keep Input's. */
+      /* The `<input type="file">` itself, renamed from Input's slot; the label, description, and error keep Input's slots. */
       data-slot="file-input"
       {...props}
       type="file"

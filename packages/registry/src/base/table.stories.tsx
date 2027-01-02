@@ -26,7 +26,8 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: [...TABLE_VARIANTS],
-      description: "Which lines the table draws",
+      description:
+        "The lines the table draws: between rows, with a frame and a filled header, or around every cell",
     },
     size: {
       control: "select",
@@ -36,11 +37,12 @@ const meta = {
     striped: { control: "boolean", description: "Shades every other body row" },
     regionLabel: {
       control: "text",
-      description: "Names the scrolling box and makes it a Tab stop",
+      description:
+        "Names the box that scrolls and makes it a Tab stop, for a table wider than its container",
     },
     wrapperClassName: {
       control: false,
-      description: "Classes for the box that scrolls",
+      description: "Classes for the box around the table that scrolls",
     },
   },
   render: (args) => (
@@ -69,7 +71,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A price list with a caption, a header and rows. */
+/** A price list with a caption, a header, and rows. */
 export const Default: Story = {};
 
 /** Each look: a line between rows, a frame with a filled header, or a line around every cell. */

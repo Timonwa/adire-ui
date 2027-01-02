@@ -17,14 +17,14 @@ import {
   POPOVER_RESET,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the bar's and the panels' padding and text, from `xs` to `3xl`. */
+/** A value of `size`: the bar's padding and text, and the panels' text, from `xs` to `3xl`. */
 export type NavigationMenuSize = Size;
 
 /** One link in a group's panel. */
 export interface NavigationMenuLink {
-  /** The link's text. */
+  /** The link's text. It names the page the link opens. */
   label: ReactNode;
-  /** Where the link goes. */
+  /** The address the link goes to. It's also the link's React key, so give each link in a group its own. */
   href: string;
   /** A second line under the label, saying what the page holds. */
   description?: ReactNode;
@@ -34,29 +34,29 @@ export interface NavigationMenuLink {
 export interface NavigationMenuItem {
   /** A unique id for the item, used as its React key. */
   id: string;
-  /** The item's text in the bar. */
+  /** The text of the link, or of the group's button. */
   label: ReactNode;
-  /** Makes the item a link of its own. Leave it out for a group with `links`. */
+  /** The address of a link of its own. A group with `links` ignores it. */
   href?: string;
-  /** Makes the item a group: its button opens a panel of these links. */
+  /** Makes the item a group: a button that opens a panel of these links. */
   links?: readonly NavigationMenuLink[];
 }
 
-/** NavigationMenu's props, plus every `<nav>` attribute. */
+/** NavigationMenu's props, plus every `<nav>` attribute, which goes to the navigation landmark. */
 export interface NavigationMenuProps extends Omit<
   ComponentProps<"nav">,
   "children"
 > {
-  /** The bar's items, in order. */
+  /** The bar's items, in order: each a link with `href`, or a group with `links`. */
   items: readonly NavigationMenuItem[];
   /**
-   * The landmark's accessible name, which tells it apart from the page's other navigation.
+   * The navigation landmark's name for screen readers, which tells it apart from the page's other navigation. It isn't shown.
    * @default "Main"
    */
   label?: string;
-  /** The current page's address: the link with this `href` is marked as the current page. */
+  /** The current page's address. The link with exactly this `href` is marked as the current page, and its group's button is underlined. */
   currentHref?: string;
-  /** Sets the bar's and the panels' padding and text together. */
+  /** Sets the bar's padding and text size, and the text size in the panels. */
   size?: NavigationMenuSize;
 }
 
@@ -134,7 +134,7 @@ function NavigationMenuGroup({
         ref={panelRef}
         id={panelId}
         popover="manual"
-        /* A group's panel of links. */
+        /* A group's panel, which holds its links. */
         data-slot="navigation-menu-panel"
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
           if (event.key === "Escape") {
@@ -183,8 +183,8 @@ function NavigationMenuGroup({
 
 /**
  * A site's header navigation: links in a bar, and groups whose buttons show a panel of
- * links. It's the ARIA disclosure navigation pattern, not a menu: every item is a real
- * link or button in the Tab order, one panel opens at a time, and Escape closes it.
+ * links. It follows the ARIA disclosure navigation pattern, not the menu pattern: every
+ * item is a real link or button in the Tab order, one panel opens at a time, and Escape closes it.
  * The current page is marked with `aria-current`.
  */
 export function NavigationMenu({

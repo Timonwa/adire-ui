@@ -20,7 +20,7 @@ export interface ActionBarLabels {
   region: string;
 }
 
-/** The English words, which `labels` overrides one by one. */
+/** The English words, which `labels` replaces one by one. */
 export const DEFAULT_ACTION_BAR_LABELS: ActionBarLabels = {
   selected: (count, total) =>
     total === undefined ? `${count} selected` : `${count} of ${total} selected`,
@@ -43,29 +43,26 @@ export interface ActionBarProps extends Omit<
   ComponentProps<"div">,
   "children"
 > {
-  /** How many things are selected. The bar shows while it's above 0. */
+  /** How many things are selected. The bar shows while this is above 0. */
   count: number;
-  /** How many there are in all, for "3 of 12 selected". */
+  /** How many there are in all, which changes the count to "3 of 12 selected". */
   total?: number;
   /** The actions for the selection, such as Buttons. */
   children: ReactNode;
-  /** Shows a clear button that calls this, to drop the selection. */
+  /** Adds a button after the actions that calls this. Empty your selection in it. */
   onClear?: () => void;
-  /**
-   * Where the bar sits.
-   * @default "floating"
-   */
+  /** Where the bar sits: at the bottom of the window over the page, or where you put it. */
   placement?: ActionBarPlacement;
-  /** Sets the bar's padding and text. */
+  /** Sets the padding and the size of the count. Size the actions yourself. */
   size?: ActionBarSize;
-  /** The words ActionBar shows and reads, merged over `DEFAULT_ACTION_BAR_LABELS`. */
+  /** The words ActionBar shows and reads, to replace any of the English ones. */
   labels?: Partial<ActionBarLabels>;
 }
 
 /**
  * A bar of actions for what the reader has selected, such as cards in a grid, with the
- * count and a way to clear it. It shows while `count` is above 0, and a status line
- * reads the count as it changes. For a DataTable, use its own `selectionActions`.
+ * count and a way to clear it. It shows while `count` is above 0, and screen readers hear
+ * the count as it changes. DataTable has its own, with `selectionActions`.
  */
 export function ActionBar({
   count,
@@ -85,7 +82,12 @@ export function ActionBar({
   return (
     <>
       {/* Always rendered, so a screen reader hears the count each time it changes. */}
-      <p role="status" data-slot="action-bar-status" className="sr-only">
+      <p
+        role="status"
+        /* The count for screen readers, always on the page and never visible. */
+        data-slot="action-bar-status"
+        className="sr-only"
+      >
         {status}
       </p>
       {shown && (
@@ -93,7 +95,7 @@ export function ActionBar({
           {...props}
           role="region"
           aria-label={words.region}
-          /* The bar holding the count and the actions. It takes `className`. */
+          /* The bar holding the count and the actions. It takes `className`, and is on the page only while something is selected. */
           data-slot="action-bar"
           className={cn(
             "flex flex-wrap items-center justify-between rounded-lg",
@@ -109,7 +111,7 @@ export function ActionBar({
           {/* Shown, not read: the status above already says it. */}
           <p
             aria-hidden="true"
-            /* The count. */
+            /* The count people see. */
             data-slot="action-bar-count"
             className={`${LABEL_TEXT} tabular-nums`}
           >

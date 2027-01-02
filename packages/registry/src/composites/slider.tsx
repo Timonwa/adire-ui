@@ -16,7 +16,7 @@ import {
   DISABLED_BOX,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the track height, thumb size and label text together. */
+/** A value of `size`: the track's height, the thumb's size, and the text, from `xs` to `3xl`. */
 export type SliderSize = Size;
 /** A value of `tone`: the color of the filled part of the track. */
 export type SliderTone = BrandTone;
@@ -25,11 +25,11 @@ export const SLIDER_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: which way the track runs. */
 export type SliderOrientation = (typeof SLIDER_ORIENTATIONS)[number];
 
-/** A labeled point under the track, such as a step the reader can aim for. */
+/** A point marked along the track, such as a step the reader can aim for. */
 export interface SliderMark {
   /** Where the mark sits, in the slider's own units. */
   value: number;
-  /** The text under the mark. Without it, the mark is a tick alone. */
+  /** The text beside the tick. Without it, the mark is a tick alone. */
   label?: ReactNode;
 }
 
@@ -105,9 +105,9 @@ export interface SliderProps extends Omit<
    * @default min
    */
   origin?: number;
-  /** Labeled points along the track, such as the steps of a scale. */
+  /** Points marked along the track, such as the steps of a scale. Screen readers skip them, because they hear the value. */
   marks?: SliderMark[];
-  /** The track height, thumb size and label text, from `xs` to `3xl`. */
+  /** Sets the track's height, the thumb's size, and the text together. */
   size?: SliderSize;
   /** The color of the filled part of the track. */
   tone?: SliderTone;
@@ -137,8 +137,8 @@ export interface SliderProps extends Omit<
 
 /**
  * One value on a track that fills up to the thumb, such as a volume or an opacity.
- * It's a native range, so the keys, form submission and what a screen reader says come
- * from the browser. In right to left, the track fills from the right.
+ * It's a native range, so the keys, form submission, and what a screen reader says come
+ * from the browser. In a right-to-left layout, the track fills from the right.
  */
 export function Slider({
   label,
@@ -242,7 +242,7 @@ export function Slider({
         <input
           ref={mergedRef}
           id={inputId}
-          /* The native range input: the track, fill and thumb. */
+          /* The native range input: the track, the fill, and the thumb. */
           data-slot="slider-input"
           type="range"
           min={min}

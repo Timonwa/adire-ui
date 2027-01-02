@@ -16,7 +16,7 @@
           "type": "readonly Swatch<Key>[]",
           "required": false,
           "default": "SWATCHES",
-          "description": "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label` and an optional `disabled`. Defaults to `SWATCHES`."
+          "description": "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label`, and an optional `disabled`. Defaults to `SWATCHES`."
         },
         {
           "name": "value",
@@ -76,7 +76,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Draws a check mark on the chosen swatch, along with the ring around it."
+          "description": "Draws a check mark on the chosen swatch, along with its ring."
         },
         {
           "name": "columns",
@@ -112,7 +112,7 @@
   "slots": [
     {
       "slot": "swatch-picker",
-      "part": "The group holding every swatch."
+      "part": "The group that holds every swatch. It takes `className`."
     },
     {
       "slot": "swatch-picker-item",
@@ -164,7 +164,7 @@
     {
       "name": "WithYourOwnColors",
       "kind": "example",
-      "description": "`swatches` takes any colors, each with its own key, color and name.",
+      "description": "`swatches` takes any colors, each with its own key, color, and name.",
       "code": "<SwatchPicker\n  label=\"Label color\"\n  swatches={[\n    { key: \"indigo\", color: \"#1f2a6b\", label: \"Indigo\" },\n    { key: \"kola\", color: \"#8a4b1c\", label: \"Kola nut\" },\n    { key: \"cassava\", color: \"#f1e6c8\", label: \"Cassava starch\" },\n    { key: \"camwood\", color: \"#9b2d20\", label: \"Camwood\" },\n  ]}\n/>"
     },
     {

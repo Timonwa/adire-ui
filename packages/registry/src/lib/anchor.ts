@@ -13,19 +13,19 @@ import type { MouseEventHandler, RefObject } from "react";
 import { isRightToLeft } from "@/lib/utils/dom";
 
 /**
- * The edges of its trigger a panel can open from. `start` and `end` follow the reading
- * direction, so they swap in right-to-left.
+ * The values `side` takes: the edges of its trigger a panel can open from. `start` and `end`
+ * follow the reading direction, so they swap in a right-to-left layout.
  */
 export const ANCHOR_SIDES = ["top", "bottom", "start", "end"] as const;
-/** A value of `side`: the edge a panel prefers, before it flips to fit the viewport. */
+/** A value of `side`: the edge a panel opens from when there's room. */
 export type AnchorSide = (typeof ANCHOR_SIDES)[number];
 
-/** Where a panel can sit along its edge, lined up with the trigger's start, center or end. */
+/** The values `align` takes: where a panel sits along its edge, lined up with the trigger's start, center, or end. */
 export const ANCHOR_ALIGNS = ["start", "center", "end"] as const;
 /** A value of `align`: where a panel sits along its edge of the trigger. */
 export type AnchorAlign = (typeof ANCHOR_ALIGNS)[number];
 
-/** The props an overlay reads from, or adds to, the trigger element it clones. */
+/** The props a component such as Popover or Tooltip reads from, or adds to, its trigger. */
 export type OverlayTriggerProps = Record<string, unknown> & {
   onClick?: MouseEventHandler<HTMLElement>;
 };
@@ -51,12 +51,12 @@ function getAnchorPlacement(placement: Placement, anchor: Element) {
   return { side, align };
 }
 
-/** How `useAnchoredPanel` places a panel against its anchor. */
+/** What `useAnchoredPanel` takes besides the anchor and the panel. */
 export interface AnchoredPanelOptions {
-  /** Whether the panel is shown. It's placed, and put in the top layer, only while `true`. */
+  /** Whether the panel is open. The hook shows it and keeps it in place only while this is `true`. */
   open: boolean;
   /**
-   * The edge of the anchor the panel opens from. It flips to the opposite edge when there's no room.
+   * The edge of the anchor the panel opens from. It opens from the opposite edge when there's no room.
    * @default "bottom"
    */
   side?: AnchorSide;
@@ -71,8 +71,8 @@ export interface AnchoredPanelOptions {
    */
   gap?: number;
   /**
-   * The tallest the panel may get, as a CSS length such as `"16rem"`. The panel never
-   * grows past the space left on screen either way.
+   * The tallest the panel gets, as a CSS length such as `"16rem"`. With or without it, the
+   * panel is never taller than the space left on screen.
    */
   maxHeight?: string;
   /**
@@ -87,9 +87,9 @@ export interface AnchoredPanelOptions {
   padding?: number;
 }
 
-/** Where `useAnchoredPanel` put the panel, after flipping and shifting it to fit. */
+/** Where `useAnchoredPanel` put the panel, once it's placed to fit. */
 export interface AnchoredPlacement {
-  /** The edge the panel opened from, which differs from `side` when it flipped. */
+  /** The edge the panel opened from: the opposite of the `side` you asked for when there was no room. */
   side: AnchorSide;
   /** Where it sits along that edge. */
   align: AnchorAlign;
@@ -105,13 +105,13 @@ function keepOffCorners(spot: number, length: number): number {
 }
 
 /**
- * Places the element in `panelRef` against the one in `anchorRef` while `open` is true,
- * flipped to the other side when there's no room, shifted to stay on screen and capped
- * to the height left. It follows the anchor as the page scrolls or resizes, hides the
- * panel while the anchor is scrolled out of view, and returns where the panel landed.
+ * Places the element in `panelRef` beside the one in `anchorRef` while `open` is true, and
+ * returns where it landed. It opens from the opposite edge when there's no room, moves to
+ * stay on screen, and is never taller than the space left. It follows the anchor as the page
+ * scrolls or resizes, and hides the panel while the anchor is scrolled out of view.
  *
- * Give the panel `popover="manual"`: the hook shows it in the top layer, where a scroll
- * box or an `overflow: hidden` ancestor can't clip it, and hides it when `open` turns false.
+ * Give the panel `popover="manual"`, so the hook can show it above the rest of the page,
+ * where no `overflow: hidden` or scroll box cuts it off.
  */
 export function useAnchoredPanel<
   Anchor extends HTMLElement,
@@ -226,9 +226,9 @@ export function useAnchoredPanel<
 }
 
 /**
- * Classes that place a panel's arrow on the edge facing its anchor, pointing at the anchor's middle, for each side the panel
- * opened on. Pass the side `useAnchoredPanel` returns, since the panel may have flipped, and
- * give the arrow the panel's background. The arrow is a small square turned 45 degrees.
+ * The classes that place an arrow on the panel's edge, pointing at the middle of the anchor,
+ * for each side. Read them with the `side` that `useAnchoredPanel` returns. The arrow itself
+ * is a small square you turn 45 degrees and give the panel's background.
  */
 export const ANCHOR_ARROW_CLASSES: Record<AnchorSide, string> = {
   top: "-bottom-1 left-(--arrow-x,50%) -translate-x-1/2",

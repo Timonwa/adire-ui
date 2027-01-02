@@ -23,7 +23,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the data on screen as being replaced, such as after a page change, a filter or a\nrefetch. Unlike `loading`, the current content stays, dimmed and inert, so the list\ndoesn't flicker."
+          "description": "Marks the data on screen as being replaced, such as after a page change, a filter, or a\nrefetch. Unlike `loading`, the current content stays, dimmed and inert, so the list\ndoesn't flicker."
         },
         {
           "name": "busyLabel",

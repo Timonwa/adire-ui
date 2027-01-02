@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "NativeSelect",
-      "description": "The browser's own `<select>`, with its label, description and error wired to it and a chevron of its own. Pass the options as `options`, or `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
+      "description": "The browser's own `<select>`, with its label, description, and error wired to it and a chevron at its end. Pass the options as `options`, or `<option>` elements as `children`; the open list is the platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.",
       "props": [
         {
           "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+          "description": "A short note at the end of the label's row, such as `Optional`, which screen readers read as part of the description"
         },
         {
           "name": "description",
@@ -50,7 +50,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The height, padding and text size together, matching Input's and Button's heights"
+          "description": "The height, padding, and text size together, matching Input's and Button's heights"
         },
         {
           "name": "variant",
@@ -79,7 +79,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the select and the lines under it"
+          "description": "Classes for the outer box holding the label, the select, and the lines under it"
         },
         {
           "name": "disabled",
@@ -144,7 +144,7 @@
     },
     {
       "slot": "native-select-field",
-      "part": "The field's outer box: its label, the select and the lines under it. It takes `wrapperClassName`."
+      "part": "The field's outer box: its label, the select, and the lines under it. It takes `wrapperClassName`."
     }
   ],
   "setup": "import { NativeSelect } from \"@/ui/base/native-select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
@@ -212,7 +212,7 @@
     {
       "name": "WithError",
       "kind": "example",
-      "description": "The message is announced and the control is marked invalid.",
+      "description": "The message is read with the field, which is marked invalid.",
       "code": "<NativeSelect\n  label=\"Workshop city\"\n  placeholder=\"Choose a city…\"\n  error=\"Pick a city to continue.\"\n>\n  <option value=\"lagos\">Lagos</option>\n  <option value=\"abuja\">Abuja</option>\n  <option value=\"ibadan\">Ibadan</option>\n</NativeSelect>"
     },
     {

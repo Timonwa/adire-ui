@@ -37,10 +37,13 @@ const meta = {
   argTypes: {
     children: { control: false, description: "The slides, one element each" },
     label: { control: "text", description: "The carousel's accessible name" },
-    index: { control: false, description: "The slide shown, to control it" },
+    index: {
+      control: false,
+      description: "The index of the slide shown, to control it",
+    },
     defaultIndex: {
       control: "number",
-      description: "The slide shown at first",
+      description: "The index of the slide shown at first, counted from 0",
     },
     onIndexChange: {
       control: false,
@@ -48,12 +51,13 @@ const meta = {
     },
     loop: {
       control: "boolean",
-      description: "Goes from the last slide back to the first",
+      description:
+        "Lets Next go from the last slide to the first, and Previous the other way",
     },
     autoPlayInterval: {
       control: "number",
       description:
-        "Turns the slides on their own, every this many milliseconds",
+        "Turns the slides on their own, every this many milliseconds, and adds a Pause button",
     },
     labels: {
       control: false,
@@ -67,7 +71,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Three cloths, one at a time, with Previous, Next and a button for each. */
+/** Three cloths, one at a time, with Previous, Next, and a dot for each. */
 export const Default: Story = {};
 
 /** `defaultIndex` picks the slide shown first, counted from 0. */

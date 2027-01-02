@@ -24,7 +24,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Inside `ThemeModeProvider` it reads and saves the provider's mode. An app that keeps the mode itself, on its server say, passes `mode` and `onModeChange` together.",
+          "Inside `ThemeModeProvider` it reads and saves the provider's mode. An app that keeps the mode itself, such as in a cookie, passes `mode` and `onModeChange` together.",
       },
     },
   },
@@ -32,65 +32,75 @@ const meta = {
     modes: {
       control: "check",
       options: [...THEME_MODES],
-      description: "The modes on offer, in cycle order",
+      description: "The modes to offer, in order",
     },
     mode: {
       control: "inline-radio",
       options: ["light", "dark", "system"],
       description:
-        "The stored choice, when the app keeps it; unset, the provider's",
+        "The reader's choice, when the app keeps it. Unset, it's the provider's",
     },
     onModeChange: {
       control: false,
       description:
-        "Receives the mode chosen, with mode; unset, the provider saves it",
+        "Called with the mode the reader chooses. Pass it with `mode`",
     },
     variant: {
       control: "inline-radio",
       options: [...THEME_MODE_TOGGLE_VARIANTS],
-      description: "All three as radios, one button that cycles, or a menu",
+      description:
+        "Every mode side by side, one button that moves to the next, or a menu",
     },
     hideOptionLabels: {
       control: "boolean",
-      description: "Shows only the icons in the segmented variant",
+      description: "Shows only the icons in the `segmented` variant",
     },
     showModeLabel: {
       control: "boolean",
-      description: "Button shape: the mode's name beside the icon",
+      description:
+        "Shows the mode's name beside the icon in the `button` variant",
     },
     showNextMode: {
       control: "boolean",
-      description: "Button shape: shows and names the mode a press switches to",
+      description:
+        "Shows and names the mode a press moves to, in the `button` variant",
     },
-    label: { control: "text", description: "Group name for assistive tech" },
+    label: {
+      control: "text",
+      description: "What the toggle is for, which names it for screen readers",
+    },
     showGroupLabel: {
       control: "boolean",
-      description: "Shows the legend; assistive tech hears it either way",
+      description: "Shows `label` above the options in the `segmented` variant",
     },
     labels: {
       control: "object",
       description:
-        "The modes' names and the button shape's sentences, to replace the English defaults",
+        "Your own words for the modes and the buttons' names, in place of English",
     },
-    name: { control: "text", description: "Radio group name" },
+    name: {
+      control: "text",
+      description:
+        "The name a form submits the choice under, in the `segmented` variant",
+    },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Height, padding, text size and icon size together",
+      description: "Sets the height, padding, text, and icon size together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
       description:
-        "The corners; unset, the default of the button or segmented control",
+        "The corners of the button, or of the `segmented` variant's track",
     },
     fullWidth: {
       control: "boolean",
-      description: "Segmented shape: stretches the track to fill its container",
+      description: "Stretches the `segmented` variant to fill its container",
     },
     disabled: {
       control: "boolean",
-      description: "Disables the toggle through the native attribute",
+      description: "Fades the toggle and stops the mode from changing",
     },
   },
   decorators: [
@@ -119,7 +129,7 @@ function AppKeepsTheMode() {
   );
 }
 
-/** Light, dark or whatever the reader's device uses. `ThemeModeProvider` saves the choice. */
+/** Light, dark, or whatever the reader's device uses. `ThemeModeProvider` saves the choice. */
 export const Default: Story = {};
 
 /** Each look: every mode side by side, one button that moves to the next, or a menu. */
@@ -143,7 +153,7 @@ export const Variants: Story = {
   ),
 };
 
-/** Each size sets the control's height, icons and text together. */
+/** Each size sets the control's height, icons, and text together. */
 export const Sizes: Story = {
   render: ({ mode: _mode, onModeChange: _onModeChange, ...args }) => (
     <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>

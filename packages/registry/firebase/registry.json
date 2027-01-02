@@ -6,7 +6,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination (Firebase)",
-      "description": "Previous and next controls for a list paged by Firestore cursor, with first and last through showEdges. It takes whether a page exists each way and reports a direction rather than a page number, since a cursor knows where it is, not how far along. Pass href for links or onNavigate for buttons.",
+      "description": "Previous and Next for a list read from Firestore by cursor. It takes whether a page exists each way, and reports the way the reader asked to go, as buttons with onNavigate or links with href.",
       "registryDependencies": [
         "@adire-ui/button",
         "@adire-ui/button-classes",
@@ -27,7 +27,7 @@
       "name": "paging",
       "type": "registry:ui",
       "title": "Paging, Firebase (shared)",
-      "description": "The paging the cursor-paged DataTable and CardGrid share. It holds the usePaging hook, with Previous and Next flags in place of a row count, and PageBar, the count line, rows-per-page control, and page controls under the list.",
+      "description": "The cursor paging that the Firebase DataTable and CardGrid share: the usePaging hook, and PageBar, which draws the page controls.",
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
         "@adire-ui/cn",
@@ -49,7 +49,7 @@
       "name": "card-grid",
       "type": "registry:ui",
       "title": "Card grid (Firebase)",
-      "description": "The card-grid for a Firestore-backed list. It's the same in every way but its paging, which reports a direction and takes two flags rather than a page number and a total, because a cursor query has no count.",
+      "description": "Shows Firestore records as a grid of your own cards, and moves by cursor with Previous and Next. It matches Adire UI's own CardGrid in everything but the paging.",
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
         "@adire-ui-firebase/paging",
@@ -76,7 +76,7 @@
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data table (Firebase)",
-      "description": "DataTable for a list paged by Firestore cursor, with Previous and Next in place of page numbers. It's the same table in every other way, and its paging reports the direction the reader asked for, since a cursor query has no total.",
+      "description": "DataTable for a list read from Firestore by cursor, with Previous and Next in place of page numbers. Everything else matches Adire UI's own.",
       "registryDependencies": [
         "@adire-ui-firebase/pagination",
         "@adire-ui-firebase/paging",

@@ -28,7 +28,7 @@ export const SWITCH_TONES = [
 ] as const satisfies readonly Tone[];
 /** A value of `tone`: the color the track fills with when the switch is on. */
 export type SwitchTone = (typeof SWITCH_TONES)[number];
-/** A value of `size`: the track, thumb, label and description sizes together, from `xs` to `3xl`. */
+/** A value of `size`: the track, thumb, label, and description sizes together, from `xs` to `3xl`. */
 export type SwitchSize = Size;
 
 /* Local: these are peer-checked: variants, painting the track only when the input
@@ -116,7 +116,7 @@ export interface SwitchBaseProps extends Omit<
   description?: ReactNode;
   /** The color the track fills with when the switch is on. */
   tone?: SwitchTone;
-  /** Sets the track, thumb, label and description sizes together. */
+  /** Sets the track, thumb, label, and description sizes together. */
   size?: SwitchSize;
   /** The side of the switch the label sits on. Use `start` for a settings row, with `w-full` on `className` to push the switch to the far end. */
   labelPlacement?: SwitchLabelPlacement;
@@ -127,11 +127,11 @@ export interface SwitchBaseProps extends Omit<
    * `aria-readonly`. A native checkbox ignores `readOnly`, so Switch blocks the change itself.
    */
   readOnly?: boolean;
-  /** An icon inside the thumb, such as a check when on. Add `aria-hidden` to it; the switch's state is announced already. */
+  /** An icon inside the thumb. It's the same on and off, so choose it from your own state to change it. Add `aria-hidden` to it; the switch's state is announced already. */
   thumbIcon?: ReactNode;
 }
 
-/** Switch's props. It takes a visible `label` or an `aria-label`, so TypeScript rejects a switch with no name. */
+/** Switch's props. Pass a visible `label`, an `aria-label`, or an `id` your own Label points at: TypeScript rejects a switch with none of them. */
 export type SwitchProps = SwitchBaseProps &
   (
     | {
@@ -273,7 +273,7 @@ export function Switch({
     </span>
   ) : (
     <label
-      /* The switch, with its hit area grown to 24px. It takes `className`. */
+      /* The switch with its label, description, and error, or the switch alone. It takes `className`. */
       data-slot="switch"
       className={cn(
         trackClasses,
@@ -291,7 +291,7 @@ export function Switch({
   /* Same clean-name pattern as Checkbox: the label wraps only the label text. */
   return (
     <span
-      /* The switch with its label, description and error. It takes `className`. */
+      /* The switch with its label, description, and error. It takes `className`. */
       data-slot="switch"
       className={cn(
         /* inline-flex so the row hugs its content; add w-full for a

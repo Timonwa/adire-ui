@@ -24,11 +24,13 @@ const meta = {
     },
     description: {
       control: "text",
-      description: "A description under the field",
+      description:
+        "A description under the field, read with it through `aria-describedby`",
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description; sets `aria-invalid` and the danger border",
     },
     value: { control: false, description: "The number, to control the field" },
     defaultValue: {
@@ -37,7 +39,8 @@ const meta = {
     },
     onValueChange: {
       control: false,
-      description: "Called with the new number, or null when emptied",
+      description:
+        "Called with the new number, or `null` when the field is emptied",
     },
     min: { control: "number", description: "The lowest number allowed" },
     max: { control: "number", description: "The highest number allowed" },
@@ -51,12 +54,12 @@ const meta = {
     },
     locale: {
       control: "text",
-      description: "The locale to show and read the number in",
+      description: "The locale to show and read the number in, such as `de-DE`",
     },
     formatOptions: {
       control: false,
       description:
-        "How to show the number, such as a currency, a percentage or a unit, through Intl.NumberFormat",
+        "How to show the number, such as a currency, a percentage, or a unit, through `Intl.NumberFormat`",
     },
     variant: {
       control: "inline-radio",
@@ -66,13 +69,18 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The field's and the buttons' size",
+      description:
+        "The field's height, padding, and text size, and the step buttons' with them",
     },
     hideStepButtons: {
       control: "boolean",
-      description: "Hides the step buttons",
+      description:
+        "Hides the step buttons, and leaves typing and the arrow keys",
     },
-    labels: { control: false, description: "The step buttons' names" },
+    labels: {
+      control: false,
+      description: "The step buttons' accessible names",
+    },
     name: {
       control: "text",
       description: "The name the plain number submits under",
@@ -124,7 +132,7 @@ export const WithARange: Story = {
   args: { defaultValue: 4, min: 1, max: 40 },
 };
 
-/** `formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit or a set number of decimals. */
+/** `formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit, or a set number of decimals. */
 export const FormatOptions: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem", maxWidth: "20rem" }}>

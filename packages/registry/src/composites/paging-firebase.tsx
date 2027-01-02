@@ -19,7 +19,7 @@ import {
    and two flags, and is told which way was asked for. Local mode slices a list in
    memory and drives the same flags from its own page index. */
 
-/** The paging words: the rows-per-page control, the range line and the page controls' names. */
+/** The paging words: the rows-per-page control, the range line, and the page controls' names. */
 export interface PagingLabels extends PaginationLabels {
   /** The rows-per-page control's label. */
   pageSize: string;
@@ -64,13 +64,13 @@ export interface PagingProps {
    */
   pageSizeOptions?: number[];
   /**
-   * Takes the paging over, for a server that pages by cursor: pass only this page's
-   * items and what the API reported, and the slicing stops.
+   * Whether a page exists before this one, as your API reports it. Passing it takes the
+   * paging over: pass only this page's items, and the component stops slicing.
    */
   hasPreviousPage?: boolean;
   /** Whether a page exists after this one, as your API reports it. */
   hasNextPage?: boolean;
-  /** Which way the reader asked for; the host fetches with the cursor it holds. */
+  /** Called with the way the reader asked to go. Fetch that page with the cursor you hold for it. */
   onNavigate?: (direction: CursorDirection) => void;
   /**
    * Called with the new rows per page. A new size also starts the list over, since the
@@ -85,7 +85,7 @@ export interface PagingProps {
   paginationVariant?: PaginationVariant;
   /** Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. */
   showPaginationEdges?: boolean;
-  /** Returns the address for each direction, from your cursors, so the controls are links instead of buttons. */
+  /** Returns the address for each direction, built from your cursors, so the controls are links instead of buttons. */
   pageHref?: (direction: CursorDirection) => string;
   /**
    * Replaces the router link for the page links, such as `"a"`.
@@ -139,10 +139,9 @@ export interface Paging<Item> {
 }
 
 /**
- * The paging both DataTable and CardGrid run on: they differ in how an item is
- * drawn, not in how a page is found. Local by default: the whole list is here and
- * gets sliced. Pass the flags (or `onNavigate` / `pageHref`) and the host owns it,
- * which is what a cursor-paged list needs.
+ * The paging DataTable and CardGrid both run on. It slices `items` itself by default.
+ * Pass `hasPreviousPage`, `hasNextPage`, `onNavigate`, or `pageHref`, and your code owns the
+ * paging instead, with only that page's items, which is what a cursor-paged list needs.
  */
 export function usePaging<Item>(
   items: Item[],
@@ -285,7 +284,7 @@ export interface PageBarProps<Item> extends PagingProps {
    * @default "sm"
    */
   size?: PaginationSize;
-  /** Density classes from the host, so the bar matches what it sits under. */
+  /** Classes for the bar, merged with its own. */
   className?: string;
   /** Each part's `data-slot`, named for the list the bar sits under, such as `data-table-page-bar`. */
   slots?: PageBarSlots;
@@ -301,7 +300,7 @@ export interface PageBarSlots {
   count: { "data-slot": string };
 }
 
-/** The bar under a paged list: the count, the rows-per-page control, the steps. */
+/** The bar under a paged list: the range line, the rows-per-page control, and the page controls. */
 export function PageBar<Item>({
   paging,
   label,

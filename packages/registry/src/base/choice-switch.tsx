@@ -12,7 +12,7 @@ import {
   CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the track, thumb and option label sizes together, from `xs` to `3xl`. */
+/** A value of `size`: the track, thumb, and option label sizes together, from `xs` to `3xl`. */
 export type ChoiceSwitchSize = Size;
 
 /* Same geometry as Switch: thumb = track height − 4px, travel = width − height. */
@@ -90,14 +90,14 @@ export interface ChoiceSwitchProps extends Omit<
    * @default The first option's `value`
    */
   defaultValue?: string;
-  /** Called with an option's `value` when it's chosen from its label, the track or the arrow keys. */
+  /** Called with an option's `value` when it's chosen from its label, the track, or the arrow keys. */
   onValueChange?: (value: string) => void;
   /**
    * The radios' shared `name`, under which a form submits the chosen `value`.
    * @default An id from `useId`
    */
   name?: string;
-  /** Sets the track, thumb and option label sizes together. */
+  /** Sets the track, thumb, and option label sizes together. */
   size?: ChoiceSwitchSize;
   /** Stops both options from being chosen, and takes them out of the Tab order. */
   disabled?: boolean;
@@ -201,7 +201,7 @@ export function ChoiceSwitch({
 
   return (
     <div
-      /* The radio group holding both options and the track. */
+      /* The radio group that holds both options and the track. It takes `className`. */
       data-slot="choice-switch"
       role="radiogroup"
       aria-label={label}

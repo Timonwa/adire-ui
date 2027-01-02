@@ -41,7 +41,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "The visible label above the control, tied to it through `htmlFor`",
+        "The visible label above the control or beside it, tied to it with `htmlFor`",
     },
     description: {
       control: "text",
@@ -60,12 +60,12 @@ const meta = {
     },
     disabled: {
       control: "boolean",
-      description: "Turns the control off and dims the label",
+      description: "Fades the label and sets `disabled` on the control",
     },
     hint: {
       control: "text",
       description:
-        "A short note at the end of the label's row, such as Optional",
+        "A short note at the end of the label's row, such as Optional, read with the control",
     },
     orientation: {
       control: "inline-radio",
@@ -81,7 +81,7 @@ const meta = {
     children: {
       control: false,
       description:
-        "Exactly one control element, which Field gives its id and ARIA attributes",
+        "One control, which passes the `id`, `disabled`, and `aria-*` props Field gives it to the element that takes focus",
     },
   },
   parameters: { layout: "padded" },
@@ -132,7 +132,7 @@ export const Required: Story = {
   args: { required: true, description: "We need this to size your pages." },
 };
 
-/** The message is announced, and both description and error reach the control together. */
+/** An error marks the control invalid, and screen readers read the message with the control. */
 export const WithError: Story = {
   args: { error: "Choose a page size." },
 };

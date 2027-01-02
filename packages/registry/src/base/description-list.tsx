@@ -20,14 +20,14 @@ export interface DescriptionListEntry {
 
 /** DescriptionList's props, plus a `<dl>`'s attributes. */
 export interface DescriptionListProps extends ComponentProps<"dl"> {
-  /** The terms and their descriptions, for a list you build from data. Pass `DescriptionListItem`s as children instead for more control. */
+  /** The terms and their descriptions, for a list built from data. To set classes or attributes on one pair, pass `DescriptionListItem`s as children instead. */
   items?: readonly DescriptionListEntry[];
   /**
    * Whether each term sits above its description or beside it.
    * @default "vertical"
    */
   orientation?: DescriptionListOrientation;
-  /** Draws a line between the entries. */
+  /** Draws a line between the pairs. */
   divided?: boolean;
 }
 

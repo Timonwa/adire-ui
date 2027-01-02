@@ -31,7 +31,7 @@ const meta = {
     aspect: {
       control: "text",
       description:
-        'The frame\'s shape: `auto`, `square`, `video`, `portrait`, `wide` or a ratio such as `"4/3"`',
+        'The frame\'s shape: `auto`, `square`, `video`, `portrait`, `wide`, or a ratio such as `"4/3"`',
     },
     fit: {
       control: "select",
@@ -82,10 +82,7 @@ function FillImage(props: ComponentProps<"img">) {
   return <img {...props} className="absolute inset-0 size-full object-cover" />;
 }
 
-/**
- * Loaded only as the reader nears it, in a frame that keeps its shape so the page
- * doesn't jump when the file arrives.
- */
+/** A picture at its own shape, loaded only as the reader nears it. */
 export const Default: Story = {};
 
 /**

@@ -9,7 +9,7 @@
           "name": "items",
           "type": "readonly DescriptionListEntry[]",
           "required": false,
-          "description": "The terms and their descriptions, for a list built from data"
+          "description": "The terms and their descriptions, for a list built from data; pass `DescriptionListItem`s as children instead to style one pair"
         },
         {
           "name": "orientation",
@@ -27,7 +27,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Draws a line between the entries"
+          "description": "Draws a line between the pairs"
         }
       ],
       "passesThrough": [
@@ -91,7 +91,7 @@
     {
       "name": "Divided",
       "kind": "example",
-      "description": "A line between the entries.",
+      "description": "A line between the pairs.",
       "code": "<DescriptionList items={ORDER} divided />"
     },
     {

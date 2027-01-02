@@ -28,7 +28,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Sets the track, thumb and option label sizes together.",
+      description: "Sets the track, thumb, and option label sizes together.",
     },
     disabled: {
       control: "boolean",
@@ -93,7 +93,7 @@ function contrast(one: string, two: string) {
 /** Click either label or the track: all three choose an option. */
 export const Default: Story = {};
 
-/** Each size sets the track and the words together. */
+/** Each size sets the track and the text together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "start" }}>

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ListOption",
-      "description": "One option: `role=\"option\"` with its label, description, icon and a check while chosen. Focus stays on the host's field or list, which points here through `aria-activedescendant`, so the option takes no tab stop.",
+      "description": "One option: `role=\"option\"` with its label, description, icon, and a check while chosen. Focus stays on the host's field or list, which points here through `aria-activedescendant`, so the option takes no tab stop.",
       "props": [
         {
           "name": "option",
@@ -104,7 +104,7 @@
     {
       "name": "getOptionText",
       "signature": "getOptionText(option: SelectOption): string",
-      "description": "An option's text, for typeahead, filtering and a hidden native option."
+      "description": "An option's text, for typeahead, filtering, and a hidden native option."
     },
     {
       "name": "stepOption",
@@ -129,12 +129,12 @@
     {
       "name": "moveActiveOption",
       "signature": "moveActiveOption( items: readonly SelectOption[], active: number, key: string, ): number | null",
-      "description": "The active option after a navigation key, or `null` for any other key. Arrows step, Page keys jump ten, Home and End go to the ends."
+      "description": "The active option after a navigation key, or `null` for any other key. Arrows step, Page keys jump ten, and Home and End go to the ends."
     },
     {
       "name": "findTypedOption",
       "signature": "findTypedOption( items: readonly SelectOption[], state: TypeaheadState, event: KeyboardEvent, ): number",
-      "description": "Finds the next option whose text starts with what's been typed, letters within 700ms joining one query. Timed by the key event's own `timeStamp`, so render stays pure."
+      "description": "Finds the first option whose text starts with what's been typed, letters within 700ms joining one query. Timed by the key event's own `timeStamp`, so render stays pure."
     },
     {
       "name": "isPrintableKey",

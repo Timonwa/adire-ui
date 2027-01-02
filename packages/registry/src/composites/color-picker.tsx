@@ -28,22 +28,22 @@ const MESSAGE_SLOTS: FieldMessageSlots = {
   },
 };
 
-/** A value of `size`: the fields' height and text, and the swatches', from `xs` to `3xl`. */
+/** A value of `size`: the fields' height and text, and the swatches' size, from `xs` to `3xl`. */
 export type ColorPickerSize = Size;
-/** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
+/** A value of `variant`: `outline` for a border, or `soft` for a tint with no border. */
 export type ColorPickerVariant = FieldVariant;
 
-/** The words ColorPicker reads, so they can be in your app's language. */
+/** ColorPicker's accessible names, so they can be in your app's language. Screen readers read them, and they aren't shown. */
 export interface ColorPickerLabels {
-  /** The native color picker's accessible name. */
+  /** The accessible name of the square that opens the browser's color picker. */
   picker: string;
   /** The hex field's accessible name. */
   hex: string;
-  /** The swatches' accessible name. */
+  /** The accessible name of the group of swatches. */
   swatches: string;
 }
 
-/** The English words, which `labels` overrides one by one. */
+/** ColorPicker's English words, which `labels` replaces one by one. */
 export const DEFAULT_COLOR_PICKER_LABELS: ColorPickerLabels = {
   picker: "Pick a color",
   hex: "Hex code",
@@ -66,28 +66,28 @@ export interface ColorPickerProps extends Omit<
 > {
   /** What the color is for, such as "Thread color". It's the fieldset's legend. */
   label: string;
-  /** The color as `#rrggbb`, to control it, or `""` for none. Pair it with `onValueChange`. */
+  /** The color as lowercase `#rrggbb`, to control it, or `""` for none. Pair it with `onValueChange`. */
   value?: string;
   /**
-   * The color at first, when you don't pass `value`.
+   * The color at first as lowercase `#rrggbb`, when you don't pass `value`.
    * @default ""
    */
   defaultValue?: string;
-  /** Called with the new color as lowercase `#rrggbb`. */
+  /** Called with the new color as lowercase `#rrggbb`. A typed code reports once the reader presses Enter or leaves the field. */
   onValueChange?: (value: string) => void;
-  /** Colors to pick in one press, shown under the fields. Each `color` is a hex code and also its key. */
+  /** Colors to pick in one press, shown under the fields. Each has a `color`, as a hex code, and a `label` that names it, and can be `disabled`. */
   swatches?: readonly Omit<Swatch, "key">[];
   /** A description under the fields. Screen readers read it with the group. */
   description?: ReactNode;
   /** An error message under the description. It marks the hex field invalid. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /** Submits the color as `#rrggbb` with a form under this name, through a hidden input. */
+  /** Submits the color as `#rrggbb` with a form under this name, through a hidden input. With no color, it submits an empty string. */
   name?: string;
   /** Sets the fields' height and text, and the swatches' size. */
   size?: ColorPickerSize;
   /** How the two fields are painted: `outline` draws a border, and `soft` fills them with a tint and no border, which makes an empty field harder to spot. */
   variant?: ColorPickerVariant;
-  /** The words ColorPicker reads, merged over `DEFAULT_COLOR_PICKER_LABELS`. */
+  /** The accessible names of the picker, the hex field, and the swatches, merged over `DEFAULT_COLOR_PICKER_LABELS`. */
   labels?: Partial<ColorPickerLabels>;
 }
 
@@ -159,7 +159,7 @@ export function ColorPicker({
   return (
     <fieldset
       {...props}
-      /* The fieldset holding the picker, the hex field and the swatches. It takes `className`. */
+      /* The fieldset holding the picker, the hex field, and the swatches. It takes `className`. */
       data-slot="color-picker"
       disabled={disabled}
       aria-describedby={describedBy}

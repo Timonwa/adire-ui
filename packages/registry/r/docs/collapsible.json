@@ -15,27 +15,27 @@
           "name": "open",
           "type": "boolean",
           "required": false,
-          "description": "Whether the content shows, when you keep it in state"
+          "description": "Whether the content shows, when you keep it in state; pass it with `onOpenChange`"
         },
         {
           "name": "defaultOpen",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Whether the content shows at first"
+          "description": "Whether the content shows at first, without `open`"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "description": "Called when the content opens or closes"
+          "description": "Called with `true` when the content opens and `false` when it closes"
         },
         {
           "name": "hideChevron",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Hides the chevron after the trigger"
+          "description": "Hides the chevron after the trigger, for a trigger that already says it opens"
         },
         {
           "name": "children",

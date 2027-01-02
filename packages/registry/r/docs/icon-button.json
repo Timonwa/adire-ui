@@ -9,7 +9,7 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The button's accessible name, set as aria-label. Required, because the icon gives a screen reader nothing to read"
+          "description": "The button's accessible name, set as `aria-label`. Required, because the icon gives a screen reader nothing to read"
         },
         {
           "name": "variant",
@@ -40,7 +40,7 @@
           ],
           "required": false,
           "default": "The tone of a container that sets `ButtonToneContext`, such as Alert, or \"neutral\"",
-          "description": "The color family, such as neutral or danger"
+          "description": "The color family, such as `neutral` or `danger`"
         },
         {
           "name": "size",
@@ -74,14 +74,14 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The corners; full makes a round button"
+          "description": "The corners; `full` makes a round button"
         },
         {
           "name": "loading",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable"
+          "description": "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable. With `href`, the link still works"
         },
         {
           "name": "edge",
@@ -110,7 +110,7 @@
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for this one button, such as \"a\""
+          "description": "Replaces the router link for this one button, such as `\"a\"`"
         }
       ],
       "passesThrough": [

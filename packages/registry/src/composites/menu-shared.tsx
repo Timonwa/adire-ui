@@ -27,7 +27,7 @@ import {
   ROW_ICON,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the items' padding, the text size and the panel's width together, from `xs` to `3xl`. */
+/** A value of `size`: the items' padding, the text size, and the panel's width together, from `xs` to `3xl`. */
 export type MenuSize = Size;
 
 /** The values `radius` takes, from `none` to `3xl`. */
@@ -84,7 +84,7 @@ export type MenuItemTone = (typeof MENU_ITEM_TONES)[number];
 
 /** The values of an item's `type`: what choosing it does. */
 export const MENU_ITEM_TYPES = ["action", "checkbox", "radio"] as const;
-/** A value of an item's `type`: `action` runs and closes; `checkbox` toggles on and off; `radio` picks one of its group. */
+/** A value of an item's `type`: `action` runs and closes the menu, `checkbox` turns a setting on or off, and `radio` chooses one of a group. */
 export type MenuItemType = (typeof MENU_ITEM_TYPES)[number];
 
 /* The tick a checked checkbox or radio item shows; a space is kept for it on every one. */
@@ -111,49 +111,48 @@ const ITEM_TONE_CLASSES: Record<MenuItemTone, string> = {
 
 /** One item in a menu: an action it runs, or a page it opens with `href`. */
 export interface MenuItem {
-  /** A unique id for the item, used as its React key. */
+  /** A unique id for the item. It's the React key, and tells the items apart in the menu's `onSelect`. */
   id: string;
-  /** The item's text, which is also its accessible name and what typing a letter matches. */
+  /** The item's text. It names the item for screen readers, and is what typing a letter matches, so pass text or elements that hold text. */
   label: ReactNode;
   /** An icon before the label, sized to match the menu's `size`. Add `aria-hidden` to it, because the label names the item. */
   icon?: ReactNode;
-  /** A keyboard shortcut shown at the end of the item, hidden from screen readers. Menu only shows it: bind the keys yourself. */
+  /** A keyboard shortcut shown at the end of the item, such as "⌘D", and hidden from screen readers. It's only shown: your app listens for the keys. */
   shortcut?: string;
-  /** Keeps the item in the menu and in arrow-key order, but stops it running, so a reader still learns it exists. */
+  /** Keeps the item in the menu and in arrow-key order, but stops it from running, so a reader still learns it exists. */
   disabled?: boolean;
   /**
-   * Colors the item for what it does: `danger` for a destructive action, `success` for a confirming one,
-   * and any tone the app has added to `MenuItemTone`. The tone reinforces the label, never replaces it,
-   * so the label must say what the action does.
+   * Colors the item's text for what it does: `danger` for an action that deletes something, `success`
+   * for one that confirms something. Say what the action does in the label too, since color alone doesn't.
    * @default "neutral"
    */
   tone?: MenuItemTone;
-  /** Draws a rule above this item, to set it apart from the items before it without a heading. */
+  /** Draws a line above the item, to set it apart from the ones before it. In a group, put it on the first item: on a later one, the group starts again with its heading. */
   separatorBefore?: boolean;
-  /** A visible heading for a group: adjacent items with the same `groupLabel` form one named group under it. */
+  /** The heading of the group the item is in. Items next to each other with the same `groupLabel` form one group, which the heading names for screen readers. */
   groupLabel?: string;
-  /** Runs when the reader chooses the item. An item with `href` follows its link instead. */
+  /** Runs when the reader chooses the item. An item with `href` or `items` doesn't call it. */
   onSelect?: () => void;
-  /** Renders the item as a link to this address, for an action that opens a page. A disabled item drops it. */
+  /** Makes the item a link to this address, through the router link `LinkProvider` sets. Choosing it always closes the menu. A disabled item has no address. */
   href?: string;
   /**
-   * What choosing the item does: run an action, toggle a setting, or pick one of a group.
+   * What choosing the item does: run an action, turn a setting on or off, or choose one of a group.
    * @default "action"
    */
   type?: MenuItemType;
-  /** Whether a `checkbox` or `radio` item is on, shown with a tick and read as checked. */
+  /** Whether a `checkbox` or `radio` item is on, which shows a tick. Keep it in your state, and change it in `onSelect`. */
   checked?: boolean;
-  /** A second line under the label, saying what the item does. It's read as the item's description. */
+  /** A second, smaller line under the label, for what the label can't say on its own. */
   description?: ReactNode;
   /**
-   * Whether choosing this item closes the menu, in place of the menu's own `closeOnSelect`.
+   * Whether choosing this item closes the menu, in place of the menu's own `closeOnSelect`. A link closes it either way.
    * @default false for `checkbox` and `radio` items, the menu's `closeOnSelect` otherwise
    */
   closeOnSelect?: boolean;
   /**
-   * Makes the item open a submenu of these items beside it, at the inline end, instead
-   * of running. The right arrow, a click or the pointer opens it; the left arrow and
-   * Escape close it. In right to left, the arrows swap.
+   * Makes the item open a submenu of these items beside it, instead of running. The right
+   * arrow, a click, or the pointer opens it, and the left arrow or Escape closes it. In
+   * right-to-left, the submenu opens on the left and the arrows swap.
    */
   items?: MenuItem[];
 }
@@ -197,7 +196,7 @@ const SUBMENU_ARROW = (
   </svg>
 );
 
-/** The props of one level of a menu, which Menu, ContextMenu and Menubar render. */
+/** The props of one level of a menu, which Menu, ContextMenu, and Menubar render. */
 export interface MenuListProps {
   /** The panel's id, which the trigger's `aria-controls` points at. */
   id: string;
@@ -213,7 +212,7 @@ export interface MenuListProps {
   side: AnchorSide;
   /** Where the panel sits along that edge. */
   align: AnchorAlign;
-  /** The items' padding, the text size and the panel's width. */
+  /** The items' padding, the text size, and the panel's width. */
   size: MenuSize;
   /** The panel's corners. */
   radius: MenuRadius;
@@ -245,9 +244,9 @@ export interface MenuListProps {
 }
 
 /**
- * One level of a menu and its submenus beside it: the panel, its items and their keys.
- * Menu, ContextMenu and Menubar place it against their own trigger. Submenus render
- * after the panel, not inside it, since a menu can only hold items, groups and separators.
+ * One level of a menu and its submenus beside it: the panel, its items, and their keys.
+ * Menu, ContextMenu, and Menubar place it against their own trigger. Submenus render
+ * after the panel, not inside it, since a menu can only hold items, groups, and separators.
  */
 export function MenuList({
   id,
@@ -426,7 +425,7 @@ export function MenuList({
     const hasSub = Boolean(item.items);
     const descriptionId = `${id}-item-${index}-description`;
     const shared = {
-      /* One item, a button or a link. */
+      /* One item: a button, or a link when it has `href`. */
       "data-slot": "menu-item",
       role:
         item.type === "checkbox"
@@ -496,7 +495,7 @@ export function MenuList({
         {item.shortcut && (
           <span
             aria-hidden="true"
-            /* The shortcut at the item's end, drawn as keys. */
+            /* The shortcut at the item's end, drawn as a key. */
             data-slot="menu-item-shortcut"
             className="ps-3 text-subtle"
           >
@@ -505,7 +504,7 @@ export function MenuList({
         )}
         {hasSub && (
           <span
-            /* The arrow at the end of an item that opens a submenu. */
+            /* The arrow at the end of an item that opens a submenu. It flips in right-to-left. */
             data-slot="menu-item-submenu-icon"
             className="ps-3 text-subtle"
           >
@@ -514,7 +513,7 @@ export function MenuList({
         )}
         {hasToggles && (
           <span
-            /* The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up. */
+            /* The space at the end for a checkbox or radio item's tick. In a menu that has one, every item keeps the space, so shortcuts line up. */
             data-slot="menu-item-indicator"
             className="inline-flex w-[1em] shrink-0 justify-center text-accent-text"
           >
@@ -555,7 +554,7 @@ export function MenuList({
         ref={mergedRef}
         popover="manual"
         id={id}
-        /* The menu panel, in the top layer. A submenu's panel takes the same slot. */
+        /* The panel that holds the items. A submenu's panel has the same slot. */
         data-slot="menu"
         role="menu"
         aria-label={label}
@@ -575,7 +574,7 @@ export function MenuList({
           const separator = first?.separatorBefore && (
             <div
               role="separator"
-              /* The rule above an item with `separatorBefore`. */
+              /* The line above an item with `separatorBefore`. */
               data-slot="menu-separator"
               className="my-1 h-px bg-border"
             />

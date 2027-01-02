@@ -13,7 +13,8 @@ const meta = {
     },
     spaced: {
       control: "boolean",
-      description: "Sets the buttons apart in place of joining them",
+      description:
+        "Sets the buttons apart in place of joining them, for `ghost` and `link` buttons or a group that may wrap",
     },
     orientation: {
       control: "inline-radio",

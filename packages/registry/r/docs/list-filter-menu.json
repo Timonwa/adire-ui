@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "ListFilterMenu",
-      "description": "A list's filters and sort in one panel behind a single button. It holds every control at every width: a wide toolbar can repeat some for one-click reach, but a control that leaves the panel at a breakpoint is one a reader has to learn two places for.",
+      "description": "A list's filters and sort in one panel behind a single button. It holds no state: you pass each filter's value, and it reports each change for your code to fetch with.",
       "props": [
         {
           "name": "filters",
           "type": "readonly ListFilterGroup[]",
           "required": true,
-          "description": "The filters the panel shows, in order"
+          "description": "The filters the panel shows, in order, each with its value and its own handler"
         },
         {
           "name": "sort",
@@ -46,14 +46,14 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Makes the panel's controls inert while the list fetches"
+          "description": "Stops the panel's controls from being used while the list fetches"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Filter and sort\" with `sort`, or \"Filter\"",
-          "description": "Names the trigger and the panel"
+          "description": "Names the trigger and the panel; `Filter and sort` with `sort`, otherwise `Filter`"
         },
         {
           "name": "labels",
@@ -108,11 +108,11 @@
     },
     {
       "slot": "list-filter-menu-busy",
-      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+      "part": "The box around the panel's content. Focus waits here while busy."
     },
     {
       "slot": "list-filter-menu-content",
-      "part": "The panel's column of filters, sort controls and clear button."
+      "part": "The panel's column of filters, sort controls, and clear button."
     }
   ],
   "setup": "import { useState } from \"react\";\nimport {\n  ListFilterMenu,\n  type ListFilterGroup,\n} from \"@/ui/composites/list-filter-menu\";\nimport { SortDirection } from \"@/lib/utils/scales\";\n\nconst STATUSES = [\n  { value: \"\", label: \"Any status\" },\n  { value: \"published\", label: \"Published\" },\n  { value: \"draft\", label: \"Draft\" },\n  { value: \"archived\", label: \"Archived\" },\n];\n\nconst DYERS = [\n  { value: \"\", label: \"Any dyer\" },\n  { value: \"adeola\", label: \"Adeola Lawal\" },\n  { value: \"gbemi\", label: \"Gbemi Haruna\" },\n];\n\nconst SORTS = [\n  { value: \"name\", label: \"Name\" },\n  { value: \"orders\", label: \"Orders\" },\n  { value: \"updatedAt\", label: \"Last updated\" },\n];\n\nconst FILTERS: ListFilterGroup[] = [\n  {\n    key: \"status\",\n    label: \"Status\",\n    options: STATUSES,\n    value: \"\",\n    onValueChange: () => {},\n  },\n  {\n    key: \"dyer\",\n    label: \"Dyer\",\n    options: DYERS,\n    value: \"\",\n    onValueChange: () => {},\n  },\n];\n\nconst DYES = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"kola\", label: \"Kola\" },\n  { value: \"camwood\", label: \"Camwood\" },\n];\n\nfunction MultiChoiceMenu({\n  fetchingMs,\n  ...args\n}: Parameters<typeof ListFilterMenu>[0] & { fetchingMs?: number }) {\n  const [dyes, setDyes] = useState<string[]>([]);\n  const [isFetching, setIsFetching] = useState(false);\n  const onDyesChange = (next: string[]) => {\n    setDyes(next);\n    if (fetchingMs === undefined) return;\n    setIsFetching(true);\n    setTimeout(() => setIsFetching(false), fetchingMs);\n  };\n  return (\n    <ListFilterMenu\n      {...args}\n      busy={args.busy || isFetching}\n      dirty={dyes.length > 0}\n      onClear={() => {\n        args.onClear?.();\n        setDyes([]);\n      }}\n      filters={[\n        ...FILTERS.slice(0, 1),\n        {\n          key: \"dye\",\n          label: \"Dye\",\n          multiple: true,\n          options: DYES,\n          values: dyes,\n          onValueChange: onDyesChange,\n        },\n      ]}\n    />\n  );\n}",
@@ -162,7 +162,7 @@
     {
       "name": "Filtered",
       "kind": "example",
-      "description": "`dirty` puts a dot on the button, says so in its name and turns Clear on.",
+      "description": "`dirty` puts a dot on the button, says so in its name, and turns Clear on.",
       "code": "<ListFilterMenu\n  filters={FILTERS}\n  sort={{\n    options: SORTS,\n    value: { columnId: \"name\", direction: \"asc\" },\n    onValueChange: () => {},\n  }}\n  onClear={() => {}}\n  dirty\n/>"
     },
     {
@@ -196,7 +196,7 @@
     {
       "name": "NamesEverythingInYourOwnWords",
       "kind": "behavior",
-      "description": "`label` and `labels` rename the button, the panel and the controls inside it."
+      "description": "`label` and `labels` rename the button, the panel, and the controls inside it."
     },
     {
       "name": "ActionsReportOpening",

@@ -23,7 +23,7 @@ export interface TabsNavItem {
   label: ReactNode;
   /** The address the link goes to. */
   href: string;
-  /** An icon before the label. TabsNav sizes it to match `size`; add `aria-hidden` to it. */
+  /** An icon before the label, sized to match `size`. Add `aria-hidden` to it, because the label names the link. */
   icon?: ReactNode;
   /** A count or status after the label, such as a Badge. It's read as part of the link's name ("Inbox 3"). */
   badge?: ReactNode;
@@ -31,14 +31,14 @@ export interface TabsNavItem {
   disabled?: boolean;
 }
 
-/** TabsNav's props, plus every `<nav>` attribute except `children`. */
+/** TabsNav's props, plus every other `<nav>` attribute, which goes to the navigation landmark. */
 export interface TabsNavProps
   extends Omit<ComponentProps<"nav">, "children">, TabsAxes {
   /** The links, in order, each with its label and address. */
   items: TabsNavItem[];
-  /** The navigation landmark's accessible name, such as "Account sections". */
+  /** The navigation landmark's name for screen readers, such as "Account sections". It isn't shown. */
   label: string;
-  /** The `value` of the item for the page the reader is on. That link gets the underline and `aria-current="page"`. */
+  /** The `value` of the item for the page the reader is on. Its link looks selected and has `aria-current="page"`. A value that matches no item marks none. */
   current: string;
   /**
    * Replaces the router link for every link in the row, such as `"a"` so the browser handles the addresses.
@@ -50,8 +50,8 @@ export interface TabsNavProps
 /**
  * A row of links that looks like Tabs, for sections that are separate pages. It renders a
  * `<nav>` landmark with the current page's link marked `aria-current="page"`, not the ARIA
- * tabs pattern, since there's no panel to show. It needs no `"use client"`, so it can sit
- * in a server-rendered layout.
+ * tabs pattern, since there's no panel to show. Its file has no `"use client"`, so a server
+ * component can render it.
  */
 export function TabsNav({
   items,
@@ -112,7 +112,7 @@ export function TabsNav({
                     {item.label}
                   </span>
                   <TabBadge
-                    /* The box holding a tab's badge, after its label. */
+                    /* The box holding a link's badge, after its label. */
                     data-slot="tabs-nav-item-badge"
                   >
                     {item.badge}
@@ -135,7 +135,7 @@ export function TabsNav({
                     {item.label}
                   </span>
                   <TabBadge
-                    /* The box holding a tab's badge, after its label. */
+                    /* The box holding a link's badge, after its label. */
                     data-slot="tabs-nav-item-badge"
                   >
                     {item.badge}

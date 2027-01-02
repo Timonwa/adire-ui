@@ -3,44 +3,44 @@
   "components": [
     {
       "name": "TimeInput",
-      "description": "A field for one time of day, on the browser's own `<input type=\"time\">`, with Input's label, description and error. The browser shows the time in the reader's own 12- or 24-hour clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen. Leaving the field with a time outside `min` and `max` shows the browser's own message.",
+      "description": "A field for one time of day, on the browser's own `<input type=\"time\">`, with Input's label, description, and error. The browser shows the time in the reader's own 12- or 24-hour clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen. Leaving the field with a time outside `min` and `max` shows the browser's own message.",
       "props": [
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "The chosen time, to control the field"
+          "description": "The chosen time as 24-hour `HH:mm`, to control the field with `onValueChange`"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "The time shown at first"
+          "description": "The time shown at first, as `HH:mm`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the new time as 24-hour HH:mm"
+          "description": "Called with the new time as 24-hour `HH:mm`, or an empty string when it's cleared"
         },
         {
           "name": "min",
           "type": "string",
           "required": false,
-          "description": "The earliest time allowed"
+          "description": "The earliest time allowed, as `HH:mm`. An earlier one shows an error"
         },
         {
           "name": "max",
           "type": "string",
           "required": false,
-          "description": "The latest time allowed"
+          "description": "The latest time allowed, as `HH:mm`. A later one shows an error"
         },
         {
           "name": "step",
           "type": "number",
           "required": false,
           "default": "60",
-          "description": "The step between times, in seconds"
+          "description": "The step between times, in seconds. A step under 60 adds seconds to the field"
         },
         {
           "name": "size",
@@ -55,7 +55,8 @@
             "3xl"
           ],
           "required": false,
-          "description": "The field's height, padding and text size"
+          "default": "\"md\"",
+          "description": "The height, padding, and text size together, matching Input's at the same step"
         },
         {
           "name": "variant",
@@ -65,31 +66,32 @@
             "soft"
           ],
           "required": false,
+          "default": "\"outline\"",
           "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description."
+          "description": "An icon or a short prefix, such as `$`, inside the field at its start. Screen readers read a prefix's text as part of the field's description."
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is."
+          "description": "An icon or a short suffix, such as `kg`, inside the field at its end. Screen readers read a suffix's text as they read `start`'s."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Turns the field off"
+          "description": "Dims the field, takes it out of the Tab order, and leaves it out of the form"
         },
         {
           "name": "required",
           "type": "boolean",
           "required": false,
-          "description": "Marks the field required"
+          "description": "Sets the native `required` attribute and shows an asterisk after the label"
         },
         {
           "name": "loading",
@@ -101,7 +103,7 @@
           "name": "endAction",
           "type": "ReactNode",
           "required": false,
-          "description": "A button inside the field at its end, such as an IconButton that clears it, in place of `end`. It can be pressed, and screen readers read it as a control of its own. Use `FIELD_BUTTON_SIZE_FOR` for its size, and set its own `loading` with the field's."
+          "description": "A button inside the field at its end, such as an IconButton, in place of `end` and of the spinner there. Set the button's own `loading` along with the field's. `FIELD_BUTTON_SIZE_FOR` from `scales` gives the button size that fits each field size."
         },
         {
           "name": "loadingPlacement",
@@ -112,7 +114,7 @@
           ],
           "required": false,
           "default": "\"end\"",
-          "description": "The side of the field the spinner shows on, in place of the `start` or `end` content."
+          "description": "The side of the field the spinner shows on, where it takes the place of `start` or `end`."
         },
         {
           "name": "hint",
@@ -124,25 +126,25 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A description under the field"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description, which shows in place of the browser's own message about `min` and `max`"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input, and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label above the field"
+          "description": "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label"
         },
         {
           "name": "aria-label",
@@ -165,7 +167,7 @@
   "slots": [
     {
       "slot": "time-input",
-      "part": "The `<input type=\"time\">` itself, renamed from Input's slot; the label, description and error keep Input's."
+      "part": "The `<input type=\"time\">` itself, renamed from Input's slot; the label, description, and error keep Input's slots."
     }
   ],
   "setup": "import { TimeInput } from \"@/ui/base/time-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",

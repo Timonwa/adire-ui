@@ -81,18 +81,19 @@ function pushEscapeLayer(
 /** What `useEscapeKey` takes besides the handler. */
 export interface EscapeKeyOptions {
   /**
-   * Whether this layer is open and listening, such as the panel's `open` state.
+   * Whether to listen, such as the panel's `open` state. Only an open layer should.
    * @default true
    */
   enabled?: boolean;
 }
 
 /**
- * Calls `onEscape` with the key event when Escape is pressed while `enabled` is true and
- * this layer is the newest one open, so each press closes only the innermost layer. It
- * claims the key, so a `<dialog>` around the layer stays open, and skips a press already
- * handled or one canceling an IME composition. A modal `<dialog>` handles Escape itself
- * and doesn't need it.
+ * Calls `onEscape` with the key event when the reader presses Escape. When several open
+ * layers use the hook, only the newest answers, so each press closes one. It also keeps a
+ * `<dialog>` around the layer open, and ignores a press your code already handled with
+ * `preventDefault()`, or one that cancels text being composed, such as in Japanese.
+ *
+ * A modal `<dialog>` handles Escape itself and doesn't need it.
  */
 export function useEscapeKey(
   onEscape: (event: KeyboardEvent) => void,
@@ -113,18 +114,19 @@ export function useEscapeKey(
 export interface DismissOptions {
   /** Whether the panel is open. It listens only while `true`. */
   open: boolean;
-  /** Called when the reader presses or focuses outside, or presses Escape. */
+  /** Called when the reader presses or moves focus outside the panel, or presses Escape. Close the panel here. */
   onDismiss: () => void;
-  /** Called with the outside event before dismissing; return `false` to keep the panel open, such as for a press on a toast. */
+  /** Called with the event for a press or focus outside, before `onDismiss`. Return `false` to keep the panel open, such as for a press on a toast. Escape doesn't call it. */
   shouldDismiss?: (event: Event) => boolean;
 }
 
 /**
- * Calls `onDismiss` while `open` is true when a press or keyboard focus lands outside every
- * element in `insideRefs`, or on Escape through `useEscapeKey`. Include the trigger in
- * `insideRefs`, so a press on it toggles the panel rather than closing and reopening it.
- * A touch counts on its `click`, so scrolling the page with a finger doesn't dismiss. A
- * modal `<dialog>` blocks outside presses and handles Escape itself, so it doesn't need it.
+ * Calls `onDismiss` while `open` is true when a press or focus lands outside every element
+ * in `insideRefs`, or on Escape through `useEscapeKey`. Include the trigger, so a press on
+ * it closes the panel instead of closing and reopening it. A touch counts when the finger
+ * lifts, so scrolling the page doesn't close the panel.
+ *
+ * A modal `<dialog>` blocks the page behind it and handles Escape itself, so it doesn't need it.
  */
 export function useDismiss(
   insideRefs: RefObject<HTMLElement | null>[],

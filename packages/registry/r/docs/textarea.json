@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Textarea",
-      "description": "A native `<textarea>` for text over more than one line, with its label, description, error and character count wired to it. It can grow with its content.",
+      "description": "A native `<textarea>` for text over more than one line, with its label, description, error, and character count wired to it. It can grow with its content.",
       "props": [
         {
           "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+          "description": "A short note at the end of the label's row, such as `Optional`, which screen readers read as part of the description"
         },
         {
           "name": "description",
@@ -87,7 +87,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the textarea and the lines under it"
+          "description": "Classes for the outer box holding the label, the textarea, and the lines under it"
         },
         {
           "name": "disabled",
@@ -143,7 +143,7 @@
     },
     {
       "slot": "textarea-field",
-      "part": "The field's outer box: its label, the textarea and the lines under it. It takes `wrapperClassName`."
+      "part": "The field's outer box: its label, the textarea, and the lines under it. It takes `wrapperClassName`."
     },
     {
       "slot": "textarea",
@@ -159,7 +159,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Label, control and message in one field, wired together.",
+      "description": "Label, control, and message in one field, wired together.",
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" />\n</div>"
     },
     {
@@ -213,7 +213,7 @@
     {
       "name": "WithError",
       "kind": "example",
-      "description": "The message is announced and the control is marked invalid.",
+      "description": "The message is read with the field, which is marked invalid.",
       "code": "<div style={{ width: \"24rem\" }}>\n  <Textarea label=\"Market news\" error=\"Market news cannot be empty.\" />\n</div>"
     },
     {

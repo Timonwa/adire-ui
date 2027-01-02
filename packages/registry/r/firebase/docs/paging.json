@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "PageBar",
-      "description": "The bar under a paged list: the count, the rows-per-page control, the steps.",
+      "description": "The bar under a paged list: the range line, the rows-per-page control, and the page controls.",
       "props": [
         {
           "name": "paging",
@@ -37,7 +37,7 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Density classes from the host, so the bar matches what it sits under."
+          "description": "Classes for the bar, merged with its own."
         },
         {
           "name": "slots",
@@ -69,7 +69,7 @@
           "name": "hasPreviousPage",
           "type": "boolean",
           "required": false,
-          "description": "Takes the paging over, for a server that pages by cursor: pass only this page's\nitems and what the API reported, and the slicing stops."
+          "description": "Whether a page exists before this one, as your API reports it. Passing it takes the\npaging over: pass only this page's items, and the component stops slicing."
         },
         {
           "name": "hasNextPage",
@@ -81,7 +81,7 @@
           "name": "onNavigate",
           "type": "(direction: CursorDirection) => void",
           "required": false,
-          "description": "Which way the reader asked for; the host fetches with the cursor it holds."
+          "description": "Called with the way the reader asked to go. Fetch that page with the cursor you hold for it."
         },
         {
           "name": "onPageSizeChange",
@@ -111,7 +111,7 @@
           "name": "pageHref",
           "type": "(direction: CursorDirection) => string",
           "required": false,
-          "description": "Returns the address for each direction, from your cursors, so the controls are links instead of buttons."
+          "description": "Returns the address for each direction, built from your cursors, so the controls are links instead of buttons."
         },
         {
           "name": "linkAs",
@@ -172,12 +172,12 @@
     {
       "name": "usePaging",
       "signature": "usePaging<Item>( items: Item[], { hasPreviousPage, hasNextPage, onNavigate, pageHref, pageSize: controlledPageSize, defaultPageSize = 10, onPageSizeChange, page, totalCount, range: rangeProp, labels, }: PagingProps, ): Paging<Item>",
-      "description": "The paging both DataTable and CardGrid run on: they differ in how an item is drawn, not in how a page is found. Local by default: the whole list is here and gets sliced. Pass the flags (or `onNavigate` / `pageHref`) and the host owns it, which is what a cursor-paged list needs."
+      "description": "The paging DataTable and CardGrid both run on. It slices `items` itself by default. Pass `hasPreviousPage`, `hasNextPage`, `onNavigate`, or `pageHref`, and your code owns the paging instead, with only that page's items, which is what a cursor-paged list needs."
     }
   ],
   "types": [
     "interface PagingLabels extends PaginationLabels {\n  /** The rows-per-page control's label. */\n  pageSize: string;\n  /** The line saying which rows show, given the first and last row and the total, when you pass `page` and `totalCount`. Both rows are `0` on an empty page. */\n  range: (from: number, to: number, total: number) => string;\n}",
-    "interface PagingProps {\n  /**\n   * Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.\n   * Without it, the component keeps the size, starting at `defaultPageSize`.\n   */\n  pageSize?: number;\n  /**\n   * Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\n   * it's given, so a long list never becomes one endless scroll.\n   * @default 10\n   */\n  defaultPageSize?: number;\n  /**\n   * Shows a rows-per-page control with these choices. It's off by default, because each\n   * change refetches at the reader's size: useful in an admin table, noise on a public list.\n   * @default [], so no control shows\n   */\n  pageSizeOptions?: number[];\n  /**\n   * Takes the paging over, for a server that pages by cursor: pass only this page's\n   * items and what the API reported, and the slicing stops.\n   */\n  hasPreviousPage?: boolean;\n  /** Whether a page exists after this one, as your API reports it. */\n  hasNextPage?: boolean;\n  /** Which way the reader asked for; the host fetches with the cursor it holds. */\n  onNavigate?: (direction: CursorDirection) => void;\n  /**\n   * Called with the new rows per page. A new size also starts the list over, since the\n   * cursors you hold were for the old size, so do both in one update.\n   */\n  onPageSizeChange?: (pageSize: number) => void;\n  /**\n   * The shape of the page control, as Pagination's `variant` takes it. It defaults to\n   * `summary`, two arrows beside the range line, since the line already says where you are.\n   * @default \"summary\"\n   */\n  paginationVariant?: PaginationVariant;\n  /** Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. */\n  showPaginationEdges?: boolean;\n  /** Returns the address for each direction, from your cursors, so the controls are links instead of buttons. */\n  pageHref?: (direction: CursorDirection) => string;\n  /**\n   * Replaces the router link for the page links, such as `\"a\"`.\n   * @default LinkProvider's link, or \"a\"\n   */\n  linkAs?: ElementType;\n  /**\n   * Where the cursor landed, 1-based, and how many rows the whole list has. With both,\n   * a cursor-paged host gets the same range line local paging writes (\"21–40 of 120\").\n   */\n  page?: number;\n  /** The number of rows in the whole list, with `page`, for the range line's total. */\n  totalCount?: number;\n  /**\n   * The line beside the page controls, such as \"Page 3\", formatted by your code. It replaces\n   * the line `labels.range` writes from `page` and `totalCount`, and is announced after each move.\n   */\n  range?: ReactNode;\n  /** Leaves out the range line. The range is still announced after each move. */\n  hideRange?: boolean;\n  /**\n   * The locale the range line writes its numbers in, such as `\"de-DE\"` for \"1.001–1.010\".\n   * @default DEFAULT_LOCALE, fixed so your server and the reader's browser agree\n   */\n  locale?: string;\n  /**\n   * The paging's words, to replace any of the English defaults, such as for translation.\n   * @default DEFAULT_PAGING_LABELS\n   */\n  labels?: Partial<PagingLabels>;\n}",
+    "interface PagingProps {\n  /**\n   * Rows on one page, when you keep the size in state. Pass it with `onPageSizeChange`.\n   * Without it, the component keeps the size, starting at `defaultPageSize`.\n   */\n  pageSize?: number;\n  /**\n   * Rows on one page at first, when you don't pass `pageSize`. The component pages the rows\n   * it's given, so a long list never becomes one endless scroll.\n   * @default 10\n   */\n  defaultPageSize?: number;\n  /**\n   * Shows a rows-per-page control with these choices. It's off by default, because each\n   * change refetches at the reader's size: useful in an admin table, noise on a public list.\n   * @default [], so no control shows\n   */\n  pageSizeOptions?: number[];\n  /**\n   * Whether a page exists before this one, as your API reports it. Passing it takes the\n   * paging over: pass only this page's items, and the component stops slicing.\n   */\n  hasPreviousPage?: boolean;\n  /** Whether a page exists after this one, as your API reports it. */\n  hasNextPage?: boolean;\n  /** Called with the way the reader asked to go. Fetch that page with the cursor you hold for it. */\n  onNavigate?: (direction: CursorDirection) => void;\n  /**\n   * Called with the new rows per page. A new size also starts the list over, since the\n   * cursors you hold were for the old size, so do both in one update.\n   */\n  onPageSizeChange?: (pageSize: number) => void;\n  /**\n   * The shape of the page control, as Pagination's `variant` takes it. It defaults to\n   * `summary`, two arrows beside the range line, since the line already says where you are.\n   * @default \"summary\"\n   */\n  paginationVariant?: PaginationVariant;\n  /** Adds first-page and last-page controls to the page control, as Pagination's `showEdges` does. */\n  showPaginationEdges?: boolean;\n  /** Returns the address for each direction, built from your cursors, so the controls are links instead of buttons. */\n  pageHref?: (direction: CursorDirection) => string;\n  /**\n   * Replaces the router link for the page links, such as `\"a\"`.\n   * @default LinkProvider's link, or \"a\"\n   */\n  linkAs?: ElementType;\n  /**\n   * Where the cursor landed, 1-based, and how many rows the whole list has. With both,\n   * a cursor-paged host gets the same range line local paging writes (\"21–40 of 120\").\n   */\n  page?: number;\n  /** The number of rows in the whole list, with `page`, for the range line's total. */\n  totalCount?: number;\n  /**\n   * The line beside the page controls, such as \"Page 3\", formatted by your code. It replaces\n   * the line `labels.range` writes from `page` and `totalCount`, and is announced after each move.\n   */\n  range?: ReactNode;\n  /** Leaves out the range line. The range is still announced after each move. */\n  hideRange?: boolean;\n  /**\n   * The locale the range line writes its numbers in, such as `\"de-DE\"` for \"1.001–1.010\".\n   * @default DEFAULT_LOCALE, fixed so your server and the reader's browser agree\n   */\n  locale?: string;\n  /**\n   * The paging's words, to replace any of the English defaults, such as for translation.\n   * @default DEFAULT_PAGING_LABELS\n   */\n  labels?: Partial<PagingLabels>;\n}",
     "interface Paging<Item> {\n  /** Whether a page exists before this one: `hasPreviousPage` when you page, otherwise worked out from the list. */\n  hasPreviousPage: boolean;\n  /** Whether a page exists after this one: `hasNextPage` when you page, otherwise worked out from the list. */\n  hasNextPage: boolean;\n  /** The rows per page in use: `pageSize` when you pass it, otherwise the hook's own. */\n  pageSize: number;\n  /** The items for the current page: sliced from the list, or handed over untouched when you page. */\n  items: Item[];\n  /** The range line: `range` when you pass it, otherwise written by `labels.range` when the hook pages or you pass `page` and `totalCount`. */\n  range?: ReactNode;\n  /** The range, said once the reader has moved to another page or page size. */\n  announcement: ReactNode;\n  /** Moves one way: calls `onNavigate` when you page, otherwise moves the hook's own page. */\n  navigate: (direction: CursorDirection) => void;\n  /** Changes the rows per page and calls `onPageSizeChange`; when the hook pages, it also returns to the first page. */\n  setPageSize: (pageSize: number) => void;\n}"
   ]
 }

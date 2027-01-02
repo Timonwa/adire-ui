@@ -3,46 +3,46 @@
   "components": [
     {
       "name": "TableOfContents",
-      "description": "A page's headings as links, with the one the reader has scrolled to marked as current. It's a named `<nav>` of in-page links, so the browser scrolls and moves focus itself, and the current link carries `aria-current`, which screen readers read.",
+      "description": "A page's headings as links, with the one the reader has scrolled to marked as current. It's a named `<nav>` of links to parts of the page, so the browser does the scrolling, and the current link carries `aria-current`, which screen readers read.",
       "props": [
         {
           "name": "items",
           "type": "readonly TableOfContentsItem[]",
           "required": true,
-          "description": "The page's headings, in order"
+          "description": "The page's headings, in order, each with an `id` and a `label`, and a `level` to nest it"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"On this page\"",
-          "description": "The list's heading and the landmark's name"
+          "description": "The title over the list, and the landmark's name"
         },
         {
           "name": "hideLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Hides the label but keeps it as the landmark's name"
+          "description": "Hides the title, and keeps it as the landmark's name"
         },
         {
           "name": "activeId",
           "type": "string",
           "required": false,
-          "description": "The heading marked as current, to control it"
+          "description": "The `id` of the heading marked as current, to choose it yourself"
         },
         {
           "name": "onActiveChange",
           "type": "(id: string) => void",
           "required": false,
-          "description": "Called when scrolling makes a heading current"
+          "description": "Called with a heading's `id` when scrolling the window makes it current"
         },
         {
           "name": "offset",
           "type": "number",
           "required": false,
           "default": "80",
-          "description": "How far from the top a heading counts as reached"
+          "description": "How far from the top of the window a heading counts as reached, in pixels"
         },
         {
           "name": "size",
@@ -73,7 +73,7 @@
     },
     {
       "slot": "table-of-contents-label",
-      "part": "The list's heading."
+      "part": "The title over the list."
     },
     {
       "slot": "table-of-contents-list",

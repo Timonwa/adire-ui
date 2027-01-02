@@ -39,55 +39,53 @@ export {
    the browser the check finds no `process` and would hide the warning. */
 declare const process: { env: { NODE_ENV?: string } };
 
-/** Menu's props, plus the menu panel's `<div>` attributes. */
+/** Menu's props, plus every `<div>` attribute, which goes to the panel. */
 export interface MenuProps extends Omit<
   ComponentProps<"div">,
   "children" | "title" | "onSelect" | "onToggle"
 > {
   /**
-   * The control that opens it, such as a Button. Menu renders it as given and adds
-   * `aria-haspopup`, `aria-expanded`, `aria-controls` and a click that toggles the menu; its own `onClick` still runs first.
+   * The button that opens the menu. It has to be an element, such as a Button, that passes its props to a
+   * `<button>`: Menu adds `aria-haspopup`, `aria-expanded`, `aria-controls`, and an `onClick` that runs after the button's own.
    */
   trigger: ReactNode;
-  /** The items, in order. Each is an action to run or a page to open. */
+  /** The items, in order. Each one runs an action, opens a page, turns a setting on or off, or opens a submenu. */
   items: MenuItem[];
   /** Whether the menu is open, for a menu you control. Pair it with `onOpenChange`. */
   open?: boolean;
   /** Whether the menu is open at first, when `open` isn't passed. */
   defaultOpen?: boolean;
-  /** Called with the new open state when the trigger is clicked, or with `false` when an item runs or the menu is dismissed. */
+  /** Called with the new open state when the trigger is clicked, and with `false` when a choice, Escape, or a press outside closes the menu. */
   onOpenChange?: (open: boolean) => void;
-  /** Called with the item the reader chose, after the item's own `onSelect`, for one handler for the whole menu. */
+  /** Called with the item the reader chose, after the item's own `onSelect`, so one handler can serve the whole menu. It runs for links too, and not for an item that opens a submenu. */
   onSelect?: (item: MenuItem) => void;
   /**
-   * Whether choosing an action closes the menu. An item's own `closeOnSelect` wins.
+   * Whether choosing an action closes the menu. An item's own `closeOnSelect` wins, and checkbox and radio items stay open unless theirs is `true`.
    * @default true
    */
   closeOnSelect?: boolean;
-  /** The menu's accessible name: what this set of actions is for, such as "Pattern actions". */
+  /** The menu's name for screen readers: what the actions are for, such as "Pattern actions". It isn't shown. */
   label: string;
   /** The edge of the trigger the menu opens from. It flips to the opposite edge when there's no room. */
   side?: AnchorSide;
-  /** Where the menu sits along that edge: lined up with the trigger's start, center or end. */
+  /** Where the menu sits along that edge: lined up with the trigger's start, center, or end. */
   align?: AnchorAlign;
-  /** Sets the items' padding, the text size and the panel's width together. */
+  /** Sets the items' padding, the text size, and the panel's narrowest width together. The trigger keeps its own size. */
   size?: MenuSize;
   /** Rounds the panel's corners. The items' own corners follow, square at `none`. */
   radius?: MenuRadius;
-  /** Classes for the menu panel, merged after Menu's own. */
+  /** Classes for the panel, merged after Menu's own. A submenu's panel doesn't get them. */
   className?: string;
 }
 
 /**
- * A list of actions, anchored to what opened it. Implements the ARIA menu pattern:
- * focus moves onto each item as you arrow through it.
- *
- * Use `Select` instead to choose a value: that pattern keeps focus on the trigger
- * and reports a selection, where this one runs an action and closes.
+ * A list of actions that opens from a button. It follows the ARIA menu pattern, so
+ * focus moves onto each item as the arrow keys reach it. To choose a value for a
+ * form, use `Select` instead.
  *
  * Arrow keys move, Home and End jump, typing jumps to a label, Enter and Space run
- * the item, Escape closes and hands focus back, and Tab closes rather than walking
- * into the page behind an open menu. Disabled items take focus but don't run, so a
+ * the item, Escape closes the menu and returns focus to the button, and Tab closes it
+ * and moves on. Disabled items take focus but don't run, so a
  * reader moving through the menu learns the action exists.
  * A `groupLabel` heads its items as a named group; arrows and typing pass over it.
  * An item with `items` opens a submenu beside it.

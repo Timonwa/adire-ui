@@ -9,58 +9,58 @@
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "The area the menu opens over"
+          "description": "What the menu is for, and the area it opens over"
         },
         {
           "name": "items",
           "type": "MenuItem[]",
           "required": true,
-          "description": "The menu's items, the shape Menu takes"
+          "description": "The menu's items, in order, with every option Menu's have"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The menu's accessible name"
+          "description": "The menu's name for screen readers"
         },
         {
           "name": "open",
           "type": "boolean",
           "required": false,
-          "description": "Whether the menu is open, to control it"
+          "description": "Whether the menu is open, for a menu you control"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "description": "Called when the menu opens or closes"
+          "description": "Called with `true` when the menu opens and `false` when it closes"
         },
         {
           "name": "onSelect",
           "type": "(item: MenuItem) => void",
           "required": false,
-          "description": "Called with the chosen item"
+          "description": "Called with the item the reader chose, after its own `onSelect`"
         },
         {
           "name": "closeOnSelect",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Whether choosing an action closes the menu"
+          "description": "Whether choosing an action closes the menu; an item's own `closeOnSelect` wins"
         },
         {
           "name": "longPressDelay",
           "type": "number",
           "required": false,
           "default": "500",
-          "description": "How long a touch is held to open"
+          "description": "How long a touch is held to open the menu, in milliseconds"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Leaves the browser's own menu in place"
+          "description": "Turns the menu off and leaves the browser's own in place"
         },
         {
           "name": "size",
@@ -76,7 +76,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The items' and panel's size"
+          "description": "The items' padding, the text size, and the panel's narrowest width together"
         },
         {
           "name": "radius",
@@ -93,7 +93,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The panel's corners"
+          "description": "The panel's corners, which the items' own follow"
         }
       ],
       "passesThrough": [
@@ -104,11 +104,11 @@
   "slots": [
     {
       "slot": "context-menu",
-      "part": "The area the menu opens over. It takes `className`."
+      "part": "The area around `children` that the menu opens over. It takes `className`."
     },
     {
       "slot": "menu-item",
-      "part": "One item, a button or a link."
+      "part": "One item: a button, or a link when it has `href`."
     },
     {
       "slot": "menu-item-label",
@@ -120,23 +120,23 @@
     },
     {
       "slot": "menu-item-shortcut",
-      "part": "The shortcut at the item's end, drawn as keys."
+      "part": "The shortcut at the item's end, drawn as a key."
     },
     {
       "slot": "menu-item-submenu-icon",
-      "part": "The arrow at the end of an item that opens a submenu."
+      "part": "The arrow at the end of an item that opens a submenu. It flips in right-to-left."
     },
     {
       "slot": "menu-item-indicator",
-      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+      "part": "The space at the end for a checkbox or radio item's tick. In a menu that has one, every item keeps the space, so shortcuts line up."
     },
     {
       "slot": "menu",
-      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+      "part": "The panel that holds the items. A submenu's panel has the same slot."
     },
     {
       "slot": "menu-separator",
-      "part": "The rule above an item with `separatorBefore`."
+      "part": "The line above an item with `separatorBefore`."
     },
     {
       "slot": "menu-group",

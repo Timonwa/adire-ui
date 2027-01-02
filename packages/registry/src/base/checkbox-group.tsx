@@ -66,16 +66,13 @@ export interface CheckboxGroupProps extends Omit<
   options: readonly CheckboxGroupOption[];
   /** The ticked values, to control the group. Pair it with `onValueChange`. */
   value?: string[];
-  /**
-   * The values ticked at first, when you don't pass `value`.
-   * @default []
-   */
+  /** The values ticked at first, when you don't pass `value`. */
   defaultValue?: string[];
   /** Called with the new list of ticked values, in the options' order, whether or not you pass `value`. */
   onValueChange?: (value: string[]) => void;
   /** A description under the label. Screen readers read it on entering the group, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the group. Pass `true` to mark it invalid with no message. */
+  /** An error message above the options. It sets `aria-invalid` on the group and outlines every box. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** The `name` every checkbox submits its value under, so a form reads them with `FormData.getAll(name)`. */
   name?: string;
@@ -88,10 +85,7 @@ export interface CheckboxGroupProps extends Omit<
   tone?: CheckboxGroupTone;
   /** Sets the boxes and the text size together. */
   size?: CheckboxGroupSize;
-  /**
-   * Lays the checkboxes out in a column, or in a row that wraps.
-   * @default "vertical"
-   */
+  /** Lays the checkboxes out in a column, or in a row that wraps. */
   orientation?: CheckboxGroupOrientation;
 }
 
@@ -202,7 +196,7 @@ export function CheckboxGroup({
       )}
       {selectAllLabel && (
         <div
-          /* The box above the options that ticks or clears them all. */
+          /* The row that holds the select-all checkbox, above the options. */
           data-slot="checkbox-group-all"
           className="mb-2 border-b border-border pb-2"
         >
@@ -218,7 +212,7 @@ export function CheckboxGroup({
         </div>
       )}
       <div
-        /* The box that lays out the checkboxes. */
+        /* The element that lays out the options. */
         data-slot="checkbox-group-options"
         className={cn(
           "flex gap-2",

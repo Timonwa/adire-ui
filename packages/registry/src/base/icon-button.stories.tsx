@@ -43,7 +43,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "The button's accessible name, set as aria-label. Required, because the icon gives a screen reader nothing to read",
+        "The button's accessible name, set as `aria-label`. Required, because the icon gives a screen reader nothing to read",
     },
     variant: {
       control: "select",
@@ -54,7 +54,7 @@ const meta = {
     tone: {
       control: "select",
       options: [...TONES],
-      description: "The color family, such as neutral or danger",
+      description: "The color family, such as `neutral` or `danger`",
     },
     size: {
       control: "select",
@@ -64,7 +64,7 @@ const meta = {
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "The corners; full makes a round button",
+      description: "The corners; `full` makes a round button",
     },
     edge: {
       control: "inline-radio",
@@ -75,7 +75,7 @@ const meta = {
     loading: {
       control: "boolean",
       description:
-        "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable",
+        "Shows a spinner in place of the icon and ignores clicks, keeping the button focusable. With `href`, the link still works",
     },
     href: {
       control: "text",
@@ -83,7 +83,8 @@ const meta = {
     },
     linkAs: {
       control: false,
-      description: 'Replaces the router link for this one button, such as "a"',
+      description:
+        'Replaces the router link for this one button, such as `"a"`',
     },
   },
 } satisfies Meta<typeof IconButton>;

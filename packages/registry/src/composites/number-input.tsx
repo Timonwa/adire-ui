@@ -20,7 +20,7 @@ import {
 import type { FieldVariant, Size } from "@/lib/utils/scales";
 import { useControllableState, useFormReset } from "@/lib/utils/state";
 
-/** A value of `size`: the field's height, padding and text size, and the step buttons' with them. */
+/** A value of `size`: the field's height, padding, and text size, and the step buttons' with them, from `xs` to `3xl`. */
 export type NumberInputSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type NumberInputVariant = FieldVariant;
@@ -54,49 +54,43 @@ export interface NumberInputBaseProps extends Omit<
 > {
   /** The number, to control the field, or `null` for an empty one. Pair it with `onValueChange`. */
   value?: number | null;
-  /**
-   * The number shown at first, when you don't pass `value`.
-   * @default null
-   */
+  /** The number shown at first, when you don't pass `value`. `null` starts the field empty. */
   defaultValue?: number | null;
-  /** Called with the new number, or `null` when the reader empties the field. Typing reports on blur or Enter; the step buttons and keys report at once. */
+  /** Called with the new number, or `null` when the reader empties the field. Typing reports when the reader leaves the field or presses Enter. The step buttons and keys report at once. */
   onValueChange?: (value: number | null) => void;
-  /** The lowest number allowed. A typed number below it moves up to it on blur. */
+  /** The lowest number allowed. A typed number below it becomes this one when the reader leaves the field. */
   min?: number;
-  /** The highest number allowed. A typed number above it moves down to it on blur. */
+  /** The highest number allowed. A typed number above it becomes this one when the reader leaves the field. */
   max?: number;
-  /**
-   * How much the step buttons and the up and down arrows change the number.
-   * @default 1
-   */
+  /** How much the step buttons and the up and down arrows change the number. It doesn't limit what can be typed. */
   step?: number;
   /**
    * How much Page Up and Page Down change the number.
-   * @default 10 steps
+   * @default 10 times `step`
    */
   largeStep?: number;
-  /** The BCP 47 locale to show and read the number in, such as `"de-DE"`, where `1.500,5` is fifteen hundred and a half. Unset, the runtime's locale is used. */
+  /** The BCP 47 locale to show and read the number in, such as `"de-DE"`, where `1.500,5` is fifteen hundred and a half. Pass one wherever your app knows it: without it, the number shows in the locale of whatever renders it, which can differ between the server and the browser. */
   locale?: string;
-  /** How to show the number: any option `Intl.NumberFormat` takes, such as `{ style: "currency", currency: "NGN" }`, `{ style: "percent" }`, `{ style: "unit", unit: "meter" }` or `{ maximumFractionDigits: 2 }`. */
+  /** How to show the number: any option `Intl.NumberFormat` takes, such as `{ style: "currency", currency: "NGN" }`, `{ style: "percent" }`, `{ style: "unit", unit: "meter" }`, or `{ maximumFractionDigits: 2 }`. */
   formatOptions?: Intl.NumberFormatOptions;
   /** A short note at the end of the label's row, such as "Optional". Screen readers read it as part of the field's description, never its name. It needs a `label`. */
   hint?: ReactNode;
   /** A description under the field. Screen readers read it with the field, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the field. Pass `true` to mark it invalid with no message. */
+  /** An error message under the description. It sets `aria-invalid` on the field and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /** Sets the field's height, padding and text size, and the step buttons' with them. */
+  /** Sets the field's height, padding, and text size, and the step buttons' with them. */
   size?: NumberInputSize;
   /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: NumberInputVariant;
   /** Hides the step buttons, for a field changed by typing and the arrow keys alone. */
   hideStepButtons?: boolean;
-  /** The step buttons' accessible names, merged over `DEFAULT_NUMBER_INPUT_LABELS`. */
+  /** The step buttons' accessible names, to change or translate. Any you leave out keep the English in `DEFAULT_NUMBER_INPUT_LABELS`. */
   labels?: Partial<NumberInputLabels>;
 }
 
 /**
- * NumberInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * NumberInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type NumberInputProps = NumberInputBaseProps &
@@ -260,7 +254,7 @@ export function NumberInput({
       <InputGroup
         {...props}
         ref={mergedRef}
-        /* The number field itself, renamed from InputGroup's slot. */
+        /* The input. The label, the frame, and the parts around it keep InputGroup's slots. */
         data-slot="number-input"
         type="text"
         role="spinbutton"

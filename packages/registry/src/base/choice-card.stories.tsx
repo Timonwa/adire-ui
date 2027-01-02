@@ -43,23 +43,36 @@ const meta = {
     onChange: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "The card's title" },
-    description: { control: "text", description: "A line under the title" },
-    icon: { control: false, description: "An icon at the card's start" },
+    label: {
+      control: "text",
+      description: "The card's label, which names the input inside",
+    },
+    description: {
+      control: "text",
+      description:
+        "A description under the label, read with the input by screen readers",
+    },
+    icon: {
+      control: false,
+      description:
+        "An icon or a picture at the card's start. An `<svg>` is drawn at `1.25em` whatever `size` is",
+    },
     type: {
       control: "inline-radio",
       options: [...CHOICE_CARD_TYPES],
-      description: "A checkbox, or a radio in a set",
+      description:
+        "The native input inside: a checkbox, or a radio that shares a `name` with the other cards in its set",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The card's padding, text and box",
+      description: "The card's padding, text, and checkbox or radio together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "The card's corners",
+      description:
+        "The card's corners. `full` rounds the ends, for a card with one line",
     },
     checked: {
       control: "boolean",
@@ -69,8 +82,15 @@ const meta = {
       control: "boolean",
       description: "Whether the card starts chosen",
     },
-    disabled: { control: "boolean", description: "Turns the card off" },
-    onChange: { control: false, description: "The native change event" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Fades the card, stops the reader from choosing it, and leaves it out of a form",
+    },
+    onChange: {
+      control: false,
+      description: "Called with the input's change event",
+    },
   },
   parameters: { layout: "padded" },
   decorators: [(Story) => <div style={{ maxWidth: "24rem" }}>{Story()}</div>],
@@ -82,7 +102,7 @@ type Story = StoryObj<typeof meta>;
 /** One card to tick, with its label. */
 export const Default: Story = {};
 
-/** Each size sets the padding, the box and the text together. */
+/** Each size sets the padding, the text, and the checkbox together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>

@@ -3,32 +3,32 @@
   "components": [
     {
       "name": "Chip",
-      "description": "A button that toggles on and off, such as a filter above a list. It keeps its own state, or follows `selected` when you pass it. For a label that isn't pressed, use Tag or Badge.",
+      "description": "A button that toggles on and off, such as a filter above a list. It keeps its own state, or follows `selected` when you pass it. For a label the reader doesn't press, use Tag or Badge.",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "The chip's text, which is also its accessible name."
+          "description": "The chip's text, which is also its accessible name. It doesn't wrap, so keep it short."
         },
         {
           "name": "selected",
           "type": "boolean",
           "required": false,
-          "description": "Shows the chip as pressed, with a check mark in your theme's main color, and sets `aria-pressed`."
+          "description": "Whether the chip is selected, when you keep that in your own state. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`."
         },
         {
           "name": "defaultSelected",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Whether the chip starts pressed, when you don't control it"
+          "description": "Whether the chip is selected at first, when you don't pass `selected`"
         },
         {
           "name": "onSelectedChange",
           "type": "(selected: boolean) => void",
           "required": false,
-          "description": "Called with the new state when the chip is pressed"
+          "description": "Called with the new state when the reader presses the chip, whether or not you pass `selected`"
         },
         {
           "name": "variant",
@@ -39,13 +39,13 @@
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "How an unselected chip is painted: a border or a gray tint"
+          "description": "How the chip is painted while it isn't selected: `outline` draws a border, and `soft` fills it with a gray tint"
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon before the text, sized to match `size`"
+          "description": "An icon before the text, sized to match `size`. Add `aria-hidden` to it, since the text names the chip."
         },
         {
           "name": "size",
@@ -61,7 +61,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Sets the height, padding, text size and icon size together."
+          "description": "Sets the height, padding, text size, and icon size together."
         },
         {
           "name": "radius",
@@ -79,7 +79,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Sets the corners."
+          "description": "Sets the corners. `full` makes the chip a pill."
         }
       ],
       "passesThrough": [
@@ -102,13 +102,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A filter that is not currently applied.",
+      "description": "A filter that isn't applied.",
       "code": "<Chip>Filter</Chip>"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look, not pressed and pressed.",
+      "description": "Each look, unselected and selected.",
       "code": "<div style={{ display: \"flex\", gap: \"0.5rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={variant} variant={variant}>\n      {variant}\n    </Chip>\n  ))}\n  {CHIP_VARIANTS.map((variant) => (\n    <Chip key={`${variant}-on`} variant={variant} defaultSelected>\n      {`${variant}, pressed`}\n    </Chip>\n  ))}\n</div>"
     },
     {
@@ -132,19 +132,19 @@
     {
       "name": "Selected",
       "kind": "example",
-      "description": "An applied filter reports aria-pressed, so the state reaches a screen reader instead of living in color.",
+      "description": "A selected chip shows a check mark as well as your theme's main color, and sets `aria-pressed`, so screen readers say it's pressed.",
       "code": "<Chip selected>Filter</Chip>"
     },
     {
       "name": "Disabled",
       "kind": "example",
-      "description": "A filter that cannot be changed right now: a facet with no matches, or one your plan does not include.",
+      "description": "A filter the reader can't change, such as one with no matches.",
       "code": "<Chip disabled selected>\n  Filter\n</Chip>"
     },
     {
       "name": "Toggling",
       "kind": "example",
-      "description": "Each chip owns its own pressed state, so a set toggles independently.",
+      "description": "A row of filters, each turned on and off on its own.",
       "code": "<TogglingDemo />"
     },
     {

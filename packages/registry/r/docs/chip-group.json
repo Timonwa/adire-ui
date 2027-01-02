@@ -3,58 +3,58 @@
   "components": [
     {
       "name": "ChipGroup",
-      "description": "A set of chips the reader presses to choose one value or several, such as filters over a list. Each chip is a toggle button with `aria-pressed`, in a group named by `label`, and the pressed values submit with a form through hidden inputs.",
+      "description": "A set of chips the reader presses to choose one value or several, such as filters over a list. Each chip is a toggle button with `aria-pressed`, in a group named by `label`, and with `name`, the selected values submit with a form.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The group's name above the chips"
+          "description": "The group's name, shown above the chips and read by screen readers"
         },
         {
           "name": "hideLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Hides the label but keeps it as the group's name"
+          "description": "Hides the label from view but keeps it as the group's name, for chips a heading nearby already names"
         },
         {
           "name": "options",
           "type": "readonly ChipGroupOption[]",
           "required": true,
-          "description": "The chips, in order"
+          "description": "The chips, in order, each with a `value` and a `label`"
         },
         {
           "name": "multiple",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets the reader press several chips at once"
+          "description": "Lets the reader select several chips at once. Without it, selecting a chip clears the one before."
         },
         {
           "name": "value",
           "type": "string[]",
           "required": false,
-          "description": "The pressed values, to control the group"
+          "description": "The selected values, when you keep them in your own state"
         },
         {
           "name": "defaultValue",
           "type": "string[]",
           "required": false,
           "default": "[]",
-          "description": "The values pressed at first"
+          "description": "The values selected at first, when you don't pass `value`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string[]) => void",
           "required": false,
-          "description": "Called with the new list of pressed values"
+          "description": "Called with the new list of selected values, whether or not you pass `value`"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "The name each pressed value submits under"
+          "description": "The name each selected value is submitted under in a form. Without it, the group submits nothing."
         },
         {
           "name": "variant",
@@ -64,7 +64,8 @@
             "soft"
           ],
           "required": false,
-          "description": "How a chip looks while it isn't pressed"
+          "default": "\"outline\"",
+          "description": "How every chip looks while it isn't selected: `outline` draws a border, and `soft` fills it with a gray tint"
         },
         {
           "name": "size",
@@ -80,7 +81,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The chips and label size"
+          "description": "Sets the size of the chips and the label together"
         },
         {
           "name": "radius",
@@ -97,14 +98,15 @@
             "full"
           ],
           "required": false,
-          "description": "Every chip's corners"
+          "default": "\"lg\"",
+          "description": "Sets every chip's corners. `full` makes them pills."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Turns off every chip"
+          "description": "Turns off every chip in the group"
         }
       ],
       "passesThrough": [
@@ -131,13 +133,13 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A row of chips where pressing one lifts the one pressed before.",
+      "description": "A row of chips where selecting one clears the one before.",
       "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} />"
     },
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look, with one chip pressed.",
+      "description": "Each look, with one chip selected.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {CHIP_VARIANTS.map((variant) => (\n    <ChipGroup\n      options={PATTERNS}\n      defaultValue={[\"eleko\"]}\n      key={variant}\n      variant={variant}\n      label={variant}\n    />\n  ))}\n</div>"
     },
     {
@@ -155,13 +157,13 @@
     {
       "name": "Preselected",
       "kind": "example",
-      "description": "A chip pressed at first, when you don't keep the value yourself.",
+      "description": "A chip selected at first, when you don't keep the value yourself.",
       "code": "<ChipGroup label=\"Pattern\" options={PATTERNS} defaultValue={[\"eleko\"]} />"
     },
     {
       "name": "Multiple",
       "kind": "example",
-      "description": "Several chips pressed at once, such as filters over a list of cloths.",
+      "description": "Several chips selected at once, such as filters over a list of cloths.",
       "code": "<ChipGroup\n  label=\"Pattern\"\n  options={PATTERNS}\n  multiple\n  defaultValue={[\"eleko\", \"batik\"]}\n/>"
     },
     {

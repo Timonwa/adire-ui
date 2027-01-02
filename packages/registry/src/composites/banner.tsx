@@ -22,7 +22,7 @@ import {
 import { CloseButton } from "@/ui/base/close-button";
 import { Link } from "@/ui/base/link";
 
-/** A value of `size`: the padding, text, icon and close button together, from `xs` to `3xl`. */
+/** A value of `size`: the padding, text, icon, and close button together, from `xs` to `3xl`. */
 export type BannerSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type BannerRadius = Radius;
@@ -42,22 +42,22 @@ const SIZES: Record<
   "3xl": { pad: "p-10", icon: "size-7", dismiss: FIELD_BUTTON_SIZE_FOR["3xl"] },
 };
 
-/** A value of `variant`: how the bar is painted, `solid`, `soft` or `outline`. */
+/** A value of `variant`: how the bar is painted, `solid`, `soft`, or `outline`. */
 export type BannerVariant = PassiveVariant;
 /** A value of `tone`: the color family, such as `primary` or `warning`. */
 export type BannerTone = Tone;
 
 /** The props every Banner takes, whether it links or not: its look, whether it shows, and what it holds. */
 export interface BannerOwnProps {
-  /** How the bar is painted: `solid` fills it, `soft` tints it and `outline` draws its border. */
+  /** How the bar is painted: `solid` fills it, `soft` tints it, and `outline` draws its border. */
   variant?: BannerVariant;
   /** The color family. A status tone, such as `warning`, needs an icon or words that say it too. */
   tone?: BannerTone;
-  /** Sets the padding, text, icon and close button together. */
+  /** Sets the padding, text, icon, and close button together. */
   size?: BannerSize;
   /** The corners. A bar across the whole page keeps them square. */
   radius?: BannerRadius;
-  /** Adds a shadow from your theme's ramp, for a bar that floats over the page. */
+  /** Adds a shadow from your theme's ramp, for a bar set inside the page. */
   elevation?: BannerElevation;
   /** Whether the bar renders at all, for a bar you control. Decide it before render, such as from a cookie, so a closed bar never flashes on load. */
   open?: boolean;
@@ -67,7 +67,7 @@ export interface BannerOwnProps {
    */
   defaultOpen?: boolean;
   /**
-   * Shows a close button. Without a link, it's shown whenever you pass `onOpenChange`.
+   * Shows a close button, which hides the bar unless you control `open`. A bar with `href` never shows one.
    * @default true when `onOpenChange` is passed
    */
   dismissible?: boolean;
@@ -90,7 +90,10 @@ export type BannerProps = BannerOwnProps &
     | {
         /** Makes the whole bar one link, such as to a launch or sale page. */
         href: string;
-        /** Replaces the router's link for this bar, such as `"a"` for a plain anchor. */
+        /**
+         * Replaces the router link for this bar, such as `"a"` so the browser handles the address.
+         * @default LinkProvider's link, or "a"
+         */
         linkAs?: ElementType;
         action?: never;
         onOpenChange?: never;

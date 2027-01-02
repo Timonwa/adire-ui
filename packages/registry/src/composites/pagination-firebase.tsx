@@ -11,7 +11,7 @@ import { TEXT_DENSE_CLASSES, type Radius, type Size } from "@/lib/utils/scales";
    never how many there are. So it takes two flags, reports a direction, and has no
    `numbers` shape — there is no page N to jump to. */
 
-/** A value of `size`: the controls' height, padding, text and icons together, from `xs` to `3xl`. */
+/** A value of `size`: the controls' height, padding, text, and icons together, from `xs` to `3xl`. */
 export type PaginationSize = Size;
 /**
  * The values of `variant`, the shape the controls take. Every shape moves between pages
@@ -71,17 +71,17 @@ export interface PaginationBaseProps extends Omit<
   ComponentProps<"nav">,
   "children" | "onChange"
 > {
-  /** Whether a page exists before this one, as your query reports. Without one, previous and first are dead ends. */
+  /** Whether a page exists before this one, as your query reports. While `false`, previous and first are turned off. */
   hasPreviousPage: boolean;
-  /** Whether a page exists after this one, as your query reports. Without one, next and last are dead ends. */
+  /** Whether a page exists after this one, as your query reports. While `false`, next and last are turned off. */
   hasNextPage: boolean;
   /** The text between the controls, such as "Page 3" or "21–40 of 1,248", formatted by your code. Without it, the controls sit side by side. */
   summary?: ReactNode;
-  /** Sets the controls' height, padding, text size and icon size together. */
+  /** Sets the controls' height, padding, text size, and icon size together. */
   size?: PaginationSize;
   /** The corners of each control. */
   radius?: PaginationRadius;
-  /** The navigation landmark's accessible name. */
+  /** The navigation landmark's accessible name. Say what the pages hold, such as "Pattern pages". */
   label?: string;
   /** The shape the controls take. `PAGINATION_VARIANTS` describes each. */
   variant?: PaginationVariant;
@@ -95,7 +95,7 @@ export interface PaginationBaseProps extends Omit<
    * long list where the ends matter.
    */
   showEdges?: boolean;
-  /** Turns off every control, such as while the next page loads. They stay in place and focusable, marked unavailable. */
+  /** Turns off every control, such as while the next page loads. They stay in place, marked unavailable, and buttons stay focusable. */
   disabled?: boolean;
 }
 
@@ -149,7 +149,7 @@ export type PaginationProps =
 
 /**
  * Controls for moving through a list paged by cursor: a `<nav>` landmark around previous and
- * next, with an optional summary between. A dead end stays in the row, disabled. Pass `href`
+ * next, with an optional summary between. A direction with no page stays in the row, turned off. Pass `href`
  * for links, or `onNavigate` for buttons. It slices no data: it reports the way the reader asked to go.
  */
 export function Pagination({
@@ -191,7 +191,7 @@ export function Pagination({
     };
     const shared = {
       "aria-label": name,
-      /* One control: previous, next, first or last. */
+      /* One control: previous, next, first, or last. */
       "data-slot": "pagination-item",
     };
 
@@ -243,7 +243,7 @@ export function Pagination({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        /* A chevron in a previous, next, first or last control. */
+        /* The arrow in a previous, next, first, or last control. */
         data-slot="pagination-icon"
         /* Sideways chevrons point the wrong way in RTL, so they flip. */
         className="shrink-0 rtl:-scale-x-100"

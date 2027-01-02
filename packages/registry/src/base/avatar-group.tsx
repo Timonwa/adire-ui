@@ -62,9 +62,9 @@ export interface AvatarGroupProps extends ComponentProps<"div"> {
   total?: number;
   /** Adds the hidden people's names to the count: as a tooltip on hover, and in the words screen readers hear. Only names in `people` can be listed. */
   showRemainingNames?: boolean;
-  /** Sets each face's diameter, the count's size and the overlap together. */
+  /** Sets each face's diameter, the count's size, and the overlap together. */
   size?: AvatarSize;
-  /** The corners of each face and the count. Defaults to `full`, a circle. */
+  /** The corners of each face and the count. `full` makes circles. */
   radius?: AvatarRadius;
   /** The color behind initials. `auto` makes one from each name, so a person keeps the same color everywhere. */
   tone?: AvatarTone;

@@ -9,11 +9,13 @@ const meta = {
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "The placeholder's corners, in place of the shape's own",
+      description:
+        "The placeholder's corners, in place of the ones its shape comes with",
     },
     animated: {
       control: "boolean",
-      description: "Whether the shimmer moves",
+      description:
+        "Whether the shimmer moves; under reduced motion it holds still either way",
     },
     loading: {
       control: "boolean",
@@ -29,7 +31,7 @@ const meta = {
     lines: {
       control: "number",
       description:
-        'With `shape="text"`, the number of lines to stack, the last one shorter',
+        'With `shape="text"`, the number of lines to stack; the last one is shorter',
     },
   },
   render: (args) => <Skeleton {...args} className="h-24 w-64" />,
@@ -38,7 +40,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A single placeholder bone. Compose several to trace the shape of what is coming. */
+/** One placeholder. Put several together to match the shape of the content that's coming. */
 export const Default: Story = {};
 
 /** The corners, from square to round. */
@@ -63,7 +65,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Each shape: a circle, a box and lines of text. */
+/** Each shape: a circle, a rectangle, and lines of text. */
 export const Shapes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>

@@ -10,7 +10,7 @@ import {
 import { useMergedRefs } from "@/lib/utils/refs";
 import { useRangeMessage } from "@/lib/utils/state";
 
-/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size, from `xs` to `3xl`. */
 export type TimeInputSize = InputSize;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type TimeInputVariant = InputVariant;
@@ -35,14 +35,20 @@ export interface TimeInputBaseProps extends Omit<
    * @default 60
    */
   step?: number;
-  /** Sets the height, padding and text size together, matching Input. */
+  /**
+   * Sets the height, padding, and text size together, matching Input's at the same step.
+   * @default "md"
+   */
   size?: TimeInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  /**
+   * How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot.
+   * @default "outline"
+   */
   variant?: TimeInputVariant;
 }
 
 /**
- * TimeInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * TimeInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type TimeInputProps = TimeInputBaseProps &
@@ -71,7 +77,7 @@ export type TimeInputProps = TimeInputBaseProps &
 
 /**
  * A field for one time of day, on the browser's own `<input type="time">`, with Input's
- * label, description and error. The browser shows the time in the reader's own 12- or 24-hour
+ * label, description, and error. The browser shows the time in the reader's own 12- or 24-hour
  * clock, and the value is always 24-hour `HH:mm`, whatever the clock on screen.
  * Leaving the field with a time outside `min` and `max` shows the browser's own message.
  */
@@ -91,7 +97,7 @@ export function TimeInput({
     <Input
       {...props}
       ref={mergedRef}
-      /* The `<input type="time">` itself, renamed from Input's slot; the label, description and error keep Input's. */
+      /* The `<input type="time">` itself, renamed from Input's slot; the label, description, and error keep Input's slots. */
       data-slot="time-input"
       type="time"
       error={error || rangeMessage}

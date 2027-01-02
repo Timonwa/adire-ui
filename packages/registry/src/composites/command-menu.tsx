@@ -35,7 +35,7 @@ export type CommandMenuSize = Size;
 /** A value of `width`: the menu's maximum width, from `xs` to `3xl`. */
 export type CommandMenuWidth = PanelWidth;
 
-/** One command: an option with words to find it by, a shortcut to show and what it does. */
+/** One command: an option with words to find it by, a shortcut to show, and what it does. */
 export interface CommandMenuItem extends SelectOption {
   /** More words the search matches, such as "colour" for a "Change the dye" command. */
   keywords?: readonly string[];
@@ -55,7 +55,7 @@ export interface CommandMenuGroup {
   options: readonly CommandMenuItem[];
 }
 
-/** Decides whether a command shows for the typed text. */
+/** Decides whether a command shows for the typed text. It isn't called while the search is empty. */
 export type CommandMenuFilter = (
   item: CommandMenuItem,
   text: string,
@@ -120,7 +120,7 @@ function isGroup(
 const opensNewTab = (event: MouseEvent) =>
   event.metaKey || event.ctrlKey || event.shiftKey;
 
-/** The default filter: every typed word is in the command's text or keywords, in any order, ignoring case. */
+/** The default filter: every typed word is in the command's text or keywords, in any order, ignoring case. Call it in a `filter` of your own to match more than those. */
 export const matchCommand: CommandMenuFilter = (item, text) => {
   const haystack = [getOptionText(item), ...(item.keywords ?? [])]
     .join(" ")
@@ -131,7 +131,7 @@ export const matchCommand: CommandMenuFilter = (item, text) => {
     .every((word) => haystack.includes(word));
 };
 
-/** CommandMenu's props. */
+/** CommandMenu's props. It takes only these: no other attribute reaches the dialog. */
 export interface CommandMenuProps {
   /** Whether the menu is open. Set it from your own state, or let `shortcut` open it. */
   open: boolean;
@@ -158,7 +158,7 @@ export interface CommandMenuProps {
    * @default labels.empty
    */
   empty?: ReactNode;
-  /** Opens the menu when the reader presses this key with Cmd on a Mac or Ctrl elsewhere, such as `"k"`. */
+  /** The key that opens the menu, and closes it again, when the reader presses it with Cmd or Ctrl anywhere on the page, such as `"k"`. */
   shortcut?: string;
   /**
    * The menu's accessible name.
@@ -169,7 +169,7 @@ export interface CommandMenuProps {
   placeholder?: string;
   /**
    * The row under the commands, which stays in place while they scroll. By default it shows
-   * the keys that move, choose and close, except on a touch screen. Pass your own content
+   * the keys that move, choose, and close, except on a touch screen. Pass your own content
    * to replace them, or `null` for no footer.
    */
   footer?: ReactNode;

@@ -11,7 +11,7 @@ import { IconButton, type IconButtonCommonProps } from "@/ui/base/icon-button";
 
 /** CopyButton's words: its name before and after a copy. */
 export interface CopyButtonLabels {
-  /** The button's accessible name. */
+  /** The button's accessible name, such as "Copy the command". */
   copy: string;
   /** The button's name after a copy, which is also announced. */
   copied: string;
@@ -28,11 +28,11 @@ export interface CopyButtonProps
   extends
     Omit<IconButtonCommonProps, "label" | "loading">,
     Omit<ComponentProps<"button">, "aria-label" | "value" | "onCopy"> {
-  /** The text copied to the clipboard, such as a command or an order number. */
+  /** The text a press copies to the clipboard, such as a command or an order number. */
   value: string;
-  /** Your own words, merged over `DEFAULT_COPY_BUTTON_LABELS`, such as "Copy the command". */
+  /** Your own words for the button before and after a copy, such as a translation. Any you leave out come from `DEFAULT_COPY_BUTTON_LABELS`. */
   labels?: Partial<CopyButtonLabels>;
-  /** Called with the text after it's copied. */
+  /** Called with the text after it's copied. It isn't called when the browser refuses the copy. */
   onCopy?: (value: string) => void;
   /**
    * How long the button shows "Copied", in milliseconds, before it goes back.

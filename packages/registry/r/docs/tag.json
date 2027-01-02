@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Tag",
-      "description": "A label for something chosen, such as a keyword, an applied filter or a person, with an optional remove button. It's read, not pressed: for a label that toggles, use Chip, and for a status or a count, use Badge.",
+      "description": "A label for something chosen, such as a keyword, an applied filter, or a person, with an optional remove button. It's read, not pressed: for a label that toggles, use Chip, and for a status or a count, use Badge.",
       "props": [
         {
           "name": "children",
@@ -22,7 +22,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the tag is painted: a solid fill, a tint with a border, a tint or an outline"
+          "description": "How the tag is painted: `solid` fills it, `surface` tints it with a border, `soft` tints it, and `outline` draws only its border"
         },
         {
           "name": "tone",
@@ -54,7 +54,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Sets the height, padding and text size together."
+          "description": "Sets the height, padding, and text size together."
         },
         {
           "name": "radius",
@@ -72,45 +72,45 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "Sets the corners."
+          "description": "Sets the corners. `full` makes the tag a pill."
         },
         {
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon or avatar before the text, hidden from screen readers."
+          "description": "An icon or a small picture before the text, hidden from screen readers."
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon after the text, before the remove button"
+          "description": "An icon after the text, before the remove button, hidden from screen readers"
         },
         {
           "name": "href",
           "type": "string",
           "required": false,
-          "description": "Makes the tag's text a link to this address"
+          "description": "Makes the tag's text a link to this address, such as the page for a keyword"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for a tag with `href`, such as `\"a\"`"
+          "description": "The component this tag's link renders in place of your router's, such as `\"a\"`"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Dims the tag and disables its link and remove button"
+          "description": "Disables the remove button and shows the text without its link"
         },
         {
           "name": "onRemove",
           "type": "() => void",
           "required": false,
-          "description": "Renders a remove button that calls this. Removing the tag is your code's job."
+          "description": "Adds a remove button that calls this. Take the tag out of your own list here, because Tag doesn't remove itself."
         },
         {
           "name": "removeLabel",
@@ -158,7 +158,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "A label for a thing the reader chose, such as a topic, a person or a saved filter.",
+      "description": "A label for a thing the reader chose, such as a topic, a person, or a saved filter.",
       "code": "<Tag>indigo</Tag>"
     },
     {
@@ -218,7 +218,7 @@
     {
       "name": "Disabled",
       "kind": "example",
-      "description": "A tag that can't be changed for now: its remove button is disabled, and its text stays readable.",
+      "description": "A tag the reader can't remove: its remove button is disabled, and its text stays readable.",
       "code": "<Tag disabled onRemove={() => {}}>\n  indigo\n</Tag>"
     },
     {

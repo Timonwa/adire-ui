@@ -9,7 +9,7 @@ export interface ClampNumberOptions {
   max?: number | null;
 }
 
-/** Checks whether a value is a finite number, so `NaN`, ±Infinity and numeric strings fail. */
+/** Checks whether a value is a finite number, so `NaN`, ±Infinity, and numeric strings fail. */
 function isNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
@@ -41,7 +41,7 @@ export function clampNumber(
   return Math.min(Math.max(value, lower), upper);
 }
 
-/** Every `Intl.NumberFormat` option, such as `style`, `currency` and `maximumFractionDigits`, plus the locale to format for. */
+/** Every `Intl.NumberFormat` option, such as `style`, `currency`, and `maximumFractionDigits`, plus the locale to format for. */
 export interface FormatNumberWithLocaleOptions
   extends Intl.NumberFormatOptions {
   /** The BCP 47 locale to format for, such as `"en-NG"`. Unset or invalid, the runtime's locale is used, which can differ between your server and the browser. */

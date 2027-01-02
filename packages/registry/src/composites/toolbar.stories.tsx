@@ -76,15 +76,23 @@ const meta = {
     orientation: {
       control: "inline-radio",
       options: [...TOOLBAR_ORIENTATIONS],
-      description: "A row or a column, and which arrow keys move focus",
+      description:
+        "A row or a column, which also sets the arrow keys that move focus",
     },
     gap: {
       control: "select",
       options: [...GAPS],
       description: "The space between the controls",
     },
-    children: { control: false, description: "The controls" },
-    onKeyDown: { control: false, description: "The native key event" },
+    children: {
+      control: false,
+      description: "The controls, with a ToolbarSeparator between groups",
+    },
+    onKeyDown: {
+      control: false,
+      description:
+        "Runs before the toolbar's own keys, and `preventDefault()` stops them",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Toolbar>;

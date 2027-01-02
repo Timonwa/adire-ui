@@ -13,27 +13,32 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "The visible label above the field",
+      description:
+        "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
     description: {
       control: "text",
-      description: "A description under the field",
+      description:
+        "A description under the field, read with it by screen readers",
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description, which sets `aria-invalid` and the danger border",
     },
     value: {
       control: false,
-      description: "The chosen color as #rrggbb, to control the field",
+      description:
+        "The chosen color as `#rrggbb`, to control the field with `onValueChange`",
     },
     defaultValue: {
       control: "text",
-      description: "The color shown at first, as #rrggbb",
+      description:
+        "The color shown at first, as `#rrggbb`. Without it, the field starts black",
     },
     onValueChange: {
       control: false,
-      description: "Called with the new color as lowercase #rrggbb",
+      description: "Called with the new color as lowercase `#rrggbb`",
     },
     variant: {
       control: "inline-radio",
@@ -43,9 +48,14 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The square's size and the text around it",
+      description:
+        "The square's size and the text size of the label and the lines under it, matching Input's height",
     },
-    disabled: { control: "boolean", description: "Turns the field off" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Dims the field, takes it out of the Tab order, and leaves it out of the form",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof ColorInput>;

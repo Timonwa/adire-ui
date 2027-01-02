@@ -5,14 +5,12 @@ export type ThemeMode = (typeof THEME_MODES)[number];
 /** The mode on screen, with `system` resolved to `light` or `dark`. */
 export type ResolvedThemeMode = Exclude<ThemeMode, "system">;
 
-/** The `localStorage` key the mode is saved under. It's namespaced because another library or
-    the app's own code may already use "theme". Pass `storageKey` when two apps share an origin
-    and must not share a choice. */
+/** The `localStorage` key a choice is saved under unless you pass another `storageKey`. */
 export const MODE_STORAGE_KEY = "adire-ui-mode";
 
 /**
- * Where a choice is saved: the Web Storage interface, so `localStorage`, `sessionStorage`
- * or an adapter over a cookie or your own store fits.
+ * Where a choice is saved: an object with the `getItem`, `setItem`, and `removeItem` of
+ * `localStorage`, such as `sessionStorage` or your own over another store.
  */
 export type ThemeModeStorage = Pick<
   Storage,
@@ -30,8 +28,8 @@ export interface ThemeModeScriptProps {
   /** The mode used when nothing is saved yet. `system` follows the operating system's setting. */
   defaultMode?: ThemeMode;
   /**
-   * The choice, when the server already knows it (from a cookie or the reader's
-   * account). Stored values are then ignored; "system" still resolves here.
+   * The reader's choice, when your server knows it, such as from a cookie. The script then
+   * ignores anything saved in the browser, and still works out `system` from the device.
    */
   mode?: ThemeMode;
   /**
@@ -39,7 +37,7 @@ export interface ThemeModeScriptProps {
    * @default "adire-ui-mode"
    */
   storageKey?: string;
-  /** For a strict Content-Security-Policy that only runs inline scripts carrying it. */
+  /** The request's nonce, for a Content Security Policy that runs only the inline scripts that carry it. */
   nonce?: string;
 }
 
@@ -55,11 +53,10 @@ function toInlineScriptJson(value: unknown) {
 }
 
 /**
- * An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint,
- * so a dark-mode reader never sees a light flash and native scrollbars and form controls match.
- * Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late.
- * An app rendered only in the browser loads `adire-ui-mode.js` from `index.html` instead.
- * It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.
+ * An inline script for `<head>` that sets `data-mode` and `color-scheme` on `<html>` before the
+ * first paint, so a server-rendered page never opens in the wrong mode. An app rendered only in
+ * the browser loads `adire-ui-mode.js` from `index.html` instead. It sets the starting mode;
+ * `ThemeModeProvider` or `applyMode` changes it later.
  */
 export function ThemeModeScript({
   defaultMode = "system",
@@ -88,7 +85,7 @@ function isThemeMode(value: string | null): value is ThemeMode {
   return value === "light" || value === "dark" || value === "system";
 }
 
-/** The stored choice, or `fallback` when nothing valid is stored. */
+/** Returns the saved choice, or `fallback` when nothing valid is saved and on the server. */
 export function readStoredMode(
   storageKey = MODE_STORAGE_KEY,
   fallback: ThemeMode = "system",
@@ -107,7 +104,7 @@ export function readStoredMode(
   return fallback;
 }
 
-/** The OS preference, or light where the browser can't say (old webviews, jsdom, the server). */
+/** Returns the device's setting, `light` or `dark`. It's `light` on the server and where the browser can't say. */
 export function readSystemMode(): ResolvedThemeMode {
   /* Light on the server too, where there's no window to ask. */
   return typeof window !== "undefined" &&
@@ -117,7 +114,7 @@ export function readSystemMode(): ResolvedThemeMode {
     : "light";
 }
 
-/** Sets the resolved mode on <html>: the attribute the stylesheets read, and color-scheme. */
+/** Sets `data-mode` and `color-scheme` on `<html>`, without saving anything. */
 export function setModeAttribute(resolved: ResolvedThemeMode) {
   /* Nothing to set on the server; the inline script sets it before paint. */
   if (typeof document === "undefined") return;
@@ -144,9 +141,9 @@ export function saveMode(
 }
 
 /**
- * Applies a mode to `<html>` and saves it, for a toggle of your own. Returns the mode on
- * screen, with `system` resolved to `light` or `dark`. Saves to `localStorage` unless you
- * pass another `storage`.
+ * Shows a mode and saves it as the reader's choice, for a control in an app without
+ * `ThemeModeProvider`. Returns the mode on screen, with `system` resolved to `light` or
+ * `dark`. Saves to `localStorage` unless you pass another `storage`.
  */
 export function applyMode(
   mode: ThemeMode,
@@ -159,7 +156,7 @@ export function applyMode(
   return resolved;
 }
 
-/** Forgets the saved choice, so the next read falls back to the default mode. */
+/** Forgets the saved choice, so the next page opens in the default mode. It doesn't change the page that's open. */
 export function clearStoredMode(
   storageKey = MODE_STORAGE_KEY,
   storage?: ThemeModeStorage,

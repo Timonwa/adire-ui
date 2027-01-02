@@ -16,11 +16,13 @@ const meta = {
     },
     onCopy: {
       control: false,
-      description: "Called with the text after it's copied",
+      description:
+        "Called with the text after it's copied, and not when the browser refuses",
     },
     resetAfter: {
       control: "number",
-      description: "How long the button shows `Copied`, in milliseconds",
+      description:
+        "How long the button shows `Copied`, in milliseconds, before it goes back",
     },
   },
   /* The clipboard needs a permission the test browser doesn't grant, so it's stubbed. */

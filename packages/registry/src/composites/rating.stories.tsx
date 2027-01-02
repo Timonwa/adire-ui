@@ -11,25 +11,36 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "What's rated" },
+    label: {
+      control: "text",
+      description: "What's rated, read by screen readers even when hidden",
+    },
     showLabel: {
       control: "boolean",
       description: "Shows the label above the stars",
     },
     max: { control: "number", description: "How many stars" },
-    value: { control: false, description: "The rating, to control it" },
-    defaultValue: { control: "number", description: "The rating at first" },
+    value: {
+      control: false,
+      description: "The rating, when you keep it in state",
+    },
+    defaultValue: {
+      control: "number",
+      description: "The rating at first, when you don't pass `value`",
+    },
     onValueChange: {
       control: false,
       description: "Called with the new rating, or 0 when cleared",
     },
     clearable: {
       control: "boolean",
-      description: "Lets the chosen star clear the rating",
+      description:
+        "Lets the reader press the chosen star again to clear the rating",
     },
     readOnly: {
       control: "boolean",
-      description: "Shows the rating as a picture with its value in words",
+      description:
+        "Shows a rating that can't be changed, with its value in words",
     },
     name: { control: "text", description: "The name the rating submits under" },
     size: {
@@ -39,7 +50,7 @@ const meta = {
     },
     labels: {
       control: false,
-      description: "The words for the stars and the value",
+      description: "The words screen readers read for the stars and the value",
     },
     disabled: { control: "boolean", description: "Turns every star off" },
   },

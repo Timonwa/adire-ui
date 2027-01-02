@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils/cn";
 import { useMergedRefs } from "@/lib/utils/refs";
 import { RADIUS_CLASSES, type Radius } from "@/lib/utils/scales";
 
-/** A named frame shape: `auto` follows the image, `square` is 1:1, `video` 16:9, `portrait` 3:4 and `wide` 21:9. */
+/** A named frame shape: `auto` follows the image, `square` is 1:1, `video` 16:9, `portrait` 3:4, and `wide` 21:9. */
 export type ImageAspectPreset =
   "auto" | "square" | "video" | "portrait" | "wide";
 /** A value of `aspect`: a preset, or any ratio written as `"<width>/<height>"`, such as `"4/3"`. */
@@ -97,6 +97,7 @@ export interface ImageLoadingState {
 /**
  * Tracks whether the image at `src` has loaded or failed, for your own components that
  * show a fallback as Image and Avatar do. A new `src` starts again at `loading`.
+ * `onLoadingStatusChange` is called with `loaded` or `error` when the image settles.
  */
 export function useImageLoadingStatus(
   src: string | null | undefined,
@@ -182,7 +183,7 @@ function FallbackFrame() {
 }
 
 /**
- * Shows an image in a sized frame with a fixed shape, a shimmer while it loads and a
+ * Shows an image in a frame with a fixed shape, a shimmer while it loads, and a
  * fallback in place of the browser's broken-image icon. Size it with `wrapperClassName`, such as `w-64`.
  */
 export function Image({
@@ -223,7 +224,7 @@ export function Image({
 
   return (
     <span
-      /* The frame that sets the size, shape and corners, and clips the picture. */
+      /* The frame that sets the size, shape, and corners, and clips the picture. */
       data-slot="image-frame"
       style={needsShape ? fallbackShape : customAspect}
       className={cn(

@@ -58,19 +58,25 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "The group's name" },
+    label: {
+      control: "text",
+      description: "The group's name, read by screen readers even when hidden",
+    },
     showLabel: {
       control: "boolean",
       description: "Shows the label above the buttons",
     },
-    options: { control: false, description: "The buttons, in order" },
+    options: {
+      control: false,
+      description: "The buttons, in order, each with a `value` and a `label`",
+    },
     multiple: {
       control: "boolean",
-      description: "Lets the reader press several buttons at once",
+      description: "Lets the reader turn on several buttons at once",
     },
     value: {
       control: false,
-      description: "The pressed values, to control the group",
+      description: "The pressed values, when you keep them in state",
     },
     defaultValue: {
       control: false,
@@ -86,12 +92,13 @@ const meta = {
     },
     hideOptionLabels: {
       control: "boolean",
-      description: "Shows each button as its icon alone",
+      description:
+        "Shows each button as its icon alone, with its label as the accessible name",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Each button's height, padding, text and icon size",
+      description: "Each button's height, padding, text, and icon size",
     },
     radius: {
       control: "select",
@@ -110,7 +117,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Buttons that stay pressed. Pressing one lifts the one before. */
+/** Buttons that stay pressed. Turning one on turns off the one before. */
 export const Default: Story = {};
 
 /** Each size sets the buttons' padding and text together. */

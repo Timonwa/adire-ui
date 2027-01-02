@@ -11,7 +11,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "The button's accessible name, such as a translation of `Close`",
+        "The button's accessible name, such as `Close the price list` or a translation",
     },
     size: {
       control: "select",

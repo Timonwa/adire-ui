@@ -2,7 +2,7 @@
   "name": "code",
   "type": "registry:ui",
   "title": "Code",
-  "description": "A short piece of code inside a line of text, such as a prop name or a command, in a monospace font and a tinted box. A long token wraps rather than overflowing.",
+  "description": "A short piece of code inside a sentence, such as a command or a file name, in a monospace font and a tinted box. Long code wraps instead of overflowing.",
   "registryDependencies": [
     "@adire-ui/cn"
   ],
@@ -10,7 +10,7 @@
     {
       "path": "src/base/code.tsx",
       "type": "registry:ui",
-      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** The values of `variant`: whether the code sits in a box. */\nexport const CODE_VARIANTS = [\"soft\", \"plain\"] as const;\n/** A value of `variant`: a tinted box with a border, or the monospace font alone. */\nexport type CodeVariant = (typeof CODE_VARIANTS)[number];\n\nconst VARIANTS: Record<CodeVariant, string> = {\n  soft: \"code-soft\",\n  plain: \"border-0 bg-transparent p-0\",\n};\n\n/** Code's props, plus a `<code>`'s attributes. */\nexport interface CodeProps extends ComponentProps<\"code\"> {\n  /**\n   * How the code's box is drawn.\n   * @default \"soft\"\n   */\n  variant?: CodeVariant;\n}\n\n/**\n * A short piece of code inside a line of text, such as a prop name or a command, in a\n * monospace font. It sizes with the text around it, and a long token wraps rather than\n * overflowing.\n */\nexport function Code({ variant = \"soft\", className, ...props }: CodeProps) {\n  return (\n    <code\n      /* The code. */\n      data-slot=\"code\"\n      className={cn(\"wrap-break-word\", VARIANTS[variant], className)}\n      {...props}\n    />\n  );\n}\n"
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** The values of `variant`: whether the code sits in a box. */\nexport const CODE_VARIANTS = [\"soft\", \"plain\"] as const;\n/** A value of `variant`: `soft` draws a tinted box with a border, and `plain` shows the monospace font alone. */\nexport type CodeVariant = (typeof CODE_VARIANTS)[number];\n\nconst VARIANTS: Record<CodeVariant, string> = {\n  soft: \"code-soft\",\n  plain: \"border-0 bg-transparent p-0\",\n};\n\n/** Code's props, plus every `<code>` attribute. */\nexport interface CodeProps extends ComponentProps<\"code\"> {\n  /**\n   * Whether the code sits in a box: `soft` draws a tinted box with a border, and `plain`\n   * shows the monospace font alone.\n   * @default \"soft\"\n   */\n  variant?: CodeVariant;\n}\n\n/**\n * A short piece of code inside a line of text, such as a prop name or a command, in a\n * monospace font. It sizes with the text around it, and a long token wraps rather than\n * overflowing.\n */\nexport function Code({ variant = \"soft\", className, ...props }: CodeProps) {\n  return (\n    <code\n      /* The code. */\n      data-slot=\"code\"\n      className={cn(\"wrap-break-word\", VARIANTS[variant], className)}\n      {...props}\n    />\n  );\n}\n"
     }
   ],
   "meta": {

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "LinkProvider",
-      "description": "Sets the router link every Link inside it renders, including the ones in Button, Card and Breadcrumbs. Wrap your app in it once, at the root; in an app your server renders, put it in a client file your root layout imports. Without it, links are plain `<a>` elements.",
+      "description": "Sets the router link every Link inside it renders, including the ones in Button, Card, and Breadcrumbs. Wrap your app in it once, at the root; in an app your server renders, put it in a client file your root layout imports. Without it, links are plain `<a>` elements.",
       "props": [
         {
           "name": "component",
@@ -39,7 +39,7 @@
           ],
           "required": false,
           "default": "\"plain\"",
-          "description": "How the link looks: plain takes the look of the text around it, underline colors and underlines it"
+          "description": "How the link looks: `plain` takes the look of the text around it, and `underline` colors and underlines it"
         },
         {
           "name": "disabled",
@@ -53,14 +53,14 @@
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for this one link, such as \"a\""
+          "description": "Replaces the router link for this one link, such as `\"a\"`"
         },
         {
           "name": "external",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Opens another site in a new tab, with a hardened `rel`, an arrow and a note for screen readers"
+          "description": "Opens another site in a new tab, with `rel=\"noopener noreferrer\"`, an arrow, and a note for screen readers"
         },
         {
           "name": "newTabLabel",
@@ -122,7 +122,7 @@
     {
       "name": "External",
       "kind": "example",
-      "description": "A link to another site: it opens a new tab, says so to screen readers and ends in an arrow.",
+      "description": "A link to another site: it opens a new tab, says so to screen readers, and ends in an arrow.",
       "code": "<Link href=\"https://example.com/patterns\" external variant=\"underline\">\n  Pattern archive\n</Link>"
     },
     {

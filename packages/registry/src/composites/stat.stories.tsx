@@ -13,20 +13,34 @@ const meta = {
     value: "1,284",
   },
   argTypes: {
-    label: { control: "text", description: "What the figure counts" },
-    value: { control: "text", description: "The figure, formatted" },
-    change: { control: "text", description: "How much the figure moved" },
+    label: {
+      control: "text",
+      description: "What the figure counts, such as Cloths sold",
+    },
+    value: {
+      control: "text",
+      description: "The figure, formatted as you want it read",
+    },
+    change: {
+      control: "text",
+      description: "How much the figure moved, paired with `trend`",
+    },
     trend: {
       control: "inline-radio",
       options: [...STAT_TRENDS],
-      description: "Which way the figure moved",
+      description:
+        "Which way the figure moved, which sets the arrow, the color, and the word read before the change",
     },
     inverted: {
       control: "boolean",
-      description: "Colors a fall as good, for a figure that should go down",
+      description:
+        "Colors a fall as good and a rise as bad, for a figure that should go down",
     },
-    description: { control: "text", description: "A line after the change" },
-    icon: { control: false, description: "An icon beside the label" },
+    description: {
+      control: "text",
+      description: "A line after the change, such as since last month",
+    },
+    icon: { control: false, description: "An icon before the label" },
     variant: {
       control: "inline-radio",
       options: [...STAT_VARIANTS],
@@ -42,7 +56,11 @@ const meta = {
       options: [...SIZES],
       description: "The value's size, with the rest scaled to it",
     },
-    labels: { control: false, description: "The words read before the change" },
+    labels: {
+      control: false,
+      description:
+        "The words screen readers say before the change, for translation",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Stat>;
@@ -108,12 +126,12 @@ export const WithIcon: Story = {
   },
 };
 
-/** How it changed, which way and over what time. */
+/** How much it changed, which way, and over what time. */
 export const WithAChange: Story = {
   args: { change: "12%", trend: "up", description: "since last month" },
 };
 
-/** A rise, a fall and no change, side by side. */
+/** A rise, a fall, and no change, side by side. */
 export const Trends: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "2.5rem", flexWrap: "wrap" }}>

@@ -41,27 +41,24 @@ export interface ChoiceCardProps extends Omit<
   ComponentProps<"input">,
   "size" | "type" | "children"
 > {
-  /** The card's title, which names the input inside. Clicking anywhere on the card chooses it. */
+  /** The card's label, which names the input inside. Clicking anywhere on the card chooses it. */
   label: ReactNode;
-  /** A second line under the label, saying what choosing it means. Screen readers read it with the input. */
+  /** A description under the label, saying what choosing the card means. Screen readers read it with the input. */
   description?: ReactNode;
-  /** An icon or a picture at the card's start. Give it `aria-hidden`, since the label names the card. */
+  /** An icon or a picture at the card's start. An `<svg>` is drawn at `1.25em` whatever `size` is. Give it `aria-hidden`, since the label names the card. */
   icon?: ReactNode;
-  /**
-   * The native input inside: a checkbox, or a radio that shares a `name` with the other cards in its set.
-   * @default "checkbox"
-   */
+  /** The native input inside: a checkbox, or a radio that shares a `name` with the other cards in its set. */
   type?: ChoiceCardType;
-  /** Sets the card's padding, text and box together. */
+  /** Sets the card's padding, text, and checkbox or radio together. */
   size?: ChoiceCardSize;
-  /** Sets the card's corners. */
+  /** Sets the card's corners. `full` rounds the ends, for a card with one line: on a taller card, the curve cuts into the corners. */
   radius?: ChoiceCardRadius;
 }
 
 /**
- * A card the reader chooses as a whole, such as a delivery option or a plan, with a title,
- * a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the
- * keys, a form and what a screen reader says come from the browser.
+ * A card the reader chooses as a whole, such as a delivery option or a plan, with a label,
+ * a description, and an icon. It's a `<label>` around a native checkbox or radio, so the
+ * keys, a form, and what a screen reader says come from the browser.
  */
 export function ChoiceCard({
   label,
@@ -117,13 +114,13 @@ export function ChoiceCard({
         </span>
       )}
       <span
-        /* The label and the line under it. */
+        /* The box that holds the label and the description. */
         data-slot="choice-card-body"
         className="min-w-0 flex-1"
       >
         <span
           id={labelId}
-          /* The card's title. */
+          /* The card's label. */
           data-slot="choice-card-label"
           className={cn(`${LABEL_TEXT} block`, FIELD_LABEL_CLASSES[size])}
         >
@@ -132,7 +129,7 @@ export function ChoiceCard({
         {description && (
           <span
             id={descriptionId}
-            /* The line under the title. */
+            /* The description under the label. */
             data-slot="choice-card-description"
             className={cn(
               "mt-0.5 block text-muted",
@@ -150,7 +147,7 @@ export function ChoiceCard({
         checked={checked}
         id={inputId}
         type={type}
-        /* Named by the title alone: the label wraps the whole card, description included. */
+        /* Named by `label` alone: the `<label>` wraps the whole card, description included. */
         aria-labelledby={labelId}
         aria-describedby={describedBy}
         className={cn(

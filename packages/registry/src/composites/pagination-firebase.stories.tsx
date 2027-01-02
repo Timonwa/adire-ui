@@ -54,7 +54,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The controls' height, padding, text size and icon size together",
+        "The controls' height, padding, text size, and icon size together",
     },
     radius: {
       control: "select",
@@ -68,7 +68,8 @@ const meta = {
     },
     label: {
       control: "text",
-      description: "The navigation landmark's accessible name",
+      description:
+        "The navigation landmark's accessible name, such as Pattern pages",
     },
     labels: {
       control: "object",

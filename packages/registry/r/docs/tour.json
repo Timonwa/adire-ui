@@ -3,63 +3,63 @@
   "components": [
     {
       "name": "Tour",
-      "description": "A guided tour: one step at a time, each a panel beside the element it explains, with Back, Next and Done. Each panel is a non-modal dialog, so the page stays usable; focus moves into it at each step and returns where it was when the tour ends.",
+      "description": "A guided tour of a page, one step at a time, each a panel beside the element it explains, with Back, Next, and Done. The page stays usable behind it. Focus moves to the panel at each step, and returns to where it was when the tour ends.",
       "props": [
         {
           "name": "steps",
           "type": "readonly TourStep[]",
           "required": true,
-          "description": "The steps, in order"
+          "description": "The steps, in order, each with the element it points at, a title, and content"
         },
         {
           "name": "open",
           "type": "boolean",
           "required": true,
-          "description": "Whether the tour is showing"
+          "description": "Whether the tour is showing, kept in your state"
         },
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": true,
-          "description": "Called with false when the tour closes"
+          "description": "Called with `false` when the reader closes the tour, finishes it, or presses Escape"
         },
         {
           "name": "step",
           "type": "number",
           "required": false,
-          "description": "The step shown, to control it"
+          "description": "The step shown, counted from 0, for a step you control. Pair it with `onStepChange`"
         },
         {
           "name": "defaultStep",
           "type": "number",
           "required": false,
           "default": "0",
-          "description": "The step shown at first"
+          "description": "The step shown at first, counted from 0, when `step` isn't passed"
         },
         {
           "name": "onStepChange",
           "type": "(step: number) => void",
           "required": false,
-          "description": "Called with the new step"
+          "description": "Called with the new step, counted from 0, when the reader presses Next or Back"
         },
         {
           "name": "onFinish",
           "type": "() => void",
           "required": false,
-          "description": "Called when the reader presses Done"
+          "description": "Called when the reader presses Done on the last step, before the tour closes"
         },
         {
           "name": "labels",
           "type": "Partial<TourLabels>",
           "required": false,
-          "description": "The words the tour shows and reads"
+          "description": "The words the tour shows and screen readers read. Pass only the ones you change"
         },
         {
           "name": "headingLevel",
           "type": "TourHeadingLevel",
           "required": false,
           "default": "2",
-          "description": "The level of each step's title"
+          "description": "The heading level of each step's title, so it fits the page's outline"
         },
         {
           "name": "className",
@@ -74,19 +74,19 @@
   "slots": [
     {
       "slot": "tour",
-      "part": "The step's panel, beside the element it explains. It takes `className`."
+      "part": "The panel of the step shown. It takes `className`."
     },
     {
       "slot": "tour-title",
-      "part": "The step's title."
+      "part": "The step's title, a heading."
     },
     {
       "slot": "tour-content",
-      "part": "What the step says."
+      "part": "The step's `content`."
     },
     {
       "slot": "tour-footer",
-      "part": "The progress and the buttons."
+      "part": "The row with the step count and the buttons."
     }
   ],
   "setup": "import { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { Tour, type TourProps, type TourStep } from \"@/ui/composites/tour\";\n\nconst STEPS: TourStep[] = [\n  {\n    target: \"#tour-new\",\n    title: \"Start a pattern\",\n    content: \"Every cloth starts here, from a blank sheet or a photo.\",\n  },\n  {\n    target: \"#tour-dye\",\n    title: \"Choose the dye\",\n    content: \"Indigo is the default; camwood and kola are here too.\",\n    side: \"end\",\n  },\n  {\n    target: \"#tour-share\",\n    title: \"Share with the dyers\",\n    content: \"Send the pattern to the workshop when it's ready.\",\n  },\n];\n\nfunction Demo(args: TourProps) {\n  const [open, setOpen] = useState(args.open);\n  return (\n    <div style={{ display: \"grid\", gap: \"1.5rem\", justifyItems: \"start\" }}>\n      <Button onClick={() => setOpen(true)}>Take the tour</Button>\n      <div style={{ display: \"flex\", gap: \"1rem\" }}>\n        <Button id=\"tour-new\" variant=\"outline\" tone=\"neutral\">\n          New pattern\n        </Button>\n        <Button id=\"tour-dye\" variant=\"outline\" tone=\"neutral\">\n          Dye\n        </Button>\n        <Button id=\"tour-share\" variant=\"outline\" tone=\"neutral\">\n          Share\n        </Button>\n      </div>\n      <Tour\n        {...args}\n        open={open}\n        onOpenChange={(next) => {\n          args.onOpenChange(next);\n          setOpen(next);\n        }}\n      />\n    </div>\n  );\n}",

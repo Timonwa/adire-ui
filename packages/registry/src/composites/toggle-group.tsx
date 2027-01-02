@@ -14,7 +14,7 @@ import {
 } from "@/lib/utils/scales";
 import { useControllableState } from "@/lib/utils/state";
 
-/** A value of `size`: each button's height, padding, text and icon size, from `xs` to `3xl`. */
+/** A value of `size`: each button's height, padding, text, and icon size, from `xs` to `3xl`. */
 export type ToggleGroupSize = Size;
 /** A value of `radius`: each button's corners, from `none` to `full`. */
 export type ToggleGroupRadius = Radius;
@@ -84,14 +84,13 @@ export interface ToggleGroupProps extends Omit<
 > {
   /** The group's name, such as "Text style". Screen readers read it on entering the group; `showLabel` shows it too. */
   label: string;
-  /** Shows `label` above the buttons. It's hidden by default, since a toolbar's buttons usually explain themselves. */
+  /** Shows `label` above the buttons. Without it, only screen readers read the label. */
   showLabel?: boolean;
-  /** The buttons, in order. */
+  /** The buttons, in order. Each has a `value` and a `label`, and can have an `icon` or be `disabled`. */
   options: readonly ToggleGroupOption[];
   /**
-   * Lets the reader press several buttons at once, such as bold and italic. Without it,
-   * pressing a button lifts the one pressed before, and pressing the pressed one lifts it.
-   * @default false
+   * Lets the reader turn on several buttons at once, such as bold and italic. Without it,
+   * turning one on turns off the one before. Pressing a button that's on turns it off either way.
    */
   multiple?: boolean;
   /** The pressed values, to control the group. Pair it with `onValueChange`. Only the first counts without `multiple`. */
@@ -110,13 +109,13 @@ export interface ToggleGroupProps extends Omit<
    * string label becomes the button's `title` tooltip. An option with no `icon` keeps its text.
    */
   hideOptionLabels?: boolean;
-  /** Sets each button's height, padding, text and icon size together. */
+  /** Sets each button's height, padding, text, and icon size together. */
   size?: ToggleGroupSize;
   /** Sets each button's corners. */
   radius?: ToggleGroupRadius;
   /**
    * Lays the buttons out in a row or a column. The arrow keys follow it: left and right
-   * in a row, up and down in a column.
+   * in a row, and up and down in a column.
    * @default "horizontal"
    */
   orientation?: ToggleGroupOrientation;

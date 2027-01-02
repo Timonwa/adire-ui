@@ -24,11 +24,11 @@ const DEFAULT_ICON = (
   </svg>
 );
 
-/** ErrorState's props: the shared panel props, plus the icon, retry button and details. */
+/** ErrorState's props: the shared panel props, plus the icon, the retry button, and the details. */
 export interface ErrorStateProps extends StatePanelProps {
   /**
-   * The icon inside the badge above the title, or `false` for no badge. Pass `media`
-   * instead for an illustration that shouldn't sit in a badge.
+   * The icon inside the badge above the title, or `false` for no badge. The badge sizes it
+   * and hides it from screen readers. For a picture with no badge, pass `media` instead.
    * @default A warning triangle
    */
   icon?: ReactNode | false;
@@ -45,7 +45,7 @@ export interface ErrorStateProps extends StatePanelProps {
   labels?: Partial<ErrorStateLabels>;
 }
 
-/** ErrorState's words: the retry button's, the details disclosure's and the copy button's. */
+/** ErrorState's words: the retry button's, the details disclosure's, and the copy button's. */
 export interface ErrorStateLabels {
   /** The retry button's text. */
   retry: string;
@@ -92,7 +92,7 @@ export function ErrorState({
   const labels = { ...DEFAULT_ERROR_STATE_LABELS, ...labelOverrides };
   return (
     <StatePanel
-      /* The panel: its icon, words, details and actions in one centered stack. */
+      /* The panel: its icon, words, details, and actions in one centered stack. */
       data-slot="error-state"
       slots={{
         title: {

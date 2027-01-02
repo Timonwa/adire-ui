@@ -52,25 +52,27 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The text, icons, separators and spacing together",
+      description: "The text, icons, separators, and spacing together",
     },
     separator: {
       control: false,
-      description: "Replaces the chevron between entries, such as a slash",
+      description:
+        "Replaces the chevron between entries, such as a slash. It isn't flipped in right-to-left",
     },
     label: {
       control: "text",
-      description: "The navigation landmark's accessible name",
+      description: "The navigation landmark's name for screen readers",
     },
     linkAs: {
       control: false,
-      description: "Replaces the router link for every link in the trail",
+      description:
+        "Replaces the router link for every link in the trail, such as `a` so the browser handles the addresses",
     },
     overflow: {
       control: "inline-radio",
       options: [...BREADCRUMBS_OVERFLOWS],
       description:
-        "What a trail too wide for its container does: wrap onto more lines, or scroll sideways",
+        "What a trail too wide for its container does: wrap onto more lines, or scroll sideways on one line",
     },
     maxItems: {
       control: "number",
@@ -85,12 +87,12 @@ const meta = {
     keepEnd: {
       control: "number",
       description:
-        "How many entries a collapsed trail keeps after the … button",
+        "How many entries a collapsed trail keeps after the … button, the current page included",
     },
     onNavigate: {
       control: false,
       description:
-        "Called when a link is pressed, with its entry and the click; prevent the click to navigate in your own code",
+        "Called when a link is pressed, with its entry and the click. Prevent the click to navigate in your own code",
     },
     expandLabel: {
       control: false,

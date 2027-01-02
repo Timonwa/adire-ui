@@ -27,7 +27,7 @@
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "Text centered on the line, such as \"or\", which also names the separator"
+          "description": "Text on the line, such as \"or\", which also names the separator; a vertical separator ignores it"
         },
         {
           "name": "labelPlacement",
@@ -51,7 +51,7 @@
           ],
           "required": false,
           "default": "\"solid\"",
-          "description": "How the line is drawn: solid, dashed or dotted"
+          "description": "How the line is drawn: solid, dashed, or dotted"
         },
         {
           "name": "thickness",
@@ -63,7 +63,7 @@
           ],
           "required": false,
           "default": "\"thin\"",
-          "description": "How heavy the line is: 1px, 2px or 4px"
+          "description": "How heavy the line is: 1px, 2px, or 4px"
         },
         {
           "name": "inset",
@@ -123,7 +123,7 @@
     {
       "name": "LabelPlacements",
       "kind": "example",
-      "description": "The label at the start, the center and the end of the line.",
+      "description": "The label at the center, the start, and the end of the line.",
       "code": "<div style={{ display: \"grid\", gap: \"1.5rem\", width: \"20rem\" }}>\n  {SEPARATOR_LABEL_PLACEMENTS.map((placement) => (\n    <Separator\n      key={placement}\n      label={`Dye works, ${placement}`}\n      labelPlacement={placement}\n    />\n  ))}\n</div>"
     },
     {

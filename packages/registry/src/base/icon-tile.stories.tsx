@@ -28,7 +28,8 @@ const meta = {
     variant: {
       control: "select",
       options: [...ICON_TILE_VARIANTS],
-      description: "How the tile is painted: a fill, a tint or an outline",
+      description:
+        "How the tile is painted: a fill, a tint with a border, a tint, or an outline",
     },
     tone: {
       control: "select",
@@ -56,10 +57,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * An icon in a tinted box, for a status or category marker that carries no text of
- * its own.
- */
+/** An icon in a tinted tile, such as the mark beside a feature's name. */
 export const Default: Story = {};
 
 /** Each look in one tone. */
@@ -106,7 +104,7 @@ export const Tones: Story = {
   ),
 };
 
-/** The box and the icon inside it scale together. */
+/** Each size sets the tile and the icon inside it together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
@@ -123,10 +121,7 @@ export const Sizes: Story = {
   ),
 };
 
-/**
- * From a square tile to a circle. A circle reads as an avatar, so prefer it when the
- * badge stands for a person.
- */
+/** The corners, from a square tile to a circle. */
 export const Radii: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>

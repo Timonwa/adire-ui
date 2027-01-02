@@ -23,19 +23,23 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "The visible label above the field",
+      description:
+        "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
     description: {
       control: "text",
-      description: "A description under the field",
+      description:
+        "A description under the field, read with it by screen readers",
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description, which sets `aria-invalid` and the danger border",
     },
     accept: {
       control: "text",
-      description: "The kinds of file the picker offers",
+      description:
+        "The kinds of file the browser's picker offers, such as `image/*`. A reader can still choose another kind",
     },
     multiple: {
       control: "boolean",
@@ -43,7 +47,8 @@ const meta = {
     },
     onFilesChange: {
       control: false,
-      description: "Called with the chosen files",
+      description:
+        "Called with the chosen files as an array, or an empty one when they're cleared",
     },
     variant: {
       control: "inline-radio",
@@ -53,9 +58,14 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The field's height and text",
+      description:
+        "The height, padding, and text size together, matching Input's height at the same step",
     },
-    disabled: { control: "boolean", description: "Turns the field off" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Dims the field, takes it out of the Tab order, and leaves it out of the form",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof FileInput>;

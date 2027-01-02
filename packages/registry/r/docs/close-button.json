@@ -3,14 +3,14 @@
   "components": [
     {
       "name": "CloseButton",
-      "description": "The button that closes or dismisses something, such as a panel, a banner or a toast: a ghost IconButton with an ✕ and the name \"Close\". Use one close control everywhere, so every panel closes the same way.",
+      "description": "The button that closes or dismisses something, such as a panel, a banner, or a toast: a ghost IconButton with an ✕ and the name \"Close\". Use one close control everywhere, so every panel closes the same way.",
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Close\"",
-          "description": "The button's accessible name, such as a translation of `Close`"
+          "description": "The button's accessible name, such as `Close the price list` or a translation"
         },
         {
           "name": "icon",
@@ -56,7 +56,7 @@
           "name": "loading",
           "type": "boolean",
           "required": false,
-          "description": "Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`."
+          "description": "Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`. With `href`, the link still works."
         },
         {
           "name": "variant",
@@ -96,7 +96,7 @@
             "end"
           ],
           "required": false,
-          "description": "Pulls the button out by the space around its icon on one side, so the icon lines up with\nthe text above or below it, such as a close button at the end of a heading row."
+          "description": "Pulls the button out by the space around its icon on one side, so the icon lines up with\nthe text over or under it, such as a close button at the end of a heading row."
         },
         {
           "name": "onClick",

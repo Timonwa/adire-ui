@@ -38,7 +38,7 @@ const meta = {
     wrapperClassName: {
       control: "text",
       description:
-        "Classes for the outer box holding the label, the select and the lines under it",
+        "Classes for the outer box holding the label, the select, and the lines under it",
     },
     label: {
       control: "text",
@@ -48,7 +48,7 @@ const meta = {
     hint: {
       control: "text",
       description:
-        "A short note at the end of the label's row, such as Optional, read as part of the description",
+        "A short note at the end of the label's row, such as `Optional`, which screen readers read as part of the description",
     },
     description: {
       control: "text",
@@ -74,7 +74,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The height, padding and text size together, matching Input's and Button's heights",
+        "The height, padding, and text size together, matching Input's and Button's heights",
     },
     required: {
       control: "boolean",
@@ -207,7 +207,7 @@ export const Required: Story = {
   args: { ...WithPlaceholder.args, required: true },
 };
 
-/** The message is announced and the control is marked invalid. */
+/** The message is read with the field, which is marked invalid. */
 export const WithError: Story = {
   args: { ...WithPlaceholder.args, error: "Pick a city to continue." },
 };

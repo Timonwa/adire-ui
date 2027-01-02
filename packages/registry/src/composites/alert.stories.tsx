@@ -34,7 +34,7 @@ const meta = {
       control: "select",
       options: [...ALERT_VARIANTS],
       description:
-        "How strongly the alert is painted: a fill, a tint or a border",
+        "How strongly the alert is painted: a fill, a tint, a border, or a tint with a border",
     },
     tone: {
       control: "select",
@@ -44,7 +44,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The padding, gaps, text and icon size together",
+      description: "The padding, gaps, text, and icon size together",
     },
     radius: {
       control: "select",
@@ -55,7 +55,7 @@ const meta = {
       control: "select",
       options: [...LIVE_LEVELS],
       description:
-        "How a screen reader announces the alert when it appears; danger alerts default to assertive",
+        "How a screen reader announces the alert when it appears; a danger alert with reveal is assertive by default, and any other is off",
     },
     closeLabel: {
       control: "text",
@@ -162,7 +162,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Each size sets the padding, the icon and the text together. Match what the alert sits in. */
+/** Each size sets the padding, the icon, and the text together. Match what the alert sits in. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem" }}>

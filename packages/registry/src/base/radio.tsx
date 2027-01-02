@@ -21,7 +21,7 @@ import {
   CHOICE_DISABLED,
 } from "@/lib/utils/scales";
 
-/** A value of `tone`: the color of the selected radio's dot, `primary`, `secondary` or `neutral`. */
+/** A value of `tone`: the color of the selected radio's dot, `primary`, `secondary`, or `neutral`. */
 export type RadioTone = BrandTone;
 /** A value of `size`: the radio and its text together, from `xs` to `3xl`. */
 export type RadioSize = Size;
@@ -108,10 +108,10 @@ export interface RadioGroupProps extends Omit<
   label?: ReactNode;
   /** A description under the label. Screen readers read it on entering the group, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message under the description. It sets `aria-invalid` on the group. Pass `true` to mark it invalid with no message. */
+  /** An error message above the radios. It sets `aria-invalid` on the group and outlines every radio. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /**
-   * The `name` every radio in the group submits under. With no value, the group makes one,
+   * The `name` every radio in the group submits under. Without one, the group makes one up,
    * so the radios still act as one set.
    */
   name?: string;
@@ -144,7 +144,7 @@ export interface RadioGroupProps extends Omit<
   labelPlacement?: RadioLabelPlacement;
 }
 
-/** A `<fieldset>` that holds a set of Radios, names them with its `<legend>` and gives them one `name`, tone and size. */
+/** A `<fieldset>` that holds a set of Radios, names them with its `<legend>`, and gives them one `name`, tone, and size. */
 export function RadioGroup({
   label,
   description,
@@ -183,7 +183,7 @@ export function RadioGroup({
 
   return (
     <fieldset
-      /* The fieldset that holds the radios. */
+      /* The fieldset that holds the radios. It takes RadioGroup's `className`. */
       data-slot="radio-group"
       /* A fieldset is a group; aria-readonly needs the radiogroup role, which a fieldset allows. */
       role={readOnly ? "radiogroup" : undefined}
@@ -285,7 +285,7 @@ export interface RadioBaseProps extends Omit<
 }
 
 /**
- * Radio's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * Radio's props. Pass a visible `label`, an `aria-label`, or an `id` your own Label points at: the type
  * refuses a radio with none of them, so every radio has an accessible name.
  */
 export type RadioProps = RadioBaseProps &
@@ -293,26 +293,26 @@ export type RadioProps = RadioBaseProps &
     | {
         /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label: ReactNode;
-        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        /** The radio's accessible name when it has no visible label, such as a step on a scale. */
         "aria-label"?: string;
       }
     | {
         /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
-        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        /** The radio's accessible name when it has no visible label, such as a step on a scale. */
         "aria-label": string;
       }
     | {
         /** The visible label beside the radio. Clicking it selects the radio. Required unless you pass `aria-label` or name it with a Label of your own. */
         label?: ReactNode;
-        /** The radio's accessible name when it has no visible label, such as a color swatch. */
+        /** The radio's accessible name when it has no visible label, such as a step on a scale. */
         "aria-label"?: string;
         /** The control's `id`, for a Label you place yourself to point at with `htmlFor`. */
         id: string;
       }
   );
 
-/** A native radio for one option in a RadioGroup, which gives it its `name`, tone, size and, when controlled, whether it's selected. */
+/** A native radio for one option in a RadioGroup, which gives it its `name`, tone, and size, and holds the choice. */
 export function Radio({
   label,
   description,
@@ -402,7 +402,7 @@ export function Radio({
   if (!label)
     return (
       <label
-        /* The radio, with its hit area. It takes `className`. */
+        /* The radio with its label and description, or the radio alone. It takes Radio's `className`. */
         data-slot="radio"
         className={cn("inline-flex", TARGET_FLOOR, className)}
       >
@@ -413,7 +413,7 @@ export function Radio({
   /* Same clean-name pattern as Checkbox: the label wraps only the label text. */
   return (
     <span
-      /* The radio with its label and description. It takes `className`. */
+      /* The radio with its label and description. It takes Radio's `className`. */
       data-slot="radio"
       className={cn(
         "flex items-start gap-2.5",

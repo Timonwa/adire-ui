@@ -21,7 +21,7 @@
           "name": "rowKey",
           "type": "(row: Row) => string",
           "required": true,
-          "description": "Returns a stable, unique id for a row"
+          "description": "Returns a stable, unique id for a row, which selection reports"
         },
         {
           "name": "caption",
@@ -34,7 +34,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows the caption above the table"
+          "description": "Shows the caption above the table; screen readers hear it either way"
         },
         {
           "name": "size",
@@ -50,14 +50,14 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The cell padding and text size"
+          "description": "The cell padding and text size, which set how many rows fit on screen"
         },
         {
           "name": "striped",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Tints every other row"
+          "description": "Tints every other row, for looks alone"
         },
         {
           "name": "radius",
@@ -86,7 +86,7 @@
           "name": "fallbackSort",
           "type": "DataTableSort",
           "required": false,
-          "description": "The sort your list falls back to when none is chosen, so its column cycles without a cleared state."
+          "description": "The sort your list uses when none is chosen. Its column then switches between the two directions, since clearing it would change nothing."
         },
         {
           "name": "onSortChange",
@@ -111,13 +111,13 @@
           ],
           "required": false,
           "default": "\"plain\"",
-          "description": "Which lines the table draws, from one between rows to one around every cell"
+          "description": "Which lines the table draws: between rows, with a frame, or around every cell"
         },
         {
           "name": "onRowAction",
           "type": "(row: Row) => void",
           "required": false,
-          "description": "Called with a row when the reader presses it"
+          "description": "Called with a row when the reader presses it; needs a `rowHeader` column"
         },
         {
           "name": "hiddenColumns",
@@ -191,7 +191,8 @@
           "name": "headerFilled",
           "type": "boolean",
           "required": false,
-          "description": "Tints the header row"
+          "default": "true with a `variant` of `outline` or `bordered`, otherwise false",
+          "description": "Tints the header row; on by default with `outline` and `bordered`"
         },
         {
           "name": "footerFilled",
@@ -210,32 +211,32 @@
           "name": "rowHref",
           "type": "(row: Row) => string",
           "required": false,
-          "description": "Returns the address each row opens"
+          "description": "Returns the address each row opens; needs a `rowHeader` column"
         },
         {
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for this table's links"
+          "description": "Replaces the router link for the row and page links, such as `a`"
         },
         {
           "name": "tableClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the <table> alone"
+          "description": "Classes for the `<table>` alone"
         },
         {
           "name": "list",
           "type": "UseListControlsResult<string, \"paged\">",
           "required": false,
-          "description": "The list's state from `useListControls`. Draws the toolbar, the filter chips and\na \"nothing matches\" state around the table, and drives its sort and paging."
+          "description": "The list's state from `useListControls`. Draws the toolbar, the filter chips, and\na \"nothing matches\" state around the table, and drives its sort and paging."
         },
         {
           "name": "title",
           "type": "string",
           "required": false,
-          "description": "A visible title at the start of the toolbar, with `list`."
+          "description": "A visible title at the start of the toolbar. It shows only with `list`."
         },
         {
           "name": "headingLevel",
@@ -255,28 +256,28 @@
           "name": "toolbar",
           "type": "ReactNode | false",
           "required": false,
-          "default": "The title, search and filter menu",
-          "description": "Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`."
+          "default": "The title, search, filter menu, and columns menu",
+          "description": "Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; `false` drops it. It needs `list`."
         },
         {
           "name": "chips",
           "type": "ReactNode | false",
           "required": false,
           "default": "A chip for each applied filter",
-          "description": "Replaces the row of applied-filter chips; false drops it. With `list`."
+          "description": "Replaces the row of applied-filter chips; `false` drops it. It needs `list`."
         },
         {
           "name": "pageBar",
           "type": "ReactNode | false",
           "required": false,
           "default": "The range line and page controls",
-          "description": "Replaces the paging bar under the table, with its range line and page controls; false drops it."
+          "description": "Replaces the paging bar under the table, with its range line and page controls; `false` drops it."
         },
         {
           "name": "pageSize",
           "type": "number",
           "required": false,
-          "description": "Rows on one page"
+          "description": "Rows on one page, when you keep the size in state"
         },
         {
           "name": "defaultPageSize",
@@ -358,14 +359,14 @@
           "type": "string",
           "required": false,
           "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
-          "description": "The locale numbers are written in, such as de-DE"
+          "description": "The locale the row counts are written in, such as `de-DE`; the words stay as they are"
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "New data is on its way; the rows stay, dimmed and inert"
+          "description": "New data is on its way; the rows stay, dimmed, and can't be used"
         },
         {
           "name": "spinner",
@@ -412,7 +413,7 @@
           "name": "rowLabel",
           "type": "never",
           "required": false,
-          "description": "Names one row's checkbox"
+          "description": "Returns the name of a row's checkbox; required with selection"
         },
         {
           "name": "getSelectionDisabledReason",
@@ -480,13 +481,13 @@
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the menu panel, merged after Menu's own."
+          "description": "Classes for the panel, merged after Menu's own. A submenu's panel doesn't get them."
         },
         {
           "name": "onSelect",
           "type": "(item: MenuItem) => void",
           "required": false,
-          "description": "Called with the item the reader chose, after the item's own `onSelect`, for one handler for the whole menu."
+          "description": "Called with the item the reader chose, after the item's own `onSelect`, so one handler can serve the whole menu. It runs for links too, and not for an item that opens a submenu."
         },
         {
           "name": "size",
@@ -501,7 +502,7 @@
             "3xl"
           ],
           "required": false,
-          "description": "Sets the items' padding, the text size and the panel's width together."
+          "description": "Sets the items' padding, the text size, and the panel's narrowest width together. The trigger keeps its own size."
         },
         {
           "name": "open",
@@ -519,7 +520,7 @@
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "description": "Called with the new open state when the trigger is clicked, or with `false` when an item runs or the menu is dismissed."
+          "description": "Called with the new open state when the trigger is clicked, and with `false` when a choice, Escape, or a press outside closes the menu."
         },
         {
           "name": "align",
@@ -530,14 +531,14 @@
             "end"
           ],
           "required": false,
-          "description": "Where the menu sits along that edge: lined up with the trigger's start, center or end."
+          "description": "Where the menu sits along that edge: lined up with the trigger's start, center, or end."
         },
         {
           "name": "closeOnSelect",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Whether choosing an action closes the menu. An item's own `closeOnSelect` wins."
+          "description": "Whether choosing an action closes the menu. An item's own `closeOnSelect` wins, and checkbox and radio items stay open unless theirs is `true`."
         },
         {
           "name": "side",
@@ -624,7 +625,7 @@
   "slots": [
     {
       "slot": "data-table-container",
-      "part": "The box holding the toolbar, chips and table, with `list`."
+      "part": "The box holding the toolbar, the filter chips, and the table, with `list`."
     },
     {
       "slot": "data-table",
@@ -632,7 +633,7 @@
     },
     {
       "slot": "data-table-page-bar",
-      "part": "The bar under the table, holding the count, the rows-per-page control and the pages."
+      "part": "The bar under the table, holding the count, the rows-per-page control, and the page controls."
     },
     {
       "slot": "data-table-page-bar-rows",
@@ -644,7 +645,7 @@
     },
     {
       "slot": "data-table-busy",
-      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+      "part": "The box around the table, the spinner over it, and the line screen readers hear. Focus waits here while busy."
     },
     {
       "slot": "data-table-columns-bar",
@@ -664,7 +665,7 @@
     },
     {
       "slot": "data-table-header",
-      "part": "The header row's group."
+      "part": "The `<thead>` around the header row."
     },
     {
       "slot": "data-table-head",
@@ -676,11 +677,11 @@
     },
     {
       "slot": "data-table-body",
-      "part": "The group holding the rows."
+      "part": "The `<tbody>` holding the rows."
     },
     {
       "slot": "data-table-row",
-      "part": "Each row."
+      "part": "Each row in the body."
     },
     {
       "slot": "data-table-cell",
@@ -692,7 +693,7 @@
     },
     {
       "slot": "data-table-footer",
-      "part": "The footer row, holding the columns' `footer` cells."
+      "part": "The `<tfoot>` holding the columns' `footer` cells."
     },
     {
       "slot": "data-table-resizer",
@@ -700,7 +701,7 @@
     },
     {
       "slot": "data-table-skeleton",
-      "part": "`DataTableSkeleton`'s outer box."
+      "part": "The outer box of DataTableSkeleton, which `loading=\"skeleton\"` draws too."
     },
     {
       "slot": "data-table-toolbar",
@@ -766,7 +767,7 @@
     {
       "name": "NowrapColumn",
       "kind": "example",
-      "description": "Text wraps by default. A column of codes, dates or amounts stays on one line with `nowrap`.",
+      "description": "Text wraps by default. A column of codes, dates, or amounts stays on one line with `nowrap`.",
       "code": "<div style={{ maxWidth: \"42rem\" }}>\n  <PatternTable\n    columns={[\n      ...COLUMNS,\n      {\n        id: \"note\",\n        header: \"Note\",\n        cell: (p: Pattern) =>\n          `Drawn by ${p.dyer} for the night market, in two shades of blue.`,\n      },\n      {\n        id: \"code\",\n        header: \"Code\",\n        cell: (p: Pattern) =>\n          `ADR-${p.name.toUpperCase().replace(/\\s+/g, \"-\")}`,\n        nowrap: true,\n      },\n    ]}\n    rows={PATTERNS}\n    rowKey={(pattern: Pattern) => pattern.id}\n    caption=\"Recent patterns\"\n  />\n</div>"
     },
     {
@@ -874,7 +875,7 @@
     {
       "name": "WithToolbar",
       "kind": "example",
-      "description": "With `list`, the table brings a title, a search field, filters, sort, filter chips and paging, all from one state.",
+      "description": "With `list`, the table brings a title, a search field, filters, sort, filter chips, and paging, all from one state.",
       "code": "<ListTable />"
     },
     {

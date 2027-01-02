@@ -42,13 +42,13 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The padding, gaps, text and badge size together",
+      description: "The padding, gaps, text, and badge size together",
     },
     variant: {
       control: "inline-radio",
       options: [...STATE_VARIANTS],
       description:
-        "Whether the panel draws a box: none, a border or a dashed border",
+        "Whether the panel draws a box: none, a border, or a dashed border",
     },
     radius: {
       control: "select",
@@ -141,7 +141,7 @@ export const Variants: Story = {
   ),
 };
 
-/** Each size sets the icon, the text and the padding together. */
+/** Each size sets the icon, the text, and the padding together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>
@@ -207,7 +207,7 @@ export const WithYourOwnWordsAndIcon: Story = {
   },
 };
 
-/** Pass your error boundary's reset as `onRetry`, such as the `reset` a Next.js `error.tsx` receives. */
+/** Pass the function your error boundary gives its fallback as `onRetry`, such as the `retry` a Next.js `error.tsx` receives. */
 export const WithRetry: Story = {
   args: { onRetry: fn() },
 };

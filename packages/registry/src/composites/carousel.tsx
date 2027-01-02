@@ -22,17 +22,17 @@ export interface CarouselLabels {
   previous: string;
   /** The button to the next slide. */
   next: string;
-  /** The button that starts the slides turning again after a pause. */
+  /** The button that starts the slides turning. It shows while they're paused. */
   play: string;
-  /** The button that stops them. */
+  /** The same button while the slides turn, which stops them. */
   pause: string;
   /** Names one slide by its place, such as "2 of 5". */
   slide: (position: number, total: number) => string;
-  /** Names the button that shows one slide, such as "Show slide 2". */
+  /** Names the dot that shows one slide, such as "Show slide 2". */
   goTo: (position: number) => string;
 }
 
-/** The English words, which `labels` overrides one by one. */
+/** The English words, which `labels` replaces one by one. */
 export const DEFAULT_CAROUSEL_LABELS: CarouselLabels = {
   previous: "Previous slide",
   next: "Next slide",
@@ -47,28 +47,26 @@ export interface CarouselProps extends Omit<
   ComponentProps<"section">,
   "children"
 > {
-  /** The slides, one element each, such as a figure with a photo and a caption. */
+  /** The slides, one element each, such as a figure with a photo and a caption. Give each a `key` when you render them from a list. */
   children: ReactNode;
   /** The carousel's accessible name, such as "New cloths". */
   label: string;
-  /** The slide shown, from 0, to control it. Pair it with `onIndexChange`. */
+  /** The index of the slide shown, counted from 0, to control it. Pair it with `onIndexChange`. */
   index?: number;
-  /**
-   * The slide shown at first, when you don't pass `index`.
-   * @default 0
-   */
+  /** The index of the slide shown at first, when you don't pass `index`. */
   defaultIndex?: number;
-  /** Called with the new slide's index when the reader moves. */
+  /** Called with the new slide's index when the reader moves, or the slides turn on their own. */
   onIndexChange?: (index: number) => void;
-  /** Goes from the last slide back to the first, and the other way. */
+  /** Lets Next go from the last slide to the first, and Previous the other way. Without it, each button is disabled at its end. */
   loop?: boolean;
   /**
    * Turns the slides on their own, every this many milliseconds, and adds a Pause button.
-   * They hold still while the reader points at or tabs into the carousel, and wait for
-   * Play when the reader's device asks for reduced motion.
+   * They hold still while the reader points at the carousel or tabs into it, and wait for
+   * Play when the reader's device asks for reduced motion. After the last slide they go back
+   * to the first, with or without `loop`.
    */
   autoPlayInterval?: number;
-  /** The words Carousel shows and reads, merged over `DEFAULT_CAROUSEL_LABELS`. */
+  /** The words Carousel shows and reads, to replace any of the English ones. */
   labels?: Partial<CarouselLabels>;
 }
 
@@ -97,9 +95,8 @@ const ARROW = (direction: "previous" | "next") => (
 
 /**
  * Slides shown one at a time, such as new cloths at the top of a shop, with Previous and
- * Next buttons and a button for each slide. It's the ARIA carousel pattern: a named
- * region of slides named by their place. It turns on its own only with
- * `autoPlayInterval`, which adds a button to pause it (WCAG 2.2.2).
+ * Next buttons and a dot for each slide. It follows the ARIA carousel pattern. The slides
+ * turn on their own only with `autoPlayInterval`, which adds a button to pause them.
  */
 export function Carousel({
   children,
@@ -191,7 +188,7 @@ export function Carousel({
           id={`${id}-slides`}
           /* Read aloud as the slide changes, except while turning on its own, when it would talk over the reader. */
           aria-live={rotating ? "off" : "polite"}
-          /* The row of slides, moved so the current one shows. */
+          /* The row of slides, which moves so the current one shows. */
           data-slot="carousel-track"
           style={{ "--carousel-shift": `${index * 100}%` } as CSSProperties}
           className={cn(
@@ -209,7 +206,7 @@ export function Carousel({
               aria-label={words.slide(at + 1, total)}
               /* The slides not showing take no focus and aren't read. */
               inert={at !== index}
-              /* One slide. */
+              /* The box around one slide. */
               data-slot="carousel-slide"
               className="w-full shrink-0"
             >
@@ -261,7 +258,7 @@ export function Carousel({
           )}
         </div>
         <div
-          /* The buttons that show each slide. */
+          /* The row of dots, one button for each slide. */
           data-slot="carousel-picker"
           className="flex items-center gap-1"
         >

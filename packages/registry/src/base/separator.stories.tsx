@@ -15,12 +15,12 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: [...SEPARATOR_VARIANTS],
-      description: "How the line is drawn: solid, dashed or dotted",
+      description: "How the line is drawn: solid, dashed, or dotted",
     },
     thickness: {
       control: "inline-radio",
       options: [...SEPARATOR_THICKNESSES],
-      description: "How heavy the line is: 1px, 2px or 4px",
+      description: "How heavy the line is: 1px, 2px, or 4px",
     },
     labelPlacement: {
       control: "inline-radio",
@@ -45,7 +45,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        'Text centered on the line, such as "or", which also names the separator',
+        'Text on the line, such as "or", which also names the separator; a vertical separator ignores it',
     },
   },
   render: (args) => (
@@ -116,7 +116,7 @@ export const WithLabel: Story = {
   args: { label: "OR" },
 };
 
-/** The label at the start, the center and the end of the line. */
+/** The label at the center, the start, and the end of the line. */
 export const LabelPlacements: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem", width: "20rem" }}>

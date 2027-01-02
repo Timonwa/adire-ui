@@ -4,17 +4,17 @@
     {
       "name": "getButtonClasses",
       "signature": "getButtonClasses({ variant = \"solid\", tone = \"primary\", size = \"md\", radius = \"md\", fullWidth = false, justify = \"center\", pressed, className, }: ButtonClassesOptions = {}): string",
-      "description": "Returns Button's classes for an element that can't be a Button, such as the label of a file input."
+      "description": "Returns Button's classes as one string, for an element that can't be a Button, such as the label of a file input. Works in a server component."
     },
     {
       "name": "getRowClasses",
       "signature": "getRowClasses({ radius = \"md\", className, }: RowStyleProps = {}): string",
-      "description": "Returns the classes for one row of a list, such as a menu's item or a tree's row. It has a neutral ghost Button's hover, corners and focus ring, and takes its text size and padding from the list."
+      "description": "Returns the classes for one row of a list, such as a menu's item or a tree's row. It has a neutral ghost Button's hover, corners, and focus ring, and no padding or text size, which you add with `className`."
     }
   ],
   "types": [
-    "interface ButtonClassesOptions extends ButtonStyleProps {\n  /** For a toggle, whether it's on, which makes it look pushed in. Leave it out for a button that isn't a toggle. `link` ignores it, since a link has nothing to push in. */\n  pressed?: boolean;\n}",
-    "interface ButtonStyleProps {\n  /** How much the button stands out. Give the main action on a screen `solid`, and the actions beside it a quieter variant. */\n  variant?: ButtonVariant;\n  /**\n   * The color family. Use `danger` for an action that deletes something.\n   * @default The tone of a container that sets `ButtonToneContext`, such as Alert, or \"primary\"\n   */\n  tone?: ButtonTone;\n  /** Sets the height, padding, text size and icon size together. */\n  size?: ButtonSize;\n  /** Defaults to `md`, the step form fields use, so a button beside an input shares its corners. */\n  radius?: ButtonRadius;\n  /** Stretches the button to the width of its container. */\n  fullWidth?: boolean;\n  /**\n   * Where the content sits, for a `fullWidth` button: `between` pushes `start` and `end` to the edges.\n   * @default \"center\"\n   */\n  justify?: ButtonJustify;\n  /** Classes added after Button's own, which win where they clash. */\n  className?: string;\n}",
+    "interface ButtonClassesOptions extends ButtonStyleProps {\n  /** For a toggle, whether it's on, which makes it look pushed in. Leave it out for a button that isn't a toggle. The `link` variant ignores it. */\n  pressed?: boolean;\n}",
+    "interface ButtonStyleProps {\n  /** How much the button stands out. Give the main action on a screen `solid`, and the actions beside it a quieter variant. */\n  variant?: ButtonVariant;\n  /**\n   * The color family. Use `danger` for an action that deletes something. Without one, `getButtonClasses` uses `primary`.\n   * @default The tone of a container that sets `ButtonToneContext`, such as Alert, or \"primary\"\n   */\n  tone?: ButtonTone;\n  /** Sets the height, padding, text size, and icon size together. A field at the same `size` has the same height. */\n  size?: ButtonSize;\n  /** The corners, from `none` to `full`. The default is the step form fields use, so a button beside an input matches it. */\n  radius?: ButtonRadius;\n  /** Stretches the button to the width of its container. */\n  fullWidth?: boolean;\n  /**\n   * Where the content sits, for a `fullWidth` button: `between` pushes `start` and `end` to the edges.\n   * @default \"center\"\n   */\n  justify?: ButtonJustify;\n  /** Classes added after the button's own, which win where they clash. */\n  className?: string;\n}",
     "type ButtonVariant = InteractiveVariant;",
     "type ButtonTone = Tone;",
     "type ButtonSize = Size;",

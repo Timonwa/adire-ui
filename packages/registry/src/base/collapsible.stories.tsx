@@ -25,19 +25,22 @@ const meta = {
     },
     open: {
       control: false,
-      description: "Whether the content shows, when you keep it in state",
+      description:
+        "Whether the content shows, when you keep it in state; pass it with `onOpenChange`",
     },
     defaultOpen: {
       control: "boolean",
-      description: "Whether the content shows at first",
+      description: "Whether the content shows at first, without `open`",
     },
     onOpenChange: {
       control: false,
-      description: "Called when the content opens or closes",
+      description:
+        "Called with `true` when the content opens and `false` when it closes",
     },
     hideChevron: {
       control: "boolean",
-      description: "Hides the chevron after the trigger",
+      description:
+        "Hides the chevron after the trigger, for a trigger that already says it opens",
     },
     children: {
       control: false,

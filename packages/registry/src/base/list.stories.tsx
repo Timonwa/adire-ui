@@ -46,7 +46,7 @@ const meta = {
       control: "select",
       options: [...LIST_MARKERS],
       description:
-        "What marks each item; a numbered or lettered marker renders an `<ol>`, so `start` and `reversed` apply",
+        "What marks each item; a numbered or lettered marker renders an `<ol>`, which also takes `start` and `reversed`",
     },
     icon: {
       control: false,
@@ -62,7 +62,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The text size, the marker size and the space between items together",
+        "The text size, the marker size, and the space between items together",
     },
     markerAlign: {
       control: "select",
@@ -110,7 +110,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Each size sets the text, the marker and the space between items together. */
+/** Each size sets the text, the marker, and the space between items together. */
 export const Sizes: Story = {
   args: { marker: "dot", tone: "primary" },
   render: (args) => (
@@ -128,7 +128,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** Every marker, from the browser's bullets and numbers to the tone dot and none. */
+/** Every marker: the browser's bullets, numbers, and letters, the dot in the tone's color, and none. */
 export const Markers: Story = {
   parameters: { layout: "padded" },
   render: (args) => (

@@ -15,7 +15,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How strongly the bar is painted: a fill, a tint or a border"
+          "description": "How strongly the bar is painted: a fill, a tint, or a border"
         },
         {
           "name": "tone",
@@ -47,7 +47,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, text and icon size together"
+          "description": "The padding, text, and icon size together"
         },
         {
           "name": "radius",
@@ -137,6 +137,7 @@
           "name": "linkAs",
           "type": "ElementType",
           "required": false,
+          "default": "LinkProvider's link, or \"a\"",
           "description": "Replaces the router's link for this bar, such as \"a\" for a plain anchor"
         },
         {

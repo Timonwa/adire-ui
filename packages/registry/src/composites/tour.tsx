@@ -17,39 +17,39 @@ import { useControllableState } from "@/lib/utils/state";
 
 /** One step of a tour: what it points at and what it says. */
 export interface TourStep {
-  /** The element the step points at: a CSS selector such as `"#new-pattern"`, or a function that returns it. */
+  /** The element the step points at: a CSS selector such as `"#new-pattern"`, or a function that returns it. It has to be on the page while the step shows, and can't be an SVG element. */
   target: string | (() => HTMLElement | null);
   /** The step's title, which names its panel. */
   title: ReactNode;
   /** What the step says about the element. */
   content: ReactNode;
   /**
-   * The side of the element the panel opens on. It flips when there's no room.
+   * The edge of the element the panel opens from. It opens from the opposite edge when there's no room.
    * @default "bottom"
    */
   side?: AnchorSide;
   /**
-   * Where the panel sits along that side.
+   * Where the panel sits along that edge: lined up with the element's start, center, or end.
    * @default "start"
    */
   align?: AnchorAlign;
 }
 
-/** The words Tour shows and reads, so they can be in your app's language. */
+/** The words Tour shows and screen readers read, for your app's own wording or language. */
 export interface TourLabels {
-  /** The button to the next step. */
+  /** The button that moves to the next step. */
   next: string;
-  /** The button to the step before. */
+  /** The button that moves to the step before. */
   back: string;
   /** The button on the last step, which ends the tour. */
   done: string;
   /** The close button's accessible name. */
   close: string;
-  /** Says where the reader is, such as "Step 2 of 4". */
+  /** Returns the text that says where the reader is, such as "Step 2 of 4". `step` counts from 1. */
   progress: (step: number, total: number) => string;
 }
 
-/** The English words, which `labels` overrides one by one. */
+/** The English words Tour uses for each label you don't pass. */
 export const DEFAULT_TOUR_LABELS: TourLabels = {
   next: "Next",
   back: "Back",
@@ -58,7 +58,7 @@ export const DEFAULT_TOUR_LABELS: TourLabels = {
   progress: (step, total) => `Step ${step} of ${total}`,
 };
 
-/** A value of `headingLevel`: the level of each step's title, from 2 to 6. */
+/** A value of `headingLevel`: the heading level of each step's title, from 2 to 6. */
 export type TourHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /** Tour's props. */
@@ -69,25 +69,19 @@ export interface TourProps {
   open: boolean;
   /** Called with `false` when the reader closes the tour, finishes it, or presses Escape. Pass your state's setter. */
   onOpenChange: (open: boolean) => void;
-  /** The step shown, from 0, to control it. Pair it with `onStepChange`. */
+  /** The step shown, counted from 0, for a step you control. Pair it with `onStepChange`. */
   step?: number;
-  /**
-   * The step shown at first, when you don't pass `step`.
-   * @default 0
-   */
+  /** The step shown at first, counted from 0, when `step` isn't passed. */
   defaultStep?: number;
-  /** Called with the new step when the reader moves on or back. */
+  /** Called with the new step, counted from 0, when the reader presses Next or Back. */
   onStepChange?: (step: number) => void;
   /** Called when the reader presses Done on the last step, before the tour closes. */
   onFinish?: () => void;
-  /** The words Tour shows and reads, merged over `DEFAULT_TOUR_LABELS`. */
+  /** The words Tour shows and screen readers read. Pass only the ones you change, and the rest stay in English. */
   labels?: Partial<TourLabels>;
-  /**
-   * The level of each step's title, to fit the page's outline.
-   * @default 2
-   */
+  /** The heading level of each step's title, so it fits the page's outline. */
   headingLevel?: TourHeadingLevel;
-  /** Classes for the panel. */
+  /** Classes for the panel, merged with Tour's own. */
   className?: string;
 }
 
@@ -98,9 +92,9 @@ function findTarget(target: TourStep["target"]): HTMLElement | null {
 }
 
 /**
- * A guided tour: one step at a time, each a panel beside the element it explains, with
- * Back, Next and Done. Each panel is a non-modal dialog, so the page stays usable; focus
- * moves into it at each step and returns where it was when the tour ends.
+ * A guided tour of a page, one step at a time, each a panel beside the element it explains,
+ * with Back, Next, and Done. The page stays usable behind it. Focus moves to the panel at
+ * each step, and returns to where it was when the tour ends.
  */
 export function Tour({
   steps,
@@ -161,7 +155,7 @@ export function Tour({
       aria-describedby={contentId}
       /* Focusable by script, so focus can land on the panel itself at each step. */
       tabIndex={-1}
-      /* The step's panel, beside the element it explains. It takes `className`. */
+      /* The panel of the step shown. It takes `className`. */
       data-slot="tour"
       className={cn(
         `${POPOVER_RESET} w-80 max-w-[calc(100vw-2rem)] rounded-lg p-4 outline-hidden`,
@@ -173,7 +167,7 @@ export function Tour({
       <div className="flex items-start justify-between gap-3">
         <Heading
           id={titleId}
-          /* The step's title. */
+          /* The step's title, a heading. */
           data-slot="tour-title"
           className={TITLE_TEXT}
         >
@@ -187,14 +181,14 @@ export function Tour({
       </div>
       <div
         id={contentId}
-        /* What the step says. */
+        /* The step's `content`. */
         data-slot="tour-content"
         className="mt-1.5 text-sm text-text"
       >
         {current.content}
       </div>
       <div
-        /* The progress and the buttons. */
+        /* The row with the step count and the buttons. */
         data-slot="tour-footer"
         className="mt-4 flex items-center justify-between gap-3"
       >

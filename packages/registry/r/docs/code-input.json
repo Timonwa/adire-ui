@@ -23,7 +23,7 @@
           "type": "number",
           "required": false,
           "default": "6",
-          "description": "How many boxes"
+          "description": "How many boxes there are, one for each character"
         },
         {
           "name": "type",
@@ -34,7 +34,7 @@
           ],
           "required": false,
           "default": "\"numeric\"",
-          "description": "Which characters the boxes take"
+          "description": "Which characters the boxes take: digits, or letters and digits"
         },
         {
           "name": "value",
@@ -53,13 +53,13 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the code so far"
+          "description": "Called with the code so far each time it changes"
         },
         {
           "name": "onComplete",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the whole code when the last box fills"
+          "description": "Called with the whole code when every box is filled"
         },
         {
           "name": "name",
@@ -78,13 +78,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A description under the boxes"
+          "description": "A description under the boxes, read on entering the group"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description; marks every box invalid"
         },
         {
           "name": "size",
@@ -100,7 +100,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Each box's size and text"
+          "description": "Each box's size and text, and the label's"
         },
         {
           "name": "variant",
@@ -111,7 +111,7 @@
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "How the field is painted: with a border, or as a soft tint"
+          "description": "How each box is painted: with a border, or as a soft tint"
         },
         {
           "name": "disabled",
@@ -131,7 +131,7 @@
           "name": "labels",
           "type": "Partial<CodeInputLabels>",
           "required": false,
-          "description": "The boxes' names"
+          "description": "The boxes' accessible names"
         }
       ],
       "passesThrough": [
@@ -150,7 +150,7 @@
     },
     {
       "slot": "code-input",
-      "part": "The group holding the label, the boxes and the lines under them. It takes `className`."
+      "part": "The group around the label, the boxes, and the lines under them. It takes `className`."
     },
     {
       "slot": "code-input-label",

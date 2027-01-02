@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "CardGrid",
-      "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics and the loading, busy and empty states; each card comes from `renderItem`.",
+      "description": "Shows records as a grid of your own cards in a named list, with paging built in. It owns the layout, the list semantics, and the loading, busy, and empty states. Each card comes from `renderItem`.",
       "props": [
         {
           "name": "defaultPageSize",
@@ -34,14 +34,14 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The list's name for screen readers"
+          "description": "The list's name for screen readers, such as Patterns for sale"
         },
         {
           "name": "minItemWidth",
           "type": "string",
           "required": false,
           "default": "\"16rem\"",
-          "description": "The narrowest an item gets before the grid drops a column"
+          "description": "The narrowest an item gets before the grid drops a column, as a CSS length"
         },
         {
           "name": "gap",
@@ -65,14 +65,14 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Replaces the grid with a loading state, for the first fetch"
+          "description": "Replaces the grid with a loading state, or with `renderSkeleton` placeholders, for the first fetch"
         },
         {
           "name": "loadingCount",
           "type": "number",
           "required": false,
           "default": "6",
-          "description": "How many renderSkeleton placeholders to draw while loading"
+          "description": "How many `renderSkeleton` placeholders to draw while loading"
         },
         {
           "name": "renderSkeleton",
@@ -105,7 +105,7 @@
           "name": "list",
           "type": "UseListControlsResult<string, \"paged\">",
           "required": false,
-          "description": "The list's state from useListControls, which adds the toolbar"
+          "description": "The list's state from `useListControls`, which adds the toolbar"
         },
         {
           "name": "title",
@@ -124,19 +124,19 @@
           "name": "toolbar",
           "type": "ReactNode | false",
           "required": false,
-          "description": "Replaces the toolbar, or false drops it"
+          "description": "Replaces the toolbar, or `false` drops it"
         },
         {
           "name": "chips",
           "type": "ReactNode | false",
           "required": false,
-          "description": "Replaces the filter chips, or false drops them"
+          "description": "Replaces the filter chips, or `false` drops them"
         },
         {
           "name": "loadMore",
           "type": "ReactNode",
           "required": false,
-          "description": "Content under the grid in place of the page bar"
+          "description": "Content under the grid, such as a \"Load more\" button; set `paged` to `false` with it"
         },
         {
           "name": "pageSize",
@@ -224,14 +224,14 @@
           "type": "string",
           "required": false,
           "default": "DEFAULT_LOCALE, fixed so your server and the reader's browser agree",
-          "description": "The locale numbers are written in, such as de-DE"
+          "description": "The locale numbers are written in, such as `de-DE`"
         },
         {
           "name": "busy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Marks the cards as being replaced: they stay, dimmed and inert"
+          "description": "Marks the cards as being replaced, such as after a page change: they stay, dimmed, and can't be used"
         },
         {
           "name": "spinner",
@@ -271,7 +271,7 @@
   "slots": [
     {
       "slot": "card-grid-container",
-      "part": "The box holding the toolbar, chips and grid, with `list`."
+      "part": "The box holding the toolbar, chips, and grid, with `list`."
     },
     {
       "slot": "card-grid",
@@ -291,7 +291,7 @@
     },
     {
       "slot": "card-grid-page-bar",
-      "part": "The bar under the grid, holding the count, the items-per-page control and the pages."
+      "part": "The bar under the grid, holding the range line, the items-per-page control, and the page controls."
     },
     {
       "slot": "card-grid-page-bar-rows",
@@ -347,7 +347,7 @@
     {
       "name": "PaginationVariants",
       "kind": "example",
-      "description": "`paginationVariant` sets the shape of the page controls: page numbers, words, or arrows alone, the default here.",
+      "description": "`paginationVariant` sets the shape of the page controls: page numbers, words, or arrows alone, which is the default.",
       "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {PAGINATION_VARIANTS.map((variant) => (\n    <div key={variant} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{variant}</p>\n      <CardGrid\n        itemKey={(pattern: Pattern) => pattern.id}\n        renderItem={PatternCard}\n        defaultPageSize={2}\n        paginationVariant={variant}\n        items={PATTERNS}\n        label={`Patterns, ${variant}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {

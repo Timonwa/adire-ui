@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 import { LABEL_TONE_CLASSES } from "@/lib/utils/scales";
 
-/** Mark's props: a `<mark>`'s attributes. */
+/** Mark's props, which are every `<mark>` attribute and no others. */
 export type MarkProps = ComponentProps<"mark">;
 
 /**

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 
 /** The values of `variant`: whether the code sits in a box. */
 export const CODE_VARIANTS = ["soft", "plain"] as const;
-/** A value of `variant`: a tinted box with a border, or the monospace font alone. */
+/** A value of `variant`: `soft` draws a tinted box with a border, and `plain` shows the monospace font alone. */
 export type CodeVariant = (typeof CODE_VARIANTS)[number];
 
 const VARIANTS: Record<CodeVariant, string> = {
@@ -11,10 +11,11 @@ const VARIANTS: Record<CodeVariant, string> = {
   plain: "border-0 bg-transparent p-0",
 };
 
-/** Code's props, plus a `<code>`'s attributes. */
+/** Code's props, plus every `<code>` attribute. */
 export interface CodeProps extends ComponentProps<"code"> {
   /**
-   * How the code's box is drawn.
+   * Whether the code sits in a box: `soft` draws a tinted box with a border, and `plain`
+   * shows the monospace font alone.
    * @default "soft"
    */
   variant?: CodeVariant;

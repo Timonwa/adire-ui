@@ -19,7 +19,7 @@ const meta = {
     items: {
       control: false,
       description:
-        "The terms and their descriptions, for a list built from data",
+        "The terms and their descriptions, for a list built from data; pass `DescriptionListItem`s as children instead to style one pair",
     },
     orientation: {
       control: "inline-radio",
@@ -28,7 +28,7 @@ const meta = {
     },
     divided: {
       control: "boolean",
-      description: "Draws a line between the entries",
+      description: "Draws a line between the pairs",
     },
   },
 } satisfies Meta<typeof DescriptionList>;
@@ -44,7 +44,7 @@ export const Horizontal: Story = {
   args: { orientation: "horizontal" },
 };
 
-/** A line between the entries. */
+/** A line between the pairs. */
 export const Divided: Story = {
   args: { divided: true },
 };

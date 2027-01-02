@@ -2,9 +2,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { RADIUS_CLASSES, type Radius } from "@/lib/utils/scales";
 
-/** The values of `shape`: a line of text sized to the font, a circle or a rectangle. */
+/** The values of `shape`: a rectangle, a line of text as tall as the font, or a circle. */
 export const SKELETON_SHAPES = ["rect", "text", "circle"] as const;
-/** A value of `shape`: `rect`, `text` or `circle`. */
+/** A value of `shape`: `rect`, `text`, or `circle`. */
 export type SkeletonShape = (typeof SKELETON_SHAPES)[number];
 /** A value of `radius`: the placeholder's corners, from `none` to `full`. */
 export type SkeletonRadius = Radius;
@@ -20,9 +20,9 @@ const SHAPES: Record<SkeletonShape, string> = {
 export interface SkeletonProps extends ComponentProps<"div"> {
   /** The placeholder's shape. `text` is one line as tall as the font; size `circle` and `rect` with `className`. */
   shape?: SkeletonShape;
-  /** With `shape="text"`, the number of lines to stack, with the last one shorter. */
+  /** With `shape="text"`, the number of lines to stack. The last one is shorter. */
   lines?: number;
-  /** The placeholder's corners, in place of the shape's own. */
+  /** The placeholder's corners, in place of the ones its shape comes with. */
   radius?: SkeletonRadius;
   /**
    * Whether the shimmer moves. Turn it off for a quieter placeholder; under reduced motion it holds still either way.
@@ -61,7 +61,7 @@ export function Skeleton({
     if (!loading) return <>{children}</>;
     return (
       <div
-        /* The placeholder, shaped by the hidden content inside it. */
+        /* The placeholder, or the stack of lines with `lines`. */
         data-slot="skeleton"
         aria-hidden="true"
         className={cn("skeleton", SHAPES[shape], stillness, corners, className)}

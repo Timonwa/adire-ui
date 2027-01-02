@@ -26,7 +26,7 @@ export type ListFilterValues<TFilterKey extends string = string> = Readonly<
   Partial<Record<TFilterKey, string>>
 >;
 
-/** What a paged list fetches with: the page, its size, the sort, the search and the filters. */
+/** What a paged list fetches with: the page, its size, the sort, the search, and the filters. */
 export type PagedListParams<TFilterKey extends string = string> = {
   /** The page to fetch, counted from 1. */
   page: number;
@@ -42,7 +42,7 @@ export type PagedListParams<TFilterKey extends string = string> = {
   filters: ListFilterValues<TFilterKey>;
 };
 
-/** What a cursor list fetches with: the cursor and its direction, the page size, the sort, the search and the filters. */
+/** What a cursor list fetches with: the cursor and its direction, the page size, the sort, the search, and the filters. */
 export type CursorListParams<TFilterKey extends string = string> = {
   /** How many rows a page holds. */
   pageSize: number;
@@ -76,15 +76,15 @@ export type ListCommonActions<TFilterKey extends string = string> = {
   setPageSize(pageSize: number): void;
   /** Sets the sort option and its direction. */
   setSort(sortBy: string, sortOrder: SortDirection): void;
-  /** Live search, as the user types. */
+  /** Called by a live search, once the reader pauses. */
   setSearch(value: string): void;
-  /** Submitted search, on Enter or a button. */
+  /** Called by a search the reader runs themselves, with Enter or a button, or by clearing the box. */
   submitSearch(value: string): void;
   /** Sets one single-choice filter; `""` or the no-filter value clears it. */
   setFilter(key: TFilterKey, value: string): void;
   /** Sets several filters at once; keys left out keep their values. */
   setFilters(values: ListFilterValues<TFilterKey>): void;
-  /** A multi-choice filter's values; an empty list means "all". */
+  /** Sets a multi-choice filter's values; an empty list clears it. */
   setFilterValues(key: TFilterKey, values: readonly string[]): void;
   /** Clears the search and returns every filter to its default, keeping sort and page size. */
   clearFilters(): void;
@@ -169,14 +169,14 @@ export type ListControlsFilterConfig<TFilterKey extends string = string> = {
   label: string;
   /** The values the reader can choose from. */
   options: readonly SelectOption[];
-  /** Several values at once, stored joined with `,`. */
+  /** Lets the reader choose several values at once. They're stored in one string, which `getFilterValues` reads back. */
   multiple?: boolean;
   /**
    * Single-choice only: the "everything" choice's label, such as "All statuses".
    * @default "All"
    */
   allLabel?: string;
-  /** Single-choice only: the value the list opens on; it is not "filtered" and makes no chip. */
+  /** Single-choice only: the value the list starts on and goes back to when it's cleared. It doesn't count as a filter, so it has no chip. */
   defaultValue?: string;
 };
 
@@ -224,20 +224,20 @@ export type ListControlsData = {
 export type UseListControlsConfig<TFilterKey extends string = string> =
   ListControlsData & {
     /**
-     * Local state only; with a `source`, its actions decide.
+     * How the list pages: `paged` by page number, or `cursor` from a cursor your API returns. With a cursor `source`, pass `cursor` here too.
      * @default "paged"
      */
     paging?: ListPagingKind;
-    /** Adds a search box; leave it out for a list with no search. */
+    /** The search box's name and settings. Leave it out for a list with no search. */
     search?: ListControlsSearchConfig;
     /** The filters, in the order their controls show. */
     filters?: readonly ListControlsFilterConfig<TFilterKey>[];
     /**
-     * Override only where a real filter value is the word "all".
+     * The value that means "no filter" in a single-choice filter. Change it only when "all" is one of your own values.
      * @default "all"
      */
     noFilterValue?: string;
-    /** The choices for the sort menu. */
+    /** The choices for the sort menu, each `value` a name your API sorts by. Without them, the result's `sort` is `undefined`. */
     sortOptions?: readonly SelectOption[];
     /**
      * The sort the list starts with and returns to when a column's sort is cleared.
@@ -315,7 +315,7 @@ export type ListControlsMultiFilter<TFilterKey extends string = string> = {
   multiple: true;
   /** The configured options, with no "everything" choice. */
   options: SelectOption[];
-  /** Empty means "all". */
+  /** The chosen values. None chosen means all. */
   values: string[];
   /** Replaces the chosen values. */
   onValueChange: (values: string[]) => void;
@@ -345,7 +345,7 @@ export type ListControlsActiveFilter<TFilterKey extends string = string> = {
 export type ListControlsColumnSort = {
   /** The column's direction, or `null` when the list is sorted by another column. */
   direction: SortDirection | null;
-  /** Undefined on unsorted columns, so only the sorted header carries `aria-sort`. */
+  /** The header's `aria-sort`, or `undefined` on an unsorted column, so only the sorted one has it. */
   ariaSort: ListAriaSort | undefined;
   /** Unsorted, then ascending, then descending, then back to the list's default sort. */
   toggle: () => void;
@@ -387,17 +387,17 @@ export type ListControlsPagedPagination = ListControlsPageSize & {
   onPageChange: (page: number) => void;
 };
 
-/** What first, previous, next and last controls need, for a cursor list. */
+/** What first, previous, next, and last controls need, for a cursor list. */
 export type ListControlsCursorPagination = ListControlsPageSize & {
   /** Always `cursor`. */
   kind: "cursor";
   /** The page reached, counted from 1, for display. */
   page: number;
-  /** Null until a total is known. */
+  /** How many pages there are, or `null` until a total is known. */
   pageCount: number | null;
   /** Whether Previous can move, from the page and the API's previous cursor. */
   hasPreviousPage: boolean;
-  /** Whether Next can move, from `hasNextPage`, the API's next cursor or the total. */
+  /** Whether Next can move, from `hasNextPage`, the API's next cursor, or the total. */
   hasNextPage: boolean;
   /** Moves to the first page. */
   goToFirst: () => void;
@@ -435,7 +435,7 @@ export type ListControlsRange = {
   from: number;
   /** The last row on screen. */
   to: number;
-  /** Null when the API reported no total. */
+  /** The rows across every page, or `null` when the API reported no total. */
   totalCount: number | null;
 };
 
@@ -444,19 +444,19 @@ export type UseListControlsResult<
   TFilterKey extends string = string,
   TKind extends ListPagingKind = ListPagingKind,
 > = {
-  /** Undefined unless `search` is configured. */
+  /** The search box's state, or `undefined` when the config has no `search`. */
   search: ListControlsSearch | undefined;
   /** Each configured filter's control state, in config order. */
   filters: ListControlsFilter<TFilterKey>[];
   /** One entry per applied filter value, for removable chips. */
   activeFilters: ListControlsActiveFilter<TFilterKey>[];
-  /** The sort menu's and sortable headers' state. Undefined unless `sortOptions` is configured. */
+  /** The sort menu's and sortable headers' state. `undefined` when the config has no `sortOptions`. */
   sort: ListControlsSort | undefined;
   /** The page controls' state, for the list's paging kind. */
   pagination: ListControlsPaginationFor<TKind>;
-  /** Null when nothing is on screen. */
+  /** The rows on screen, or `null` when there are none. */
   range: ListControlsRange | null;
-  /** Which state to show: loading, results, no matches or empty. */
+  /** Which state to show: loading, results, no matches, or empty. */
   status: ListControlsStatus;
   /** True when a search or a filter other than its default narrows the list. */
   isFiltered: boolean;
@@ -471,7 +471,7 @@ export type UseListControlsResult<
   /** What the app fetches with. */
   params: ListParamsFor<TFilterKey, TKind>;
   /**
-   * The same controls with `status`, `range` and the page count worked out from
+   * The same controls with `status`, `range`, and the page count worked out from
    * this data, for a table handed the rows after the hook ran.
    */
   withData: (
@@ -806,7 +806,7 @@ function buildListResult<TFilterKey extends string>(
 
 /**
  * Everything a list's controls need from one state: search, filters, chips, sort, paging,
- * the "11–20 of 41" range and a status for the empty states. Without `source` it keeps
+ * the "11–20 of 41" range, and a status for the empty states. Without `source` it keeps
  * that state itself; with one, such as the URL through your router, the app owns it.
  */
 export function useListControls<TFilterKey extends string = string>(

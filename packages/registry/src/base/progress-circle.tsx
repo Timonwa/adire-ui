@@ -17,7 +17,7 @@ export type ProgressCircleSize = Size;
 
 /** The values of `thickness`: how heavy the ring is. */
 export const PROGRESS_CIRCLE_THICKNESSES = ["thin", "medium", "thick"] as const;
-/** A value of `thickness`: `thin`, `medium` or `thick`. */
+/** A value of `thickness`: `thin`, `medium`, or `thick`. */
 export type ProgressCircleThickness =
   (typeof PROGRESS_CIRCLE_THICKNESSES)[number];
 
@@ -57,18 +57,18 @@ export interface ProgressCircleProps extends Omit<
   ComponentProps<"div">,
   "children"
 > {
-  /** How far along the work is, between `min` and `max`. Values outside them are clamped. */
+  /** How far along the work is, from `min` to `max`. A value outside that range is clamped to the nearest end. */
   value: number;
-  /** The value that means nothing is done yet. @default 0 */
+  /** The value that means nothing is done yet. */
   min?: number;
-  /** The value that means done. @default 100 */
+  /** The value that means done. */
   max?: number;
   /** Names the circle for screen readers, such as "Uploading photos". It isn't shown. */
   label: string;
-  /** Shows the value as text in the middle of the circle. */
+  /** Shows the value as text in the middle of the circle, written by `valueLabel`. */
   showValue?: boolean;
   /**
-   * Returns the value as words, given the percentage, the value, the minimum and the maximum,
+   * Returns the value as words, given the percentage, the value, the minimum, and the maximum,
    * such as "3 of 8". It's shown with `showValue` and read as `aria-valuetext`.
    * @default The percentage in `locale`, such as "42%"
    */
