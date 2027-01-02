@@ -1,105 +1,153 @@
 ---
-title: "Customize with overrides.css"
-description: "Change how a component looks everywhere it appears, or in one area of a page, from a stylesheet of your own that no update touches."
+title: "Change one component or area"
+sidebarTitle: "Customize with overrides"
+description: "Use an `overrides.css` of your own to change every card, every button, or everything in one part of a page, and leave the rest of your theme alone."
 ---
 
-`overrides.css` is a stylesheet you create for the changes a theme can't make: a line under every card's header, tighter spacing in one sidebar. Adire UI never writes to it, so an update can't undo your changes.
+Your theme changes the whole app at once. For a change to one kind of component, or to one part of a page, write a CSS rule in a file of your own, `overrides.css`. Adire UI never writes to that file, so an update can't undo it.
 
-To change a color, corner or size for your whole app, edit your [theme file](/docs/theming) instead.
+Some changes belong somewhere else:
+
+- **The whole app:** change [the theme](/docs/theming/make-your-own#change-a-theme-by-hand).
+- **One component on one page:** pass it a prop or a `className`, such as `<Button className="px-8">`.
+- **How a component is built:** edit its file. It's yours, and [`update`](/docs/cli/update) keeps your changes.
 
 ## Create the file
 
-1. Create `overrides.css` beside the stylesheet that imports Tailwind CSS.
-2. Import it after Adire UI's stylesheet:
+Create `overrides.css` beside your main stylesheet, and import it after Adire UI's:
 
-   ```css title="globals.css"
-   @import "tailwindcss";
-   @import "./adire-ui/index.css";
-   @import "./overrides.css";
-   ```
+```css title="src/app/globals.css" {3}
+@import "tailwindcss";
+@import "./adire-ui/index.css";
+@import "./overrides.css";
+```
 
-## Change a component everywhere
+Your main stylesheet may have another name, such as `src/index.css` in a Vite app. It's the one `stylesheet` names in `adire-ui.json`.
 
-Each component and each of its parts has a name in a `data-slot` attribute, such as `card` and `card-header`. Select it to style every instance:
+## Change every instance of a component
+
+Each component has its name in a `data-slot` attribute, and so does each of its parts. Select the name to style them all. This makes the text on every button bold:
 
 ```css title="overrides.css"
-[data-slot="card-header"] {
-  border-bottom: 1px solid var(--border);
+[data-slot="button"] {
+  font-weight: var(--font-weight-bold);
 }
 ```
 
-Each component's page lists its names under **Slots**, such as [Card's](/docs/composites/card#slots). [Style a component's parts](/docs/guides/style-parts) covers finding and combining them.
+The **Slots** table on a component's page lists its names, such as [Button's](/docs/base/button#slots). [Style a component's parts](/docs/guides/style-parts) shows how to find one in your browser and how to style one state, such as the selected tab.
 
-Use your theme's variables for colors, such as `var(--border)`, and the rule stays right in dark mode and high contrast.
+Use your theme's variables for the values, such as `var(--border)`. The rule then follows the theme in light mode, dark mode, and high contrast.
 
 ## Change a variable for one component
 
-A variable set on an element applies to everything inside it. Set one on a component's slot to change only that component:
+Components read their colors, corners, and spacing from your theme's variables. Set a variable on a component's slot, and only that component changes. This gives every card a stronger border:
 
 ```css title="overrides.css"
 [data-slot="card"] {
-  --card-bg: var(--surface-raised);
-}
-
-[data-slot="button"] {
-  --density: 0.2rem;
+  --card-border: var(--border-strong);
 }
 ```
 
-The first rule gives every card a solid surface. The second makes every button smaller, because `--density` sets the padding, gaps and height inside a component.
+Changing the variable is often better than writing the property yourself, because the component goes on using it in the right places. The **Tokens** table on a component's page lists the variables it reads.
 
-Each component's page lists the variables it reads under **Tokens**, such as [Button's](/docs/base/button#tokens).
+## Change one area of a page
 
-## Change a variable for one area
+A variable you set on an element reaches everything inside it. Put it on a wrapper to change every component in one place.
 
-Set the variable on a class of your own, and every Adire UI component inside follows:
+### Make an area more compact
+
+`--density` sets the spacing inside Adire UI's components, and a lower value fits more in. This tightens every component in a sidebar:
 
 ```css title="overrides.css"
-.dense {
+.shop-sidebar {
   --density: 0.2rem;
 }
 ```
 
-```tsx
-<aside className="dense">
-  <SearchInput label="Search patterns" />
-  <Button>Save the pattern</Button>
-</aside>
+Your own elements keep their spacing. [Spacing](/docs/theme-parts/spacing) has examples of different values, and the lowest one to use.
+
+### Give an area another main color
+
+Point the main color's variables at your second color's. Buttons, badges, and most other components in the main color then change inside `.market-banner`:
+
+```css title="overrides.css"
+.market-banner {
+  --accent: var(--secondary);
+  --accent-strong: var(--secondary-strong);
+  --accent-text: var(--secondary-text);
+  --accent-soft: var(--secondary-soft);
+  --accent-soft-hover: var(--secondary-soft-hover);
+  --on-accent: var(--on-secondary);
+}
 ```
 
-Only Adire UI's components tighten. Your own elements in the sidebar keep Tailwind CSS's spacing.
-
-## Change one instance
-
-For one button on one page, you don't need this file. Pass classes to the component, and they win over its own:
+Then put the class on a wrapper:
 
 ```tsx
-<Button className="px-8">Start dyeing</Button>
+<section className="market-banner">
+  <h2>Market day is Saturday</h2>
+  <Button>See who's selling</Button>
+</section>
 ```
 
-You can set a variable the same way:
+Change all six together, so the text on each fill stays readable. They need no dark mode rule, because the second color already has a value for each mode.
 
-```tsx
-<Button className="[--density:0.2rem]">Save the pattern</Button>
+Links and focus rings keep the main color. Set `--link`, `--link-hover`, and `--border-focus` too if they should change.
+
+## Know which variables work in an area
+
+`--density` and most colors work on any element. Some other variables only feed a calculation that's done once, for the whole page. On a component or an area, set the result instead:
+
+| This does nothing in an area                                   | Set this there instead                             |
+| -------------------------------------------------------------- | -------------------------------------------------- |
+| `--radius`                                                     | The size the component uses, such as `--radius-md` |
+| `--type-root`, `--type-ratio`                                  | A text size, such as `--text-sm`                   |
+| `--depth-y`, `--depth-blur`, `--depth-alpha`, `--shadow-hue`   | A shadow, such as `--elevation-2`                  |
+| `--font-family`, `--font-family-display`, `--font-family-mono` | The CSS property, `font-family`                    |
+
+Set on a wrapper, `font-family` doesn't reach headings and code, which have fonts of their own, so add a rule for those too.
+
+`--duration-base` is half and half. It changes what uses it directly, but not `--duration-fast` or `--duration-slow`, so [set all three](/docs/theme-parts/motion#change-one-area).
+
+To change one of these for the whole app, set it in your theme. All but `--shadow-hue`, which is a color, also work on `:root` in `overrides.css`.
+
+### Set a color that follows another
+
+Some colors take their value from another one, also once for the whole page. `--link` follows `--accent`, `--card-bg` follows `--surface`, and each `-soft-hover` color follows its main one. In an area, set each one you want to change.
+
+### Change the colors of text fields and sliders
+
+Text fields, [Slider](/docs/composites/slider), [Skeleton](/docs/base/skeleton), and [Code](/docs/base/code) read a second name for some colors, with `color-` in front, and that name is fixed for the whole page too. Set both names to change every component in the area. This gives the fields in a form the fill a menu has:
+
+```css title="overrides.css"
+.order-form {
+  --field: var(--surface-raised);
+  --color-field: var(--surface-raised);
+}
 ```
 
-## When a change doesn't apply
+## Keep whole-app colors in the theme
 
-- **A `className` loses to `overrides.css`.** Rules in `overrides.css` sit outside Tailwind CSS's layers, so they win over every class. To let one instance win, make its class important with `!` at the end, such as `className="tracking-normal!"`.
-- **A color changes in light mode and not in dark.** Setting a color role such as `--muted` on `:root` here doesn't reach dark mode for a reader whose device is dark. Change the role in your theme file, once for each mode.
-- **A seed changes nothing.** `--radius`, `--type-ratio` and the shadow seeds are worked out once, on `:root`. Setting one on a slot or a class is too late. Set the value that depends on it, such as `--radius-md`, or change the seed in your theme file. `--density` is the exception and works anywhere.
+A theme has a value for each mode, and a color on `:root` in `overrides.css` replaces some of them and not others. The result is a page that's right in light mode and wrong in dark mode, or right on your computer and wrong on someone else's.
 
-## Check your colors
+## Fix a change that doesn't work
 
-`theme check` reads `overrides.css` along with each theme, so it reports a color you set on `:root` here that's hard to read, and names the file it came from:
+- **Nothing changes.** Check that your main stylesheet imports `overrides.css` after `adire-ui/index.css`. Then inspect the element in your browser, and check that its `data-slot` is the one in your rule.
+- **A `className` has stopped working on one component.** Rules in `overrides.css` win over every class. To let one instance differ, add `!` to the end of its class, such as `font-normal!`.
+- **Hovering no longer changes anything.** A `background-color` in your rule covers every state. Set the variable instead, or [style the state](/docs/guides/style-parts#style-a-state) as well.
+
+## Check the colors
+
+Look at the change in light mode, dark mode, and high contrast. Then run `theme check`, which reads `overrides.css` along with your theme:
 
 ```bash
 npx adire-ui theme check
 ```
 
-It can't see a color you set on a slot or a class. Check those yourself in light mode, dark mode and high contrast.
+It treats a color you set on a component or an area as if the whole app used it. A failure it reports may be about colors that never meet, so check what it names before you change anything.
 
 ## Next steps
 
-- [Style a component's parts](/docs/guides/style-parts): find a part's name and style it by state.
-- [Token reference](/docs/theming/tokens): the variables you can set.
+- [Style a component's parts](/docs/guides/style-parts), such as a card's title or a selected tab.
+- [Colors](/docs/theme-parts/colors) lists each color's variable and what uses it.
+- [Change a theme by hand](/docs/theming/make-your-own#change-a-theme-by-hand) when the change is for the whole app.

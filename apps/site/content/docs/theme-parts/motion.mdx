@@ -1,0 +1,138 @@
+---
+title: "Motion"
+description: "Make your app's movement quicker or slower with one value in your theme, and find the variable and class for each duration and easing curve."
+---
+
+One value, `--duration-base`, sets how quickly things move in your app, from a switch sliding over to a drawer coming in from the edge. Two more durations follow it. Select **Play** to compare them:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { cn } from "@/lib/utils/cn";
+
+const DURATIONS = [
+  { name: "fast", className: "duration-fast" },
+  { name: "base", className: "duration-base" },
+  { name: "slow", className: "duration-slow" },
+];
+
+export default function Durations() {
+  const [isMoved, setIsMoved] = useState(false);
+
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      {DURATIONS.map(({ name, className }) => (
+        <div key={name}>
+          <p className="text-sm text-muted">{name}</p>
+          <div
+            className={cn(
+              "transition-transform ease-out-expo",
+              className,
+              isMoved && "translate-x-[calc(100%-2rem)]",
+            )}
+          >
+            <div className="size-[2rem] rounded-md bg-accent" />
+          </div>
+        </div>
+      ))}
+      <Button className="w-fit" onClick={() => setIsMoved(!isMoved)}>
+        Play
+      </Button>
+    </div>
+  );
+}
+```
+
+If nothing slides, your device is set to reduce motion, and the squares jump to the other side instead.
+
+## Change the speed everywhere
+
+Edit `--duration-base` in the `@theme` block of your theme file, between the `Style:` comments:
+
+```css title="adire-ui/themes/default.css"
+--duration-base: 150ms;
+```
+
+A smaller value is quicker. To try values first, move the **Speed** slider in the [theme builder](/builder).
+
+Animations that repeat keep their own speed: a Spinner, a Skeleton's shimmer, and a ProgressBar with no value.
+
+## Durations
+
+`fast` and `slow` are multiples of `base`. The value of `--duration-base` here is from this site's theme, Lilac:
+
+<ThemeValues group="durations" />
+
+Use the classes with a Tailwind CSS transition class, such as `transition-colors duration-fast`.
+
+## Easing
+
+An _easing curve_ decides where a movement speeds up and slows down. These four take the same time here, one second, so you can see the difference:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { cn } from "@/lib/utils/cn";
+
+const CURVES = [
+  { name: "ease-out-expo", className: "ease-out-expo" },
+  { name: "ease-out-quint", className: "ease-out-quint" },
+  { name: "ease-in-out-soft", className: "ease-in-out-soft" },
+  { name: "ease-spring", className: "ease-spring" },
+];
+
+export default function Easing() {
+  const [isMoved, setIsMoved] = useState(false);
+
+  return (
+    <div className="grid w-full max-w-md gap-4 overflow-hidden">
+      {CURVES.map(({ name, className }) => (
+        <div key={name} className="pe-8">
+          <p className="text-sm text-muted">{name}</p>
+          <div
+            className={cn(
+              "transition-transform duration-1000",
+              className,
+              isMoved && "translate-x-[calc(100%-2rem)]",
+            )}
+          >
+            <div className="size-[2rem] rounded-md bg-accent" />
+          </div>
+        </div>
+      ))}
+      <Button className="w-fit" onClick={() => setIsMoved(!isMoved)}>
+        Play
+      </Button>
+    </div>
+  );
+}
+```
+
+Each curve is a variable in the `@theme` block, set to a CSS `cubic-bezier()`. The values here are Lilac's:
+
+<ThemeValues group="easings" />
+
+## Change one area
+
+To make one part of a page quicker, set the durations it uses in your `overrides.css`. Setting only `--duration-base` leaves `fast` and `slow` as they were, because they've already been worked out for the whole page:
+
+```css title="overrides.css"
+.order-table {
+  --duration-fast: 60ms;
+  --duration-base: 100ms;
+  --duration-slow: 175ms;
+}
+```
+
+The [`animate-` classes](/docs/theming/animation#animate-your-own-elements) don't follow this. They take their speed from the whole page.
+
+## Reduced motion
+
+For readers who ask their device to reduce motion, animations and transitions finish at once, whatever the durations say. [Animation](/docs/theming/animation#what-readers-who-ask-for-less-motion-get) covers the exceptions, and what to do about movement you run in JavaScript.
+
+## Next steps
+
+- [Animation](/docs/theming/animation): what moves in the components, the classes for your own elements, and how to turn movement off.
+- [Styles](/docs/theming/styles): change speed along with corners, spacing, and shadows.
+- [Accessibility](/docs/guides/accessibility): what else the components do for the reader's settings.
+- [Shadows](/docs/theme-parts/shadows): the shadow a card takes when it lifts.

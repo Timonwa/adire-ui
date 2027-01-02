@@ -1,90 +1,121 @@
 ---
 title: "Make your own theme"
-description: "Build a theme with your colors and fonts in the theme builder, write it into your app with one command, then check that it's complete and readable."
+description: "Pick your colors, fonts, and style in the theme builder, put the theme in your app with one command, and check that every color is easy to read."
 ---
 
-Build your theme in the [theme builder](/builder), which shows every change on a sample app as you make it. Then write it into your app with a command the builder gives you.
+The [theme builder](/builder) shows your theme on a sample app while you make it, then gives you a command that writes it into your app. You can also [change a theme's file by hand](#change-a-theme-by-hand).
 
 ## Build the theme
 
-1. Open the [theme builder](/builder). To start from one of [Adire UI's themes](/docs/theming/themes) instead of the default, select **Open in the builder** under that theme.
-2. Pick a [style](/docs/theming/styles) under **Style**.
-3. Pick your colors. In each list, choose a ready-made color, or **Custom** to enter your brand's hex code:
-   - **Primary** is your main color, for buttons, links and the focus ring.
-   - **Secondary** is a supporting color. Choose **None, uses Base** if you have only one.
-   - **Base** is the gray for the page, surfaces, text and borders.
-4. Pick a **Heading font** and a **Body font**. Choose **Custom** to name a font you'll load yourself.
-5. Optional: move the sliders to adjust text size, corners, spacing, shadows and speed.
-6. Name the theme in **Theme name**, at the top of the page. The name becomes the file's name.
+1. Open the [theme builder](/builder). To start from a theme you like, select **Open in the builder** under it on [Themes](/docs/theming/themes).
+2. Type a name in **Theme name**. It becomes the file's name, so "Night Market" gives you `night-market.css`.
+3. Pick a **Style**, which sets the corners, spacing, text sizes, shadows, and speed together.
+4. Pick your colors. **Primary** is for buttons, links, and anything selected. **Secondary** is a second color for variety, and you can leave it out. **Base** is the gray of the page, text, and borders. For your brand's exact color, choose **Custom**.
+5. Pick a **Heading font** and a **Body font**. With **Custom**, you type the name of a font you [load in your app](/docs/theming/fonts).
+6. Move the sliders to adjust the style.
+7. Look at the sample app in light and dark mode, and at each width.
 
-The builder measures your colors as you go. **Every pair passes AA** means all text and controls meet WCAG AA in light mode and dark mode, and meet the higher bar for high contrast. Otherwise it shows how many pairs fall short: select the count to see which color to change. You can still use a theme that falls short.
+The address of the page holds the whole theme but its name. Bookmark it or send it to someone, and it opens as you left it, called `my-theme`. Your browser's Back button undoes a change.
 
-The page's address holds the whole theme, so bookmark it or share it to come back later.
+**Shuffle** gives you ideas. Select the lock beside anything it should leave alone.
 
-## Write the theme into your app
+### Fix a contrast problem
 
-In the builder, select **Get code** and say whether your app has Adire UI. The builder fills in the command for you to copy, with your preset code: a short text that records every setting.
+Above the sample app, the builder says **Contrast passes WCAG AA**, or how many problems there are. Select the problems to see which color causes each one and in which mode, then try another shade of it.
 
-### In an app without Adire UI
+A very light or very dark brand color may not appear on buttons exactly as you typed it. The theme keeps your color as one of its 11 shades and uses the nearest shade that people can read text on. With a bright yellow, for example, light mode's buttons are a dark gold.
 
-Run the command in your app's folder. It sets Adire UI up with your theme active:
+## Put the theme in your app
 
-```bash
-npx adire-ui init --preset <code> --name brand
-```
+Select **Get code**, then choose how to take the theme.
 
-[Install Adire UI](/docs/get-started/installation) covers what else `init` does.
+### With a command
 
-### In an app with Adire UI
+On the **Command** tab, say whether your app already uses Adire UI, pick your package manager, then copy the command and run it in your app's folder.
 
-Run the command in your app's folder. It writes `adire-ui/themes/brand.css` and makes it the active theme:
+For an app that has Adire UI, it looks like this, with your theme's name and your code in place of `<code>`:
 
 ```bash
-npx adire-ui theme brand --preset <code>
+npx adire-ui theme night-market --preset <code>
 ```
 
-If your app already has a theme file with that name, the command stops and leaves it alone. Pick another name, or add `--overwrite` to replace the file.
+It adds `adire-ui/themes/night-market.css` and makes it the active theme.
 
-### Take only the colors, fonts or style
+For an app without Adire UI, `init` sets it up with your theme:
 
-To keep the rest of your active theme, clear the parts you don't want under **Apply**. The command then edits your active theme's file in place, and what you changed by hand in the other parts stays:
+```bash
+npx adire-ui init --preset <code> --name night-market
+```
+
+### With an AI tool, or by hand
+
+The other tabs give you the same theme in another form:
+
+- **AI prompt:** text to paste into an AI coding tool. It runs the command and then checks the theme. It can also create a new app first.
+- **Theme file:** the file itself. Save it in `adire-ui/themes/` under the name the tab shows, then run `npx adire-ui theme night-market` to switch to it.
+- **Figma variables:** a download for [Figma](/docs/resources/figma-tokens).
+
+## Change a theme you already made
+
+A theme you added with a command has its code in the comment at the top of its file, after the word `preset`. Select **Open preset** in the builder and paste the code to carry on from there. A file you copied from the **Theme file** tab has no code in it, so keep the one the builder shows, or the page's address.
+
+To write the new version over the old one, add `--overwrite`. It replaces the whole file, so any edits you made in it by hand are lost:
+
+```bash
+npx adire-ui theme night-market --preset <code> --overwrite
+```
+
+### Take only the colors, fonts, or style
+
+To keep the rest of your theme, use `--only` with the parts you want, separated by commas:
 
 ```bash
 npx adire-ui theme --preset <code> --only colors,fonts
 ```
 
-### Other ways to take the theme
-
-**Get code** has three more tabs:
-
-- **Prompt** wraps the command in instructions for an AI coding tool, for an app you have or a new one.
-- **Theme CSS** is the file itself. Save it as `adire-ui/themes/brand.css`, then run `npx adire-ui theme brand`.
-- **Figma variables** downloads the theme as [variables for Figma](/docs/resources/figma-tokens).
+It changes your active theme. To have the builder write this command for you, select **Get code**, then **Already uses Adire UI**, and clear a box under **Take**.
 
 ## Check the theme
 
-In your app's folder, run:
+After you write or edit a theme, run `theme check` in your app's folder:
 
 ```bash
 npx adire-ui theme check
 ```
 
-It checks every theme in `adire-ui/themes/` for two things: that no variable is missing, and that text and controls have enough contrast in every mode. It counts your own stylesheet and `overrides.css` as well. Run it again after any edit, because a missing variable shows up in your app as a missing color, not as an error. [`theme`](/docs/cli/theme#check-your-themes) explains its output.
+For each theme, it says that every variable is there and that the contrast passes, in light mode, dark mode, and high contrast. Otherwise, each line that starts with `FAIL` is one problem. [Fix a failure](/docs/cli/theme-check#fix-a-problem) says what to do about each kind.
 
-## Edit the theme by hand
+It can't see which colors you put together in your own pages, so check those yourself.
 
-The theme's file is yours to change. Work in this order, because the first two do the most:
+## Change a theme by hand
 
-1. **The seeds**, between the `Style:` comments, for corners, spacing, type, shadows and speed.
-2. **The `primary`, `secondary` and `base` ramps** in the `@theme` block.
-3. **The light roles** in `:root`, where a color is on the wrong step.
-4. **The dark roles** in `[data-mode="dark"]`. Make the same change in the copy below it, inside `@media (prefers-color-scheme: dark)`.
-5. **The high-contrast roles**, as [High contrast](/docs/theme-modes/high-contrast#change-a-high-contrast-color) describes.
+You can edit the file of any theme. To keep the original as well, copy it first:
 
-[What's in your theme file](/docs/theming#whats-in-your-theme-file) shows where each block is.
+1. Copy `default.css` in `adire-ui/themes/` to a new name in the same folder, such as `night-market.css`. Use lowercase letters, numbers, and hyphens.
+2. Switch to it with `npx adire-ui theme night-market`.
+3. Change its values, and watch your app as you save.
+4. Run `npx adire-ui theme check`.
+
+If your app has no `default.css`, add it with `npx adire-ui theme default --no-switch`.
+
+### Find the value to change
+
+[What's in your theme file](/docs/theming#whats-in-your-theme-file) shows how the file is laid out. Start with the values that change the most:
+
+- **The style's main variables**, such as `--radius` and `--density`. Each one moves a whole group of values. [Change one value](/docs/theming/styles#change-one-value) lists them.
+- **A color's 11 shades**, such as `--color-primary-50` to `--color-primary-950`. Every mode draws on them, so a change here reaches all of them. The builder can work out the shades from one color.
+- **One color role**, such as `--border`. [Colors](/docs/theme-parts/colors) lists them all.
+
+### Change a color role in every mode
+
+A role such as `--border` has a value for each mode, and the dark values are written twice, so one change takes more than one edit. [Change one color](/docs/theme-parts/colors#change-one-color) lists each place, in order.
+
+## Keep the theme up to date
+
+[`update`](/docs/cli/update) never changes a theme you made. If a new version of Adire UI needs a variable your theme doesn't have, `theme check` names it, and you copy its line from [the default theme](https://github.com/Timonwa/adire-ui/blob/main/packages/registry/src/css/themes/default.css). Run `theme check` after each update to find out.
 
 ## Next steps
 
-- [Use your own fonts](/docs/theming/fonts): load the fonts your theme names.
-- [Customize with overrides.css](/docs/theming/overrides): change one component without changing the theme.
-- [Token reference](/docs/theming/tokens): what each variable in the file is for.
+- [Load your fonts](/docs/theming/fonts), because a theme only names them.
+- [Change one component or area](/docs/theming/overrides) without changing the theme.
+- [Let people choose light or dark](/docs/theme-modes#let-the-reader-choose).

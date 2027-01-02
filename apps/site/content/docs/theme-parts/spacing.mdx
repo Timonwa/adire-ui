@@ -1,0 +1,115 @@
+---
+title: "Spacing and density"
+description: "Make every component tighter or roomier with `--density`, for the whole app or one area, and see why your own spacing doesn't change with it."
+---
+
+`--density` sets how much space there is inside Adire UI's components. Every padding, gap, and control height is a multiple of it, so one change makes them all tighter or roomier:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+
+const DENSITIES = [
+  { value: "0.2rem", className: "[--density:0.2rem]" },
+  { value: "0.25rem", className: "[--density:0.25rem]" },
+  { value: "0.3rem", className: "[--density:0.3rem]" },
+];
+
+export default function Densities() {
+  return (
+    <div className="grid w-full gap-6 sm:grid-cols-3">
+      {DENSITIES.map(({ value, className }) => (
+        <div key={value} className={className}>
+          <p className="mb-3 text-sm text-muted">{value}</p>
+          <div className="grid gap-3">
+            <Input
+              aria-label={`Pattern name at ${value}`}
+              defaultValue="Moonlight"
+            />
+            <Button>Save</Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+Text keeps its size. To change that, see [Typography](/docs/theme-parts/typography).
+
+## Change the spacing everywhere
+
+Edit `--density` in the `@theme` block of your theme file, between the `Style:` comments:
+
+```css title="adire-ui/themes/default.css"
+--density: 0.23rem;
+```
+
+Small changes show, because a control's height is at least seven times this value. The [styles](/docs/theming/styles) run from about `0.22rem` in Compact to `0.29rem` in Roomy. To try values first, move the **Density** slider in the [theme builder](/builder).
+
+If you use `xs` buttons, stay at `0.215rem` or above. Below that, they're shorter than 24 pixels, which is hard to press on a phone. Checkbox, Radio, Switch, and Chip keep a click area of at least 24 by 24 pixels at any density.
+
+## Change one area
+
+Unlike the other values in a style, `--density` works on any element, and every component inside follows. Set it on a class in your `overrides.css`:
+
+```css title="overrides.css"
+.order-filters {
+  --density: 0.2rem;
+}
+```
+
+For a single component, set it in `className`:
+
+```tsx
+<Button className="[--density:0.2rem]">Save the pattern</Button>
+```
+
+## How tall controls are
+
+Buttons and fields share their heights, so they line up in a row at the same `size`. This table gives each height as a multiple of `--density`:
+
+| `size` | Height |
+| ------ | ------ |
+| `xs`   | × 7    |
+| `sm`   | × 8    |
+| `md`   | × 10   |
+| `lg`   | × 11   |
+| `xl`   | × 12   |
+| `2xl`  | × 14   |
+| `3xl`  | × 16   |
+
+With `--density: 0.25rem`, a `md` button is 2.5rem tall, or 40 pixels.
+
+## Why your own spacing stays the same
+
+On your own elements, classes such as `p-4`, `gap-2`, and `h-10` keep Tailwind CSS's spacing. Your page's layout was built around those sizes, and a tighter theme shouldn't move it.
+
+Inside a component it's the other way around. The same classes use `--density` there, whether you pass them to the component or put them on your own element inside it. Here `--density` is large, and both paragraphs have `p-4`:
+
+```tsx preview
+import { Card } from "@/ui/composites/card";
+
+export default function InsideAndOutside() {
+  return (
+    <div className="grid w-full max-w-md gap-4 [--density:0.4rem]">
+      <div className="rounded-lg border border-border">
+        <p className="bg-accent-soft p-4">Your element, outside a component</p>
+      </div>
+      <Card>
+        <p className="bg-accent-soft p-4">The same element, inside a Card</p>
+      </Card>
+    </div>
+  );
+}
+```
+
+That keeps what you add in step with the component around it. To use Tailwind CSS's spacing on an element inside a component, set the unit back with `[--spacing:0.25rem]`.
+
+There's no class for `--density` itself. To use it on an element outside a component, write it out: `p-[calc(var(--density)*4)]`.
+
+## Next steps
+
+- [Styles](/docs/theming/styles): change spacing, corners, and text together.
+- [Customize with overrides.css](/docs/theming/overrides): the file for changes to one area.
+- [Corners](/docs/theme-parts/corners): how round each control is.

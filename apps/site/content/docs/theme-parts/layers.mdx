@@ -1,0 +1,76 @@
+---
+title: "Layers"
+description: "Keep a sticky header, a dropdown, and a toast in the right order when they overlap, with your theme's `z-index` variables."
+---
+
+When two parts of a page overlap, `z-index` decides which one is on top. Your theme has six values for it, in order, so you don't have to invent numbers. Each panel here uses one:
+
+```tsx preview
+const LAYERS = [
+  { name: "toast", className: "z-(--z-toast) start-[50%] top-[12.5rem]" },
+  { name: "popover", className: "z-(--z-popover) start-[40%] top-[10rem]" },
+  { name: "modal", className: "z-(--z-modal) start-[30%] top-[7.5rem]" },
+  { name: "overlay", className: "z-(--z-overlay) start-[20%] top-[5rem]" },
+  { name: "dropdown", className: "z-(--z-dropdown) start-[10%] top-[2.5rem]" },
+  { name: "sticky", className: "z-(--z-sticky) start-0 top-0" },
+];
+
+export default function Layers() {
+  return (
+    <div className="relative isolate h-[17rem] w-full max-w-sm">
+      {LAYERS.map(({ name, className }) => (
+        <div
+          key={name}
+          className={`absolute h-[4rem] w-1/2 rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-sm shadow-2 ${className}`}
+        >
+          {name}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+`toast` comes first in this example's code and still sits on top, because its layer is the highest.
+
+## Every layer
+
+From lowest to highest:
+
+<ThemeValues group="layers" />
+
+There's no class with a name of its own, so write the variable in Tailwind CSS's `z-(…)` form. This header stays above the page as it scrolls, and below everything that opens over it:
+
+```tsx
+<header className="sticky top-0 z-(--z-sticky) bg-bg">Indigo House</header>
+```
+
+## When you don't need one
+
+Adire UI's dialogs, drawers, menus, popovers, and tooltips don't use these values. They open in the browser's _top layer_, which sits above every `z-index` on the page. No header of yours can cover them, and you never have to raise one.
+
+Toast uses `--z-toast`, and also joins the top layer, so a message shows over an open dialog. Its buttons can't be pressed until the dialog closes.
+
+The rest are for what you build yourself, and for [Overlay](/docs/base/overlay), which shades the page behind a panel of your own.
+
+## Change the order
+
+Every theme starts with the same numbers. To fit them around a widget from another package, edit them in the `:root` block of your theme file, near the block's end. This puts your header under a widget that sits at 60:
+
+```css title="adire-ui/themes/default.css"
+--z-sticky: 50;
+```
+
+Keep the order, or a part that opens over the page can end up under your header. The gaps between the numbers leave room for a layer of your own.
+
+## When something is still covered
+
+A higher number doesn't always win. Some properties on a parent, such as `transform`, `opacity` below 1, `isolate`, or a `z-index` of its own, make the parent a group. What's inside is then ordered only against the rest of that group.
+
+If an element stays under another one, look for one of these on its parents. Move the element out of that parent, or raise the parent instead.
+
+## Next steps
+
+- [Shadows](/docs/theme-parts/shadows): show that something sits above the page.
+- [Modal](/docs/composites/modal): a dialog that opens in the top layer.
+- [Customize with overrides.css](/docs/theming/overrides): change a value without editing your theme file.

@@ -1,0 +1,13 @@
+{
+  "title": "Theme parts",
+  "pages": [
+    "index",
+    "colors",
+    "typography",
+    "corners",
+    "spacing",
+    "shadows",
+    "motion",
+    "layers"
+  ]
+}
