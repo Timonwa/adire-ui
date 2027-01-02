@@ -1,0 +1,228 @@
+---
+title: "Use the shared props"
+sidebarTitle: "Shared props"
+description: "Learn `size`, `tone`, `variant`, `radius`, and the other props that Adire UI's components share, so what you know about one works on the next."
+---
+
+Adire UI's components use the same prop names and the same values. Once you know that `size="lg"` makes a button larger, you know it for a field, a badge, and a table too.
+
+Not every component takes every prop. The **Props** table on a component's page lists the ones it has, and TypeScript refuses a value that a component doesn't take.
+
+To try the examples on this page, add the components they use with `npx adire-ui add badge button input native-select tabs`.
+
+## Set the size
+
+`size` takes `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, or `3xl`. It sets a component's text, spacing, and icons together. Buttons, text fields, and selects of the same size have the same height, so they line up in a row:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { NativeSelect } from "@/ui/base/native-select";
+
+export default function FindPattern() {
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <Input size="sm" label="Pattern" placeholder="Moonlight" />
+      <NativeSelect size="sm" label="Color">
+        <option>Indigo</option>
+        <option>Kola brown</option>
+      </NativeSelect>
+      <Button size="sm">Search</Button>
+    </div>
+  );
+}
+```
+
+The default is `md` in most components. Small controls that sit inside something else, such as [CloseButton](/docs/base/close-button) and [CopyButton](/docs/base/copy-button), start at `sm`.
+
+A group passes its `size` to what's inside it, so set it once on a [RadioGroup](/docs/base/radio), [CheckboxGroup](/docs/base/checkbox-group), [ChipGroup](/docs/base/chip-group), or [InputGroup](/docs/composites/input-group).
+
+`size` never sets how wide a panel is. [Modal](/docs/composites/modal), [AlertDialog](/docs/composites/alert-dialog), [Drawer](/docs/composites/drawer), and [CommandMenu](/docs/composites/command-menu) take the same words in a second prop, `width`.
+
+## Set the tone
+
+`tone` is the color family, and each one comes from your theme:
+
+| Tone        | Use it for                                                              |
+| ----------- | ----------------------------------------------------------------------- |
+| `primary`   | Your main color: the action or the item that matters most               |
+| `secondary` | Your second color, for something that stands beside the main one        |
+| `neutral`   | Gray, for everything that shouldn't ask for attention                   |
+| `success`   | Something that worked, such as a payment that went through              |
+| `warning`   | Something to look at soon, such as cloth that's nearly sold out         |
+| `danger`    | Something that failed, or an action that deletes                        |
+| `info`      | News that's neither good nor bad, such as a market that opens on Friday |
+
+Here are all seven on one component:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+
+export default function OrderStatuses() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge tone="primary">New</Badge>
+      <Badge tone="secondary">Handmade</Badge>
+      <Badge tone="neutral">Draft</Badge>
+      <Badge tone="success">Paid</Badge>
+      <Badge tone="warning">Nearly sold out</Badge>
+      <Badge tone="danger">Payment failed</Badge>
+      <Badge tone="info">Opens Friday</Badge>
+    </div>
+  );
+}
+```
+
+Say the status in words as well. Some readers can't tell the colors apart, and a screen reader doesn't mention them.
+
+Some components take fewer tones, because the rest would mean nothing there. [Checkbox](/docs/base/checkbox), [Radio](/docs/base/radio), and [Slider](/docs/composites/slider) take `primary`, `secondary`, and `neutral`. A field shows that something is wrong with its `error` instead.
+
+To change what a tone looks like everywhere, change [the theme's colors](/docs/theme-parts/colors#tones).
+
+## Choose a variant
+
+`variant` is how a component is painted, without changing its color family. These words mean the same thing wherever they appear:
+
+| Variant   | What it looks like                             | Components that take it                           |
+| --------- | ---------------------------------------------- | ------------------------------------------------- |
+| `solid`   | Filled with the tone's full color              | Button, IconButton, Badge, Tag, Alert, and others |
+| `surface` | A light tint with a border                     | Button, IconButton, Badge, Tag, Alert, and others |
+| `soft`    | A light tint with no border                    | The same ones, plus text fields                   |
+| `outline` | A border with no tint                          | The same ones, plus text fields and Card          |
+| `ghost`   | No fill or border until the pointer is over it | Button and IconButton                             |
+| `link`    | Text that looks like a link                    | Button and IconButton                             |
+| `plain`   | No box at all                                  | Badge, Code, Table, Accordion, and others         |
+| `raised`  | A filled box with a shadow                     | Card and Stat                                     |
+
+This shows the variants that Button takes:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function ButtonVariants() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="solid">Solid</Button>
+      <Button variant="surface">Surface</Button>
+      <Button variant="soft">Soft</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="link">Link</Button>
+    </div>
+  );
+}
+```
+
+Some components have variants of their own, such as the `line` and `pills` of [Tabs](/docs/composites/tabs). Their pages show each one.
+
+## Change the corners
+
+`radius` takes `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, or `full`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function Corners() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button radius="none">None</Button>
+      <Button radius="md">Medium</Button>
+      <Button radius="full">Full</Button>
+    </div>
+  );
+}
+```
+
+Components that hold text and other content, such as [Card](/docs/composites/card) and [Modal](/docs/composites/modal), don't take `full`, because fully round corners would cut into it.
+
+Your theme sets how round each step is. If you want rounder corners everywhere, change [the theme](/docs/theme-parts/corners) and leave this prop alone.
+
+## Control a value or leave it to the component
+
+Components that hold a value or open and close work in two ways:
+
+| You want to                                              | For a value                  | For something that opens   |
+| -------------------------------------------------------- | ---------------------------- | -------------------------- |
+| Let the component keep track, and only set how it starts | `defaultValue`               | `defaultOpen`              |
+| Keep it in your own state                                | `value` with `onValueChange` | `open` with `onOpenChange` |
+
+Each callback receives the new value, not an event. This keeps the chosen tab in state:
+
+```tsx
+import { useState } from "react";
+import { Tabs } from "@/ui/composites/tabs";
+
+const [tab, setTab] = useState("details");
+
+<Tabs
+  label="About this cloth"
+  items={tabs}
+  value={tab}
+  onValueChange={setTab}
+/>;
+```
+
+Components built on a native form control, such as [Input](/docs/base/input), [Checkbox](/docs/base/checkbox), and [Switch](/docs/base/switch), pass its `onChange` event through. Read the value from `event.target`, as you would on the native element.
+
+## Know the other shared names
+
+These props mean the same thing on every component that has them:
+
+| Prop                                    | What it does                                                                                                                                  |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                                 | Names the component. Some components show it, and others only give it to screen readers                                                       |
+| `hideLabel`, `showLabel`                | Hide a label that shows by default, or show one that doesn't. Screen readers have it either way                                               |
+| `description`, `error`                  | Text under a field that explains it, or says what's wrong                                                                                     |
+| `start`, `end`                          | Content before or after the text, such as [an icon](/docs/guides/icons)                                                                       |
+| `loading`                               | Shows a spinner and stops a second press                                                                                                      |
+| `busy`                                  | Dims content that's still there while a newer version loads                                                                                   |
+| `disabled`                              | Turns the component off                                                                                                                       |
+| `headingLevel`                          | Sets which heading the title is, such as `3` for an `<h3>`, to fit [your page's order](/docs/guides/accessibility#give-each-page-a-structure) |
+| `labels`, and props that end in `Label` | Replace [the words the component brings](/docs/guides/default-text)                                                                           |
+| `linkAs`                                | Uses another link component for this one link, in place of [your router's](/docs/guides/connect-your-router)                                  |
+
+## Pass your own classes and attributes
+
+Almost every component also takes these:
+
+- **`className`** adds your classes to the component's own, and [yours win](/docs/guides/tailwind-css#know-which-class-wins) where both set the same thing.
+- **`ref`** gives you the element.
+- **Native attributes**, such as `id`, `title`, `data-*`, and `aria-*`, go to an element in the component.
+
+They usually go to the outermost element. A field is different, because what you want to reach is the control: on an Input or a Textarea, `className` styles the box you type in, and `wrapperClassName` styles the box around the label and the control. Each page says where they go under **Usage**.
+
+This makes one field wider, and its text monospaced:
+
+```tsx
+<Input
+  label="Order number"
+  name="order"
+  className="font-mono"
+  wrapperClassName="w-full max-w-md"
+/>
+```
+
+## Use the same words in your own components
+
+The words and their types are in `scales.ts`, in the `utils` folder of your `lib` folder. Take `Size` or `Tone` as a prop, and your component speaks the same language as the others:
+
+```tsx title="src/components/dyer-status.tsx"
+import { Badge } from "@/ui/base/badge";
+import type { Size } from "@/lib/utils/scales";
+
+export function DyerStatus({ isOpen, size }: { isOpen: boolean; size?: Size }) {
+  return (
+    <Badge tone={isOpen ? "success" : "neutral"} size={size}>
+      {isOpen ? "Taking orders" : "Closed"}
+    </Badge>
+  );
+}
+```
+
+[scales](/docs/utilities/scales) also has the classes behind each word, for a component you build from nothing.
+
+## Next steps
+
+- [Use Tailwind CSS with Adire UI](/docs/guides/tailwind-css): change what the props don't cover, with classes.
+- [Style a component's parts](/docs/guides/style-parts): change one part of a component, such as a card's title.
+- [Theming](/docs/theming): change what the values look like in your whole app.

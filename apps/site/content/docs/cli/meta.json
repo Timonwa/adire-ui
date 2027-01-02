@@ -7,6 +7,8 @@
     "update",
     "remove",
     "theme",
+    "theme-check",
+    "doctor",
     "list",
     "diff",
     "mcp",

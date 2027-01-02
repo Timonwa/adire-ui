@@ -77,7 +77,7 @@ const meta = {
       control: "select",
       options: [...PASSIVE_VARIANTS],
       description:
-        "How strongly the bar is painted: a fill, a tint or a border",
+        "How strongly the bar is painted: a fill, a tint, or a border",
     },
     tone: {
       control: "select",
@@ -87,7 +87,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The padding, text and icon size together",
+      description: "The padding, text, and icon size together",
     },
     radius: {
       control: "select",

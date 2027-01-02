@@ -1,127 +1,147 @@
 ---
-title: "Add Adire UI to an existing TanStack Start app"
+title: "Add Adire UI to a TanStack Start app"
 sidebarTitle: "TanStack Start"
-description: "Run `init` in a TanStack Start app you already have, clear the CSS that would replace your theme, then connect TanStack Router's Link."
+description: "Set up Adire UI in a TanStack Start app you already have, clear the CSS and dark mode code that clash, and add a component."
 ---
 
-Set Adire UI up in a TanStack Start app you already have. Check [what Adire UI needs](/docs/get-started/installation#what-your-app-needs) first, such as React 19.2 and Tailwind CSS v4.
+You'll set up Adire UI in a TanStack Start app you already have. Then you'll clear the CSS that would override your theme, and use a button on a route. If your app uses TanStack Router without Start, follow [Vite's steps](/docs/get-started/add-existing/vite). If you don't have an app, [start a new one](/docs/get-started/start-new/tanstack-start).
+
+## Before you start
+
+Your app needs React 19.2 or later and TypeScript, and you need [Node.js](https://nodejs.org) 22 or later. `init` adds Tailwind CSS v4 and an `@/*` import alias, whichever your app doesn't have.
+
+Commit your work first, so you can review what changes, or undo it.
+
+<Callout type="note" title="Your pages will look different">
+  Adire UI sets the page's background, text color, and font, and its heading and
+  table styles. If your app doesn't use Tailwind CSS, adding it also removes the
+  browser's default margins and heading sizes. Look through your pages
+  afterward.
+</Callout>
+
+## Set up Adire UI
 
 <Steps>
+
 <Step>
 
 ### Run init
 
-In your app's folder, run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+In your app's folder, run `init`:
 
 ```bash
 npx adire-ui init
 ```
 
-Besides adding its own files, it changes only these parts of your app:
+If more than one of your stylesheets imports Tailwind CSS, `init` asks which is your main one. Then it lists the files it will create and change, and asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your app works the same either way, so answer `n` if you're not sure.
 
-- **Your main stylesheet:** adds Adire UI's import after Tailwind CSS's. When more than one file imports Tailwind CSS, it asks which is your main one, such as `src/styles.css`.
-- **`src/routes/__root.tsx`:** renders [ThemeModeScript](/docs/theme-modes/theme-mode-script) in `<head>`, so the page has its mode before it paints.
-- **Tailwind CSS and an import alias:** adds whichever your app doesn't have. When your app has both `#/*` and `@/*`, components import through the one that's also in `package.json`'s `imports`, which is `#/*` in an app from TanStack's CLI.
+`init` makes these changes:
 
-</Step>
-<Step>
+- **`src/adire-ui/`** holds Adire UI's stylesheets and your theme, beside your main stylesheet.
+- **`src/styles.css`**, or your own main stylesheet, imports them after Tailwind CSS.
+- **`src/routes/__root.tsx`** renders `ThemeModeScript` in `<head>`, ahead of `HeadContent`. It sets light or dark mode while the browser reads the page, before anything shows.
+- **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
 
-### Finish what init left
-
-`init` ends with `Left for you to do` when your app has something only you should change. It lists the CSS the first time only, so work through it now:
-
-- **A variable, color or font that replaces your theme's:** your stylesheet loads after Adire UI's, so its values win. Delete them, or [put your values in the theme](/docs/theming/make-your-own) instead.
-- **A rule to move into `@layer base`:** a plain `a` or `h1` rule outside a layer beats every class, so a Button that's a link would take your link color. Inside `@layer base`, your rule still styles your own elements.
-- **Another dark mode script, or next-themes:** remove it, with its toggle. Two systems setting the mode undo each other. An app from TanStack's CLI has `THEME_INIT_SCRIPT` in `src/routes/__root.tsx` and a `ThemeToggle` in its header.
-- **Your Vite config:** `init` edits a plain config, with or without `plugins`. When yours is built from a variable or a spread, it leaves the file alone and gives you the lines to add.
-
-Then check your colors. If your stylesheet still sets one that makes text hard to read, this names the file and the variable:
-
-```bash
-npx adire-ui theme check
-```
+`init` also adds `suppressHydrationWarning` to `<html>`. Keep it: the script changes that element before React starts, and React would warn about the difference.
 
 </Step>
+
 <Step>
 
-### Add components
+### Clear the CSS that overrides your theme
 
-Add a button and a light and dark toggle:
+Your stylesheet loads after Adire UI's, so where both set the same thing, yours wins. `init` leaves your CSS as it is and lists each clash in `src/styles.css` under `Left for you to do`. Work through the list:
 
-```bash
-npx adire-ui add button theme-mode-toggle
-```
+- **`Remove --text, --bg, … they replace your theme's`** Your stylesheet sets variables that have the same names as your theme's. Delete them to use the theme's values. If your own components need the old value, rename the variable.
+- **`Remove the page's background, color and font`** These are usually on `body`. Delete those lines. To keep your brand's look, [put your colors and fonts in the theme](/docs/theming/make-your-own) instead.
+- **`Move the … rule into @layer base`** A rule for a plain element beats the classes on Adire UI's components. Wrap it in a layer, as in the example after this list.
+- **`Remove @custom-variant dark`** Adire UI has its own, so your `dark:` classes follow the same mode as its components.
 
-[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. It uses your package manager.
+This keeps your own link color, and a button that's a link keeps Adire UI's:
 
-</Step>
-<Step>
-
-### Add the providers
-
-`ThemeModeProvider` lets the toggle change the mode. `LinkProvider` sends every Adire UI link through TanStack Router's `Link`, so following one doesn't reload the page. That `Link` takes `to` where Adire UI passes `href`, so `AppLink` turns one into the other.
-
-In `src/routes/__root.tsx`, add these imports and `AppLink`, with your own alias if it isn't `#/`:
-
-```tsx title="src/routes/__root.tsx"
-import type { ComponentProps } from "react";
-import { Link as RouterLink } from "@tanstack/react-router";
-import { LinkProvider } from "#/ui/base/link";
-import { ThemeModeProvider } from "#/ui/base/theme-mode-provider";
-
-function AppLink({
-  href,
-  ...props
-}: Omit<ComponentProps<"a">, "href"> & { href: string }) {
-  return <RouterLink to={href} {...props} />;
+```css title="src/styles.css"
+@layer base {
+  a {
+    color: #b45309;
+  }
 }
 ```
 
-Then wrap `children` in the component that renders `<body>`:
-
-```tsx title="src/routes/__root.tsx"
-<body>
-  <ThemeModeProvider>
-    <LinkProvider component={AppLink}>{children}</LinkProvider>
-  </ThemeModeProvider>
-  <Scripts />
-</body>
-```
-
-TypeScript doesn't check these links against your routes, because `href` is any string.
+`init` reads only your main stylesheet. If another file styles plain elements or the page, give it the same changes.
 
 </Step>
+
+<Step>
+
+### Keep one dark mode
+
+Two scripts that set the mode undo each other. If your app already has dark mode:
+
+1. Remove the package or script that sets it now, such as `next-themes` or an inline script in `src/routes/__root.tsx`. `ThemeModeScript` replaces it. `init` lists the one it finds under `Left for you to do`.
+2. Remove your old toggle, and use [Adire UI's](/docs/theme-modes#let-the-reader-choose) in its place.
+3. Delete any rule that sets the page's own dark colors, such as `.dark body`, because your theme has its own. Then change the old signal in the rest of your CSS, such as `.dark`, to `[data-mode="dark"]`. `init` lists neither. Tailwind CSS's `dark:` classes already follow the new one.
+
+If your app has no dark mode, pages now turn dark for readers whose device is dark. Check that your own colors still read well there.
+
+If your server already knows the reader's mode, from a cookie for example, [pass it to the script](/docs/theme-modes/keep-the-choice).
+
+</Step>
+
 <Step>
 
 ### Use a component
 
-Render the toggle and the button in any route:
+Add `Button`:
 
-```tsx title="src/routes/index.tsx"
+```bash
+npx adire-ui add button
+```
+
+It's now a file in your app, `src/ui/base/button.tsx`, beside the files it needs. Import it in any route:
+
+```tsx title="src/routes/patterns.tsx"
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/ui/base/button";
-import { ThemeModeToggle } from "#/ui/composites/theme-mode-toggle";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/patterns")({ component: Patterns });
 
-function Home() {
-  return (
-    <main className="flex flex-col items-start gap-4 p-8">
-      <ThemeModeToggle />
-      <Button href="/patterns">See the patterns</Button>
-    </main>
-  );
+function Patterns() {
+  return <Button>See the patterns</Button>;
 }
 ```
 
-Run your app and open the page. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+Start your app and open `/patterns`. The button shows in your theme's color. The path starts with your app's import alias. TanStack's starter has `#/`, in both `package.json` and `tsconfig.json`; if yours has only `@/`, import from `@/ui/`.
 
 </Step>
+
 </Steps>
+
+## Check your setup
+
+In the app's folder, run `doctor`:
+
+```bash
+npx adire-ui doctor
+```
+
+It prints `No problems found in Adire UI's setup.` when nothing is broken. A list headed `Worth a look, unless you meant it` can follow, with CSS of yours that still changes the theme.
+
+Then build the app, such as with `npm run build`, and look through its pages in light and dark mode. Reload after you switch your device's mode, because a page reads it only when it loads.
+
+## Fix a problem
+
+- **`Adire UI needs React 19.2 or later`** Run the update command in the message, test your app, then run `init` again.
+- **`Adire UI needs Tailwind CSS v4; this project uses v3.`** Follow Tailwind CSS's [upgrade guide](https://tailwindcss.com/docs/upgrade-guide), then run `init` again.
+- **`Render <ThemeModeScript /> … inside <head>`** `init` couldn't find an `<html>` element in your root route. Render the script in `<head>`, before `<HeadContent />`, in the file that has it.
+- **`Import … nothing loads it`** Load your main stylesheet from the root route, in the `links` of its `head` option.
+- **`Kept your own …`** You already have a file where a component would go, and `add` left it. Rename yours and run `add` again, or run the command in the message to replace it.
+- **Components have your old colors.** Your CSS still overrides the theme. Go back to [Clear the CSS that overrides your theme](#clear-the-css-that-overrides-your-theme).
+
+For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
-- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
-- [Install in a monorepo](/docs/get-started/monorepo): set Adire UI up in a UI package your apps share.
-- [init](/docs/cli/init): every option it takes and every message it can stop with.
+- [Connect TanStack Router's links](/docs/guides/connect-your-router#in-tanstack-router), so Adire UI's links change pages without a full reload.
+- [Let the reader choose light or dark mode](/docs/theme-modes), with a toggle that saves the choice.
+- [Keep your fonts](/docs/theming/fonts) by giving them to the theme.
+- [Browse the components](/docs/components), then add the ones you need.

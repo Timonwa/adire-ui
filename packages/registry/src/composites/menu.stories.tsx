@@ -58,21 +58,22 @@ const meta = {
     trigger: {
       control: false,
       description:
-        "The control that opens the menu, such as a Button, wired with `aria-haspopup`, `aria-expanded` and a click that toggles",
+        "The button that opens the menu. Menu adds its ARIA attributes and a click that runs after the button's own",
     },
     items: {
       control: false,
       description:
-        "The items, in order: each an action to run with `onSelect` or a page to open with `href`",
+        "The items, in order: each runs an action, opens a page, turns a setting on or off, or opens a submenu",
     },
     open: {
       control: false,
-      description: "Whether the menu is open, kept in your state",
+      description:
+        "Whether the menu is open, for a menu you control with `onOpenChange`",
     },
     onOpenChange: {
       control: false,
       description:
-        "Called with the new open state on a trigger click, or `false` when an item runs or the menu is dismissed",
+        "Called with the new open state on a trigger click, and with `false` when the menu closes another way",
     },
     defaultOpen: {
       control: "boolean",
@@ -82,7 +83,7 @@ const meta = {
     onSelect: {
       control: false,
       description:
-        "Called with the item the reader chose, for one handler for the whole menu",
+        "Called with the item the reader chose, so one handler can serve the whole menu",
     },
     closeOnSelect: {
       control: "boolean",
@@ -92,7 +93,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "The menu's accessible name: what this set of actions is for",
+        "The menu's name for screen readers: what the actions are for",
     },
     side: {
       control: "inline-radio",
@@ -103,18 +104,19 @@ const meta = {
     align: {
       control: "inline-radio",
       options: [...ANCHOR_ALIGNS],
-      description: "Where the menu sits along that edge",
+      description:
+        "Where the menu sits along that edge: at the trigger's start, center, or end",
     },
     size: {
       control: "select",
       options: [...SIZES],
       description:
-        "The items' padding, the text size and the panel's width together",
+        "The items' padding, the text size, and the panel's narrowest width together",
     },
     radius: {
       control: "select",
       options: [...MENU_RADII],
-      description: "The panel's corners",
+      description: "The panel's corners, which the items' own follow",
     },
   },
   parameters: { layout: "centered" },
@@ -131,7 +133,7 @@ const onUnpublish = fn();
 /** A button that opens a list of actions. */
 export const Default: Story = {};
 
-/** Each size sets the items' padding, their text and the panel's width together. */
+/** Each size sets the items' padding, their text, and the panel's narrowest width together. */
 export const Sizes: Story = {
   render: function Render(args) {
     const [open, setOpen] = useState<string>();
@@ -352,7 +354,7 @@ export const ItemTones: Story = {
   },
 };
 
-/** Checkbox items toggle a setting, and radio items pick one of a group; both keep the menu open. */
+/** Checkbox items turn a setting on or off, and radio items choose one of a group. Both keep the menu open. */
 export const CheckboxAndRadioItems: Story = {
   render: function Render() {
     const [showDyed, setShowDyed] = useState(true);

@@ -9,56 +9,56 @@
           "name": "label",
           "type": "ReactNode",
           "required": true,
-          "description": "The question the checkboxes answer"
+          "description": "The question the checkboxes answer, rendered as the `<legend>`"
         },
         {
           "name": "options",
           "type": "readonly CheckboxGroupOption[]",
           "required": true,
-          "description": "The checkboxes, in order"
+          "description": "The checkboxes, in order, each with a `value`, a `label`, and an optional `description` and `disabled`"
         },
         {
           "name": "value",
           "type": "string[]",
           "required": false,
-          "description": "The ticked values, to control the group"
+          "description": "The ticked values, to control the group. Pair it with `onValueChange`"
         },
         {
           "name": "defaultValue",
           "type": "string[]",
           "required": false,
           "default": "[]",
-          "description": "The values ticked at first"
+          "description": "The values ticked at first, when you don't pass `value`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string[]) => void",
           "required": false,
-          "description": "Called with the new list of ticked values"
+          "description": "Called with the new list of ticked values, in the options' order"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A description under the label"
+          "description": "A description under the label, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message above the options; marks the group invalid"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "The name every checkbox submits under"
+          "description": "The `name` every ticked box submits its value under"
         },
         {
           "name": "selectAllLabel",
           "type": "string",
           "required": false,
-          "description": "Adds a box that ticks or clears every option"
+          "description": "Adds a box above the options that ticks or clears every one, with this text as its label"
         },
         {
           "name": "tone",
@@ -70,7 +70,7 @@
           ],
           "required": false,
           "default": "\"primary\"",
-          "description": "The color of a ticked box"
+          "description": "The color of a ticked box, for every box in the group"
         },
         {
           "name": "size",
@@ -86,7 +86,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The boxes and text size"
+          "description": "The boxes and the text size together"
         },
         {
           "name": "orientation",
@@ -97,7 +97,7 @@
           ],
           "required": false,
           "default": "\"vertical\"",
-          "description": "A column, or a row that wraps"
+          "description": "Lays the checkboxes out in a column, or in a row that wraps"
         }
       ],
       "passesThrough": [
@@ -124,11 +124,11 @@
     },
     {
       "slot": "checkbox-group-all",
-      "part": "The box above the options that ticks or clears them all."
+      "part": "The row that holds the select-all checkbox, above the options."
     },
     {
       "slot": "checkbox-group-options",
-      "part": "The box that lays out the checkboxes."
+      "part": "The element that lays out the options."
     }
   ],
   "setup": "import {\n  CheckboxGroup,\n  type CheckboxGroupOption,\n} from \"@/ui/base/checkbox-group\";\nimport { BRAND_TONES, SIZES } from \"@/lib/utils/scales\";\n\nconst DYES: CheckboxGroupOption[] = [\n  { value: \"indigo\", label: \"Indigo\" },\n  { value: \"camwood\", label: \"Camwood\" },\n  { value: \"kola\", label: \"Kola nut\" },\n];",

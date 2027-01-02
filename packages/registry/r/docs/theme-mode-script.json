@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ThemeModeScript",
-      "description": "An inline script that sets `data-mode` and `color-scheme` on `<html>` before the first paint, so a dark-mode reader never sees a light flash and native scrollbars and form controls match. Render it in `<head>` of a server-rendered app; anything that runs after hydration is too late. An app rendered only in the browser loads `adire-ui-mode.js` from `index.html` instead. It sets only the starting mode; a toggle changes it later through `ThemeModeProvider` or `applyMode`.",
+      "description": "An inline script for `<head>` that sets `data-mode` and `color-scheme` on `<html>` before the first paint, so a server-rendered page never opens in the wrong mode. An app rendered only in the browser loads `adire-ui-mode.js` from `index.html` instead. It sets the starting mode; `ThemeModeProvider` or `applyMode` changes it later.",
       "props": [
         {
           "name": "defaultMode",
@@ -26,7 +26,7 @@
             "system"
           ],
           "required": false,
-          "description": "The choice, when the server already knows it (from a cookie or the reader's\naccount). Stored values are then ignored; \"system\" still resolves here."
+          "description": "The reader's choice, when your server knows it, such as from a cookie. The script then\nignores anything saved in the browser, and still works out `system` from the device."
         },
         {
           "name": "storageKey",
@@ -39,7 +39,7 @@
           "name": "nonce",
           "type": "string",
           "required": false,
-          "description": "For a strict Content-Security-Policy that only runs inline scripts carrying it."
+          "description": "The request's nonce, for a Content Security Policy that runs only the inline scripts that carry it."
         }
       ],
       "passesThrough": []
@@ -49,17 +49,17 @@
     {
       "name": "readStoredMode",
       "signature": "readStoredMode( storageKey = MODE_STORAGE_KEY, fallback: ThemeMode = \"system\", storage?: ThemeModeStorage, ): ThemeMode",
-      "description": "The stored choice, or `fallback` when nothing valid is stored."
+      "description": "Returns the saved choice, or `fallback` when nothing valid is saved and on the server."
     },
     {
       "name": "readSystemMode",
       "signature": "readSystemMode(): ResolvedThemeMode",
-      "description": "The OS preference, or light where the browser can't say (old webviews, jsdom, the server)."
+      "description": "Returns the device's setting, `light` or `dark`. It's `light` on the server and where the browser can't say."
     },
     {
       "name": "setModeAttribute",
       "signature": "setModeAttribute(resolved: ResolvedThemeMode)",
-      "description": "Sets the resolved mode on <html>: the attribute the stylesheets read, and color-scheme."
+      "description": "Sets `data-mode` and `color-scheme` on `<html>`, without saving anything."
     },
     {
       "name": "saveMode",
@@ -69,12 +69,12 @@
     {
       "name": "applyMode",
       "signature": "applyMode( mode: ThemeMode, storageKey = MODE_STORAGE_KEY, storage?: ThemeModeStorage, ): ResolvedThemeMode",
-      "description": "Applies a mode to `<html>` and saves it, for a toggle of your own. Returns the mode on screen, with `system` resolved to `light` or `dark`. Saves to `localStorage` unless you pass another `storage`."
+      "description": "Shows a mode and saves it as the reader's choice, for a control in an app without `ThemeModeProvider`. Returns the mode on screen, with `system` resolved to `light` or `dark`. Saves to `localStorage` unless you pass another `storage`."
     },
     {
       "name": "clearStoredMode",
       "signature": "clearStoredMode( storageKey = MODE_STORAGE_KEY, storage?: ThemeModeStorage, )",
-      "description": "Forgets the saved choice, so the next read falls back to the default mode."
+      "description": "Forgets the saved choice, so the next page opens in the default mode. It doesn't change the page that's open."
     }
   ],
   "types": [

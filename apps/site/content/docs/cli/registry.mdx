@@ -1,94 +1,85 @@
 ---
 title: "Registry"
-description: "Where the CLI reads Adire UI's components from, how to point it at another copy and how to test a local build."
+description: "Where Adire UI's CLI gets its components from, how to keep to one version or use a copy of your own, and what its files hold."
 ---
 
-The registry is the set of JSON files the CLI installs from. By default, that's Adire UI's newest release on GitHub.
+A _registry_ is the set of files the CLI adds components from. Adire UI's is on GitHub, and you don't need to set it up. Commands that need it find the latest release on their own.
 
-## Adire UI's releases
-
-Each release is a tag in Adire UI's GitHub repository. Once per command, the CLI asks GitHub for the newest one and reads the registry at that tag:
-
-```text
-https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui-registry@<version>/packages/registry/r
-```
-
-A tag never changes, so [`update`](/docs/cli/update) can read the release you installed again and merge the new one into your edits.
+Change where the CLI reads from if your app has to stay on one version, or your network can't reach GitHub. You also need to if you keep [your own copy of Adire UI](/docs/cli/build).
 
 ## Use another copy
 
-The CLI takes the first of these that's set:
+Give `init` the copy's address with `--registry`. It's saved in [`adire-ui.json`](/docs/cli/adire-ui-json), so every later command reads from it too:
 
-1. **`--registry`** on the command, for that run.
-2. **`ADIRE_UI_REGISTRY`**, for every command in your shell session. It's never saved.
-3. **`registry`** in [adire-ui.json](/docs/cli/adire-ui-json), for everyone who works on the app.
-4. **Adire UI's newest release.**
+```bash
+npx adire-ui init --registry https://ui.example.com/r
+```
 
-Each takes a URL or a folder that holds a `registry.json`:
+If your app is set up already, add the address to `adire-ui.json` yourself:
+
+```json title="adire-ui.json"
+"registry": "https://ui.example.com/r"
+```
+
+The address is a URL or a folder, and it must hold a `registry.json`. A folder's path starts from where you run the command, or from `adire-ui.json` when it's saved there.
+
+To read from a copy once without saving it, add `--registry` to another command:
 
 ```bash
 npx adire-ui add button --registry ../adire-ui/packages/registry/r
 ```
 
-[`init`](/docs/cli/init) saves the registry you give it with `--registry` in `adire-ui.json`. It saves a folder as a path relative to that file, so the path works on a teammate's computer when the folder does. To go back to Adire UI's releases, delete the field.
+The CLI uses the first of these it finds:
 
-The CLI reads Adire UI's registry or a fork of it, not another library's.
+1. `--registry`.
+2. The `ADIRE_UI_REGISTRY` environment variable, which is never saved.
+3. `registry` in `adire-ui.json`.
+4. Adire UI's latest release.
 
-## What it holds
+## Stay on one version
 
-- **`registry.json`:** the index, with the registry's `version` and each item's title, description and files.
-- **`<item>.json`:** what [`add`](/docs/cli/add) installs. It has the content of each file and the items it needs. npm packages are in `dependencies`, or in `devDependencies` when only development uses them, as with a story's Storybook packages.
-- **`docs/<item>.json`:** what the [MCP server](/docs/cli/mcp) tells an AI coding tool about a component: its props, the behavior its tests check and its examples as code to copy. A fork can leave these out.
+Each release stays on GitHub at its own address. To keep your app on one, use that address as its registry, with the version in place of `<version>`:
 
-[`build`](/docs/cli/build) writes the first two from a manifest.
+```text
+https://raw.githubusercontent.com/Timonwa/adire-ui/adire-ui-registry@<version>/packages/registry/r
+```
 
-## Test with a local registry
+`add` then gives you components from that version, and `update` has nothing newer to offer. To move to another version, change the address and run [`update`](/docs/cli/update).
 
-To try a change to Adire UI in an app before it's released, serve your clone's registry:
+## Work without GitHub
 
-1. In your clone, build the CLI and the registry:
+Copy the registry's folder, `packages/registry/r` in [Adire UI's repository](https://github.com/Timonwa/adire-ui), to a place your network can reach: a folder, or any server that serves files. Then use it as [another copy](#use-another-copy).
 
-   ```bash
-   pnpm build
-   ```
+To merge a new version into a file you've edited, `update` also needs the version you started from. It can read that only from a release on GitHub. From a copy anywhere else, it leaves the files you've edited as they are and updates the rest.
 
-2. Serve the registry at `http://127.0.0.1:8765/r`, and leave it running:
+## What a registry holds
 
-   ```bash
-   pnpm serve:registry
-   ```
+These are the files the CLI reads, if you host a copy or want to look inside one:
 
-3. In your app's folder, in another terminal, point the CLI at it:
+| File               | What's in it                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `registry.json`    | The registry's version, and every item in it, with its title and description.                                    |
+| `<item>.json`      | One item: its files, the npm packages it needs, and the other items it's built from.                             |
+| `docs/<item>.json` | The item's props and examples, for [AI coding tools](/docs/cli/mcp). The CLI's other commands work without them. |
 
-   ```bash
-   npx adire-ui add button --registry http://127.0.0.1:8765/r
-   ```
+An _item_ is one thing `add` can install: a component, a helper, a theme, or a component's Storybook story.
 
-`update` can't merge into files you've edited from a local registry, because it holds one version. It keeps those files and says so.
+The CLI runs none of the code in a registry. It copies files into your app and installs npm packages, so use only a copy you trust.
 
-## Errors and fixes
+## Fix a problem
 
-These messages can come from any command that reads the registry:
+These messages come from any command that reads the registry:
 
-| Message                                                                                      | Fix                                                                        |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `Couldn't reach GitHub to find Adire UI's latest release.`                                   | Check your connection, or pass `--registry` with a copy on your computer.  |
-| `Couldn't find Adire UI's latest release: GitHub's rate limit for this network was reached.` | Wait up to an hour for the limit to reset, or pass `--registry`.           |
-| `Couldn't reach <address>.`                                                                  | Check the address, and that its server is running.                         |
-| `<address> answered <status>.`                                                               | Check that the server lets you read the address.                           |
-| `Not found: <address>/registry.json`                                                         | Give the folder that holds `registry.json`, such as `packages/registry/r`. |
-| `Not found: <address>/<item>.json`                                                           | A fork is missing an item that another one needs. Add it to the fork.      |
-| `<address>/registry.json isn't an Adire UI registry.`                                        | Point at a registry that [`build`](/docs/cli/build) wrote.                 |
+| Message                                                    | What to do                                                                                                                                               |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Couldn't reach GitHub to find Adire UI's latest release.` | Check your internet connection. If your network blocks `api.github.com` or `raw.githubusercontent.com`, [use a copy](#work-without-github).              |
+| `GitHub's rate limit for this network was reached`         | GitHub limits how often one network can ask without signing in. Wait an hour, or [stay on one version](#stay-on-one-version), which skips that question. |
+| `Couldn't reach …`                                         | The server didn't answer. Check the address, and that the server is running.                                                                             |
+| `Not found: …`                                             | There's no registry at that address or folder. It must be the folder that holds `registry.json`, with no file name at the end.                           |
+| `… isn't an Adire UI registry.`                            | The `registry.json` there belongs to something else, or is a [manifest](/docs/cli/build#write-the-manifest) in the wrong shape.                          |
+| `… isn't an Adire UI item name.`                           | An item in the registry names one from elsewhere. Every name has to start with `@adire-ui/`.                                                             |
 
-When the address isn't one you passed, look in `ADIRE_UI_REGISTRY` and `adire-ui.json`.
+## Next steps
 
-## Related
-
-<Cards>
-  <Card title="adire-ui.json" href="/docs/cli/adire-ui-json">
-    The file that can save a registry for your app.
-  </Card>
-  <Card title="build" href="/docs/cli/build">
-    Build a registry from a manifest, for a fork.
-  </Card>
-</Cards>
+- [Build your own copy](/docs/cli/build) with components or themes you've changed.
+- [See what's in `adire-ui.json`](/docs/cli/adire-ui-json), where the address is saved.

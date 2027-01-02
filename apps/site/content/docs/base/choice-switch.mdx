@@ -1,12 +1,12 @@
 ---
 title: "ChoiceSwitch"
-description: "Chooses between two named values, such as Retail and Wholesale, with a switch-style track between their labels and native radios underneath."
+description: "A choice between two named options, such as retail and wholesale, with a switch-style track between them, built on native radios."
 ---
 
 ```tsx preview
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
-export default function PriceList() {
+export default function ChoosePrice() {
   return (
     <ChoiceSwitch
       label="Price"
@@ -23,15 +23,15 @@ export default function PriceList() {
 
 <Install item="choice-switch" />
 
-## Usage
-
-Import ChoiceSwitch from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 ```
 
-Pass the two `options` and a `label` that names the choice:
+## Usage
+
+Pass two `options`, and a `label` that says what the choice is about:
 
 ```tsx
 <ChoiceSwitch
@@ -43,28 +43,41 @@ Pass the two `options` and a `label` that names the choice:
 />
 ```
 
-ChoiceSwitch keeps the choice itself, starting from the first option. `defaultValue` starts it on the other one, and `onValueChange` reports each new choice. To hold the choice in your own state, pass `value` with `onValueChange`, as [Show what the choice changes](#show-what-the-choice-changes) does.
+The reader can press either option to choose it, or press the track to change to the other one. One of the two is always chosen.
+
+These are the props most apps set:
+
+- `label` names the choice for screen readers, and isn't shown.
+- `options` takes exactly two, each with a `value` and a `label`. The first goes at the start and the second at the end.
+- `defaultValue` is the option chosen at first, and ChoiceSwitch keeps track of the choice from there. Without it, the first option is chosen.
+- `value` and `onValueChange` hold the choice in your own state. See [Control the choice](#control-the-choice).
+- `name` is what a form submits the chosen `value` under.
+
+Every other `<div>` attribute goes to the element around the whole control, and so do `ref` and `className`.
+
+ChoiceSwitch has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use ChoiceSwitch to choose between exactly two values that both have names, such as two price lists or two delivery methods. These do nearby jobs:
+Use ChoiceSwitch for two short options that replace each other, where neither is "off", such as retail and wholesale prices. These do nearby jobs:
 
-- **[Switch](/docs/base/switch)** turns one setting on or off, with one label.
-- **[SegmentedControl](/docs/composites/segmented-control)** chooses one of a few options, each shown as its own segment.
-- **[Radio](/docs/base/radio)** lists two or more options under a visible question, each with its own label and an optional description.
+- **[Switch](/docs/base/switch)** turns one setting on or off.
+- **[SegmentedControl](/docs/composites/segmented-control)** chooses one of two or more options in a row, with a name you can show and room for icons.
+- **[Radio](/docs/base/radio)** lists the options under a question, each with an optional description.
 
 ## Examples
 
-### Show what the choice changes
+### Control the choice
 
-`value` with `onValueChange` puts the choice in your own state, so the rest of the page can read it. Here the price follows the chosen list:
+To change something else on the page, keep the choice in state. Pass it as `value`, and update it in `onValueChange`, which receives the chosen option's `value`:
 
 ```tsx preview
 import { useState } from "react";
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
-export default function PatternPrice() {
+export default function ControlTheChoice() {
   const [price, setPrice] = useState("retail");
+
   return (
     <div className="grid gap-3">
       <ChoiceSwitch
@@ -76,67 +89,90 @@ export default function PatternPrice() {
         value={price}
         onValueChange={setPrice}
       />
-      <p className="text-sm">
-        Indigo wrapper:{" "}
-        {price === "retail" ? "₦18,000" : "₦12,500 each, from 10"}
+      <p role="status">
+        {price === "retail" ? "₦6,000 a meter" : "₦4,500 a meter, from 20"}
       </p>
     </div>
   );
 }
 ```
 
-### Stop one option being chosen
+### Turn one option off
 
-`disabled` on an option stops the reader choosing it, while the other stays available, such as a price list a seller's plan doesn't include. `disabled` on ChoiceSwitch stops both:
+`disabled: true` on an option fades it, and the reader can't choose it from its label or the track. The other option stays as it is:
 
 ```tsx preview
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
-export default function WholesaleLocked() {
+export default function DisabledOption() {
   return (
     <ChoiceSwitch
-      label="Price"
+      label="How to get your cloth"
       options={[
-        { value: "retail", label: "Retail" },
-        { value: "wholesale", label: "Wholesale", disabled: true },
+        { value: "pickup", label: "Pick up" },
+        { value: "delivery", label: "Delivery", disabled: true },
       ]}
     />
   );
 }
 ```
 
-### Show a choice the reader can't change
+### Stop the reader from changing it
 
-`readOnly` keeps both options focusable and readable, but stops the reader changing the choice, such as an order already placed. The group sets `aria-readonly`, and screen readers say "read only":
+`readOnly` keeps the choice as it is. The reader can still move focus to it, and a form submits it as usual. `disabled` fades the whole control, takes it out of the <kbd>Tab</kbd> order, and leaves it out of the form:
 
 ```tsx preview
-import { ChoiceSwitch } from "@/ui/base/choice-switch";
+import { ChoiceSwitch, type ChoiceSwitchOption } from "@/ui/base/choice-switch";
 
-export default function PlacedOrder() {
+const UNITS: [ChoiceSwitchOption, ChoiceSwitchOption] = [
+  { value: "meters", label: "Meters" },
+  { value: "yards", label: "Yards" },
+];
+
+export default function CannotChange() {
   return (
-    <ChoiceSwitch
-      label="Delivery"
-      readOnly
-      defaultValue="courier"
-      options={[
-        { value: "pickup", label: "Pick up at the market" },
-        { value: "courier", label: "Courier" },
-      ]}
-    />
+    <div className="grid gap-4">
+      <ChoiceSwitch label="Units, read-only" options={UNITS} readOnly />
+      <ChoiceSwitch label="Units, disabled" options={UNITS} disabled />
+    </div>
   );
 }
 ```
 
-Unlike `disabled`, a read-only ChoiceSwitch keeps its normal look and stays in the Tab order.
+### Submit it with a form
+
+With a `name`, a form submits the chosen option's `value`, such as `unit=yards`:
+
+```tsx preview
+import { ChoiceSwitch } from "@/ui/base/choice-switch";
+
+export default function InAForm() {
+  return (
+    <form>
+      <ChoiceSwitch
+        name="unit"
+        label="Units"
+        options={[
+          { value: "meters", label: "Meters" },
+          { value: "yards", label: "Yards" },
+        ]}
+        defaultValue="yards"
+      />
+    </form>
+  );
+}
+```
+
+When the form is reset, the choice goes back to where it started, and `onValueChange` is called if that changes it.
 
 ### Set the size
 
-`size` sets the track, thumb and option labels together, from `xs` to `3xl`. It defaults to `md`:
+`size` sets the track and the text together, from `xs` to `3xl`. The default is `md`:
 
 ```tsx preview
-import { ChoiceSwitch, type ChoiceSwitchSize } from "@/ui/base/choice-switch";
+import { ChoiceSwitch } from "@/ui/base/choice-switch";
 
-const SIZES: ChoiceSwitchSize[] = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
 export default function Sizes() {
   return (
@@ -144,11 +180,11 @@ export default function Sizes() {
       {SIZES.map((size) => (
         <ChoiceSwitch
           key={size}
-          label={`Price, ${size}`}
           size={size}
+          label={`View, ${size}`}
           options={[
-            { value: "retail", label: "Retail" },
-            { value: "wholesale", label: "Wholesale" },
+            { value: "grid", label: "Grid" },
+            { value: "list", label: "List" },
           ]}
         />
       ))}
@@ -157,34 +193,9 @@ export default function Sizes() {
 }
 ```
 
-### Submit the choice with a form
-
-`name` sets the radios' shared name, and a form submits the chosen option's `value` under it. Without `name`, the radios share an id from React's `useId`, and the form submits the value under that id.
-
-```tsx preview
-import { ChoiceSwitch } from "@/ui/base/choice-switch";
-
-export default function DeliveryForm() {
-  return (
-    <form>
-      <ChoiceSwitch
-        name="delivery"
-        label="Delivery"
-        options={[
-          { value: "pickup", label: "Pick up at the market" },
-          { value: "courier", label: "Courier" },
-        ]}
-      />
-    </form>
-  );
-}
-```
-
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first option sits at the right and the second at the left. The thumb sits at the right while the first option is chosen, and slides left for the second.
-
-This example's Arabic labels say "Retail" and "Wholesale", in a group named "Price", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left layout, the first option is on the right, and the thumb starts on that side. The options here say "Retail" and "Wholesale", under the name "Price":
 
 ```tsx preview
 import { ChoiceSwitch } from "@/ui/base/choice-switch";
@@ -195,8 +206,8 @@ export default function RightToLeft() {
       <ChoiceSwitch
         label="السعر"
         options={[
-          { value: "retail", label: "التجزئة" },
-          { value: "wholesale", label: "الجملة" },
+          { value: "retail", label: "تجزئة" },
+          { value: "wholesale", label: "جملة" },
         ]}
       />
     </div>
@@ -222,46 +233,51 @@ export function English() {
 
 ChoiceSwitch handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a `role="radiogroup"` named by `label`, with two native radios inside. Screen readers announce a group of two options and which one is chosen, not a switch that's on or off.
-- Each option's text is a `<label>` for its radio, and clicking it chooses that option. Clicking the track chooses the other one.
-- The track and thumb are hidden from screen readers and can't take focus, so the radios are the only controls.
-- The thumb's side shows which option is chosen, so the choice never rests on color alone. The thumb stands out from the gray track and every tone's fill by at least 3:1.
-- In forced colors mode, the track takes an outline and the thumb a system color, and the thumb's side still shows the choice.
-- `disabled` disables both radios, or one option's radio when set on that option. Screen readers still read which option is chosen.
-- `readOnly` sets `aria-readonly` on the group and blocks clicks and the arrow keys from changing the choice.
-- The focus ring is a 2px outline in your theme's `--border-focus`, drawn around the focused option's label on keyboard focus.
+- The options are two native radios in a `radiogroup` named by `label`. Screen readers say which option is chosen, not "on" or "off".
+- The track is hidden from screen readers and never takes focus, because the radios already do its job.
+- The thumb sits beside the chosen option, so color isn't the only sign of the choice.
+- In forced colors mode, the track gets an outline and the thumb takes a system color, so both stay visible.
+- With the keyboard, the focus ring goes around the option's label.
+- `readOnly` sets `aria-readonly` on the group.
 
 Your part:
 
-- Write a `label` that names the choice, such as "Price". It isn't shown, so place the toggle beside a heading or text that says what it chooses.
-- When you pass `value`, store what `onValueChange` reports and pass it back, or the toggle doesn't move.
+- `label` isn't shown, so make sure the two options make sense on their own, or put a heading beside them.
+- Name both options as things to choose, such as "Meters" and "Yards". For "On" and "Off", use Switch.
 
 ### Keyboard
 
-These keys come from the browser's radios:
+These keys come from the browser:
 
-| Key            | What it does                                                      |
-| -------------- | ----------------------------------------------------------------- |
-| <kbd>Tab</kbd> | Moves focus to the chosen option. A `disabled` toggle is skipped. |
-| Arrow keys     | Choose the other option and move focus to it.                     |
+| Key            | What it does                                                                      |
+| -------------- | --------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd> | Moves focus to the chosen option. The next press leaves the control.              |
+| Arrow keys     | Choose the other option and move focus to it. They do nothing when it's disabled. |
 
 ## Styling
 
-`className` adds your classes to the group holding both options and the track, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `ref` and every other `<div>` prop go on the group too. Here `gap-4` adds space between the labels and the track:
+`className` adds your classes to the element around the options and the track, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This puts more space around the track:
 
 ```tsx
-<ChoiceSwitch className="gap-4" label="Price" options={options} />
+<ChoiceSwitch
+  className="gap-4"
+  label="Price"
+  options={[
+    { value: "retail", label: "Retail" },
+    { value: "wholesale", label: "Wholesale" },
+  ]}
+/>
 ```
 
-To change every ChoiceSwitch, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to space out the letters of each option:
+To change every ChoiceSwitch, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives the track the same color on both sides, for a choice where neither option is the main one:
 
-```css
-[data-slot="choice-switch-label"] {
-  letter-spacing: 0.02em;
+```css title="overrides.css"
+[data-slot="choice-switch-track"] {
+  background-color: var(--accent);
 }
 ```
 
-ChoiceSwitch is your own file in `ui/base/choice-switch.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+ChoiceSwitch is your own file, `choice-switch.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -275,21 +291,23 @@ ChoiceSwitch is your own file in `ui/base/choice-switch.tsx`, so you can also ed
 
 ### Tokens
 
-ChoiceSwitch reads these tokens from your [theme](/docs/theming/themes). The filled track shows the `primary` tone. The other tones read their own roles, such as `--danger`, and `warning` reads `--warning-text`. The [Token reference](/docs/theming/tokens) lists every token.
+ChoiceSwitch reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                                   | Used for                                                |
-| ------------------------------------------------------- | ------------------------------------------------------- |
-| `--border-strong`                                       | The track while the first option is chosen              |
-| `--accent`                                              | The track while the second option is chosen             |
-| `--surface-raised`                                      | The thumb                                               |
-| `--elevation-1`                                         | The shadow under the thumb                              |
-| `--nav-item`                                            | The label of the option that isn't chosen               |
-| `--nav-item-hover`                                      | The label of the chosen option                          |
-| `--border-focus`                                        | The focus ring                                          |
-| `--radius`                                              | The corners of the focus ring around a label            |
-| `--type-root`, `--type-ratio`                           | The labels' text size at each `size`                    |
-| `--density`                                             | The track and thumb sizes, and the gap beside the track |
-| `--duration-base`, `--duration-fast`, `--ease-out-expo` | The thumb's slide and the changes of color              |
+| Token                                                        | Used for                                                       |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| `--accent`                                                   | The track while the second option is chosen                    |
+| `--border-strong`                                            | The track while the first option is chosen                     |
+| `--surface-raised`                                           | The thumb                                                      |
+| `--nav-item`, `--nav-item-hover`                             | The option that isn't chosen, and the one that is              |
+| `--border-focus`                                             | The focus ring                                                 |
+| `--depth-y`, `--depth-blur`, `--depth-alpha`, `--shadow-hue` | The thumb's shadow                                             |
+| `--radius`                                                   | The corners of the focus ring                                  |
+| `--density`                                                  | The size of the track and the thumb, and the space beside them |
+| `--type-root`, `--type-ratio`                                | The text size at each `size`                                   |
+| `--font-weight-medium`                                       | The weight of the options                                      |
+| `--duration-base`, `--ease-out-expo`                         | How long the thumb takes to slide, and how it slows down       |
+
+The shadow, `--radius`, and the text sizes do nothing when you set them on the component itself. See [which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) for what to set instead.
 
 ### Types and exports
 
@@ -299,12 +317,12 @@ ChoiceSwitch reads these tokens from your [theme](/docs/theming/themes). The fil
 
 <Cards>
   <Card title="Switch" href="/docs/base/switch">
-    Turns one setting on or off, with a track and thumb like ChoiceSwitch's.
+    One setting that turns on or off.
   </Card>
   <Card title="SegmentedControl" href="/docs/composites/segmented-control">
-    Chooses one of a few options, each shown as its own segment.
+    One of a few short options, in a row.
   </Card>
-  <Card title="Build forms" href="/docs/guides/forms">
-    Fields, labels, errors and a submit button together in one form.
+  <Card title="Radio" href="/docs/base/radio">
+    Options listed under a question, each with its own description.
   </Card>
 </Cards>

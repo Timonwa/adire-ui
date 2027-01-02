@@ -9,7 +9,7 @@
  * Three layers, and this is the middle one:
  *
  *   1. the theme file    what the look is worth: the palette, the radius scale, the
- *                        density, the type scale, fonts and depth
+ *                        density, the type scale, fonts, and depth
  *   2. this file         which token each prop word maps to, as classes
  *   3. the components    which of those words they accept
  *
@@ -33,7 +33,7 @@ export const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 /** A step on the size ladder, from `xs` to `3xl`. */
 export type Size = (typeof SIZES)[number];
 
-/** The tone families, in the order the docs list them: `primary`, `secondary` and `neutral`, then the status tones. */
+/** The tone families, in the order the docs list them: `primary`, `secondary`, and `neutral`, then the status tones. */
 export const TONES = [
   "primary",
   "secondary",
@@ -43,7 +43,7 @@ export const TONES = [
   "danger",
   "info",
 ] as const;
-/** A tone family. `success`, `warning`, `danger` and `info` mark a status; the others are for decoration. */
+/** A tone family. `success`, `warning`, `danger`, and `info` mark a status; the others are for decoration. */
 export type Tone = (typeof TONES)[number];
 
 /**
@@ -129,15 +129,15 @@ export const BRAND_TONES = [
   "secondary",
   "neutral",
 ] as const satisfies readonly Tone[];
-/** A tone with no status meaning: `primary`, `secondary` or `neutral`. */
+/** A tone with no status meaning: `primary`, `secondary`, or `neutral`. */
 export type BrandTone = (typeof BRAND_TONES)[number];
 
 /**
  * The fixed decorative palette (`--color-tint-*`), for a color that means nothing but
- * "this one, not that one", such as a label, a folder or a calendar. Kept apart from
+ * "this one, not that one", such as a label, a folder, or a calendar. Kept apart from
  * `TONES`, which carry meaning and must not be chosen for decoration.
  *
- * Store the `key`. It is stable, readable in a database and survives a re-theme;
+ * Store the `key`. It is stable, readable in a database, and survives a re-theme;
  * `token` is what it paints with, and the labels name the hue because the tint
  * values hold across themes.
  */
@@ -160,7 +160,7 @@ export type SwatchKey = (typeof SWATCHES)[number]["key"];
 /** A swatch's CSS color, a `var(--color-tint-<n>)`. */
 export type SwatchColor = (typeof SWATCHES)[number]["color"];
 
-/** Maps each key to its CSS color, to paint a stored key. */
+/** The CSS color for each swatch key, to paint a key you stored. */
 export const SWATCH_COLORS = Object.fromEntries(
   SWATCHES.map((swatch) => [swatch.key, swatch.color]),
 ) as Record<SwatchKey, SwatchColor>;
@@ -204,7 +204,7 @@ export type BoxRadius = (typeof BOX_RADII)[number];
  */
 /* `full` is an infinite radius, which CSS clamps to a stadium on a box wider than it is
    tall and a circle on a square one. A default belongs on the ladder: reach for `full`
-   only where the shape carries meaning, such as a switch's moving thumb, an avatar or a dot. */
+   only where the shape carries meaning, such as a switch's moving thumb, an avatar, or a dot. */
 export const RADIUS_CLASSES: Record<Radius, string> = {
   none: "rounded-none",
   xs: "rounded-xs",
@@ -368,7 +368,7 @@ export const ICON_SIZE_CLASSES: Record<Size, string> = {
   "3xl": "[&_svg]:size-7",
 };
 
-/** The label's text size at each size step for a control chosen by its label: Checkbox, Radio, Switch and ChoiceSwitch. */
+/** The label's text size at each size step for a control chosen by its label: Checkbox, Radio, Switch, and ChoiceSwitch. */
 export const CHOICE_LABEL_CLASSES: Record<Size, string> = {
   xs: "text-xs",
   sm: "text-sm",
@@ -379,7 +379,7 @@ export const CHOICE_LABEL_CLASSES: Record<Size, string> = {
   "3xl": "text-2xl",
 };
 
-/** The size of the box or circle a choice is marked in, at each size step: Checkbox, Radio and ChoiceCard. */
+/** The size of the box or circle a choice is marked in, at each size step: Checkbox, Radio, and ChoiceCard. */
 export const CHOICE_BOX_CLASSES: Record<Size, string> = {
   xs: "size-3.5",
   sm: "size-4",
@@ -393,7 +393,7 @@ export const CHOICE_BOX_CLASSES: Record<Size, string> = {
 /** The text of a label: a field's, a choice's, or the name beside a value. */
 export const LABEL_TEXT = "font-medium text-text";
 
-/** The text of a title, such as a dialog's, a table's or an empty state's. */
+/** The text of a title, such as a dialog's, a table's, or an empty state's. */
 export const TITLE_TEXT = "font-semibold text-heading";
 
 /** The row at the top of a panel that holds its title and its close button. */
@@ -417,7 +417,7 @@ export const DISABLED_BOX =
 /** How a choice looks while it can't be changed, on the row that holds its box and its label. */
 export const CHOICE_DISABLED = `cursor-not-allowed ${DISABLED_BOX}`;
 
-/** Sizes the icon an app gives a menu item, a list option or a tree item to the text beside it, since an SVG with no size of its own fills the row. */
+/** Sizes the icon an app gives a menu item, a list option, or a tree item to the text beside it, since an SVG with no size of its own fills the row. */
 export const ROW_ICON = "[&>svg]:size-[1.1em] [&>svg]:shrink-0";
 
 /** How an item in a list looks while it can't be picked. */
@@ -459,7 +459,7 @@ export const TABLE_VARIANTS = ["plain", "outline", "bordered"] as const;
 export type TableVariant = (typeof TABLE_VARIANTS)[number];
 
 /**
- * The height of a form control at each size step. Input, NativeSelect and Select all
+ * The height of a form control at each size step. Input, NativeSelect, and Select all
  * read it, so they line up in one row, and a height changed here keeps the row matching.
  */
 /* Text fields share FIELD_TEXT_CLASSES for padding and type; a select adds room for its chevron on top. */
@@ -492,7 +492,7 @@ export const FIELD_FRAME_VARIANT_CLASSES: Record<FieldVariant, string> = {
   soft: `field-outline ${TINT_TONE_CLASSES.neutral} [&_input]:placeholder:text-muted not-focus-within:not-has-aria-invalid:border-transparent`,
 };
 
-/** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput and InputGroup. */
+/** A text field's padding and text size at each size step, shared by Input, PasswordInput, SearchInput, and InputGroup. */
 export const FIELD_TEXT_CLASSES: Record<Size, string> = {
   xs: "px-2.5 text-xs",
   sm: "px-3 text-sm",
@@ -503,7 +503,7 @@ export const FIELD_TEXT_CLASSES: Record<Size, string> = {
   "3xl": "px-6 text-xl",
 };
 
-/** A field's label text size at each size, for the label above Input, Select, Field and the rest. */
+/** A field's label text size at each size, for the label above Input, Select, Field, and the rest. */
 export const FIELD_LABEL_CLASSES = TEXT_DENSE_CLASSES;
 
 /** The label above a field. */
@@ -540,7 +540,7 @@ export const CHOICE_INVALID_PEER =
 export const CHOICE_GROUP_INVALID =
   "[&_:is([type=radio],[type=checkbox]):not(:focus-visible)]:outline-2 [&_:is([type=radio],[type=checkbox]):not(:focus-visible)]:outline-offset-2 [&_:is([type=radio],[type=checkbox]):not(:focus-visible)]:outline-danger";
 
-/** An input that sits inside a frame of its own, with its border, fill and focus ring taken off. */
+/** An input that sits inside a frame of its own, with its border, fill, and focus ring taken off. */
 export const BARE_INPUT =
   "border-0 bg-transparent shadow-none focus:shadow-none focus:ring-0 focus:outline-hidden";
 
@@ -623,7 +623,7 @@ export interface Sort {
   direction: SortDirection;
 }
 
-/** One choice in a list of options: in Select, a filter or a sort menu. */
+/** One choice in a list of options: in Select, a filter, or a sort menu. */
 export interface SelectOption {
   /** The value `onValueChange` reports and a form submits. Unique within the list. */
   value: string;
@@ -651,7 +651,7 @@ export interface SelectOptionGroup {
 
 /** How assertively a screen reader interrupts when something appears, quietest first. */
 export const LIVE_LEVELS = ["off", "polite", "assertive"] as const;
-/** How a message announces itself: `off`, `polite` or `assertive`. */
+/** How a message announces itself: `off`, `polite`, or `assertive`. */
 export type LiveLevel = (typeof LIVE_LEVELS)[number];
 
 /**
@@ -669,7 +669,7 @@ export const LIVE_ROLES: Record<LiveLevel, "alert" | "status" | undefined> = {
 export const PANEL = "border border-border bg-surface-raised shadow-3";
 
 /**
- * The steps an overlay panel's width takes: the size ladder, shared by AlertDialog, Modal and
+ * The steps an overlay panel's width takes: the size ladder, shared by AlertDialog, Modal, and
  * Drawer, so a word means one width on each.
  */
 /* A panel that takes the whole viewport isn't on this ladder: that's a takeover, which
@@ -697,9 +697,9 @@ export const PANEL_WIDTH_CLASSES: Record<PanelWidth, string> = {
 /** The scrim behind a modal. `::backdrop` is the platform's own element. */
 export const SCRIM = "backdrop:bg-overlay";
 
-/** The ways a passive surface, such as a badge, an alert or a card, is painted, in the docs' order. */
+/** The ways a passive surface, such as a badge, an alert, or a card, is painted, in the docs' order. */
 export const PASSIVE_VARIANTS = ["solid", "soft", "outline"] as const;
-/** How a passive surface is painted: `solid`, `soft` or `outline`. */
+/** How a passive surface is painted: `solid`, `soft`, or `outline`. */
 export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
 
 /*
@@ -710,7 +710,7 @@ export type PassiveVariant = (typeof PASSIVE_VARIANTS)[number];
 
 /**
  * The classes for each `variant` and `tone`, for something that *is* the tone, such as a
- * badge, a tag or an icon tile. A brand tone tints the words as well as the fill.
+ * badge, a tag, or an icon tile. A brand tone tints the words as well as the fill.
  */
 export const LABEL_TONE_CLASSES: Record<
   PassiveVariant,

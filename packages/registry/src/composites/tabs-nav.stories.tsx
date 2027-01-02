@@ -79,29 +79,31 @@ const meta = {
       control: "inline-radio",
       options: [...TABS_VARIANTS],
       description:
-        "How the links are drawn: `line` underlines the current one, `pills` raises it in a tinted tray",
+        "How the current link is marked: `line` underlines it, and `pills` raises it in a tinted tray",
     },
     items: {
       control: "object",
       description:
-        "The links, in order, each with a `value`, a `label` and an `href`",
+        "The links, in order, each with a `value`, a `label`, and an `href`",
     },
     label: {
       control: "text",
-      description: "The navigation landmark's accessible name",
+      description: "The navigation landmark's name for screen readers",
     },
     current: {
       control: "text",
-      description: "The `value` of the item for the page the reader is on",
+      description:
+        "The `value` of the item for the page the reader is on. Its link looks selected and has `aria-current`",
     },
     linkAs: {
       control: false,
-      description: "Replaces the router link for every link in the row",
+      description:
+        "Replaces the router link for every link in the row, such as `a` so the browser handles the addresses",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Each link's padding, text size and icon size together",
+      description: "Each link's padding, text size, and icon size together",
     },
     orientation: {
       control: "inline-radio",
@@ -110,7 +112,8 @@ const meta = {
     },
     fullWidth: {
       control: "boolean",
-      description: "Spreads horizontal links evenly across the full width",
+      description:
+        "Shares the full width evenly between the links in a row, instead of fitting each one to its label",
     },
   },
   parameters: { layout: "padded" },

@@ -8,7 +8,7 @@ type DocsSection = "docs" | "components" | "cli" | "guides";
 const SECTION_FOLDERS: Record<Exclude<DocsSection, "docs">, string[]> = {
   components: ["base", "composites", "utilities"],
   cli: ["cli"],
-  guides: ["guides"],
+  guides: ["guides", "integrations"],
 };
 
 const isUnder = (pathname: string, folder: string) =>
@@ -49,11 +49,11 @@ export function getSidebar(nav: DocsNav, pathname: string): DocsNav {
     const owned = Object.values(SECTION_FOLDERS).flat();
     return {
       introduction: nav.introduction,
-      groups: nav.groups.filter((group) => !owned.includes(group.id)),
+      groups: nav.groups.filter((group) => !owned.includes(group.folder)),
     };
   }
   const groups = nav.groups.filter((group) =>
-    SECTION_FOLDERS[section].includes(group.id),
+    SECTION_FOLDERS[section].includes(group.folder),
   );
   return {
     introduction:

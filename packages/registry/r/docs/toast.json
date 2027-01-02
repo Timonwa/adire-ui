@@ -25,7 +25,7 @@
           "type": "number",
           "required": false,
           "default": "4",
-          "description": "The most toasts shown at once; past it, the oldest stop showing"
+          "description": "The most toasts shown at once; the older ones wait and come back as the newer ones close"
         },
         {
           "name": "duration",
@@ -87,17 +87,17 @@
     {
       "name": "toast",
       "signature": "toast(input: ToastInput)",
-      "description": "Shows a toast from any code, with no provider or hook, and returns its id. `toast.success`, `toast.warning`, `toast.danger` and `toast.info` set the tone; `toast.update(id, changes)` changes one in place; `toast.promise(task, stages)` follows a promise; and `toast.dismiss(id)` closes one, or every one with no id."
+      "description": "Shows a toast from any code, with no provider or hook, and returns its id. `toast.success`, `toast.warning`, `toast.danger`, and `toast.info` set the tone; `toast.update(id, changes)` changes one in place; `toast.promise(task, stages)` follows a promise; and `toast.dismiss(id)` closes one, or every one with no id."
     },
     {
       "name": "getToasts",
       "signature": "getToasts(): readonly Toast[]",
-      "description": "Returns the queue as it stands, for code outside React, such as a test or an event handler."
+      "description": "Returns the queued toasts as they stand, for code outside a component, such as a test or a helper function."
     },
     {
       "name": "useToasts",
       "signature": "useToasts()",
-      "description": "Returns the live queue with `toast` and `dismiss`, for a component that renders toasts itself or reads how many are queued."
+      "description": "Returns the queued toasts, and re-renders the component when they change, with `toast` and `dismiss` beside them. Use it to show how many are queued, or to draw toasts of your own."
     }
   ],
   "types": [
@@ -112,7 +112,7 @@
     },
     {
       "slot": "toast",
-      "part": "One toast: its icon, words, action and close button in a row."
+      "part": "One toast: its icon, words, action, and close button in a row."
     },
     {
       "slot": "toast-icon",

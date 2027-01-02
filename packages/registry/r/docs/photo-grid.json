@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "PhotoGrid",
-      "description": "Shows photos in rows that fill the width, each photo at its own proportions, so none is cropped. The rows come from `react-photo-album`. It reports which photo was pressed; pair it with Lightbox to view one over the whole screen. Its parent needs a width of its own. The rows are laid out from the measured width, so inside a parent sized by its content, such as an `inline-block`, it renders nothing.",
+      "description": "Shows photos in rows or columns, each at its own proportions, so none is cropped. It's built on `react-photo-album`. `onPhotoClick` says which photo was pressed, such as to open it in a Lightbox. Its parent needs a width of its own: inside one sized by its content, such as an `inline-block`, the grid shows nothing until the photos have loaded.",
       "props": [
         {
           "name": "photos",
@@ -22,7 +22,7 @@
           "type": "number",
           "required": false,
           "default": "200",
-          "description": "The height each row aims for, in pixels"
+          "description": "The height each row aims for, in pixels, with the `rows` layout"
         },
         {
           "name": "gap",
@@ -51,13 +51,13 @@
           ],
           "required": false,
           "default": "\"rows\"",
-          "description": "Rows that fill the width, equal columns, or a masonry wall"
+          "description": "Rows that fill the width, columns that end level, or masonry columns of one width"
         },
         {
           "name": "columns",
           "type": "number",
           "required": false,
-          "default": "2, 3 or 4, by the grid's width",
+          "default": "2 under 600 pixels, 3 under 900, then 4, by the grid's own width",
           "description": "How many columns `columns` and `masonry` use"
         },
         {
@@ -94,7 +94,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a skeleton in the same rows, for a first load"
+          "description": "Shows rows of placeholders, for a first load"
         },
         {
           "name": "empty",
@@ -107,7 +107,7 @@
           "name": "breakpoints",
           "type": "readonly number[]",
           "required": false,
-          "default": "DEFAULT_BREAKPOINTS",
+          "default": "[360, 600, 900, 1200]",
           "description": "The container widths to lay the rows out at on the server"
         },
         {
@@ -129,7 +129,7 @@
           "type": "string",
           "required": false,
           "default": "\"Updating…\"",
-          "description": "Announced while busy"
+          "description": "Read aloud while busy"
         },
         {
           "name": "spinner",
@@ -167,7 +167,7 @@
     },
     {
       "name": "PhotoGridSkeleton",
-      "description": "Placeholder rows in PhotoGrid's layout while the photos load, which PhotoGrid shows with `loading`. Screen readers skip it, so announce the loading elsewhere on the page.",
+      "description": "The rows of placeholders PhotoGrid shows with `loading`, for a page that waits before it can render the grid. Screen readers skip it, so announce the wait yourself.",
       "props": [
         {
           "name": "rowHeight",
@@ -229,7 +229,7 @@
   "slots": [
     {
       "slot": "photo-grid",
-      "part": "The gallery region, holding the skeleton while `loading`."
+      "part": "The gallery region, named by `label`. It takes `className`."
     },
     {
       "slot": "photo-grid-image",
@@ -237,7 +237,7 @@
     },
     {
       "slot": "photo-grid-item",
-      "part": "One photo's box, holding the image, its caption and its overlay."
+      "part": "One photo's box, holding the image, its caption, and its overlay."
     },
     {
       "slot": "photo-grid-trigger",
@@ -257,7 +257,7 @@
     },
     {
       "slot": "photo-grid-busy",
-      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+      "part": "The box around the grid and the spinner that `busy` shows. Focus waits here while busy."
     },
     {
       "slot": "photo-grid-skeleton",
@@ -293,7 +293,7 @@
     {
       "name": "CustomColumns",
       "kind": "example",
-      "description": "`columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid picks by its width.",
+      "description": "`columns` sets how many columns `columns` and `masonry` use, whatever the width. Without it, the grid chooses by its width.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {[2, 3, 4].map((columns) => (\n    <div key={columns} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{columns}</p>\n      <PhotoGrid\n        photos={PHOTOS}\n        layout=\"masonry\"\n        columns={columns}\n        label={`Adire workshop, ${columns} columns`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {
@@ -323,7 +323,7 @@
     {
       "name": "Loading",
       "kind": "example",
-      "description": "The first load: gray shapes in the same rows.",
+      "description": "The first load: rows of gray shapes.",
       "code": "<PhotoGrid photos={PHOTOS} label=\"Adire workshop\" loading />"
     },
     {

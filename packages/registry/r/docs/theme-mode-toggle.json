@@ -3,14 +3,14 @@
   "components": [
     {
       "name": "ThemeModeToggle",
-      "description": "Light, dark or follow the system, as one radio group, so arrow keys move between them and the choice is announced with its group. It owns no state: inside `ThemeModeProvider` it reads and saves the provider's mode, and an app that keeps the mode itself passes `mode` and `onModeChange` instead. Either way every toggle on a page agrees with the script that ran before paint.",
+      "description": "A control for choosing light mode, dark mode, or the device's own. Inside `ThemeModeProvider`, it shows and changes the provider's mode, so every toggle on the page agrees. An app that keeps the choice itself passes `mode` and `onModeChange`.",
       "props": [
         {
           "name": "modes",
           "type": "readonly ThemeMode[]",
           "required": false,
           "default": "[\"light\", \"dark\", \"system\"]",
-          "description": "The modes on offer, in cycle order"
+          "description": "The modes to offer, in order"
         },
         {
           "name": "variant",
@@ -22,55 +22,55 @@
           ],
           "required": false,
           "default": "\"segmented\"",
-          "description": "All three as radios, one button that cycles, or a menu"
+          "description": "Every mode side by side, one button that moves to the next, or a menu"
         },
         {
           "name": "showModeLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Button shape: the mode's name beside the icon"
+          "description": "Shows the mode's name beside the icon in the `button` variant"
         },
         {
           "name": "hideOptionLabels",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows only the icons in the segmented variant"
+          "description": "Shows only the icons in the `segmented` variant"
         },
         {
           "name": "showNextMode",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Button shape: shows and names the mode a press switches to"
+          "description": "Shows and names the mode a press moves to, in the `button` variant"
         },
         {
           "name": "label",
           "type": "string",
           "required": false,
           "default": "\"Theme\"",
-          "description": "Group name for assistive tech"
+          "description": "What the toggle is for, which names it for screen readers"
         },
         {
           "name": "showGroupLabel",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows the legend; assistive tech hears it either way"
+          "description": "Shows `label` above the options in the `segmented` variant"
         },
         {
           "name": "labels",
           "type": "Partial<ThemeModeToggleLabels>",
           "required": false,
           "default": "DEFAULT_THEME_MODE_TOGGLE_LABELS",
-          "description": "The modes' names and the button shape's sentences, to replace the English defaults"
+          "description": "Your own words for the modes and the buttons' names, in place of English"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "Radio group name"
+          "description": "The name a form submits the choice under, in the `segmented` variant"
         },
         {
           "name": "size",
@@ -86,7 +86,7 @@
           ],
           "required": false,
           "default": "\"sm\"",
-          "description": "Height, padding, text size and icon size together"
+          "description": "Sets the height, padding, text, and icon size together"
         },
         {
           "name": "radius",
@@ -103,33 +103,34 @@
             "full"
           ],
           "required": false,
-          "description": "The corners; unset, the default of the button or segmented control"
+          "default": "\"md\"",
+          "description": "The corners of the button, or of the `segmented` variant's track"
         },
         {
           "name": "fullWidth",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Segmented shape: stretches the track to fill its container"
+          "description": "Stretches the `segmented` variant to fill its container"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Disables the toggle through the native attribute"
+          "description": "Fades the toggle and stops the mode from changing"
         },
         {
           "name": "className",
           "type": "string",
           "required": false,
-          "description": "Classes for the button, or the `fieldset` of the segmented variant, merged after the toggle's own."
+          "description": "Classes for the `<fieldset>` of the `segmented` variant, the button of the `button` variant, or the panel of the `menu` variant."
         },
         {
           "name": "ref",
           "type": "Ref<HTMLElement>",
           "required": false,
-          "description": "Lands on the button, or the `fieldset` of the segmented variant. Your other attributes land there too."
+          "description": "A ref to the button, or to the `<fieldset>` of the `segmented` variant. Other attributes go there too."
         },
         {
           "name": "mode",
@@ -140,13 +141,13 @@
             "system"
           ],
           "required": false,
-          "description": "The stored choice, when the app keeps it; unset, the provider's"
+          "description": "The reader's choice, when the app keeps it. Unset, it's the provider's"
         },
         {
           "name": "onModeChange",
           "type": "(mode: ThemeMode) => void",
           "required": false,
-          "description": "Receives the mode chosen, with mode; unset, the provider saves it"
+          "description": "Called with the mode the reader chooses. Pass it with `mode`"
         }
       ],
       "passesThrough": [
@@ -157,15 +158,15 @@
   "slots": [
     {
       "slot": "theme-mode-toggle",
-      "part": "The button that opens the menu of modes, showing the current one."
+      "part": "The `<fieldset>` of the `segmented` variant, or the button of the other two."
     },
     {
       "slot": "theme-mode-toggle-status",
-      "part": "The hidden live region that says the new mode after a press."
+      "part": "The hidden text in the `button` variant that tells screen readers the new mode after a press."
     },
     {
       "slot": "theme-mode-toggle-icon",
-      "part": "The mode's icon beside its name in the labeled button."
+      "part": "The icon beside the mode's name, with `showModeLabel`."
     }
   ],
   "setup": "import {\n  THEME_MODE_TOGGLE_VARIANTS,\n  ThemeModeToggle,\n} from \"@/ui/composites/theme-mode-toggle\";\nimport { RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";",
@@ -173,7 +174,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Light, dark or whatever the reader's device uses. `ThemeModeProvider` saves the choice.",
+      "description": "Light, dark, or whatever the reader's device uses. `ThemeModeProvider` saves the choice.",
       "code": "<ThemeModeToggle />"
     },
     {
@@ -185,7 +186,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the control's height, icons and text together.",
+      "description": "Each size sets the control's height, icons, and text together.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"start\" }}\n    >\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <ThemeModeToggle size={size} label={`Theme, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {

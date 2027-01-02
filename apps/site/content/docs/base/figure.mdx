@@ -1,8 +1,262 @@
 ---
 title: "Figure"
-description: "Coming soon."
+description: "A picture, a code sample, or a quotation with a caption under it, kept together for screen readers on a native `<figure>` and `<figcaption>`."
 ---
+
+```tsx preview
+import { Figure } from "@/ui/base/figure";
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function ClothWithCaption() {
+  return (
+    <Figure
+      caption="Adeola printed this cloth for the Ibadan market."
+      className="w-80"
+    >
+      <Image
+        src={clothPhoto}
+        alt="Indigo cloth printed with white circles"
+        aspect="4/3"
+      />
+    </Figure>
+  );
+}
+```
 
 ## Install
 
 <Install item="figure" />
+
+Import it from your `ui` folder:
+
+```tsx
+import { Figure } from "@/ui/base/figure";
+```
+
+## Usage
+
+Put the content inside Figure, and pass the words under it as `caption`:
+
+```tsx
+<Figure
+  caption="Adeola printed this cloth for the Ibadan market."
+  className="w-80"
+>
+  <Image
+    src="/cloth/indigo.jpg"
+    alt="Indigo cloth printed with white circles"
+    aspect="4/3"
+  />
+</Figure>
+```
+
+[Image](/docs/base/image) is a separate component, which you add with `npx adire-ui add image`. An `<img>` also works.
+
+- The content goes inside as `children`. It can be anything the caption is about, such as a picture, a code sample, or a table.
+- `caption` is required, and takes text or elements, such as a sentence with a link in it. `null` leaves it out, for a picture that may not have one.
+- `className` goes to the figure, which is as wide as the space it's in unless you set a width.
+- `captionClassName` goes to the caption.
+
+Every other `<figure>` attribute goes to the figure, and so does `ref`. Figure works from a server component.
+
+## When to use it
+
+Use Figure when content needs a line of words that belongs to it, such as who made a cloth or what a code sample does. These do nearby jobs:
+
+- **[Image](/docs/base/image)** shows a picture on its own, when the text around it says enough.
+- **[Blockquote](/docs/base/blockquote)** shows a quotation, and adds who said it through its `attribution`.
+- **[PhotoGrid](/docs/composites/photo-grid)** shows a set of photos, each with a caption of its own.
+- **[Table](/docs/base/table)** has a caption of its own for the name of the table.
+
+## Examples
+
+One example on this page also uses [Link](/docs/base/link), which you add with `npx adire-ui add link`. `clothPhoto` is the address of a sample photo, so use your own photo's address in its place.
+
+### Caption a code sample
+
+The content can be any element. Here the caption says which file the code goes in:
+
+```tsx preview
+import { Figure } from "@/ui/base/figure";
+
+export default function CodeSample() {
+  return (
+    <Figure
+      caption="overrides.css, beside your main stylesheet"
+      className="w-full max-w-md"
+    >
+      <pre className="overflow-x-auto rounded-md bg-bg-inset p-4 text-sm">
+        <code>{`[data-slot="card"] {\n  --card-bg: var(--bg-subtle);\n}`}</code>
+      </pre>
+    </Figure>
+  );
+}
+```
+
+### Put a link in the caption
+
+`caption` takes elements as well as text, such as a credit that links to its source:
+
+```tsx preview
+import { Figure } from "@/ui/base/figure";
+import { Image } from "@/ui/base/image";
+import { Link } from "@/ui/base/link";
+import { clothPhoto } from "./cloth-photo";
+
+export default function PhotoCredit() {
+  return (
+    <Figure
+      className="w-80"
+      caption={
+        <>
+          Photo from{" "}
+          <Link href="https://unsplash.com" variant="underline" external>
+            Unsplash
+          </Link>
+        </>
+      }
+    >
+      <Image
+        src={clothPhoto}
+        alt="Indigo cloth printed with white circles"
+        aspect="video"
+      />
+    </Figure>
+  );
+}
+```
+
+### Give several pictures one caption
+
+Put the pictures in a layout of your own, and the caption covers them all. Each picture still needs its own `alt`:
+
+```tsx preview
+import { Figure } from "@/ui/base/figure";
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function TwoPictures() {
+  return (
+    <Figure
+      caption="The same cloth in two crops: wide for a banner, square for a tile."
+      className="w-full max-w-md"
+    >
+      <div className="grid grid-cols-2 items-center gap-3">
+        <Image
+          src={clothPhoto}
+          alt="A wide strip of the cloth"
+          aspect="video"
+        />
+        <Image src={clothPhoto} alt="A square of the cloth" aspect="square" />
+      </div>
+    </Figure>
+  );
+}
+```
+
+### Style the caption
+
+The caption is small and quiet, and starts at the side the reader starts from. `captionClassName` adds your own classes to it:
+
+```tsx preview
+import { Figure } from "@/ui/base/figure";
+import { Image } from "@/ui/base/image";
+import { clothPhoto } from "./cloth-photo";
+
+export default function CenteredCaption() {
+  return (
+    <Figure
+      caption="Circles on indigo"
+      captionClassName="text-center text-text italic"
+      className="w-64"
+    >
+      <Image
+        src={clothPhoto}
+        alt="Indigo cloth printed with white circles"
+        aspect="square"
+      />
+    </Figure>
+  );
+}
+```
+
+## Accessibility
+
+Figure handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The native `<figure>` and `<figcaption>` tie the caption to the content, so screen readers can say they belong together.
+- It takes no keyboard focus. A link in the caption keeps its own.
+
+Your part:
+
+- Write both an `alt` and a caption. `alt` says what the picture shows to someone who can't see it, and the caption adds what nobody could tell from the picture.
+- Don't repeat one in the other, because screen readers read both.
+
+## Styling
+
+`className` adds your classes to the figure. This one puts a border around the picture and its caption:
+
+```tsx
+<Figure
+  caption="Circles on indigo"
+  className="w-64 rounded-lg border border-border p-3"
+>
+  <Image
+    src="/cloth/indigo.jpg"
+    alt="Indigo cloth printed with white circles"
+  />
+</Figure>
+```
+
+`captionClassName` is merged with the caption's own classes through [`cn`](/docs/utilities/cn), so yours win where they clash.
+
+To change every figure, select a slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule centers every caption:
+
+```css title="overrides.css"
+[data-slot="figure-caption"] {
+  text-align: center;
+}
+```
+
+Figure is your own file, `figure.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="figure" />
+
+### Slots
+
+<SlotsTable item="figure" />
+
+### Tokens
+
+Figure reads these tokens from your [theme](/docs/theming/themes), all for its caption. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                         | Used for                                  |
+| ----------------------------- | ----------------------------------------- |
+| `--muted`                     | The color of the caption                  |
+| `--density`                   | The space between the content and caption |
+| `--type-root`, `--type-ratio` | The text size of the caption              |
+
+Set the `--type-` tokens in your theme, because they do nothing on Figure itself. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) says what to set there instead.
+
+### Types and exports
+
+<TypesAndExports item="figure" />
+
+## Related
+
+<Cards>
+  <Card title="Image" href="/docs/base/image">
+    The picture itself, in a frame that keeps its shape while it loads.
+  </Card>
+  <Card title="Blockquote" href="/docs/base/blockquote">
+    A quotation, with who said it underneath.
+  </Card>
+  <Card title="PhotoGrid" href="/docs/composites/photo-grid">
+    A set of photos, each with its own caption.
+  </Card>
+</Cards>

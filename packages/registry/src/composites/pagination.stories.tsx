@@ -55,7 +55,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The controls' height, padding, text size and icon size together",
+        "The controls' height, padding, text size, and icon size together",
     },
     radius: {
       control: "select",
@@ -66,11 +66,12 @@ const meta = {
       control: "inline-radio",
       options: [...PAGINATION_VARIANTS],
       description:
-        "The shape the controls take: `numbers`, `worded` or `summary`",
+        "The shape the controls take: `numbers`, `worded`, or `summary`",
     },
     label: {
       control: "text",
-      description: "The navigation landmark's accessible name",
+      description:
+        "The navigation landmark's accessible name, such as Pattern pages",
     },
     labels: {
       control: "object",

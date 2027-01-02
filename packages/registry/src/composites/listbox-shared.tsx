@@ -9,8 +9,8 @@ import {
   ROW_ICON,
 } from "@/lib/utils/scales";
 
-/* The list Select, Combobox and Listbox share: their options, how the keys step through
-   them, typeahead, and how one option draws. One copy, so the three never drift. */
+/* The list Select, Combobox, Listbox, and CommandMenu share: their options, how the keys
+   step through them, typeahead, and how one option draws. One copy, so they never drift. */
 
 /** Tells an option group from an option. */
 export function isOptionGroup(
@@ -28,7 +28,7 @@ export function flattenOptions<Option extends SelectOption>(
   );
 }
 
-/** An option's text, for typeahead, filtering and a hidden native option. */
+/** An option's text, for typeahead, filtering, and a hidden native option. */
 export function getOptionText(option: SelectOption): string {
   return option.textValue ?? getNodeText(option.label);
 }
@@ -73,7 +73,7 @@ export function lastEnabledOption(items: readonly SelectOption[]): number {
 
 /**
  * The active option after a navigation key, or `null` for any other key. Arrows step,
- * Page keys jump ten, Home and End go to the ends.
+ * Page keys jump ten, and Home and End go to the ends.
  */
 export function moveActiveOption(
   items: readonly SelectOption[],
@@ -109,7 +109,7 @@ export interface TypeaheadState {
 }
 
 /**
- * Finds the next option whose text starts with what's been typed, letters within 700ms
+ * Finds the first option whose text starts with what's been typed, letters within 700ms
  * joining one query. Timed by the key event's own `timeStamp`, so render stays pure.
  */
 export function findTypedOption(
@@ -207,7 +207,7 @@ export interface ListOptionProps {
 }
 
 /**
- * One option: `role="option"` with its label, description, icon and a check while
+ * One option: `role="option"` with its label, description, icon, and a check while
  * chosen. Focus stays on the host's field or list, which points here through
  * `aria-activedescendant`, so the option takes no tab stop.
  */

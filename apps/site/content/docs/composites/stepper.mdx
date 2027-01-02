@@ -1,21 +1,22 @@
 ---
 title: "Stepper"
-description: "Shows progress through a flow as an ordered list of finished, current and upcoming steps, read-only or with links or buttons to go back."
+description: "The steps of a flow, such as a checkout, with the finished ones ticked and the current one marked, as text or as links and buttons that go back."
 ---
 
 ```tsx preview
 import { Stepper } from "@/ui/composites/stepper";
 
-export default function OrderSteps() {
+export default function OrderProgress() {
   return (
     <Stepper
       className="w-full"
+      label="Order progress"
       current={1}
       steps={[
-        { id: "pattern", label: "Pattern" },
-        { id: "cloth", label: "Cloth" },
-        { id: "delivery", label: "Delivery" },
-        { id: "placed", label: "Placed" },
+        { id: "cloth", label: "Cloth", description: "Pick a pattern" },
+        { id: "length", label: "Length", description: "Choose the meters" },
+        { id: "delivery", label: "Delivery", description: "Say where it goes" },
+        { id: "payment", label: "Payment" },
       ]}
     />
   );
@@ -26,66 +27,203 @@ export default function OrderSteps() {
 
 <Install item="stepper" />
 
-## Usage
-
-Import Stepper from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Stepper } from "@/ui/composites/stepper";
 ```
 
-Pass the steps in order, each with an `id` and a `label`, and the index of the step in progress as `current`, counting from zero:
+## Usage
+
+Pass every step of the flow as `steps`, and the one the reader is on as `current`:
 
 ```tsx
 <Stepper
+  label="Order progress"
   current={1}
   steps={[
-    { id: "pattern", label: "Pattern" },
-    { id: "cloth", label: "Cloth" },
-    { id: "delivery", label: "Delivery" },
+    { id: "cloth", label: "Cloth", description: "Pick a pattern" },
+    { id: "length", label: "Length", description: "Choose the meters" },
+    { id: "payment", label: "Payment" },
   ]}
 />
 ```
 
-Stepper renders an ordered list named "Progress". Steps before `current` are finished and show a tick, the current step has a ring and `aria-current="step"`, and the rest are upcoming. It's read-only until you pass `onStepChange` or `href`. It needs no client JavaScript, so a server component can render it.
+These are the props most apps set:
+
+- `steps` are the steps, in order. Each has an `id` and a `label`, and can have a `description` under it.
+- `current` is the place of the step in progress, counting from zero. The steps before it are finished and show a tick, and `current={1}` is the second step.
+- `label` names the steps for screen readers, and isn't shown. It's "Progress" by default.
+
+`steps` and `current` are required. Your app decides when to move on: Stepper shows the progress, and your own buttons change `current`.
+
+The steps are text until you pass `onStepChange` or `href`, which make the finished ones [buttons](#let-the-reader-go-back) or [links](#link-to-each-step).
+
+Stepper takes its width from what's around it, never from its steps. In a flex row, or anywhere else that fits a child to its content, give it a width, such as `w-full`.
+
+Every other HTML attribute goes to the box around the steps, and so do `className` and `ref`.
+
+Stepper has no `"use client"`, so a server component can render it, with `href` too. `onStepChange` needs a client component. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Stepper above a flow split into steps, such as checkout or setting up an account, so the reader sees where they are and what's left. These do nearby jobs:
+Use Stepper for a flow with a set order and a known number of steps, such as a checkout or an application. These do nearby jobs:
 
-- **[Timeline](/docs/composites/timeline)** shows events that happened, in order, such as an order's history.
-- **[ProgressBar](/docs/base/progress-bar)** shows how far along a task is, with no named steps.
-- **[Tabs](/docs/composites/tabs)** switch between panels the reader can visit in any order.
+- **[Tabs](/docs/composites/tabs)** moves between panels in any order, with nothing to finish.
+- **[ProgressBar](/docs/base/progress-bar)** shows how much is done when there are no named steps, such as an upload.
+- **[Timeline](/docs/composites/timeline)** shows events or instructions down the page, each with content of its own.
+- **[Tour](/docs/composites/tour)** points at parts of your app, one after another.
 
 ## Examples
 
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`.
+
 ### Stack the steps
 
-`orientation` sets the layout. `horizontal`, the default, lays the steps in a row while the stepper is wide enough and stacks them when it's narrower. `vertical` stacks them at every width, such as in a sidebar:
+Steps sit in a row while the stepper has 28rem or more, and stack in less, so a phone gets a column. `orientation="vertical"` stacks them at every width, such as in a sidebar or beside long descriptions:
 
 ```tsx preview
 import { Stepper } from "@/ui/composites/stepper";
 
-export default function Stacked() {
+export default function StackTheSteps() {
   return (
     <Stepper
       orientation="vertical"
-      current={1}
+      className="w-full max-w-sm"
+      label="Dyeing progress"
+      current={2}
       steps={[
-        { id: "pattern", label: "Pattern", description: "Pick the pattern" },
-        { id: "cloth", label: "Cloth", description: "Choose the length" },
-        { id: "delivery", label: "Delivery", description: "Where it goes" },
+        {
+          id: "draw",
+          label: "Draw",
+          description: "Paint the pattern on with cassava paste.",
+        },
+        {
+          id: "dye",
+          label: "Dye",
+          description: "Dip the cloth in indigo until it's dark enough.",
+        },
+        {
+          id: "wash",
+          label: "Wash",
+          description: "Soak the paste off, so the pattern shows.",
+        },
       ]}
     />
   );
 }
 ```
 
-The row switches on the stepper's own width, with a container query, not the window's.
+### Let the reader go back
 
-### Mark a step with an error, or as optional
+With `onStepChange`, each finished step is a button. It's called with the step's place in `steps` when the reader presses one. This flow also moves focus to the heading of the new step, which tells a screen reader user that the page changed:
 
-A step's `status` marks it `error`, such as when it has a field to fix, or `optional`, for a step the reader may skip. An error step shows a "!" in the danger color, and screen readers hear "has an error" after its label. An optional step shows "Optional" under its label:
+```tsx preview
+import { useRef, useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Stepper } from "@/ui/composites/stepper";
+
+const STEPS = [
+  { id: "cloth", label: "Cloth" },
+  { id: "length", label: "Length" },
+  { id: "delivery", label: "Delivery" },
+];
+
+export default function GoBack() {
+  const [current, setCurrent] = useState(1);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const goToStep = (index: number) => {
+    setCurrent(index);
+    headingRef.current?.focus();
+  };
+
+  return (
+    <div className="grid w-full gap-6">
+      <Stepper
+        label="Order progress"
+        steps={STEPS}
+        current={current}
+        onStepChange={goToStep}
+      />
+      <h3 ref={headingRef} tabIndex={-1}>
+        {STEPS[current]?.label}
+      </h3>
+      <Button
+        className="justify-self-start"
+        disabled={current === STEPS.length - 1}
+        onClick={() => goToStep(current + 1)}
+      >
+        Next step
+      </Button>
+    </div>
+  );
+}
+```
+
+The button the reader pressed turns back into text, because its step is the current one again. Without the line that moves focus, keyboard focus would be lost.
+
+To keep the reader from going back to one step, such as a payment that's already taken, set `disabled` on it.
+
+### Link to each step
+
+When each step has a page of its own, pass `href` in place of `onStepChange`. It gets a step and its place in `steps`, and returns the step's address:
+
+```tsx preview
+import { Stepper } from "@/ui/composites/stepper";
+
+export default function LinkToEachStep() {
+  return (
+    <Stepper
+      className="w-full"
+      label="Order progress"
+      current={2}
+      href={(step) => `#order-${step.id}`}
+      steps={[
+        { id: "cloth", label: "Cloth" },
+        { id: "length", label: "Length" },
+        { id: "delivery", label: "Delivery" },
+      ]}
+    />
+  );
+}
+```
+
+The links go through your router once you [connect it](/docs/guides/connect-your-router). To keep these out of it, pass `linkAs="a"`.
+
+### Let the reader jump ahead
+
+`allowAhead` makes every step a button or a link, including the current one and the ones not done. Use it for a flow that can be filled in any order:
+
+```tsx preview
+import { useState } from "react";
+import { Stepper } from "@/ui/composites/stepper";
+
+export default function JumpAhead() {
+  const [current, setCurrent] = useState(0);
+
+  return (
+    <Stepper
+      allowAhead
+      className="w-full"
+      label="Stall setup"
+      current={current}
+      onStepChange={setCurrent}
+      steps={[
+        { id: "name", label: "Name" },
+        { id: "photos", label: "Photos" },
+        { id: "prices", label: "Prices" },
+      ]}
+    />
+  );
+}
+```
+
+The steps before `current` still show a tick, even when the reader jumped over them.
+
+### Mark an error or an optional step
+
+`status` on a step says what the numbers can't. `error` turns the marker into an exclamation mark in the danger color, and `optional` adds the word "Optional" under the label:
 
 ```tsx preview
 import { Stepper } from "@/ui/composites/stepper";
@@ -94,170 +232,131 @@ export default function Statuses() {
   return (
     <Stepper
       className="w-full"
+      label="Order progress"
       current={2}
       steps={[
-        { id: "pattern", label: "Pattern" },
+        { id: "cloth", label: "Cloth" },
         {
-          id: "cloth",
-          label: "Cloth",
-          description: "Choose a length",
+          id: "length",
+          label: "Length",
+          description: "Only two meters are left",
           status: "error",
         },
-        {
-          id: "note",
-          label: "Note",
-          description: "For the dyer",
-          status: "optional",
-        },
-        { id: "placed", label: "Placed" },
+        { id: "note", label: "Note for the dyer", status: "optional" },
+        { id: "payment", label: "Payment" },
       ]}
     />
   );
 }
 ```
 
-### Choose a tone and size
+Say what's wrong in the step's `description`, and on the step's own page.
 
-`tone` sets the color of finished steps, the current step and the rules between them, from `primary`, the default, to `info`. `size` sets the markers, text and spacing together, from `xs` to `3xl`, and defaults to `md`:
+### Show that every step is done
+
+Pass the number of steps as `current`, and every step shows a tick:
 
 ```tsx preview
 import { Stepper } from "@/ui/composites/stepper";
 
-const steps = [
-  { id: "pattern", label: "Pattern" },
+const STEPS = [
   { id: "cloth", label: "Cloth" },
-  { id: "delivery", label: "Delivery" },
+  { id: "length", label: "Length" },
+  { id: "payment", label: "Payment" },
 ];
 
-export default function ToneAndSize() {
+export default function EveryStepDone() {
   return (
-    <div className="grid w-full gap-6">
-      <Stepper
-        tone="secondary"
-        size="sm"
-        current={1}
-        steps={steps}
-        label="Small"
-      />
-      <Stepper
-        tone="neutral"
-        size="lg"
-        current={2}
-        steps={steps}
-        label="Large"
-      />
+    <Stepper
+      className="w-full"
+      label="Order progress"
+      current={STEPS.length}
+      steps={STEPS}
+    />
+  );
+}
+```
+
+### Choose a tone
+
+`tone` sets the color of the finished steps, the current one, and the lines between them: `primary`, which is the default, `secondary`, or `neutral`. A step with an error keeps the danger color:
+
+```tsx preview
+import { Stepper } from "@/ui/composites/stepper";
+
+const TONES = ["primary", "secondary", "neutral"] as const;
+
+export default function Tones() {
+  return (
+    <div className="grid w-full gap-8">
+      {TONES.map((tone) => (
+        <Stepper
+          key={tone}
+          tone={tone}
+          label={`Order progress, ${tone}`}
+          current={1}
+          steps={[
+            { id: "cloth", label: "Cloth" },
+            { id: "length", label: "Length" },
+            { id: "payment", label: "Payment" },
+          ]}
+        />
+      ))}
     </div>
   );
 }
 ```
 
-### Finish the flow
+For another color, set the three variables that `primary` reads in `className`. This takes your theme's `info` color, which has a value for each mode:
 
-Pass `steps.length` as `current` when every step is done. Every step then shows a tick, and none is current:
-
-```tsx preview
-import { Stepper } from "@/ui/composites/stepper";
-
-const steps = [
-  { id: "pattern", label: "Pattern" },
-  { id: "cloth", label: "Cloth" },
-  { id: "delivery", label: "Delivery" },
-];
-
-export default function Done() {
-  return <Stepper className="w-full" current={steps.length} steps={steps} />;
-}
+```tsx
+<Stepper
+  className="[--accent-text:var(--info-text)] [--accent:var(--info)] [--on-accent:var(--on-info)]"
+  current={1}
+  steps={steps}
+/>
 ```
 
-### Let the reader go back
+### Change the words
 
-`onStepChange` makes each finished step a button, and is called with its index when the reader picks it. The stepper becomes a `<nav>` landmark. A step with `disabled` can't be picked again, such as a payment already taken:
+`labels` replaces the words that Stepper adds: "completed" and "has an error", which only screen readers hear, and "Optional", which everyone sees. Pass the ones you want to change:
 
-```tsx preview
-import { useState } from "react";
-import { Stepper } from "@/ui/composites/stepper";
-
-export default function GoBack() {
-  const [current, setCurrent] = useState(2);
-  return (
-    <Stepper
-      className="w-full"
-      current={current}
-      onStepChange={setCurrent}
-      steps={[
-        { id: "pattern", label: "Pattern" },
-        { id: "cloth", label: "Cloth" },
-        { id: "delivery", label: "Delivery" },
-      ]}
-    />
-  );
-}
+```tsx
+<Stepper
+  labels={{ complete: "done", optional: "You can skip this" }}
+  current={1}
+  steps={steps}
+/>
 ```
 
-`allowAhead` makes the steps not yet reached buttons too. It's off by default, since a flow usually checks each step before the next.
+`DEFAULT_STEPPER_LABELS` holds the English words. [Default text](/docs/guides/default-text) covers translating every component.
 
-### Make the steps links
+### Set the size
 
-`href` makes each finished step a link, through your router's link. It's a function that returns a step's address, given the step and its index. `linkAs` replaces the router link:
-
-```tsx preview
-import { Stepper } from "@/ui/composites/stepper";
-
-export default function Links() {
-  return (
-    <Stepper
-      className="w-full"
-      current={2}
-      href={() => "#"}
-      steps={[
-        { id: "pattern", label: "Pattern" },
-        { id: "cloth", label: "Cloth" },
-        { id: "delivery", label: "Delivery" },
-      ]}
-    />
-  );
-}
-```
-
-The type refuses `onStepChange` and `href` together.
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the first step sits at the right, and the rules run from right to left.
-
-This example's Arabic steps say "Pattern", "Cloth" and "Delivery", and `labels` translates the words screen readers hear, with `lang="ar"` so they're pronounced in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`size` sets the markers, the text, and the spacing together, from `xs` to `3xl`. The default is `md`:
 
 ```tsx preview
 import { Stepper } from "@/ui/composites/stepper";
 
-export default function RightToLeft() {
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
   return (
-    <div dir="rtl" lang="ar" className="w-full">
-      <Stepper
-        current={1}
-        label="التقدم"
-        labels={{ complete: "مكتملة", error: "بها خطأ", optional: "اختياري" }}
-        steps={[
-          { id: "pattern", label: "النقش" },
-          { id: "cloth", label: "القماش" },
-          { id: "delivery", label: "التوصيل" },
-        ]}
-      />
+    <div className="grid w-full gap-8">
+      {SIZES.map((size) => (
+        <Stepper
+          key={size}
+          size={size}
+          label={`Order progress, ${size}`}
+          current={1}
+          steps={[
+            { id: "cloth", label: "Cloth" },
+            { id: "length", label: "Length" },
+            { id: "payment", label: "Payment" },
+          ]}
+        />
+      ))}
     </div>
-  );
-}
-
-export function English() {
-  return (
-    <Stepper
-      className="w-full"
-      current={1}
-      steps={[
-        { id: "pattern", label: "Pattern" },
-        { id: "cloth", label: "Cloth" },
-        { id: "delivery", label: "Delivery" },
-      ]}
-    />
   );
 }
 ```
@@ -266,36 +365,51 @@ export function English() {
 
 Stepper handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders an ordered list, so a screen reader hears how many steps there are and where each sits. With `onStepChange` or `href`, it's a `<nav>` landmark named by `label`.
-- The current step has `aria-current="step"`, which a screen reader announces in its own language.
-- A finished step's label ends with "completed" for screen readers, and an error step's with "has an error", since the tick and the "!" are hidden. No state is shown by color alone.
-- A step that's a link or a button is named by its label and status, with its description read apart, so the two never run together.
-- Only the steps the reader can go to take a Tab stop.
+- The steps are an ordered list named by `label`, so screen readers say how many there are and where each one sits. With `onStepChange` or `href`, the list is inside a `<nav>` with that name.
+- The current step has `aria-current="step"`, which screen readers say as "current step".
+- A finished step is read as "completed", and one with an error as "has an error", because the marks themselves are hidden from screen readers.
+- Each state has a mark as well as a color: a tick, a number, or an exclamation mark.
+- A link or button is named by the step's label, and its description is read after it.
 
 Your part:
 
-- Keep `current` in step with your flow, and move focus to the new step's content when it changes.
-- Translate `label` and `labels` with the rest of your interface.
+- Move focus when the step changes, such as to the new step's heading. Stepper doesn't announce the change. [Let the reader go back](#let-the-reader-go-back) shows one way.
+- Write a `label` that names the flow, such as "Order progress".
+- Give each step's page or panel a heading, because the stepper's labels aren't headings.
 
 ### Keyboard
 
-A read-only Stepper takes no keyboard input. With `onStepChange` or `href`, these keys come from the browser:
+These keys work once the steps are buttons or links:
 
-| Key              | What it does                                                           |
-| ---------------- | ---------------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves through the steps the reader can go to. Other steps are skipped. |
-| <kbd>Enter</kbd> | Goes to the focused step.                                              |
-| <kbd>Space</kbd> | Goes to the focused step when it's a button.                           |
+| Key              | What it does                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves to the next finished step. With `allowAhead`, it stops at every step. A disabled step is passed over. |
+| <kbd>Enter</kbd> | Goes to the step that has focus.                                                                            |
+| <kbd>Space</kbd> | Goes to the step that has focus, when the steps are buttons.                                                |
 
 ## Styling
 
-`className` adds your classes to the stepper's box, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every stepper, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+`className` adds your classes to the box around the steps, merged with [`cn`](/docs/utilities/cn). Use it to place the stepper on your page, such as in a narrow column in the middle:
 
-Stepper is your own file in `ui/composites/stepper.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+```tsx
+<Stepper className="mx-auto max-w-lg" current={1} steps={steps} />
+```
+
+To change every stepper, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the markers square, with your theme's corners:
+
+```css title="overrides.css"
+[data-slot="stepper-indicator"] {
+  border-radius: var(--radius-md);
+}
+```
+
+Stepper is your own file, `stepper.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
+
+`href` and `onStepChange` don't go together, and the types refuse both:
 
 <PropsTable item="stepper" />
 
@@ -305,21 +419,25 @@ Stepper is your own file in `ui/composites/stepper.tsx`, so you can also edit it
 
 ### Tokens
 
-Stepper reads these tokens from your [theme](/docs/theming/themes). The color rows show the `primary` tone. The other tones read their own roles, such as `--success` and `--on-success`. The [Token reference](/docs/theming/tokens) lists every token.
+Stepper reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                            | Used for                                                                 |
-| -------------------------------- | ------------------------------------------------------------------------ |
-| `--accent`                       | A finished step's marker, the current step's ring and the rules up to it |
-| `--on-accent`                    | The tick on a finished step's marker                                     |
-| `--accent-text`                  | The current step's number                                                |
-| `--danger-soft`, `--danger-text` | An error step's marker and description                                   |
-| `--bg`                           | The fill inside the current step's ring                                  |
-| `--bg-subtle`, `--border`        | An upcoming step's marker, and the rules after the current step          |
-| `--heading`                      | The labels of finished and current steps                                 |
-| `--muted`                        | An upcoming step's number and label, and every description               |
-| `--border-focus`                 | The focus ring                                                           |
-| `--type-root`, `--type-ratio`    | The labels, descriptions and numbers at each `size`                      |
-| `--density`                      | The markers, the gaps and the space between stacked steps                |
+| Token                                               | Used for                                                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--accent`, `--on-accent`                           | A finished step's marker and its tick, with the `primary` tone. `--accent` also colors the current marker's border and the lines behind it |
+| `--accent-text`                                     | The current step's number, with the `primary` tone                                                                                         |
+| `--secondary`, `--on-secondary`, `--secondary-text` | The same, with `secondary`                                                                                                                 |
+| `--neutral`, `--on-neutral`, `--text`               | The same, with `neutral`                                                                                                                   |
+| `--heading`                                         | The labels of the finished and current steps                                                                                               |
+| `--muted`                                           | The labels and numbers of the steps ahead, and the descriptions                                                                            |
+| `--bg`, `--bg-subtle`                               | The fill of the current marker, and of the markers ahead                                                                                   |
+| `--border`                                          | The border of the markers ahead, and the lines to them                                                                                     |
+| `--danger`, `--danger-soft`, `--danger-text`        | The marker of a step with an error, and its description                                                                                    |
+| `--border-focus`                                    | The focus ring                                                                                                                             |
+| `--density`                                         | The size of the markers, and the gaps                                                                                                      |
+| `--type-root`, `--type-ratio`, `--type-floor`       | The text size at each `size`. `--type-floor` sets only the numbers at `xs`                                                                 |
+| `--font-weight-semibold`                            | The weight of the labels and the numbers                                                                                                   |
+
+`--type-root`, `--type-ratio`, and `--type-floor` do nothing when you set them on the stepper itself. Set the step it uses instead, such as `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -328,10 +446,13 @@ Stepper reads these tokens from your [theme](/docs/theming/themes). The color ro
 ## Related
 
 <Cards>
-  <Card title="Timeline" href="/docs/composites/timeline">
-    Events that happened, in order.
-  </Card>
   <Card title="ProgressBar" href="/docs/base/progress-bar">
-    How far along a task is, with no named steps.
+    How much is done, as a bar, when there are no named steps.
+  </Card>
+  <Card title="Timeline" href="/docs/composites/timeline">
+    Events or instructions down the page, in order.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    The fields, errors, and submit button for each step.
   </Card>
 </Cards>

@@ -11,7 +11,7 @@ import type { Size } from "@/lib/utils/scales";
 /** The busy props a component that shows replaceable data takes, and passes to `BusyWrap`. */
 export interface BusyProps {
   /**
-   * Marks the data on screen as being replaced, such as after a page change, a filter or a
+   * Marks the data on screen as being replaced, such as after a page change, a filter, or a
    * refetch. Unlike `loading`, the current content stays, dimmed and inert, so the list
    * doesn't flicker.
    */

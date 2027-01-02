@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "RangeSlider",
-      "description": "A low and a high value on one track, with two thumbs and a typed field for each, inside a `<fieldset>`. The thumbs are custom because two native ranges can't share a track; each still has the slider role, its bounds and a formatted value for screen readers.",
+      "description": "A low and a high value on one track, with two thumbs and a typed field for each, inside a `<fieldset>`. The thumbs are custom because two native ranges can't share a track; each still has the slider role, its bounds, and a formatted value for screen readers.",
       "props": [
         {
           "name": "label",
@@ -27,7 +27,7 @@
           "name": "value",
           "type": "RangeSliderValue",
           "required": false,
-          "description": "The selected range as [low, high]"
+          "description": "The selected range as `[low, high]`, when you keep it in state"
         },
         {
           "name": "defaultValue",
@@ -40,13 +40,13 @@
           "name": "onValueChange",
           "type": "(value: RangeSliderValue) => void",
           "required": false,
-          "description": "Called with the new [low, high] when a thumb moves or a bound is typed"
+          "description": "Called with the new `[low, high]` when a thumb moves or a bound is typed"
         },
         {
           "name": "onValueCommit",
           "type": "(value: RangeSliderValue) => void",
           "required": false,
-          "description": "Called with [low, high] once the reader lets go"
+          "description": "Called with `[low, high]` once the reader lets go of a thumb or a key, or leaves a typed field"
         },
         {
           "name": "minStepsBetweenThumbs",
@@ -59,8 +59,8 @@
           "name": "step",
           "type": "number",
           "required": false,
-          "default": "About 1% of the span, never below 1",
-          "description": "How far one arrow key moves a thumb; about 1% of the span by default"
+          "default": "About 1% of the span, and a whole number when the span is 1 or more",
+          "description": "How far one arrow key moves a thumb, and the steps values snap to; about 1% of the span by default"
         },
         {
           "name": "size",
@@ -76,7 +76,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The track height, thumb size, legend and fields"
+          "description": "The track's height, the thumbs' size, the legend, and the fields"
         },
         {
           "name": "tone",
@@ -122,7 +122,7 @@
           "type": "(text: string) => number | null",
           "required": false,
           "default": "parseRangeFieldValue",
-          "description": "Reads a typed field's text as a value, or null"
+          "description": "Reads a typed field's text as a value, or `null` while it isn't a number"
         },
         {
           "name": "hideFields",
@@ -136,7 +136,7 @@
           "type": "Partial<RangeSliderLabels>",
           "required": false,
           "default": "DEFAULT_RANGE_SLIDER_LABELS",
-          "description": "The slider's words, to replace any of the English defaults, such as for translation"
+          "description": "The typed fields' labels and the thumbs' accessible names, for another language"
         },
         {
           "name": "fieldStart",
@@ -164,8 +164,7 @@
             "outline"
           ],
           "required": false,
-          "default": "\"plain\"",
-          "description": "`outline` draws a border around the group, with the legend set into its top edge,\nto set one group apart from the fields around it."
+          "description": "How the group is framed: `plain` has no border, and `outline` draws one with the\nlegend set into its top edge, to set the group apart from the fields around it."
         },
         {
           "name": "description",
@@ -200,7 +199,7 @@
           "name": "minColumnWidth",
           "type": "string",
           "required": false,
-          "description": "The narrowest a column gets in the `columns` layout, as a CSS length."
+          "description": "The narrowest a column gets in the `columns` layout, as a CSS length, such as `10rem`."
         },
         {
           "name": "hideLegend",
@@ -228,12 +227,12 @@
     {
       "name": "resolveRangeKeyDelta",
       "signature": "resolveRangeKeyDelta( key: string, step: number, isRtl: boolean, ): number | null",
-      "description": "How far a key moves a thumb: one step for the arrow keys, ten for Page Up and Page Down, and `null` for any other key. Left and Right follow the writing direction; Up and Down never flip."
+      "description": "How far a key moves a thumb: one step for the arrow keys, ten for Page Up and Page Down, and `null` for any other key. Left and Right follow the reading direction, and Up and Down don't change."
     },
     {
       "name": "parseRangeFieldValue",
       "signature": "parseRangeFieldValue(text: string): number | null",
-      "description": "Reads a typed bound as a number, the default for `parseFieldValue`, through `parseStringToNumber`: units and spaces drop, a typographic minus reads, `1.234,5` and `1,234.5` both work, and `1e3` reads. Text that isn't a number yet returns `null`, so the field can be emptied mid-edit."
+      "description": "Reads a typed bound as a number, the default for `parseFieldValue`, through `parseStringToNumber`. It drops units and spaces, and takes `1,234.5`, `1.234,5`, and `1e3`. Text that isn't a number yet returns `null`, so the field can be emptied mid-edit."
     }
   ],
   "slots": [
@@ -243,7 +242,7 @@
     },
     {
       "slot": "range-slider",
-      "part": "The `<fieldset>` holding the legend, summary, track and fields."
+      "part": "The `<fieldset>` holding the legend, the summary, the track, and the fields. It takes `className`."
     },
     {
       "slot": "range-slider-value",
@@ -275,7 +274,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the track, the ends and the fields together.",
+      "description": "Each size sets the track, the ends, and the fields together.",
       "code": "<div style={{ display: \"grid\", gap: \"2rem\" }}>\n  {SIZES.map((size) => (\n    <RangeSlider\n      min={0}\n      max={100}\n      defaultValue={[20, 60]}\n      key={size}\n      size={size}\n      label={size}\n    />\n  ))}\n</div>"
     },
     {

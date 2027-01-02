@@ -1,18 +1,41 @@
 ---
 title: "Toolbar"
-description: "A named row of controls, such as formatting buttons over an editor, that's one Tab stop with arrow keys between its controls."
+description: "A named row of buttons, such as an editor's formatting controls, that the Tab key reaches once and the arrow keys move through."
 ---
 
 ```tsx preview
-import { Button } from "@/ui/base/button";
-import { Toolbar } from "@/ui/composites/toolbar";
+import { useState } from "react";
+import { Bold, Italic, Redo2, Undo2 } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
 
 export default function Formatting() {
+  const [isBold, setIsBold] = useState(true);
+  const [isItalic, setIsItalic] = useState(false);
+
   return (
     <Toolbar label="Text formatting">
-      <Button>Bold</Button>
-      <Button>Italic</Button>
-      <Button>Save pattern</Button>
+      <IconButton
+        label="Bold"
+        pressed={isBold}
+        onClick={() => setIsBold(!isBold)}
+      >
+        <Bold aria-hidden />
+      </IconButton>
+      <IconButton
+        label="Italic"
+        pressed={isItalic}
+        onClick={() => setIsItalic(!isItalic)}
+      >
+        <Italic aria-hidden />
+      </IconButton>
+      <ToolbarSeparator />
+      <IconButton label="Undo">
+        <Undo2 aria-hidden />
+      </IconButton>
+      <IconButton label="Redo" disabled>
+        <Redo2 aria-hidden />
+      </IconButton>
     </Toolbar>
   );
 }
@@ -22,165 +45,140 @@ export default function Formatting() {
 
 <Install item="toolbar" />
 
-## Usage
-
-Import Toolbar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the toolbar and its separator from your `ui` folder:
 
 ```tsx
-import { Toolbar } from "@/ui/composites/toolbar";
+import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
 ```
 
-Pass a `label` and put the controls inside, such as [Buttons](/docs/base/button) and [IconButtons](/docs/base/icon-button):
+## Usage
+
+Put the controls inside a Toolbar, in the order the arrow keys should reach them. These are [IconButtons](/docs/base/icon-button), which you add with `npx adire-ui add icon-button`, with icons from `lucide-react`:
 
 ```tsx
 <Toolbar label="Text formatting">
-  <Button onClick={toggleBold}>Bold</Button>
-  <Button onClick={toggleItalic}>Italic</Button>
+  <IconButton label="Bold" pressed={isBold} onClick={() => setIsBold(!isBold)}>
+    <Bold aria-hidden />
+  </IconButton>
+  <ToolbarSeparator />
+  <IconButton label="Undo" onClick={undo}>
+    <Undo2 aria-hidden />
+  </IconButton>
 </Toolbar>
 ```
 
-The whole toolbar is one Tab stop. The arrow keys move between its controls and wrap, skipping disabled ones, and <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends. Tab leaves the toolbar, and coming back lands on the control used last. Toolbar manages only focus: each control keeps its own behavior.
+- `Toolbar` is the row. Its `label` is required, and it's the toolbar's name for screen readers.
+- `ToolbarSeparator` is a line between two groups of controls, and is optional.
+- `orientation="vertical"` sets the controls in a column.
+- `gap` is the space between the controls.
+
+Each control looks and works as it does anywhere else. `pressed` on a Button or an IconButton makes it a toggle.
+
+Every other attribute goes to the `<div>` around the controls, and so do `className` and `ref`.
+
+Toolbar has `"use client"` at the top of its file. A server component can render it, controls included, but can't pass a handler such as `onClick` to them. [Server components](/docs/guides/server-components) covers where handlers go.
+
+### Choose what goes in it
+
+Toolbar works with buttons, toggles, and links. Leave these out, and put them beside the toolbar instead, because the arrow keys don't work with them:
+
+- **Text fields.** The arrow keys move the cursor in the field, and the toolbar is one Tab stop. From there, the keyboard can't get back to the other controls.
+- **[Menu](/docs/composites/menu) and [Popover](/docs/composites/popover).** The arrow keys go to the controls inside the closed panel, which can't take focus.
+- **[Select](/docs/composites/select).** The arrow keys go to the options in its closed list, which can't take focus. In a column, the up and down arrow keys open it.
+- **[Slider](/docs/composites/slider).** The left and right arrow keys move to the next control, not the slider's thumb.
 
 ## When to use it
 
-Use Toolbar for a group of three or more controls that act on the same thing, such as the formatting over a pattern's caption. It saves keyboard readers a Tab per control. These do nearby jobs:
+Use Toolbar for three or more controls that act on one thing, such as the text in an editor or a photo. With one or two, separate buttons are as quick to reach. These do nearby jobs:
 
-- **[ButtonGroup](/docs/base/button-group)** holds a few related buttons, each its own Tab stop.
-- **[ToggleGroup](/docs/composites/toggle-group)** is a set of toggles that keeps their state for you.
-- **[Menubar](/docs/composites/menubar)** lists an editor's menus along a bar.
+- **[ButtonGroup](/docs/base/button-group)** joins buttons into one shape, and each keeps its own Tab stop.
+- **[ToggleGroup](/docs/composites/toggle-group)** holds the choice for a set of toggles, such as left, center, or right.
+- **[Menubar](/docs/composites/menubar)** is a bar of menus, such as File and Edit.
+- **[ActionBar](/docs/composites/action-bar)** shows actions only while something is selected.
 
 ## Examples
 
-### Make toggles with `pressed`
-
-A button with `pressed` stays pressed, sets `aria-pressed` and shows a bar under its label. Use these rather than a ToggleGroup inside a Toolbar: both move focus with the arrow keys, and one roving group can't hold another. [Button](/docs/base/button#make-it-a-toggle) covers `pressed`:
-
-```tsx preview
-import { useState } from "react";
-import { Button } from "@/ui/base/button";
-import { Toolbar } from "@/ui/composites/toolbar";
-
-export default function Toggles() {
-  const [bold, setBold] = useState(true);
-  const [italic, setItalic] = useState(false);
-
-  return (
-    <Toolbar label="Text formatting">
-      <Button
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        pressed={bold}
-        onClick={() => setBold(!bold)}
-      >
-        Bold
-      </Button>
-      <Button
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        pressed={italic}
-        onClick={() => setItalic(!italic)}
-      >
-        Italic
-      </Button>
-    </Toolbar>
-  );
-}
-```
-
 ### Separate the groups
 
-`ToolbarSeparator` draws a rule between groups of controls, across the toolbar: a vertical rule in a row and a horizontal one in a column. It reports that direction to screen readers with `aria-orientation`:
+ToolbarSeparator draws a line across the toolbar. Use it between controls that do different jobs:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
 
-export default function Separated() {
+export default function Groups() {
   return (
-    <Toolbar label="Pattern actions">
-      <Button variant="ghost" tone="neutral" size="sm">
-        Undo
+    <Toolbar label="Pattern">
+      <Button variant="ghost" tone="neutral">
+        Rotate
       </Button>
-      <Button variant="ghost" tone="neutral" size="sm">
-        Redo
+      <Button variant="ghost" tone="neutral">
+        Flip
       </Button>
       <ToolbarSeparator />
-      <Button variant="ghost" tone="neutral" size="sm">
-        Save pattern
+      <Button variant="ghost" tone="neutral">
+        Save
       </Button>
     </Toolbar>
   );
 }
 ```
 
-### Lay it out in a column
+### Stand it up
 
-`orientation="vertical"` stacks the controls, and the up and down arrows move between them instead of left and right:
+With `orientation="vertical"`, the up and down arrow keys move through the controls, and a ToolbarSeparator lies flat:
 
 ```tsx preview
+import { Brush, Eraser, Pipette } from "lucide-react";
 import { IconButton } from "@/ui/base/icon-button";
 import { Toolbar, ToolbarSeparator } from "@/ui/composites/toolbar";
 
-function Icon({ d }: { d: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
 export default function Vertical() {
   return (
-    <Toolbar label="Drawing tools" orientation="vertical">
-      <IconButton label="Pencil" size="sm">
-        <Icon d="M4 20l4-1 11-11-3-3L5 16z" />
+    <Toolbar orientation="vertical" label="Drawing tools">
+      <IconButton label="Brush">
+        <Brush aria-hidden />
       </IconButton>
-      <IconButton label="Eraser" size="sm">
-        <Icon d="M4 16l8-8 6 6-6 6H8z" />
+      <IconButton label="Eraser">
+        <Eraser aria-hidden />
       </IconButton>
       <ToolbarSeparator />
-      <IconButton label="Undo" size="sm">
-        <Icon d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1" />
+      <IconButton label="Pick a color">
+        <Pipette aria-hidden />
       </IconButton>
     </Toolbar>
   );
 }
 ```
 
-### Put a text field in it
+### Set the space between controls
 
-A text field inside keeps its own arrow keys, so the reader can move the caret; Tab and the other controls' arrows still move on. `gap` sets the space between the controls, `xs` unless you set it:
+`gap` goes from `none` to `3xl`. The default is `xs`. Controls that don't fit on one line wrap onto the next:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { Toolbar } from "@/ui/composites/toolbar";
 
-export default function WithField() {
+const GAPS = ["none", "xs", "sm", "md", "lg"] as const;
+
+export default function Gaps() {
   return (
-    <Toolbar label="Caption" gap="sm">
-      <Button variant="ghost" tone="neutral" size="sm">
-        Bold
-      </Button>
-      <input aria-label="Font size" defaultValue="14" className="w-16" />
-    </Toolbar>
+    <div className="grid gap-4">
+      {GAPS.map((gap) => (
+        <Toolbar key={gap} gap={gap} label={`Pattern, ${gap} gap`}>
+          <Button variant="outline">Rotate</Button>
+          <Button variant="outline">Flip</Button>
+          <Button variant="outline">{gap}</Button>
+        </Toolbar>
+      ))}
+    </div>
   );
 }
 ```
 
-### Lay it out right to left
+### Follow the reading direction
 
-In a right-to-left (RTL) layout, the first control sits rightmost, and the left arrow moves to the next control.
-
-This example's Arabic text names the controls, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the first control is on the right, and the arrow keys swap. The left arrow moves to the next control. The controls here say "Rotate", "Flip", and "Save", under the name "Pattern". [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
@@ -189,13 +187,10 @@ import { Toolbar } from "@/ui/composites/toolbar";
 export default function RightToLeft() {
   return (
     <div dir="rtl" lang="ar">
-      <Toolbar label="تنسيق النص">
-        <Button variant="ghost" tone="neutral" size="sm" pressed>
-          عريض
-        </Button>
-        <Button variant="ghost" tone="neutral" size="sm" pressed={false}>
-          مائل
-        </Button>
+      <Toolbar label="النقش">
+        <Button variant="outline">تدوير</Button>
+        <Button variant="outline">قلب</Button>
+        <Button variant="outline">حفظ</Button>
       </Toolbar>
     </div>
   );
@@ -203,14 +198,13 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <Toolbar label="Text formatting">
-      <Button variant="ghost" tone="neutral" size="sm" pressed>
-        Bold
-      </Button>
-      <Button variant="ghost" tone="neutral" size="sm" pressed={false}>
-        Italic
-      </Button>
-    </Toolbar>
+    <div>
+      <Toolbar label="Pattern">
+        <Button variant="outline">Rotate</Button>
+        <Button variant="outline">Flip</Button>
+        <Button variant="outline">Save</Button>
+      </Toolbar>
+    </div>
   );
 }
 ```
@@ -219,41 +213,50 @@ export function English() {
 
 Toolbar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the ARIA toolbar pattern: a `toolbar` named by `label`, with `aria-orientation`.
-- It's one Tab stop, on the control used last, and the arrow keys move between the controls, skipping disabled ones, as the pattern asks.
-- A text field inside keeps its arrow keys for the caret.
-- Each control keeps its own name, state and keys, such as a toggle's `aria-pressed`.
+- It follows the [ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/). The whole row is one Tab stop, so a long toolbar doesn't hold up someone on their way to the editor.
+- It remembers the control used last, and Tab comes back to that one.
+- A ToolbarSeparator is a separator for screen readers too.
 
 Your part:
 
-- Write a `label` that says what the controls act on, such as "Text formatting".
-- Give every control a visible label or, for an icon button, a `label`.
-- Use buttons with `pressed` for toggles, not a ToggleGroup, inside a Toolbar.
+- Write a `label` that says what the controls act on, such as "Text formatting", not "Toolbar".
+- Give each IconButton a `label`.
+- Set `pressed` on every toggle, `false` included, so screen readers say that it can be on or off.
 
 ### Keyboard
 
-| Key                                           | What it does                                                |
-| --------------------------------------------- | ----------------------------------------------------------- |
-| <kbd>Tab</kbd>                                | Moves into the toolbar, on the control used last, then out. |
-| <kbd>Right arrow</kbd>, <kbd>Left arrow</kbd> | Moves to the next or previous control in a row, wrapping.   |
-| <kbd>Down arrow</kbd>, <kbd>Up arrow</kbd>    | Moves to the next or previous control in a column.          |
-| <kbd>Home</kbd>, <kbd>End</kbd>               | Moves to the first or last control.                         |
+| Key                                | What it does                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves into the toolbar, to the control used last or the first one. Pressed again, moves past the toolbar. |
+| Left and right arrow keys          | In a row, move to the previous or next control, and go round at the ends. Disabled controls are skipped.  |
+| Up and down arrow keys             | Do the same in a column.                                                                                  |
+| <kbd>Home</kbd>, <kbd>End</kbd>    | Move to the first or the last control.                                                                    |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Press the button that has focus. Only <kbd>Enter</kbd> follows a link.                                    |
 
-In a right-to-left layout, the left and right arrows swap, so they follow the reading order.
+To handle a key yourself, pass `onKeyDown`. It runs first, and `preventDefault()` in it stops the toolbar's own keys.
 
 ## Styling
 
-`className` adds your classes to the toolbar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `ref` reaches it. To change every toolbar, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to frame it:
+`className` adds your classes to the toolbar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Toolbar has no border or background of its own. Here it gets both:
 
-```css
-[data-slot="toolbar"] {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2px;
+```tsx
+<Toolbar
+  className="rounded-lg border border-border bg-surface-raised p-1"
+  label="Text formatting"
+>
+  {/* controls */}
+</Toolbar>
+```
+
+To change every toolbar, or its separators, select the slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every separator stronger:
+
+```css title="overrides.css"
+[data-slot="toolbar-separator"] {
+  background-color: var(--border-strong);
 }
 ```
 
-Toolbar is your own file in `ui/composites/toolbar.tsx`, so you can also edit it directly. It draws only the separator itself, in `--border`.
+Toolbar is your own file, `toolbar.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -261,9 +264,20 @@ Toolbar is your own file in `ui/composites/toolbar.tsx`, so you can also edit it
 
 <PropsTable item="toolbar" />
 
+ToolbarSeparator has no props of its own. It takes every `<div>` attribute.
+
 ### Slots
 
 <SlotsTable item="toolbar" />
+
+### Tokens
+
+Toolbar reads these tokens from your [theme](/docs/theming/themes), and the controls in it read their own. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token       | Used for                       |
+| ----------- | ------------------------------ |
+| `--border`  | The line of a ToolbarSeparator |
+| `--density` | The space between controls     |
 
 ### Types and exports
 
@@ -272,10 +286,16 @@ Toolbar is your own file in `ui/composites/toolbar.tsx`, so you can also edit it
 ## Related
 
 <Cards>
-  <Card title="ButtonGroup" href="/docs/base/button-group">
-    A few related buttons, each a Tab stop.
+  <Card title="IconButton" href="/docs/base/icon-button">
+    A button that shows only an icon, and can be a toggle.
   </Card>
   <Card title="ToggleGroup" href="/docs/composites/toggle-group">
-    Toggles that keep their state for you.
+    A set of toggles that keeps track of which are on.
+  </Card>
+  <Card title="ButtonGroup" href="/docs/base/button-group">
+    Buttons joined into one shape, without the arrow keys.
+  </Card>
+  <Card title="Right-to-left layouts" href="/docs/guides/right-to-left">
+    How to set the direction for your app, and what changes with it.
   </Card>
 </Cards>

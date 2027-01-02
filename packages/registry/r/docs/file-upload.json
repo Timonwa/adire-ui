@@ -3,32 +3,32 @@
   "components": [
     {
       "name": "FileUpload",
-      "description": "An area to press or drop files on, which says what it takes. It checks each file against `accept`, `minSize`, `maxSize` and `maxFiles`, and lists them with a remove button each. It never uploads: your app reads the files from `onFilesChange`, or a form submits them from the native input. For a plain field one line tall, use FileInput.",
+      "description": "An area to press or drop files on, which says what it takes. It checks each file against `accept`, `minSize`, `maxSize`, and `maxFiles`, and lists them with a remove button each. It never uploads: your app reads the files from `onFilesChange`, or a form submits them from the native input. For a plain field one line tall, use FileInput.",
       "props": [
         {
           "name": "label",
           "type": "ReactNode",
           "required": true,
-          "description": "What the files are for"
+          "description": "What the files are for, which names the file input"
         },
         {
           "name": "files",
           "type": "File[]",
           "required": false,
-          "description": "The chosen files, to control them"
+          "description": "The chosen files, when you keep them in state"
         },
         {
           "name": "defaultFiles",
           "type": "File[]",
           "required": false,
           "default": "[]",
-          "description": "The files chosen at first"
+          "description": "The files chosen at first, when you don't pass `files`"
         },
         {
           "name": "onFilesChange",
           "type": "(files: File[]) => void",
           "required": false,
-          "description": "Called with the new list of files"
+          "description": "Called with the new list of files when one is added or removed"
         },
         {
           "name": "onReject",
@@ -40,7 +40,7 @@
           "name": "accept",
           "type": "string",
           "required": false,
-          "description": "The kinds of file taken"
+          "description": "The kinds of file taken, such as `image/*,.pdf`"
         },
         {
           "name": "minSize",
@@ -58,21 +58,21 @@
           "name": "maxFiles",
           "type": "number",
           "required": false,
-          "description": "How many files may be chosen"
+          "description": "How many files may be chosen in all, with `multiple`"
         },
         {
           "name": "multiple",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets the reader choose several"
+          "description": "Lets the reader choose several files"
         },
         {
           "name": "icon",
           "type": "ReactNode | false",
           "required": false,
           "default": "An upload icon",
-          "description": "The icon at the top of the area, or false for none"
+          "description": "The icon at the top of the area, or `false` for none"
         },
         {
           "name": "description",
@@ -90,7 +90,7 @@
           "name": "locale",
           "type": "string",
           "required": false,
-          "description": "The locale for file sizes"
+          "description": "The locale to write file sizes in, such as en-NG"
         },
         {
           "name": "size",
@@ -106,25 +106,25 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The icon, text and spacing"
+          "description": "The text, and the drop area's icon and spacing"
         },
         {
           "name": "labels",
           "type": "Partial<FileUploadLabels>",
           "required": false,
-          "description": "The words the field shows and reads"
+          "description": "The words the field shows and reads, for another language"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box, which holds the label, the drop area and the list. `className` styles the drop area."
+          "description": "Classes for the outer box, which holds the label, the drop area, and the list. `className` styles the drop area."
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Turns the field off"
+          "description": "Stops files being chosen or dropped, and leaves them out of a form"
         },
         {
           "name": "name",
@@ -149,7 +149,7 @@
     },
     {
       "slot": "file-upload-field",
-      "part": "The outer box: the label, the drop area, the lines under it and the list. It takes `wrapperClassName`."
+      "part": "The outer box: the label, the drop area, the lines under it, and the list. It takes `wrapperClassName`."
     },
     {
       "slot": "file-upload-label",
@@ -169,7 +169,7 @@
     },
     {
       "slot": "file-upload-limits",
-      "part": "The kinds, sizes and number of files the area takes."
+      "part": "The kinds, sizes, and number of files the area takes."
     },
     {
       "slot": "file-upload-rejections",
@@ -195,7 +195,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the icon, the text and the space around them together.",
+      "description": "Each size sets the icon, the text, and the space around them together.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <FileUpload key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {
@@ -237,7 +237,7 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the drop area, its icon included, and `wrapperClassName` the box around it: the label, the lines under it and the list.",
+      "description": "`className` styles the drop area, its icon included, and `wrapperClassName` the box around it: the label, the lines under it, and the list.",
       "code": "<FileUpload\n  label=\"Photos of the cloth\"\n  className=\"rounded-3xl border-violet-500 bg-linear-to-r from-violet-500/20 to-fuchsia-500/20 py-12 **:data-[slot=file-upload-choose]:text-text **:data-[slot=icon-tile]:bg-linear-to-r **:data-[slot=icon-tile]:from-violet-700 **:data-[slot=icon-tile]:to-fuchsia-700 **:data-[slot=icon-tile]:text-white\"\n  wrapperClassName=\"rounded-[2rem] bg-linear-to-r from-violet-500/15 to-fuchsia-500/15 p-5\"\n/>"
     },
     {

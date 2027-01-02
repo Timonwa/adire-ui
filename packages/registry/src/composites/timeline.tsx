@@ -10,10 +10,10 @@ import {
 
 /** What marks each item: its number in a circle, or a small dot. An item's `icon` replaces either. */
 export const TIMELINE_MARKERS = ["number", "dot"] as const;
-/** A value of `marker`. */
+/** A value of `marker`: `number` or `dot`. */
 export type TimelineMarker = (typeof TIMELINE_MARKERS)[number];
 
-/** The values an item's `tone` takes: the shared tones. */
+/** The values an item's `tone` takes: your theme's own tones, then the status ones. */
 export const TIMELINE_TONES = TONES;
 /** A value of an item's `tone`: the color of its marker. */
 export type TimelineTone = Tone;
@@ -36,9 +36,9 @@ export interface TimelineProps extends ComponentProps<"ol"> {
 }
 
 /**
- * Items in order, each with a marker joined to the next by a rule, beside content of your
- * own: the steps of a how-to, or events by date. No item is done or current; use Stepper
- * for a flow's progress. Each item numbers itself, so the list works from MDX.
+ * Items in order, each with a marker joined to the next by a line, beside content of your
+ * own: the steps of a how-to, or events by date. No item is done or current, so use Stepper
+ * for progress through a task. CSS numbers the items, so you never pass an index.
  */
 export function Timeline({
   marker = "number",
@@ -62,16 +62,16 @@ export function Timeline({
 
 /** TimelineItem's props, plus every `<li>` attribute, with the item's content as `children`. */
 export interface TimelineItemProps extends ComponentProps<"li"> {
-  /** An icon in the marker's circle for this item, in place of its number or dot, such as a tick. */
+  /** An icon in this item's marker, in place of its number or dot, such as a tick. */
   icon?: ReactNode;
   /**
-   * Colors the item's marker, such as `success` for a delivered order. A status tone
-   * needs words or an icon that say the same, since color alone says nothing to some readers.
+   * Colors the item's marker, such as `success` for a delivered order. Say the same in the
+   * item's words, because some readers can't tell the colors apart and screen readers skip the marker.
    */
   tone?: TimelineTone;
 }
 
-/** One item of a `Timeline`: its marker, joined to the next by a rule, beside your content. */
+/** One item of a Timeline: its marker, joined to the next by a line, beside your content. */
 export function TimelineItem({
   icon,
   tone,
@@ -81,7 +81,7 @@ export function TimelineItem({
 }: TimelineItemProps) {
   return (
     <li
-      /* One item, with its marker, its content and the rule joining it to the next. */
+      /* One item, with its marker, its content, and the line joining it to the next. It takes the item's `className`. */
       data-slot="timeline-item"
       className={cn(
         "group/timeline-item relative mt-0 ps-11 pb-12 [counter-increment:timeline-item] last:pb-0 sm:ps-12",
@@ -92,7 +92,7 @@ export function TimelineItem({
       {/* Hidden, since the list already gives its count and position. */}
       <span
         aria-hidden="true"
-        /* An item's marker: its number, a dot or its icon. */
+        /* An item's marker: its number, a dot, or its icon. */
         data-slot="timeline-marker"
         className={cn(
           `${TITLE_TEXT} absolute start-0 top-0 flex size-8 items-center justify-center rounded-full ${BORDER_TONE_CLASSES.neutral} bg-surface-raised text-sm [&_svg]:size-4`,
@@ -108,7 +108,7 @@ export function TimelineItem({
       </span>
       <span
         aria-hidden="true"
-        /* The rule joining an item's marker to the next one's. */
+        /* The line joining an item's marker to the next one's. */
         data-slot="timeline-rule"
         className="absolute start-4 top-9 bottom-0 w-px bg-border in-data-[marker=dot]:top-5 group-last/timeline-item:hidden"
       />

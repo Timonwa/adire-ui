@@ -94,12 +94,12 @@ const meta = {
   argTypes: {
     locale: {
       control: "text",
-      description: "The locale numbers are written in, such as de-DE",
+      description: "The locale numbers are written in, such as `de-DE`",
     },
     list: {
       control: false,
       description:
-        "The list's state from useListControls, which adds the toolbar",
+        "The list's state from `useListControls`, which adds the toolbar",
     },
     title: { control: "text", description: "A visible title in the toolbar" },
     headingLevel: {
@@ -109,15 +109,16 @@ const meta = {
     },
     toolbar: {
       control: false,
-      description: "Replaces the toolbar, or false drops it",
+      description: "Replaces the toolbar, or `false` drops it",
     },
     chips: {
       control: false,
-      description: "Replaces the filter chips, or false drops them",
+      description: "Replaces the filter chips, or `false` drops them",
     },
     loadMore: {
       control: false,
-      description: "Content under the grid in place of the page bar",
+      description:
+        'Content under the grid, such as a "Load more" button; set `paged` to `false` with it',
     },
     items: {
       control: "object",
@@ -138,11 +139,13 @@ const meta = {
     },
     label: {
       control: "text",
-      description: "The list's name for screen readers",
+      description:
+        "The list's name for screen readers, such as Patterns for sale",
     },
     minItemWidth: {
       control: "text",
-      description: "The narrowest an item gets before the grid drops a column",
+      description:
+        "The narrowest an item gets before the grid drops a column, as a CSS length",
     },
     gap: {
       control: "select",
@@ -152,11 +155,12 @@ const meta = {
     loading: {
       control: "boolean",
       description:
-        "Replaces the grid with a loading state, for the first fetch",
+        "Replaces the grid with a loading state, or with `renderSkeleton` placeholders, for the first fetch",
     },
     loadingCount: {
       control: "number",
-      description: "How many renderSkeleton placeholders to draw while loading",
+      description:
+        "How many `renderSkeleton` placeholders to draw while loading",
     },
     renderSkeleton: {
       control: false,
@@ -227,7 +231,7 @@ const meta = {
     busy: {
       control: "boolean",
       description:
-        "Marks the cards as being replaced: they stay, dimmed and inert",
+        "Marks the cards as being replaced, such as after a page change: they stay, dimmed, and can't be used",
     },
   },
   parameters: { layout: "padded" },
@@ -268,7 +272,7 @@ export const WithPagination: Story = {
   args: { defaultPageSize: 2 },
 };
 
-/** `paginationVariant` sets the shape of the page controls: page numbers, words, or arrows alone, the default here. */
+/** `paginationVariant` sets the shape of the page controls: page numbers, words, or arrows alone, which is the default. */
 export const PaginationVariants: Story = {
   args: { defaultPageSize: 2 },
   render: (args) => (

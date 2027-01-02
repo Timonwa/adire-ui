@@ -46,7 +46,7 @@ export async function DocsPageView({ source, href }: DocsPageViewProps) {
   const isComponentsSection = getNavSection(href) === "components";
   const groupTitle =
     place.group?.title ?? (isComponentsSection ? "Components" : "Docs");
-  const groupHref = place.group ? toDocsHref(place.group.id) : undefined;
+  const groupHref = place.group ? toDocsHref(place.group.folder) : undefined;
   const sectionCrumb = isComponentsSection
     ? [
         href === ROUTES.docs.components

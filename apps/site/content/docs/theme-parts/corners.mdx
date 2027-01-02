@@ -1,0 +1,106 @@
+---
+title: "Corners"
+description: "Make every corner in your app rounder or squarer with one value in your theme, and find the variable and class for each step."
+---
+
+One value, `--radius`, sets how round your app is. Buttons, fields, cards, and dialogs take their corners from it, so they always match:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+import { Card, CardBody, CardHeader, CardTitle } from "@/ui/composites/card";
+
+export default function ThemeCorners() {
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>Name your pattern</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <div className="grid gap-4">
+          <Input label="Pattern name" defaultValue="Moonlight" />
+          <Button>Save the pattern</Button>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
+```
+
+To try the examples on this page in your app, add the components they use with `npx adire-ui add button card input`.
+
+## Change every corner
+
+Edit `--radius` in the `@theme` block of your theme file, between the `Style:` comments:
+
+```css title="adire-ui/themes/default.css"
+--radius: 0.5rem;
+```
+
+A larger value is rounder. For square corners, use `0rem`, and keep the unit, because every step is worked out from it.
+
+To try values before you choose one, move the **Corner radius** slider in the [theme builder](/builder).
+
+## Every step
+
+Each step is `--radius` multiplied by a fixed number, so they all move together. The samples show this site's theme, Lilac:
+
+<ThemeValues group="corners" />
+
+Change `--radius` rather than a step. A step you set to a size of its own stops following it.
+
+## Change one component
+
+Many components have a `radius` prop, which takes the same steps:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function OneComponent() {
+  return (
+    <>
+      <Button radius="none">None</Button>
+      <Button radius="md">Medium</Button>
+      <Button radius="xl">Extra large</Button>
+      <Button radius="full">Full</Button>
+    </>
+  );
+}
+```
+
+Two of its values aren't steps, so your theme doesn't change them: `none` is always square, and `full` is always a pill or a circle. Badge and Avatar use `full` unless you say otherwise, and a Switch is always fully round, so they stay round in a theme with square corners.
+
+## Change one area
+
+To give one part of a page other corners, set the steps in your `overrides.css`. Setting `--radius` there does nothing, because the steps have already been worked out for the whole page:
+
+```css title="overrides.css"
+.pattern-gallery {
+  --radius-md: 0.125rem;
+  --radius-lg: 0.25rem;
+}
+```
+
+Inside an element with `className="pattern-gallery"`, every component that uses these two steps takes these corners. [Customize with overrides.css](/docs/theming/overrides) covers the file.
+
+## Round your own elements
+
+Use the classes from the table, such as `rounded-lg`. They're Tailwind CSS's own names with your theme's sizes, so an element that already has one follows your theme. Classes your theme doesn't set, such as `rounded-4xl`, keep Tailwind CSS's size.
+
+When one rounded box sits close inside another, give the inner one a smaller step so the curves line up:
+
+```tsx preview
+export default function NestedCorners() {
+  return (
+    <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-2">
+      <div className="rounded-lg bg-accent-soft p-4">Indigo and white</div>
+    </div>
+  );
+}
+```
+
+## Next steps
+
+- [Styles](/docs/theming/styles): change corners, spacing, and shadows together.
+- [Spacing](/docs/theme-parts/spacing): the other value that changes the shape of every control.
+- [Scales](/docs/utilities/scales): change which step a `radius` value uses.

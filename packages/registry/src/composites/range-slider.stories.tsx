@@ -39,12 +39,13 @@ const meta = {
     max: { control: "number", description: "The highest value" },
     value: {
       control: false,
-      description: "The selected range as [low, high]",
+      description:
+        "The selected range as `[low, high]`, when you keep it in state",
     },
     onValueChange: {
       control: false,
       description:
-        "Called with the new [low, high] when a thumb moves or a bound is typed",
+        "Called with the new `[low, high]` when a thumb moves or a bound is typed",
     },
     defaultValue: {
       control: false,
@@ -53,7 +54,8 @@ const meta = {
     },
     onValueCommit: {
       control: false,
-      description: "Called with [low, high] once the reader lets go",
+      description:
+        "Called with `[low, high]` once the reader lets go of a thumb or a key, or leaves a typed field",
     },
     minStepsBetweenThumbs: {
       control: "number",
@@ -62,12 +64,13 @@ const meta = {
     step: {
       control: "number",
       description:
-        "How far one arrow key moves a thumb; about 1% of the span by default",
+        "How far one arrow key moves a thumb, and the steps values snap to; about 1% of the span by default",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The track height, thumb size, legend and fields",
+      description:
+        "The track's height, the thumbs' size, the legend, and the fields",
     },
     tone: {
       control: "select",
@@ -89,7 +92,8 @@ const meta = {
     },
     parseFieldValue: {
       control: false,
-      description: "Reads a typed field's text as a value, or null",
+      description:
+        "Reads a typed field's text as a value, or `null` while it isn't a number",
     },
     hideFields: {
       control: "boolean",
@@ -98,7 +102,7 @@ const meta = {
     labels: {
       control: "object",
       description:
-        "The slider's words, to replace any of the English defaults, such as for translation",
+        "The typed fields' labels and the thumbs' accessible names, for another language",
     },
     fieldStart: {
       control: false,
@@ -149,7 +153,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Each size sets the track, the ends and the fields together. */
+/** Each size sets the track, the ends, and the fields together. */
 export const Sizes: Story = {
   args: { defaultValue: [20, 60] },
   render: (args) => (

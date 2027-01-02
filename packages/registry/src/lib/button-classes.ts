@@ -20,7 +20,7 @@ import {
 export type ButtonVariant = InteractiveVariant;
 /** A value of `tone`: the color family, such as `primary` or `danger`. */
 export type ButtonTone = Tone;
-/** A value of `size`: the height, padding, text size and icon size together, from `xs` to `3xl`. */
+/** A value of `size`: the height, padding, text size, and icon size together, from `xs` to `3xl`. */
 export type ButtonSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type ButtonRadius = Radius;
@@ -131,13 +131,13 @@ export interface ButtonStyleProps {
   /** How much the button stands out. Give the main action on a screen `solid`, and the actions beside it a quieter variant. */
   variant?: ButtonVariant;
   /**
-   * The color family. Use `danger` for an action that deletes something.
+   * The color family. Use `danger` for an action that deletes something. Without one, `getButtonClasses` uses `primary`.
    * @default The tone of a container that sets `ButtonToneContext`, such as Alert, or "primary"
    */
   tone?: ButtonTone;
-  /** Sets the height, padding, text size and icon size together. */
+  /** Sets the height, padding, text size, and icon size together. A field at the same `size` has the same height. */
   size?: ButtonSize;
-  /** Defaults to `md`, the step form fields use, so a button beside an input shares its corners. */
+  /** The corners, from `none` to `full`. The default is the step form fields use, so a button beside an input matches it. */
   radius?: ButtonRadius;
   /** Stretches the button to the width of its container. */
   fullWidth?: boolean;
@@ -146,17 +146,17 @@ export interface ButtonStyleProps {
    * @default "center"
    */
   justify?: ButtonJustify;
-  /** Classes added after Button's own, which win where they clash. */
+  /** Classes added after the button's own, which win where they clash. */
   className?: string;
 }
 
 /** What `getButtonClasses` takes: Button's style props, and whether a toggle is pressed. */
 export interface ButtonClassesOptions extends ButtonStyleProps {
-  /** For a toggle, whether it's on, which makes it look pushed in. Leave it out for a button that isn't a toggle. `link` ignores it, since a link has nothing to push in. */
+  /** For a toggle, whether it's on, which makes it look pushed in. Leave it out for a button that isn't a toggle. The `link` variant ignores it. */
   pressed?: boolean;
 }
 
-/** Returns Button's classes for an element that can't be a Button, such as the label of a file input. */
+/** Returns Button's classes as one string, for an element that can't be a Button, such as the label of a file input. Works in a server component. */
 export function getButtonClasses({
   variant = "solid",
   tone = "primary",
@@ -206,13 +206,13 @@ export const GHOST_ITEM_CLASSES = {
   peer: "text-muted peer-not-checked:peer-enabled:hover:bg-neutral-soft peer-not-checked:peer-enabled:hover:text-text",
 } as const;
 
-/** The props `getRowClasses` takes. */
+/** What `getRowClasses` takes: the row's corners, and classes of your own. */
 export type RowStyleProps = Pick<ButtonStyleProps, "radius" | "className">;
 
 /**
  * Returns the classes for one row of a list, such as a menu's item or a tree's row. It has
- * a neutral ghost Button's hover, corners and focus ring, and takes its text size and
- * padding from the list.
+ * a neutral ghost Button's hover, corners, and focus ring, and no padding or text size, which
+ * you add with `className`.
  */
 export function getRowClasses({
   radius = "md",

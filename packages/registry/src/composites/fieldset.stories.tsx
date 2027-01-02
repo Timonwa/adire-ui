@@ -35,7 +35,7 @@ const meta = {
     error: {
       control: "text",
       description:
-        "An error message for the whole group; sets `aria-invalid` on the fieldset",
+        "An error message for the whole group; sets `aria-invalid` on the `<fieldset>`",
     },
     layout: {
       control: "inline-radio",
@@ -59,13 +59,14 @@ const meta = {
     },
     minColumnWidth: {
       control: "text",
-      description: "The narrowest a column gets in the `columns` layout",
+      description:
+        "The narrowest a column gets in the `columns` layout, as a CSS length",
     },
     size: {
       control: "select",
       options: [...SIZES],
       description:
-        "The legend and helper text size and the gap between controls",
+        "The text size of the legend and the lines under it, and the gap between controls",
     },
     children: {
       control: false,

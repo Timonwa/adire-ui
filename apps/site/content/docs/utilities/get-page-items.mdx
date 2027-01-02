@@ -1,11 +1,11 @@
 ---
 title: "getPageItems"
-description: "Returns the row of page numbers and gaps Pagination's numbers shape shows, for page controls you build yourself."
+description: "Returns the page numbers to show in a row, such as 1 … 9 10 11 … 20, for page controls you draw yourself."
 ---
 
 ## Install
 
-`getPageItems` ships in the `pagination` item, beside [Pagination](/docs/composites/pagination). Pagination, [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid) install it for you. To add it on its own, run:
+The function is in the `pagination` item, which [Pagination](/docs/composites/pagination), [DataTable](/docs/composites/data-table), and [CardGrid](/docs/composites/card-grid) bring with them. To add it on its own, run:
 
 ```bash
 npx adire-ui add pagination
@@ -13,117 +13,106 @@ npx adire-ui add pagination
 
 ## Usage
 
-Import the helper from the `composites` folder in your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { getPageItems } from "@/ui/composites/pagination";
 ```
 
-Pass the current page and the page count, and optionally `siblingCount` and `boundaryCount` in an object, both `1` by default. It returns page numbers, with `"gap-start"` and `"gap-end"` where a stretch of pages is left out:
+Pass the page the reader is on, and how many pages there are. It returns the numbers to show, with a gap where pages are left out:
 
 ```tsx
 getPageItems(10, 20); // [1, "gap-start", 9, 10, 11, "gap-end", 20]
 ```
 
-`getPageItems` is a plain function with no state. `pagination.tsx` has no `"use client"`, so it runs in a server component too.
+It's a plain function in a file with no `"use client"`, so it also works in a server component.
 
 ## When to use it
 
-Use `getPageItems` to draw page numbers in controls of your own, such as a compact pager in a sidebar or one with a different look. For finished controls, use one of these:
+Use `getPageItems` for page numbers that Pagination can't draw the way you want, such as in a dropdown or with a label under each. These do nearby jobs:
 
-- **[Pagination](/docs/composites/pagination)** with `variant="numbers"` calls `getPageItems` with its `siblingCount` and `boundaryCount`, both `1` by default, and draws the row as buttons or links.
-- **[usePaging](/docs/utilities/use-paging)** works out the page, the page count and the items to show, which `getPageItems` needs as input.
+- **[Pagination](/docs/composites/pagination)** draws this row as finished buttons or links. Try its `className`, `size`, and `radius` first.
+- **[usePaging](/docs/utilities/use-paging)** works out the page, the page count, and the items on each page.
 
 ## Examples
 
-### Get the row of pages
+### Draw your own page numbers
 
-While every page fits, `getPageItems` returns them all. Past that, it keeps the first and last pages, the current page and its neighbors, and puts a gap in each stretch it leaves out:
-
-```tsx
-getPageItems(3, 7); // [1, 2, 3, 4, 5, 6, 7]
-getPageItems(1, 20); // [1, 2, 3, 4, 5, "gap-end", 20]
-getPageItems(10, 20); // [1, "gap-start", 9, 10, 11, "gap-end", 20]
-getPageItems(20, 20); // [1, "gap-start", 16, 17, 18, 19, 20]
-```
-
-A gap never stands for one page alone: the page is shown in its place. Once the pages stop fitting, the row is always the same length, `2 × boundaryCount + 2 × siblingCount + 3` items, so the controls don't shift as the reader moves.
-
-### Show more pages beside the current one
-
-`siblingCount` sets how many pages show on each side of the current page:
-
-```tsx
-getPageItems(10, 20, { siblingCount: 2 }); // [1, "gap-start", 8, 9, 10, 11, 12, "gap-end", 20]
-getPageItems(10, 20, { siblingCount: 0 }); // [1, "gap-start", 10, "gap-end", 20]
-```
-
-### Keep more pages at each end
-
-`boundaryCount` sets how many pages always show at the start and the end, so they stay one press away. A `boundaryCount` of `0` drops the first and last pages:
-
-```tsx
-getPageItems(10, 20, { boundaryCount: 2 }); // [1, 2, "gap-start", 9, 10, 11, "gap-end", 19, 20]
-getPageItems(10, 20, { boundaryCount: 0 }); // ["gap-start", 9, 10, 11, "gap-end"]
-```
-
-### Hold the page in range first
-
-`getPageItems` doesn't check `page` against `pageCount`, so pass a page that's already between `1` and the page count. Pagination holds it with `clampNumber` from [number](/docs/utilities/number) before it calls `getPageItems`:
-
-```tsx
-const current = clampNumber(page, { min: 1, max: Math.max(pageCount, 1) });
-const items = getPageItems(current, pageCount);
-```
-
-A `pageCount` of `0` returns an empty array.
-
-### Draw your own page controls
-
-Render each number as a control and each gap as an ellipsis. `"gap-start"` and `"gap-end"` differ, so every item works as a React `key`. Mark the current page with `aria-current="page"`. Hide the gaps from screen readers, since the page numbers on either side already say pages were left out:
+Each number becomes a control, and each gap a "…". The two gaps have different names, so every item works as a React `key`:
 
 ```tsx preview
 import { useState } from "react";
 import { getPageItems } from "@/ui/composites/pagination";
 
-export default function CompactPager() {
+export default function PageNumbers() {
   const [page, setPage] = useState(10);
 
   return (
     <nav aria-label="Pattern pages">
-      <ol className="flex items-center gap-1 text-sm">
+      <ul className="flex gap-3">
         {getPageItems(page, 20).map((item) =>
           typeof item === "number" ? (
             <li key={item}>
               <button
                 type="button"
+                aria-label={`Page ${item}`}
                 aria-current={item === page ? "page" : undefined}
-                aria-label={`Go to page ${item}`}
+                className="min-w-8 border-b-2 border-transparent py-1 aria-[current]:border-accent aria-[current]:font-semibold"
                 onClick={() => setPage(item)}
-                className={
-                  item === page
-                    ? "size-8 rounded-md bg-accent text-on-accent"
-                    : "size-8 rounded-md text-text hover:bg-surface-raised"
-                }
               >
                 {item}
               </button>
             </li>
           ) : (
-            <li key={item} aria-hidden="true" className="px-1 text-subtle">
+            <li key={item} aria-hidden className="py-1">
               …
             </li>
           ),
         )}
-      </ol>
+      </ul>
     </nav>
   );
 }
 ```
 
+### See what it returns
+
+While every page fits, you get them all. After that, you get the first page, the last page, and the ones around the current page:
+
+```tsx
+getPageItems(3, 7); // [1, 2, 3, 4, 5, 6, 7]
+getPageItems(1, 20); // [1, 2, 3, 4, 5, "gap-end", 20]
+getPageItems(20, 20); // [1, "gap-start", 16, 17, 18, 19, 20]
+```
+
+A gap always stands for two pages or more, because one page alone is shown instead. Once there are gaps, the row has the same number of items on every page, so the controls don't move as the reader goes through them.
+
+### Show more numbers
+
+`siblingCount` is how many pages show on each side of the current one, and `boundaryCount` is how many show at each end. Both are `1` by default:
+
+```tsx
+getPageItems(10, 20, { siblingCount: 2 }); // [1, "gap-start", 8, 9, 10, 11, 12, "gap-end", 20]
+getPageItems(10, 20, { boundaryCount: 2 }); // [1, 2, "gap-start", 9, 10, 11, "gap-end", 19, 20]
+getPageItems(10, 20, { boundaryCount: 0 }); // ["gap-start", 9, 10, 11, "gap-end"]
+```
+
+### Keep the page in range
+
+`getPageItems` expects a page between 1 and the page count, and doesn't check it. When the page comes from an address, hold it in range first with [`clampNumber`](/docs/utilities/number):
+
+```tsx
+import { clampNumber } from "@/lib/utils/number";
+
+const current = clampNumber(page, { min: 1, max: pageCount });
+const items = getPageItems(current, pageCount);
+```
+
+With a page count of `0`, it returns an empty array.
+
 ## API reference
 
-`getPageItems` and the type of each item it returns, with their definitions and doc comments, read from `composites/pagination.tsx`:
+This is the function, its options, and the type of each item it returns:
 
 <ExportReference
   file="composites/pagination.tsx"
@@ -134,12 +123,12 @@ export default function CompactPager() {
 
 <Cards>
   <Card title="Pagination" href="/docs/composites/pagination">
-    Finished page controls that draw this row in the `numbers` shape.
+    Finished page controls, as buttons or links.
   </Card>
   <Card title="usePaging" href="/docs/utilities/use-paging">
-    Work out the page, the page count and the items for a paged list.
+    The page, the page count, and the items on each page.
   </Card>
   <Card title="number" href="/docs/utilities/number">
-    Hold a page between the first and the last with `clampNumber`.
+    `clampNumber`, and helpers for writing numbers.
   </Card>
 </Cards>

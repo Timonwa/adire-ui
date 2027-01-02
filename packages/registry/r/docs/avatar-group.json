@@ -51,7 +51,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Each face's diameter, the count's size and the overlap together"
+          "description": "Each face's diameter, the count's size, and the overlap together"
         },
         {
           "name": "radius",
@@ -82,7 +82,7 @@
           ],
           "required": false,
           "default": "\"auto\"",
-          "description": "The color behind initials. `auto` picks one from each name"
+          "description": "The color behind initials. `auto` makes one from each name"
         },
         {
           "name": "remainingLabel",
@@ -139,7 +139,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the faces, the count and the overlap together.",
+      "description": "Each size sets the faces, the count, and the overlap together.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <AvatarGroup people={PEOPLE} size={size} label={`Attendees at ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {

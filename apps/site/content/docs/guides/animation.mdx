@@ -1,0 +1,321 @@
+---
+title: "Add your own animation"
+description: "Animate your app's content as it appears and as it leaves, use an animation library such as Motion with the components, and respect reduced motion."
+---
+
+Adire UI's components [bring their own animation](/docs/theming/animation). This guide is for the content you put around and inside them: a new item in a list, a note that comes and goes, or a row that someone deletes.
+
+Start with CSS, which handles anything that appears, shows, or hides. Add a library when an item has to animate out as it's deleted, when a list has to close the gap, or for a drag or a spring.
+
+The examples in the next two sections use three components. Add them with:
+
+```bash
+npx adire-ui add button card checkbox
+```
+
+## Animate content as it appears
+
+Put an [`animate-` class](/docs/theming/animation#animate-your-own-elements) on the element. In this list, a new pattern slides into place and the ones already there stay still:
+
+```tsx preview
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Card } from "@/ui/composites/card";
+
+const PATTERNS = ["Moonlight", "Cassava leaf", "River stones", "Market day"];
+
+export default function PatternList() {
+  const [count, setCount] = useState(1);
+  const isFull = count === PATTERNS.length;
+
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <ul className="grid gap-2">
+        {PATTERNS.slice(0, count).map((pattern) => (
+          <li key={pattern} className="animate-slide-up">
+            <Card size="sm">{pattern}</Card>
+          </li>
+        ))}
+      </ul>
+      <Button
+        className="w-fit"
+        onClick={() => setCount(isFull ? 1 : count + 1)}
+      >
+        {isFull ? "Start again" : "Add a pattern"}
+      </Button>
+    </div>
+  );
+}
+```
+
+React adds only the new item to the page, so only that one plays. Give each item a `key` that stays with it, such as its id. With an index as the key, React can't tell a new first item from the old one, so the wrong item animates.
+
+An element that's there from the start plays once as the page loads. That works in a server component too. The example has `"use client"` only because it keeps state.
+
+## Animate content as it leaves
+
+React takes an element out of the page at once, which leaves nothing to animate. For something that shows and hides, keep the element in the page and hide it with a class instead. This note fades and slides both ways:
+
+```tsx preview
+"use client";
+
+import { useState } from "react";
+import { Checkbox } from "@/ui/base/checkbox";
+import { Card } from "@/ui/composites/card";
+import { cn } from "@/lib/utils/cn";
+
+export default function GiftOption() {
+  const [isGift, setIsGift] = useState(false);
+
+  return (
+    <div className="grid min-h-32 w-full max-w-sm content-start gap-3">
+      <Checkbox
+        label="Send it as a gift"
+        checked={isGift}
+        onChange={(event) => setIsGift(event.target.checked)}
+      />
+      <Card
+        size="sm"
+        className={cn(
+          "transition-[opacity,translate,display] transition-discrete duration-base ease-out-expo",
+          "starting:-translate-y-2 starting:opacity-0",
+          !isGift && "hidden -translate-y-2 opacity-0",
+        )}
+      >
+        We wrap the cloth in paper and leave out the price.
+      </Card>
+    </div>
+  );
+}
+```
+
+The classes do three jobs:
+
+- **Stay until the fade is over.** `transition-discrete`, with `display` in the transition, holds the card on screen while it fades out. Then `hidden` takes effect, and the keyboard and screen readers skip the card.
+- **Come from somewhere.** The `starting:` classes are how the card looks just before it shows. Without them, it appears at once.
+- **Go somewhere.** The line with `!isGift` is how the card looks when it's hidden, which is where it moves to as it leaves.
+
+Browsers don't all support both directions. In Firefox, the card fades in and then disappears at once, and in older browsers it does neither.
+
+## Use an animation library
+
+The examples here use [Motion](https://motion.dev), and the same advice holds for another library. Install it in your app:
+
+```bash
+npm install motion
+```
+
+Then add the components that the next examples use:
+
+```bash
+npx adire-ui add button card close-button modal
+```
+
+Motion runs in the browser. In a framework with Server Components, such as Next.js, use it in a file that starts with `"use client"`.
+
+### Wrap a component
+
+Put the animated element around the component. The library moves the wrapper, and the component keeps its own hover and focus styles. This list fades out an item as it's removed, then closes the gap:
+
+```tsx title="src/app/saved-patterns.tsx"
+"use client";
+
+import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { CloseButton } from "@/ui/base/close-button";
+import { Card, CardHeader, CardTitle } from "@/ui/composites/card";
+
+export function SavedPatterns() {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [patterns, setPatterns] = useState([
+    "Moonlight",
+    "Cassava leaf",
+    "River stones",
+  ]);
+
+  const removePattern = (pattern: string, button: HTMLButtonElement) => {
+    // Motion turns off an item as it leaves, so focus has to move first.
+    const buttons = [
+      ...(listRef.current?.querySelectorAll<HTMLButtonElement>(
+        "li:not([inert]) button",
+      ) ?? []),
+    ];
+    const index = buttons.indexOf(button);
+    const next = buttons[index + 1] ?? buttons[index - 1] ?? listRef.current;
+    next?.focus();
+    setPatterns((current) => current.filter((name) => name !== pattern));
+  };
+
+  return (
+    <ul
+      ref={listRef}
+      tabIndex={-1}
+      aria-label="Saved patterns"
+      className="grid gap-2"
+    >
+      <AnimatePresence initial={false}>
+        {patterns.map((pattern) => (
+          <motion.li key={pattern} layout exit={{ opacity: 0, x: -24 }}>
+            <Card size="sm">
+              <CardHeader
+                action={
+                  <CloseButton
+                    label={`Remove ${pattern}`}
+                    onClick={(event) =>
+                      removePattern(pattern, event.currentTarget)
+                    }
+                  />
+                }
+              >
+                <CardTitle>{pattern}</CardTitle>
+              </CardHeader>
+            </Card>
+          </motion.li>
+        ))}
+      </AnimatePresence>
+    </ul>
+  );
+}
+```
+
+`AnimatePresence` keeps a removed item in the page until its `exit` has played. Keep `AnimatePresence` itself in the page, and give each item directly inside it a `key`. `layout` slides the others into the gap.
+
+The button that removes an item leaves with it, so `removePattern` moves keyboard focus to the next button, or to the list after the last one. [`keepFocusNearby`](/docs/utilities/keep-focus-nearby), which does this for other lists, acts too late here. Motion sets `inert` on an item while it leaves, and that takes focus away at once.
+
+### Animate the component itself
+
+To move the component's own element, pass the component to `motion.create`. This button grows under the pointer and shrinks as it's pressed:
+
+```tsx title="src/app/save-button.tsx"
+"use client";
+
+import { motion } from "motion/react";
+import { Button } from "@/ui/base/button";
+
+const MotionButton = motion.create(Button);
+
+export function SaveButton() {
+  return (
+    <MotionButton whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+      Save the pattern
+    </MotionButton>
+  );
+}
+```
+
+It works because Button passes its `ref` and `style` to the `<button>`. Call `motion.create` outside your component. Inside, it makes a new component on every render, which loses the animation and the button's state.
+
+Wrap the component instead when:
+
+- **It doesn't take `style`**, as Modal, AlertDialog, and Drawer don't, or it uses `style` for its own position, as Popover does.
+- **Its own CSS animates the same property.** A Card or Banner with `href` has a transition on `transform`, which makes a library's movement lag.
+
+Don't pass `motion.div` to a Card's `as` prop. The card's types don't know `animate` or `exit`.
+
+### Animate inside a panel
+
+Let Modal, Drawer, Popover, and the other panels open and close themselves. The browser shows and hides them, and their CSS holds them on screen as they close. Keep the panel in the page and change `open`. If you render it only while it's open, it's cut off without its closing animation, even inside `AnimatePresence`.
+
+What's inside is yours to animate. It stays in the page while the panel is closed, so start the animation from the same `open`:
+
+```tsx title="src/app/order-received.tsx"
+"use client";
+
+import { useState } from "react";
+import { motion } from "motion/react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export function OrderReceived() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Place the order</Button>
+      <Modal open={open} onOpenChange={setOpen} title="Order received">
+        <motion.p
+          initial={false}
+          animate={open ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.3, delay: open ? 0.15 : 0 }}
+        >
+          Gbemi Haruna starts on your cloth on Monday.
+        </motion.p>
+      </Modal>
+    </>
+  );
+}
+```
+
+To change how the panel itself arrives, [use classes](/docs/theming/animation#change-how-a-panel-arrives).
+
+## Check for reduced motion
+
+For readers who ask for less motion, Adire UI's stylesheet [ends CSS animations at once](/docs/theming/animation#what-readers-who-ask-for-less-motion-get), yours included. Movement that a script runs, delays, and view transitions are left for you.
+
+### With Motion
+
+Wrap your app in `MotionConfig` once. With `reducedMotion="user"`, movement jumps straight to its end for those readers, and fades stay. Without it, Motion animates for everyone:
+
+```tsx title="src/app/providers.tsx"
+"use client";
+
+import type { ReactNode } from "react";
+import { MotionConfig } from "motion/react";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+}
+```
+
+Put `<Providers>` around your app, in the file that renders it.
+
+### In your own code
+
+Read the setting just before you move something. This button scrolls smoothly only for readers who haven't asked for less:
+
+```tsx title="src/app/back-to-top.tsx"
+"use client";
+
+import { Button } from "@/ui/base/button";
+
+export function BackToTop() {
+  const scrollToTop = () => {
+    const isReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({ top: 0, behavior: isReduced ? "instant" : "smooth" });
+  };
+
+  return (
+    <Button variant="outline" onClick={scrollToTop}>
+      Back to the top
+    </Button>
+  );
+}
+```
+
+Anything that starts on its own and moves for more than five seconds also needs a way to pause it, for every reader.
+
+### With a delay or a view transition
+
+A delay still runs, so an element with `delay-300` waits, then jumps. Write `motion-safe:delay-300` to give the delay only to readers who get the movement.
+
+The browser's view transitions play on parts of the page that the stylesheet doesn't reach. If you use them, turn them off in your [`overrides.css`](/docs/theming/overrides):
+
+```css title="overrides.css"
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+```
+
+## Next steps
+
+- [Animation](/docs/theming/animation) covers what the components do, and how to make it quicker, slower, or off.
+- [Motion](/docs/theme-parts/motion) lists the durations and curves to use in your own transitions.
+- [Accessibility](/docs/guides/accessibility) covers what else is yours to check.

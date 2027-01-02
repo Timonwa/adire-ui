@@ -2,7 +2,7 @@
   "name": "visually-hidden",
   "type": "registry:ui",
   "title": "Visually hidden",
-  "description": "Hides content from sight but keeps it for screen readers, such as the words that finish an icon's meaning. With focusable, it shows while something inside has focus.",
+  "description": "Hides text from view but keeps it for screen readers, such as the words that finish an icon's meaning. With `focusable`, it shows while something inside it has focus.",
   "registryDependencies": [
     "@adire-ui/cn"
   ],
@@ -10,7 +10,7 @@
     {
       "path": "src/base/visually-hidden.tsx",
       "type": "registry:ui",
-      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** VisuallyHidden's props, plus a `<span>`'s attributes. */\nexport interface VisuallyHiddenProps extends ComponentProps<\"span\"> {\n  /** Shows the content while something inside it has focus, such as a link only keyboard users reach. */\n  focusable?: boolean;\n}\n\n/**\n * Hides content from sight but keeps it for screen readers, such as words that finish an\n * icon's meaning. The content stays in the page, so it's read, found by search and\n * translated.\n */\nexport function VisuallyHidden({\n  focusable = false,\n  className,\n  ...props\n}: VisuallyHiddenProps) {\n  return (\n    <span\n      /* The hidden content. */\n      data-slot=\"visually-hidden\"\n      className={cn(\n        \"sr-only\",\n        focusable && \"focus-within:not-sr-only\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils/cn\";\n\n/** VisuallyHidden's props, plus every `<span>` attribute. */\nexport interface VisuallyHiddenProps extends ComponentProps<\"span\"> {\n  /** Shows the content while something inside it has focus, such as a link only keyboard users reach. */\n  focusable?: boolean;\n}\n\n/**\n * Hides content from sight but keeps it for screen readers, such as words that finish an\n * icon's meaning. The content stays in the page, so translation tools\n * translate it too.\n */\nexport function VisuallyHidden({\n  focusable = false,\n  className,\n  ...props\n}: VisuallyHiddenProps) {\n  return (\n    <span\n      /* The hidden content. */\n      data-slot=\"visually-hidden\"\n      className={cn(\n        \"sr-only\",\n        focusable && \"focus-within:not-sr-only\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
     }
   ],
   "meta": {

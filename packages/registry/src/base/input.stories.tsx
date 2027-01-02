@@ -50,7 +50,7 @@ const meta = {
     wrapperClassName: {
       control: "text",
       description:
-        "Classes for the outer box holding the label, the input and the lines under it",
+        "Classes for the outer box holding the label, the input, and the lines under it",
     },
     label: {
       control: "text",
@@ -60,7 +60,7 @@ const meta = {
     hint: {
       control: "text",
       description:
-        "A short note at the end of the label's row, such as Optional, read as part of the description",
+        "A short note at the end of the label's row, such as `Optional`, which screen readers read as part of the description",
     },
     description: {
       control: "text",
@@ -81,7 +81,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The height, padding and text size together, matching Button's heights",
+        "The height, padding, and text size together, matching Button's heights",
     },
     required: {
       control: "boolean",
@@ -107,7 +107,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Label, control and message in one field, wired together, with nothing to connect by hand. */
+/** Label, control, and message in one field, wired together, with nothing to connect by hand. */
 export const Default: Story = {};
 
 /** Each look: a border, or a tint with no border. */

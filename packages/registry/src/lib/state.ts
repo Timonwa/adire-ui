@@ -131,7 +131,7 @@ function isSameValue(one: unknown, two: unknown): boolean {
 
 /**
  * Holds a value the caller may control, for a component that takes `value`,
- * `defaultValue` and `onValueChange`. With `value` set, it reads that and only reports
+ * `defaultValue`, and `onValueChange`. With `value` set, it reads that and only reports
  * changes; with `value` undefined, it keeps its own state, starting at `defaultValue`.
  * With `resetWith`, it goes back to where it started when its form is reset.
  */

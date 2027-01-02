@@ -77,9 +77,9 @@ export interface ListboxSingleProps {
   multiple?: false;
   /** The chosen value, to control the list, or `""` for none. Pair it with `onValueChange`. */
   value?: string;
-  /** The value chosen at first, when you don't pass `value`. */
+  /** The value chosen at first, when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string;
-  /** Called with the chosen option's `value`. */
+  /** Called with the chosen option's `value` when the reader chooses a different one. */
   onValueChange?: (value: string) => void;
 }
 
@@ -89,7 +89,7 @@ export interface ListboxMultipleProps {
   multiple: true;
   /** The chosen values, to control the list. Pair it with `onValueChange`. */
   value?: string[];
-  /** The values chosen at first, when you don't pass `value`. */
+  /** The values chosen at first, when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string[];
   /** Called with the new list of chosen values, in the options' order. */
   onValueChange?: (value: string[]) => void;
@@ -119,7 +119,7 @@ export interface ListboxBaseProps extends Omit<
 }
 
 /**
- * Listbox's props. Pass a visible `label`, an `aria-label` or an `aria-labelledby`, and
+ * Listbox's props. Pass a visible `label`, an `aria-label`, or an `aria-labelledby`, and
  * `multiple` to choose several: the value is then a list of strings.
  */
 export type ListboxProps = ListboxBaseProps &
@@ -155,7 +155,7 @@ function toList(value: string | string[] | undefined): string[] | undefined {
 
 /**
  * A list of options shown in place, where the reader chooses one or several, such as the
- * markets a cloth ships to. It's the ARIA listbox pattern: one Tab stop, the arrows and
+ * markets a cloth ships to. It follows the ARIA listbox pattern: one Tab stop, the arrows and
  * typing move through the options, and Space or Enter chooses. The chosen values submit
  * with a form through hidden inputs.
  */

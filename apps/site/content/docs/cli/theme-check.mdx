@@ -1,0 +1,151 @@
+---
+title: "theme check"
+description: "Find missing variables and hard-to-read colors in your themes with `npx adire-ui theme check`, and fix each failure it lists."
+---
+
+`theme check` reads the themes in your app and finds two kinds of problem: a variable a theme leaves out, and two colors too close to read. It changes nothing. Run it after you edit a theme by hand, and after you update Adire UI.
+
+In your app's folder, run:
+
+```bash
+npx adire-ui theme check
+```
+
+That checks every theme in your app. To check only some, name them:
+
+```bash
+npx adire-ui theme check market ocean
+```
+
+To check a theme file by itself, without your app's CSS, give its path, such as `./market.css`.
+
+## What it checks
+
+- **Variables:** the theme sets every variable Adire UI's components need, in light mode and in dark mode, and reads none that don't exist.
+- **Contrast:** each pair of colors the components put together is readable in light mode, in dark mode, and in high contrast, if the theme has it.
+- **Your own CSS:** your main stylesheet and the files it imports count too, because their colors win over the theme's. Set your light values above your first `[data-mode="dark"]` rule, because the check reads everything after that as dark mode.
+
+Light and dark mode have to meet [WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/quickref/). High contrast has to go further, for readers who ask their system for it:
+
+| Mode           | Text against its background | Focus rings, field borders, and other controls |
+| -------------- | --------------------------- | ---------------------------------------------- |
+| Light and dark | 4.5:1                       | 3:1                                            |
+| High contrast  | 7:1                         | 4.5:1                                          |
+
+It can't know which colors you put together in your own code. Check those yourself.
+
+## Read the result
+
+Each theme gets a line for its variables and one for its contrast, or a line for each failure. The exit code tells a script whether anything failed:
+
+| `theme check` prints                      | What it means                                                              | Exit code |
+| ----------------------------------------- | -------------------------------------------------------------------------- | --------- |
+| `market: every variable declared`         | The theme leaves nothing out.                                              | `0`       |
+| `market: contrast passes WCAG AA, …`      | Every pair of colors is readable, in the modes the line names.             | `0`       |
+| `FAIL market: --accent is not declared`   | The theme has a problem with a variable.                                   | `1`       |
+| `FAIL market/dark muted text: 3.90 < 4.5` | Two colors are too close in the mode after the slash.                      | `1`       |
+| `accepted market/light …`                 | A pair fails, and you [accepted it on purpose](#accept-a-pair-on-purpose). | No effect |
+
+In a contrast line, the first number is the contrast the pair has, and the second is what it needs.
+
+Fix the variables first, then run `theme check` again. One missing color can fail several pairs.
+
+## Fix a problem
+
+Each table lists part of a message and what to do about it. The names in yours are your theme's own.
+
+### Variables
+
+Copy missing lines from Adire UI's [default theme](https://github.com/Timonwa/adire-ui/blob/main/packages/registry/src/css/themes/default.css):
+
+| Message                                          | What to do                                                                                                                                                                                         |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--accent is not declared`                       | Copy that variable's line.                                                                                                                                                                         |
+| `--accent is not declared for light mode`        | Only another mode sets it. Copy its line to the light values, in `:root`.                                                                                                                          |
+| `--accent is not declared in [data-mode="dark"]` | Copy its line from the same block. Dark mode is written twice in a theme, once for the reader's choice and once for their system's setting, in an `@media` rule. The message names the one to fix. |
+| `no [data-mode="dark"] block`                    | The whole block is missing. Copy it.                                                                                                                                                               |
+| `reads --dye, which nothing declares`            | The theme uses a variable that doesn't exist. Declare it, or use another.                                                                                                                          |
+
+### Contrast
+
+These name the theme, the mode, and the pair:
+
+| Message                                | What to do                                                                                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `body text: 3.90 < 4.5`                | Make the text darker or the background lighter, or the other way round in dark mode.                                                                            |
+| `--muted does not resolve`             | The variable it points at doesn't exist, or the value isn't a color the check can read. It reads hex, `rgb()`, `oklch()`, `var()`, and `color-mix(in srgb, …)`. |
+| `--bg must resolve to an opaque color` | The page's background is missing or see-through. Give `--bg` a solid color.                                                                                     |
+| `… sets … over your theme's`           | The theme passes by itself, and CSS of yours is the cause. Remove the variables from the file the message names, or change them there.                          |
+
+A color you set on one component or area in `overrides.css` can also fail here, on colors that never meet. [Check the colors](/docs/theming/overrides#check-the-colors) says how to tell.
+
+### Themes and files
+
+These stop `theme check` before it finishes:
+
+| Message                              | What to do                                                                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet`     | Go to the folder that holds `adire-ui.json`, or give the path of a theme file.                                                                             |
+| `You have no theme called …`         | Use one of the names the message lists. To check one of Adire UI's themes, add it first with `npx adire-ui theme <name> --no-switch`.                      |
+| `theme-variables.json is missing`    | Run [`npx adire-ui init`](/docs/cli/init), which puts the file back and keeps your edits to the others. The `update` command in the message replaces them. |
+| `every accepted pair needs a reason` | Add a `reason` to each entry the message names, in the theme's `.contrast.json` file.                                                                      |
+
+[CLI commands](/docs/cli#fix-a-problem) covers the messages any command can show.
+
+## Accept a pair on purpose
+
+Sometimes a pair of colors can't pass, such as a brand color you have to use. To stop `theme check` failing on it, put a file named after the theme next to it, with the pair and your reason:
+
+```json title="src/app/adire-ui/themes/market.contrast.json"
+{
+  "accept": [
+    {
+      "fg": "--on-accent",
+      "bg": "--accent",
+      "reason": "Our brand's button color, used only with large labels."
+    }
+  ]
+}
+```
+
+`theme check` prints a name for each pair and not its variables. To find them, look for that name in [the list of pairs it measures](https://github.com/Timonwa/adire-ui/blob/main/packages/cli/src/contrast.ts).
+
+The pair then shows in the output as `accepted`, with your reason. It's accepted in every mode. Add an entry for each pair that fails: a button's label on its hover color, for example, is a pair of its own, with `--accent-strong` as its `bg`.
+
+## Check colors of your own
+
+The same file can hold `pairs`, for colors your own code puts together. Each is the text color, the background, the contrast it needs, and a name:
+
+```json title="src/app/adire-ui/themes/market.contrast.json"
+{
+  "pairs": [["--price", "--card-bg", 4.5, "price on a card"]]
+}
+```
+
+In high contrast, `4.5` becomes `7`, and anything lower becomes `4.5`.
+
+## Options
+
+`theme check` takes these:
+
+| Option                  | What it does                                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--registry <location>` | For a theme file outside an app, reads the list of variables from [another copy of the registry](/docs/cli/registry#use-another-copy). In an app, it has no effect. |
+| `--no-update-notice`    | Skips the question about a newer version of the CLI.                                                                                                                |
+| `-h`, `--help`          | Shows the command's help.                                                                                                                                           |
+
+## Run it in CI
+
+`theme check` exits with `1` when a theme fails, so it can stop a build. In GitHub Actions, add it as a step after the one that installs your packages:
+
+```yaml title=".github/workflows/ci.yml"
+- run: npx adire-ui theme check
+```
+
+[`doctor`](/docs/cli/doctor) runs the same check on your active theme, so you need both only when your app has several themes.
+
+## Next steps
+
+- [Make your own theme](/docs/theming/make-your-own) in the builder or by hand.
+- [Colors](/docs/theme-parts/colors) lists each color's variable and what uses it.
+- [Change high contrast](/docs/theme-modes/high-contrast) for readers who ask for it.

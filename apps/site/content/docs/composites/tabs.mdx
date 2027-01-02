@@ -1,31 +1,32 @@
 ---
 title: "Tabs"
-description: "A row of tabs that each show a panel on the same page, following the ARIA tabs pattern, with arrow keys, a line or pill look, and panels that keep what the reader typed."
+description: "A row of tabs that each show a panel in the same space on the page, such as a product's details, sizes, and delivery, with arrow keys between them."
 ---
 
 ```tsx preview
 import { Tabs } from "@/ui/composites/tabs";
 
-export default function StallTabs() {
+export default function ClothDetails() {
   return (
     <Tabs
-      className="w-full"
-      label="Stall details"
+      className="w-full max-w-md"
+      label="About this cloth"
       items={[
         {
-          value: "overview",
-          label: "Overview",
-          content: "The stall's patterns and prices at a glance.",
+          value: "details",
+          label: "Details",
+          content:
+            "Cotton, dyed by hand in Abeokuta. Each piece is a little different.",
         },
         {
-          value: "activity",
-          label: "Activity",
-          content: "Who ordered which cloth, and when.",
+          value: "sizes",
+          label: "Sizes",
+          content: "Sold in lengths of two, five, and ten meters.",
         },
         {
-          value: "settings",
-          label: "Settings",
-          content: "Rename the stall, manage the dyers or close it.",
+          value: "delivery",
+          label: "Delivery",
+          content: "Three to five days in Nigeria, and two weeks elsewhere.",
         },
       ]}
     />
@@ -37,191 +38,380 @@ export default function StallTabs() {
 
 <Install item="tabs" />
 
-## Usage
-
-Import Tabs from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Tabs } from "@/ui/composites/tabs";
 ```
 
-Pass the tabs as `items`, each with a `value`, a `label` and its panel's `content`, and a `label` that says what the tabs switch between:
+## Usage
+
+Pass the tabs as `items`, each with its panel's `content`:
 
 ```tsx
 <Tabs
-  label="Order details"
+  label="About this cloth"
   items={[
-    { value: "items", label: "Items", content: <OrderItems /> },
-    { value: "delivery", label: "Delivery", content: <Delivery /> },
+    { value: "details", label: "Details", content: <ClothDetails /> },
+    { value: "sizes", label: "Sizes", content: <ClothSizes /> },
+    { value: "delivery", label: "Delivery", content: "Three to five days." },
   ]}
 />
 ```
 
-Tabs renders a tab list and one panel per tab, and shows the first enabled tab's panel. It keeps track of the choice itself. Every panel stays in the page, hidden until its tab is chosen, so what the reader typed in one survives a switch.
+These are the props most apps set:
+
+- `items` are the tabs, in order. Each has a `value` of its own, a `label` that shows on the tab, and the `content` of its panel, which can be any element.
+- `label` names the row of tabs for screen readers, and isn't shown. It and `items` are required.
+- `defaultValue` is the `value` of the tab that's selected at first. Without it, that's the first tab that isn't disabled.
+- `value` and `onValueChange` keep the selected tab in your own state. See [Control the selected tab](#control-the-selected-tab).
+
+Every panel stays in the page while it's hidden, so what the reader typed in one is still there when they come back to it.
+
+Every other `<div>` attribute goes to the box around the tabs and the panels, and so do `className` and `ref`. `listClassName` goes to the row of tabs.
+
+Tabs has `"use client"` at the top of its file. A server component can render it and pass it panels, but can't pass it a function such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Tabs to split related content on one page into panels the reader switches between, such as an order's items and its delivery details. These do nearby jobs:
+Use Tabs for a few panels about one thing, where the reader needs only one at a time. Don't use it for content they compare, because they can't see two panels at once. These do nearby jobs:
 
-- **[TabsNav](/docs/composites/tabs-nav)** looks the same but links to other pages, such as the sections of an account.
-- **[SegmentedControl](/docs/composites/segmented-control)** chooses one option, such as a sort order, rather than showing a panel.
-- **[Accordion](/docs/composites/accordion)** stacks panels the reader opens one or several at a time.
+- **[TabsNav](/docs/composites/tabs-nav)** looks the same, and each tab is a link to a page of its own.
+- **[Accordion](/docs/composites/accordion)** stacks the panels under each other, and several can be open together.
+- **[SegmentedControl](/docs/composites/segmented-control)** chooses a value, such as a sort order, and has no panels.
+- **[Stepper](/docs/composites/stepper)** shows the steps of a flow that the reader goes through in order.
 
 ## Examples
 
+Some examples on this page also use [Badge](/docs/base/badge) and [Button](/docs/base/button), which you add with `npx adire-ui add badge button`.
+
 ### Choose the look
 
-`variant` sets how the tabs are drawn. `line`, the default, underlines the selected tab on a rule. `pills` raises it in a tinted tray:
+`variant` sets how the selected tab is marked. `line`, the default, underlines it. `pills` raises it in a tinted tray:
 
 ```tsx preview
 import { Tabs } from "@/ui/composites/tabs";
 
-const items = [
-  { value: "patterns", label: "Patterns", content: "Twelve patterns." },
-  { value: "cloths", label: "Cloths", content: "Forty cloths." },
-];
+const VARIANTS = ["line", "pills"] as const;
 
-export default function Looks() {
+export default function Variants() {
   return (
-    <div className="grid w-full gap-6">
-      <Tabs label="Line" variant="line" items={items} />
-      <Tabs label="Pills" variant="pills" items={items} />
+    <div className="grid w-full max-w-md gap-8">
+      {VARIANTS.map((variant) => (
+        <Tabs
+          key={variant}
+          variant={variant}
+          label={`Orders, ${variant}`}
+          items={[
+            { value: "new", label: "New", content: `The ${variant} look.` },
+            { value: "dyeing", label: "Dyeing", content: "Two in the dye." },
+            { value: "sent", label: "Sent", content: "Nine sent this week." },
+          ]}
+        />
+      ))}
     </div>
+  );
+}
+```
+
+### Add icons and counts
+
+`icon` goes before a tab's label, and `badge` after it. Tabs sizes an `<svg>` to match the text, so pass it without a size class. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
+
+```tsx preview
+import { MessageSquare, Package } from "lucide-react";
+import { Badge } from "@/ui/base/badge";
+import { Tabs } from "@/ui/composites/tabs";
+
+export default function IconsAndCounts() {
+  return (
+    <Tabs
+      className="w-full max-w-md"
+      label="Stall inbox"
+      items={[
+        {
+          value: "orders",
+          label: "Orders",
+          icon: <Package aria-hidden />,
+          content: "No orders are waiting.",
+        },
+        {
+          value: "messages",
+          label: "Messages",
+          icon: <MessageSquare aria-hidden />,
+          badge: <Badge size="xs">3</Badge>,
+          content: "Three buyers are waiting for an answer.",
+        },
+      ]}
+    />
+  );
+}
+```
+
+The badge is part of the tab's name, so screen readers say "Messages 3". A badge of `null` or `false` shows nothing and leaves no gap, so you can write `badge: count > 0 && <Badge>{count}</Badge>`.
+
+### Put a control at the end of the row
+
+`actions` holds your own controls at the end of the row, such as a button that adds to what the panels show. The arrow keys move between the tabs only, and <kbd>Tab</kbd> reaches the button next:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Tabs } from "@/ui/composites/tabs";
+
+export default function ControlAtTheEnd() {
+  return (
+    <Tabs
+      className="w-full max-w-md"
+      label="Patterns"
+      actions={
+        <Button size="sm" variant="outline">
+          New pattern
+        </Button>
+      }
+      items={[
+        { value: "yours", label: "Yours", content: "Four patterns." },
+        { value: "shared", label: "Shared", content: "Two patterns." },
+      ]}
+    />
+  );
+}
+```
+
+### Stack the tabs in a column
+
+`orientation="vertical"` puts the tabs in a column beside the panel, where the up and down arrow keys move between them. It leaves `actions` out:
+
+```tsx preview
+import { Tabs } from "@/ui/composites/tabs";
+
+export default function Column() {
+  return (
+    <Tabs
+      className="w-full max-w-md"
+      orientation="vertical"
+      label="Stall settings"
+      items={[
+        {
+          value: "profile",
+          label: "Profile",
+          content: "The stall's name, photo, and market.",
+        },
+        {
+          value: "payments",
+          label: "Payments",
+          content: "How buyers pay, and where the money goes.",
+        },
+        {
+          value: "notices",
+          label: "Notices",
+          content: "Which messages you get, and when.",
+        },
+      ]}
+    />
+  );
+}
+```
+
+The column stays beside the panel at every width. On a phone, use the row, which scrolls sideways when the tabs don't fit.
+
+### Share the full width
+
+`fullWidth` gives each tab in a row an equal share of the width. Use it for two or three short labels:
+
+```tsx preview
+import { Tabs } from "@/ui/composites/tabs";
+
+export default function FullWidth() {
+  return (
+    <Tabs
+      fullWidth
+      className="w-full max-w-md"
+      label="Your orders"
+      items={[
+        { value: "open", label: "Open", content: "One order on its way." },
+        { value: "past", label: "Past", content: "Six orders since March." },
+      ]}
+    />
   );
 }
 ```
 
 ### Control the selected tab
 
-`value` and `onValueChange` let your component hold the selected tab, such as to keep it in the address. `defaultValue` sets the first tab shown when you don't control it:
+To change the tab from elsewhere, or keep it in the address, hold it in state. Pass the state as `value`, and update it in `onValueChange`, which receives the new tab's `value`:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
 import { Tabs } from "@/ui/composites/tabs";
 
-export default function Controlled() {
-  const [tab, setTab] = useState("cloths");
+export default function ControlTheSelectedTab() {
+  const [tab, setTab] = useState("cloth");
+
   return (
-    <Tabs
-      className="w-full"
-      label="Stock"
-      value={tab}
-      onValueChange={setTab}
-      items={[
-        { value: "patterns", label: "Patterns", content: "Twelve patterns." },
-        { value: "cloths", label: "Cloths", content: "Forty cloths." },
-      ]}
-    />
-  );
-}
-```
-
-If `value` matches no tab, the first enabled tab still takes the Tab stop, so the list can always be reached.
-
-### Render panels only when they're opened
-
-`lazy` renders a panel's content only once its tab is first chosen, for panels slow to build, such as a chart. Once rendered, a panel stays, so what the reader typed survives a switch:
-
-```tsx
-<Tabs label="Reports" lazy items={reports} />
-```
-
-### Choose how the arrow keys select
-
-`activation` sets when the arrow keys select a tab. `automatic`, the default, selects the tab they reach. `manual` only moves focus, and Enter or Space selects, for panels slow to render:
-
-```tsx
-<Tabs label="Reports" activation="manual" items={reports} />
-```
-
-### Stack the tabs, or fill the width
-
-`orientation="vertical"` stacks the tabs in a column beside the panels, and the up and down arrow keys move between them. `fullWidth` spreads horizontal tabs evenly across the full width:
-
-```tsx preview
-import { Tabs } from "@/ui/composites/tabs";
-
-const items = [
-  { value: "patterns", label: "Patterns", content: "Twelve patterns." },
-  { value: "cloths", label: "Cloths", content: "Forty cloths." },
-];
-
-export default function Layouts() {
-  return (
-    <div className="grid w-full gap-6">
-      <Tabs label="Column" orientation="vertical" items={items} />
-      <Tabs label="Full width" fullWidth items={items} />
+    <div className="grid w-full max-w-md gap-4">
+      <Tabs
+        label="New order"
+        value={tab}
+        onValueChange={setTab}
+        items={[
+          { value: "cloth", label: "Cloth", content: "Five meters of indigo." },
+          { value: "delivery", label: "Delivery", content: "By rider, today." },
+        ]}
+      />
+      <Button
+        variant="outline"
+        className="justify-self-start"
+        onClick={() => setTab("delivery")}
+      >
+        Show the delivery
+      </Button>
     </div>
   );
 }
 ```
 
-A row of many tabs scrolls sideways, with its edges faded where tabs run past.
+If a button inside a panel changes the tab, the button is hidden along with its panel, and keyboard focus is lost. Move focus into the new panel yourself, such as to its heading.
 
-### Add icons, counts and actions
+### Turn a tab off
 
-An item's `icon` shows before its label, and `badge` after it, such as a count. `disabled` keeps a tab in the row but stops it being chosen. `actions` puts controls at the end of a horizontal tab row, outside the tab list:
+`disabled` on an item fades its tab and stops the reader selecting it. <kbd>Tab</kbd> and the arrow keys pass over it:
 
 ```tsx preview
 import { Tabs } from "@/ui/composites/tabs";
 
-export default function Extras() {
+export default function DisabledTab() {
   return (
     <Tabs
-      className="w-full"
-      label="Orders"
-      actions={
-        <button type="button" className="text-sm underline">
-          New order
-        </button>
-      }
+      className="w-full max-w-md"
+      label="Order 1042"
       items={[
+        { value: "items", label: "Items", content: "Five meters of indigo." },
         {
-          value: "open",
-          label: "Open",
-          badge: <span className="text-xs">3</span>,
-          content: "Three open orders.",
-        },
-        { value: "done", label: "Done", content: "Done orders." },
-        {
-          value: "archived",
-          label: "Archived",
+          value: "tracking",
+          label: "Tracking",
           disabled: true,
-          content: "Archived.",
+          content: "On its way.",
         },
+        { value: "receipt", label: "Receipt", content: "₦28,000, paid." },
       ]}
     />
   );
 }
 ```
 
-A badge is read as part of the tab's name, such as "Open 3".
+### Wait to render a panel
 
-### Choose a tone and size
+Every panel renders with the page. With `lazy`, a panel's content renders the first time its tab is selected, and stays from then on. Use it when a panel is slow to render or loads data of its own. Here, the time is set when each panel first renders:
 
-`tone` sets the color of the selected tab's underline, from `primary`, the default, to `info`. Its text keeps the heading color. `size` sets each tab's padding, text and icon together, from `xs` to `3xl`, and defaults to `md`:
+```tsx preview
+import { useState } from "react";
+import { Tabs } from "@/ui/composites/tabs";
+
+function FirstShown() {
+  const [time] = useState(() => new Date().toLocaleTimeString("en-NG"));
+  return <p>This panel first rendered at {time}.</p>;
+}
+
+export default function WaitToRender() {
+  return (
+    <Tabs
+      lazy
+      className="w-full max-w-md"
+      label="Sales"
+      items={[
+        { value: "today", label: "Today", content: "Three cloths sold." },
+        { value: "week", label: "This week", content: <FirstShown /> },
+        { value: "month", label: "This month", content: <FirstShown /> },
+      ]}
+    />
+  );
+}
+```
+
+### Select only on Enter
+
+The arrow keys select each tab they reach. With `activation="manual"`, they only move focus, and <kbd>Enter</kbd> or <kbd>Space</kbd> selects. Use it when showing a panel takes long enough that someone passing over a tab would wait for it:
+
+```tsx preview
+import { Tabs } from "@/ui/composites/tabs";
+
+export default function SelectOnEnter() {
+  return (
+    <Tabs
+      activation="manual"
+      className="w-full max-w-md"
+      label="Reports"
+      items={[
+        { value: "sales", label: "Sales", content: "Sales by month." },
+        { value: "stock", label: "Stock", content: "Cloth left to sell." },
+        { value: "buyers", label: "Buyers", content: "Who bought the most." },
+      ]}
+    />
+  );
+}
+```
+
+### Keep the tabs in view
+
+`listClassName` styles the row of tabs. These classes keep it at the top of what scrolls, over the page's own background:
 
 ```tsx
-<Tabs label="Orders" tone="secondary" size="sm" items={items} />
+<Tabs listClassName="sticky top-0 z-10 bg-bg" label="Stall" items={items} />
+```
+
+### Set the size
+
+`size` sets the padding, the text size, and the icon size of every tab, and the space over the panel, from `xs` to `3xl`. The default is `md`. The panel's own text doesn't change:
+
+```tsx preview
+import { Tabs } from "@/ui/composites/tabs";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-md gap-6">
+      {SIZES.map((size) => (
+        <Tabs
+          key={size}
+          size={size}
+          label={`Cloth, ${size}`}
+          items={[
+            { value: "plain", label: "Plain", content: `Size ${size}.` },
+            { value: "dyed", label: "Dyed", content: "Dyed twice." },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
 ```
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the first tab sits at the right, and the left and right arrow keys follow the reading direction.
-
-This example's Arabic tabs say "Patterns" and "Cloths", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left layout, the first tab is on the right, and the left arrow key moves to the next one. The tabs here are "Details", "Sizes", and "Delivery":
 
 ```tsx preview
 import { Tabs } from "@/ui/composites/tabs";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar" className="w-full">
+    <div dir="rtl" lang="ar" className="w-full max-w-md">
       <Tabs
-        label="المخزون"
+        label="عن هذا القماش"
         items={[
-          { value: "patterns", label: "النقوش", content: "اثنا عشر نقشًا." },
-          { value: "cloths", label: "الأقمشة", content: "أربعون قماشًا." },
+          { value: "details", label: "التفاصيل", content: "قطن مصبوغ يدويًا." },
+          {
+            value: "sizes",
+            label: "المقاسات",
+            content: "متران أو خمسة أمتار.",
+          },
+          {
+            value: "delivery",
+            label: "التوصيل",
+            content: "من ثلاثة إلى خمسة أيام.",
+          },
         ]}
       />
     </div>
@@ -230,14 +420,28 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <Tabs
-      className="w-full"
-      label="Stock"
-      items={[
-        { value: "patterns", label: "Patterns", content: "Twelve patterns." },
-        { value: "cloths", label: "Cloths", content: "Forty cloths." },
-      ]}
-    />
+    <div className="w-full max-w-md">
+      <Tabs
+        label="About this cloth"
+        items={[
+          {
+            value: "details",
+            label: "Details",
+            content: "Cotton, dyed by hand.",
+          },
+          {
+            value: "sizes",
+            label: "Sizes",
+            content: "Two meters or five meters.",
+          },
+          {
+            value: "delivery",
+            label: "Delivery",
+            content: "Three to five days.",
+          },
+        ]}
+      />
+    </div>
   );
 }
 ```
@@ -246,33 +450,48 @@ export function English() {
 
 Tabs handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the ARIA tabs pattern: a `tablist` named by `label`, `tab`s with `aria-selected` and `aria-controls`, and `tabpanel`s named by their tab.
-- The list is one Tab stop. The arrow keys move between tabs and wrap, Home and End jump to the ends, and disabled tabs are skipped.
-- If `value` matches no tab, the first enabled tab takes the Tab stop, so the list is never out of reach.
-- Ids come from a generated id and each tab's place, so any `value` works, spaces included.
-- Each panel is a Tab stop of its own, so a panel with no controls can be reached and scrolled.
-- In forced colors mode, the selected tab is underlined, or takes the system's highlight colors in the `pills` look.
+- It follows the [ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/). Screen readers say the `label`, how many tabs there are, and which one is selected.
+- Each panel is named by its tab.
+- The row of tabs is one <kbd>Tab</kbd> stop, and the panel is the next. That lets the keyboard scroll a panel that holds only text.
+- The selected tab is underlined or raised, so color isn't the only sign. In forced colors mode, it's underlined, or takes the system's highlight colors with `pills`.
 
 Your part:
 
-- Write a `label` that says what the tabs switch between.
-- Use TabsNav, not Tabs, when each tab is a page of its own.
+- Write a `label` that says what the tabs switch between, such as "Order details".
+- Keep each tab's label to a word or two, and add `aria-hidden` to its icon.
+- Don't hide something the reader must see in a tab they may never open, such as a form error.
 
 ### Keyboard
 
-| Key                                           | What it does                                                      |
-| --------------------------------------------- | ----------------------------------------------------------------- |
-| <kbd>Tab</kbd>                                | Moves focus to the selected tab, then into its panel.             |
-| <kbd>Left arrow</kbd>, <kbd>Right arrow</kbd> | Moves to the previous or next tab in a row, wrapping at the ends. |
-| <kbd>Up arrow</kbd>, <kbd>Down arrow</kbd>    | Moves to the previous or next tab in a column.                    |
-| <kbd>Home</kbd>, <kbd>End</kbd>               | Moves to the first or last tab.                                   |
-| <kbd>Enter</kbd>, <kbd>Space</kbd>            | Selects the focused tab, with `activation="manual"`.              |
+These keys work while a tab has focus:
+
+| Key                                | What it does                                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to the selected tab, then to any `actions`, then into the panel.                                                                              |
+| Left and right arrow keys          | In a row, move to the previous or next tab and select it. From the last tab, they go on to the first. In a right-to-left layout, the two keys swap. |
+| Up and down arrow keys             | In a column, do the same.                                                                                                                           |
+| <kbd>Home</kbd>, <kbd>End</kbd>    | Move to the first or last tab and select it.                                                                                                        |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Select the tab that has focus. They're needed only with `activation="manual"`, where the other keys move focus and select nothing.                  |
+
+Every key passes over a disabled tab.
 
 ## Styling
 
-`className` adds your classes to the box around the tabs and panels, and `listClassName` to the tab list, such as `sticky top-0` to keep it in view. Both are merged with [`cn`](/docs/utilities/cn). To change every tab set, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+`className` adds your classes to the box around the tabs and the panels, and `listClassName` to the row of tabs. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This leaves more space between the tabs:
 
-Tabs is your own file in `ui/composites/tabs.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+```tsx
+<Tabs listClassName="gap-4" label="Stall" items={items} />
+```
+
+To change every set of tabs, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the selected tab's text heavier:
+
+```css title="overrides.css"
+[data-slot="tabs-trigger"][aria-selected="true"] {
+  font-weight: var(--font-weight-semibold);
+}
+```
+
+Tabs is your own code, in two files in your `ui/composites` folder. `tabs.tsx` has the component, and `tabs-shared.tsx` has the look it shares with TabsNav, so a change there reaches both. To change them through your theme instead, [Tokens](#tokens) lists the tokens they read.
 
 ## API reference
 
@@ -286,21 +505,24 @@ Tabs is your own file in `ui/composites/tabs.tsx`, so you can also edit it direc
 
 ### Tokens
 
-Tabs reads these tokens from your [theme](/docs/theming/themes). The underline row shows the `primary` tone. The [Token reference](/docs/theming/tokens) lists every token.
+Tabs reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                               | Used for                                                  |
-| ----------------------------------- | --------------------------------------------------------- |
-| `--accent`                          | The underline on the selected tab                         |
-| `--heading`                         | The selected tab's text                                   |
-| `--nav-item`                        | The text of the other tabs                                |
-| `--nav-item-hover`                  | A tab's text on hover                                     |
-| `--neutral-soft`                    | A tab's fill on hover, and the `pills` tray               |
-| `--surface-raised`, `--elevation-1` | The selected tab's fill and shadow in the `pills` look    |
-| `--border`                          | The rule under the row, or beside the column              |
-| `--border-focus`                    | The focus ring                                            |
-| `--radius`                          | The corners of a tab's hover fill and the pills           |
-| `--type-root`, `--type-ratio`       | The tab text at each `size`                               |
-| `--density`                         | The tab padding, the gap before an icon and the panel gap |
+| Token                               | Used for                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| `--accent`                          | The line under the selected tab                                           |
+| `--heading`                         | The selected tab's text                                                   |
+| `--muted`, `--text`                 | The text of the other tabs, and the same text on hover                    |
+| `--neutral-soft`                    | The fill of a tab on hover, and the tray with `pills`                     |
+| `--surface-raised`, `--elevation-1` | The selected tab's fill and shadow with `pills`                           |
+| `--border`                          | The rule along the tabs                                                   |
+| `--border-focus`                    | The focus ring                                                            |
+| `--radius`                          | The corners of a tab, at the `md` step, and of the tray, at the `lg` step |
+| `--density`                         | The padding, the gaps, and the icon size                                  |
+| `--type-root`, `--type-ratio`       | The text size at each `size`                                              |
+| `--font-weight-medium`              | The weight of the tabs                                                    |
+| `--duration-fast`                   | How long a tab's color takes to change                                    |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the tabs themselves. Set the step they use instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -310,9 +532,12 @@ Tabs reads these tokens from your [theme](/docs/theming/themes). The underline r
 
 <Cards>
   <Card title="TabsNav" href="/docs/composites/tabs-nav">
-    The same look, as links to other pages.
+    Tabs that are links, for sections with a page each.
   </Card>
   <Card title="Accordion" href="/docs/composites/accordion">
-    Panels that open and close in a stack.
+    Panels stacked under each other, each with a heading.
+  </Card>
+  <Card title="SegmentedControl" href="/docs/composites/segmented-control">
+    One choice from a few short options in a row.
   </Card>
 </Cards>

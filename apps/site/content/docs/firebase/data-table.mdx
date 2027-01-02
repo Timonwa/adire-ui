@@ -1,6 +1,7 @@
 ---
-title: "DataTable"
-description: "Shows records read from Firestore in a real `<table>`, paged by cursor with Previous and Next, with sorting, selection, columns the reader can hide or resize and an optional toolbar."
+title: "DataTable (Firebase)"
+description: "Adire UI's DataTable for a list read from Firestore one page at a time. It pages with Previous and Next, and tells your code which way the reader went."
+sidebarTitle: "DataTable"
 ---
 
 ```tsx preview
@@ -10,9 +11,9 @@ import { columns, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
 
-export default function PatternTable() {
+export default function PatternsByCursor() {
   const [index, setIndex] = useState(0);
-  // Stands in for your Firestore query: one page of rows and whether a page exists each way.
+  // Stands in for your Firestore query, which returns one page of rows.
   const rows = patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE);
 
   return (
@@ -24,108 +25,104 @@ export default function PatternTable() {
       hasPreviousPage={index > 0}
       hasNextPage={(index + 1) * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>
-        setIndex((current) =>
-          direction === "previous" ? current - 1 : current + 1,
-        )
+        setIndex(direction === "previous" ? index - 1 : index + 1)
       }
     />
   );
 }
 ```
 
-The previews on this page can't call Firestore. Each one reads pages from a local list, shaped like a cursor query's answer: the page's rows and whether a page exists each way.
+The examples on this page can't call Firestore, so each one takes its pages from a list in the browser.
 
 ## Install
 
-DataTable installs from the Firebase registry, by its full name. Set Adire UI up with [`init`](/docs/cli/init) first.
+Set up Adire UI with [`init`](/docs/cli/init) first. Then add DataTable by its full name, which says it comes from the Firebase registry:
 
 <Install item="@adire-ui-firebase/data-table" />
 
-It installs `data-table-firebase.tsx` into your `ui/composites/` folder, with the cursor paging it runs on (`paging-firebase.tsx` and [Pagination](/docs/firebase/pagination)'s `pagination-firebase.tsx`). From Adire UI's own registry, it brings the toolbar and list state Adire UI's own DataTable uses, `data-table-shared.tsx` and [useListControls](/docs/utilities/use-list-controls), and the components it's built from, such as [Checkbox](/docs/base/checkbox), [Menu](/docs/composites/menu) and [EmptyState](/docs/composites/empty-state). [Firebase](/docs/firebase) covers the registry.
-
-## Usage
-
-Import DataTable, and the `DataColumn` type for your columns, from your `ui` folder, by its `-firebase` file name:
+Its file is `data-table-firebase.tsx`, so it can sit beside Adire UI's own DataTable. Import it by that name:
 
 ```tsx
 import {
   DataTable,
+  DataTableChips,
+  DataTableColumnsMenu,
+  DataTableFilter,
+  DataTableFilterMenu,
+  DataTableSearch,
+  DataTableSkeleton,
+  DataTableSortMenu,
+  DataTableToolbar,
   type DataColumn,
 } from "@/ui/composites/data-table-firebase";
 ```
 
-Describe each column with an `id`, a `header` and a `cell` function. Pass this page's `rows` from your query, a `rowKey` for each row's unique id and a `caption` that names the table. Then pass what your query reported as `hasPreviousPage` and `hasNextPage`, and `onNavigate` to hear which way the reader asked to go:
+## Usage
+
+Pass the page of rows your query returned, and whether there's a page on each side of it. `onNavigate` tells you which way the reader wants to go:
 
 ```tsx
-const columns: DataColumn<Order>[] = [
-  {
-    id: "pattern",
-    header: "Pattern",
-    cell: (order) => order.pattern,
-    rowHeader: true,
-  },
-  { id: "status", header: "Status", cell: (order) => order.status },
-];
-
 <DataTable
   caption="Cloth orders"
   columns={columns}
-  rows={page.rows}
+  rows={page.orders}
   rowKey={(order) => order.id}
   hasPreviousPage={page.previousCursor !== null}
   hasNextPage={page.nextCursor !== null}
   onNavigate={(direction) => loadPage(direction)}
-/>;
+/>
 ```
 
-`onNavigate` reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. Once you pass `list` or any of `hasPreviousPage`, `hasNextPage`, `onNavigate` or `pageHref`, DataTable shows the rows as given and stops slicing them. Pass none of them and it pages the rows you give it in memory, 10 at a time.
+Only the paging differs from Adire UI's own DataTable:
 
-The caption is required, because it's the table's name for screen readers. DataTable never sorts, filters or selects the rows by itself: it reports what the reader asked for, and your code runs the query. The table is framed, with a filled header and the page bar inside the frame. Everything but the paging works as in Adire UI's own [DataTable](/docs/composites/data-table).
+- `hasPreviousPage` and `hasNextPage` turn the two arrows on and off.
+- `onNavigate` gets `"previous"` or `"next"`. With `showPaginationEdges`, it can also get `"first"` or `"last"`. Fetch that page with the cursor you hold for it, as [Page a list by cursor](/docs/firebase#page-a-list-by-cursor) shows.
+- `range` is the text beside the arrows, such as "Page 3". Nothing shows there without it, unless you pass `page` and `totalCount`.
+
+Pass none of the paging props and no `list`, and DataTable pages the rows itself, 10 at a time.
+
+Columns, sorting, selection, row links, and everything else work as [DataTable](/docs/composites/data-table#usage)'s own page shows. Every example there works here, apart from the ones about paging. Change the file name in the import.
+
+Like that one, it has `"use client"` at the top of its file, so render it from a client component.
 
 ## When to use it
 
-Use this DataTable for records read from Firestore by cursor that the reader compares across the same columns, such as orders or invoices. These do nearby jobs:
+Use this DataTable for records you read from Firestore with a cursor, which the reader compares across the same columns. These do nearby jobs:
 
-- **[CardGrid](/docs/firebase/card-grid)** shows the same kind of records as cards, paged by cursor.
-- **[Pagination](/docs/firebase/pagination)** gives the cursor page controls alone, for a list you lay out yourself.
-- **[DataTable](/docs/composites/data-table)**, Adire UI's own, pages by page number, for a list that knows its total.
+- **[DataTable](/docs/composites/data-table)** is Adire UI's own. It pages by number, for a list whose total you know, or one small enough to load whole.
+- **[CardGrid](/docs/firebase/card-grid)** shows the same kind of records as cards.
+- **[Pagination](/docs/firebase/pagination)** is the paging controls alone, for a list you lay out yourself.
 
 ## Examples
 
-### Add search, filters and sort
+These examples share a list of patterns and their columns, in a file called `patterns`. [DataTable](/docs/composites/data-table#usage) shows how to write both, and `queryPatterns` stands in for your query.
 
-`list` takes the state from [useListControls](/docs/utilities/use-list-controls) with `paging: "cursor"`, and draws a toolbar above the table: a title, a search box and one menu for the filters and sort. Applied filters show as removable chips, a search that matches nothing offers a way to clear it, and the result count is announced. The table's sort and its Previous and Next run through the same state.
+### Add search, filters, and sort
 
-`list.params` holds what your query needs: the search, the filters, the sort and `limit`, with the `cursor` and `direction` to move by, both empty strings on the first page. In your app, pass the cursors your latest query returned to `useListControls` as `cursors`:
+`list` takes what [useListControls](/docs/utilities/use-list-controls) returns, with `paging: "cursor"`. DataTable then draws the search box, the filters, and the sort, and its arrows move the list. [Page a list by cursor](/docs/firebase#page-a-list-by-cursor) shows the query your server runs, and how to fetch a page and pass the cursors to the hook.
 
-```tsx
-const list = useListControls({
-  paging: "cursor",
-  search: { label: "Search orders" },
-  pageSize: 20,
-  cursors: { next: page.nextCursor, previous: page.previousCursor },
-});
-```
-
-This preview has no cursors, so `queryPatterns` slices a local list by `list.params.page` and passes `totalCount`, which tells the list where it ends:
+This preview has no cursors. It passes `totalCount` instead, which also tells the list where it ends:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table-firebase";
 import { useListControls } from "@/ui/composites/list-controls";
 import { columns, queryPatterns } from "./patterns";
 
-const MARKETS = [
-  { value: "Abeokuta", label: "Abeokuta" },
-  { value: "Ibadan", label: "Ibadan" },
-  { value: "Lagos", label: "Lagos" },
-];
-
-export default function SearchAndFilter() {
+export default function FindAPattern() {
   const list = useListControls({
     paging: "cursor",
     search: { label: "Search patterns", placeholder: "Search by name" },
     filters: [
-      { key: "market", label: "Market", options: MARKETS, multiple: true },
+      {
+        key: "market",
+        label: "Market",
+        options: [
+          { value: "Abeokuta", label: "Abeokuta" },
+          { value: "Ibadan", label: "Ibadan" },
+          { value: "Lagos", label: "Lagos" },
+        ],
+        multiple: true,
+      },
     ],
     sortOptions: [
       { value: "name", label: "Name" },
@@ -134,15 +131,15 @@ export default function SearchAndFilter() {
     defaultSortBy: "name",
     pageSize: 4,
   });
-  // Stands in for your Firestore query, read with list.params.
+  // Stands in for your Firestore query.
   const { rows, totalCount } = queryPatterns(list.params);
 
   return (
     <DataTable
       list={list}
-      title="Patterns"
+      title="Find a pattern"
       headingLevel={4}
-      caption="Patterns for sale"
+      caption="Patterns found"
       columns={columns}
       rows={rows}
       totalCount={totalCount}
@@ -152,69 +149,11 @@ export default function SearchAndFilter() {
 }
 ```
 
-`useListControls` keeps its state itself by default. To keep it in the URL instead, pass your own `{ params, actions }` as its second argument, as the [useListControls](/docs/utilities/use-list-controls) page shows.
-
-### Build your own toolbar
-
-`toolbar` replaces the default toolbar. Pass a `DataTableToolbar` holding the parts you want, in your order: `DataTableSearch`, `DataTableFilter` for one filter on its own button, `DataTableFilterMenu` for every filter in one menu, and `DataTableSortMenu`. This file re-exports each part, and each reads the same `list`. `false` removes the toolbar, and `chips` and `pageBar` take a replacement or `false` the same way:
-
-```tsx preview
-import {
-  DataTable,
-  DataTableFilter,
-  DataTableSearch,
-  DataTableSortMenu,
-  DataTableToolbar,
-} from "@/ui/composites/data-table-firebase";
-import { useListControls } from "@/ui/composites/list-controls";
-import { columns, queryPatterns } from "./patterns";
-
-const MARKETS = [
-  { value: "Abeokuta", label: "Abeokuta" },
-  { value: "Ibadan", label: "Ibadan" },
-  { value: "Lagos", label: "Lagos" },
-];
-
-export default function OwnToolbar() {
-  const list = useListControls({
-    paging: "cursor",
-    search: { label: "Search patterns", placeholder: "Search by name" },
-    filters: [
-      { key: "market", label: "Market", options: MARKETS, multiple: true },
-    ],
-    sortOptions: [
-      { value: "name", label: "Name" },
-      { value: "price", label: "Price" },
-    ],
-    defaultSortBy: "name",
-    pageSize: 4,
-  });
-  // Stands in for your Firestore query, read with list.params.
-  const { rows, totalCount } = queryPatterns(list.params);
-
-  return (
-    <DataTable
-      list={list}
-      toolbar={
-        <DataTableToolbar list={list}>
-          <DataTableSearch list={list} />
-          <DataTableFilter list={list} filter="market" />
-          <DataTableSortMenu list={list} />
-        </DataTableToolbar>
-      }
-      caption="Patterns for sale"
-      columns={columns}
-      rows={rows}
-      totalCount={totalCount}
-      rowKey={(pattern) => pattern.id}
-    />
-  );
-}
-```
+With `list`, leave out `hasPreviousPage` and `onNavigate`, because the list has its own. [Build your own toolbar](/docs/composites/data-table#build-your-own-toolbar) works the same way here.
 
 ### Show where the reader is
 
-A cursor query has no total, so DataTable writes no range line on its own. `range` sets the line beside the page controls, such as "Page 2", from a count your code keeps. When you do know the total, pass `page` and `totalCount` instead, and DataTable writes the range, such as "5–8 of 12":
+A query with a cursor doesn't say how many rows there are, so DataTable can't write a line such as "5–8 of 12". Count the pages as the reader moves, and pass the line yourself as `range`:
 
 ```tsx preview
 import { useState } from "react";
@@ -223,39 +162,33 @@ import { columns, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
 
-export default function Range() {
-  const [page, setPage] = useState(2);
-  // Stands in for your Firestore query and a count your app stores beside the list.
+export default function PageNumber() {
+  const [page, setPage] = useState(1);
+  // Stands in for your Firestore query, which returns one page of rows.
   const rows = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <DataTable
-      caption="Patterns for sale"
+      caption="Patterns with the page number"
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      pageSize={PAGE_SIZE}
-      page={page}
-      totalCount={patterns.length}
+      range={`Page ${page}`}
       hasPreviousPage={page > 1}
       hasNextPage={page * PAGE_SIZE < patterns.length}
       onNavigate={(direction) =>
-        setPage((current) =>
-          direction === "previous" ? current - 1 : current + 1,
-        )
+        setPage(direction === "previous" ? page - 1 : page + 1)
       }
     />
   );
 }
 ```
 
-`locale` writes the range line's numbers, the selection count and the result count in another language, such as `"de-DE"` for "1.001–1.012 of 12.500".
+If you keep a count of the rows, pass `page`, `pageSize`, and `totalCount` in place of `range`, and DataTable writes the line for you. Screen readers say the line once the new rows arrive.
 
-A page past the end reads "0 of 12", never "13–12". DataTable announces the line once the new rows arrive, so a screen reader hears where the reader moved to. A new request clears the last announcement, so a move that never arrives isn't announced against later rows.
+### Add first and last page buttons
 
-### Choose the page controls
-
-`paginationVariant` sets the shape of the page controls, as [Pagination](/docs/firebase/pagination)'s `variant` takes it: `worded`, `summary` or `edges`. It defaults to `summary`. `edges` adds first and last controls, which report `"first"` and `"last"`:
+`showPaginationEdges` adds a button on each side of the arrows. `onNavigate` then also gets `"first"` and `"last"`:
 
 ```tsx preview
 import { useState } from "react";
@@ -263,29 +196,68 @@ import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
 const PAGE_SIZE = 4;
-const LAST = Math.ceil(patterns.length / PAGE_SIZE) - 1;
+const LAST_PAGE = Math.ceil(patterns.length / PAGE_SIZE);
 
-export default function PageControls() {
-  const [index, setIndex] = useState(0);
-  // Stands in for your Firestore query's page of rows.
-  const rows = patterns.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE);
+export default function FirstAndLast() {
+  const [page, setPage] = useState(1);
+  // Stands in for your Firestore query, which returns one page of rows.
+  const rows = patterns.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pages = {
+    first: 1,
+    previous: page - 1,
+    next: page + 1,
+    last: LAST_PAGE,
+  };
 
   return (
     <DataTable
-      caption="Patterns for sale"
+      caption="Patterns with first and last"
       columns={columns}
       rows={rows}
       rowKey={(pattern) => pattern.id}
-      pageSize={PAGE_SIZE}
+      range={`Page ${page}`}
       showPaginationEdges
-      range={`Page ${index + 1}`}
+      hasPreviousPage={page > 1}
+      hasNextPage={page < LAST_PAGE}
+      onNavigate={(direction) => setPage(pages[direction])}
+    />
+  );
+}
+```
+
+With `list`, add these buttons only when you also pass `totalCount`. Without it, the list can't work out the last page's number, and Previous can turn off too early.
+
+`paginationVariant="worded"` writes "Previous" and "Next" in place of the arrows. When the cursor is in your page's address, pass `pageHref` instead of `onNavigate`. It gets a direction and returns an address, and the buttons become links.
+
+### Let the reader change the rows on a page
+
+`pageSizeOptions` adds a choice of sizes, and `onPageSizeChange` reports the one chosen. Go back to the first page in the same update, because the cursors you hold belong to the old size:
+
+```tsx preview
+import { useState } from "react";
+import { DataTable } from "@/ui/composites/data-table-firebase";
+import { columns, patterns } from "./patterns";
+
+export default function RowsOnAPage() {
+  const [{ index, size }, setPage] = useState({ index: 0, size: 3 });
+  // Stands in for your Firestore query, which returns one page of rows.
+  const rows = patterns.slice(index * size, (index + 1) * size);
+
+  return (
+    <DataTable
+      caption="Patterns at your own page size"
+      columns={columns}
+      rows={rows}
+      rowKey={(pattern) => pattern.id}
+      pageSize={size}
+      pageSizeOptions={[3, 6]}
+      onPageSizeChange={(next) => setPage({ index: 0, size: next })}
       hasPreviousPage={index > 0}
-      hasNextPage={index < LAST}
+      hasNextPage={(index + 1) * size < patterns.length}
       onNavigate={(direction) =>
-        setIndex((current) => {
-          if (direction === "first") return 0;
-          if (direction === "last") return LAST;
-          return direction === "previous" ? current - 1 : current + 1;
+        setPage({
+          index: direction === "previous" ? index - 1 : index + 1,
+          size,
         })
       }
     />
@@ -293,443 +265,67 @@ export default function PageControls() {
 }
 ```
 
-`pageHref` returns the address for each direction instead, built from the cursors your code holds, and makes the page controls links, for a cursor that lives in the URL. Each link renders through [Link](/docs/base/link), and `linkAs` replaces it for this table's page and row links.
+With `list`, pass `pageSizeOptions` to `useListControls` instead, and the list goes back to its first page by itself.
 
-### Let the reader change the rows per page
+### Keep the rows while the next page loads
 
-`pageSizeOptions` adds a control under the table for the reader to choose how many rows a page shows, and `onPageSizeChange` reports the new size. Start the list over in the same update and fetch the first page at the new size, since the cursors you hold were for the old one. With `list`, set `pageSizeOptions` in `useListControls` instead, and the list does both:
+A Firestore query takes a moment. Set `busy` while it runs, and the old rows stay, dimmed, until the new ones arrive. Keep `loading` for the first query, when there are no rows to show:
 
 ```tsx preview
-import { useState } from "react";
 import { DataTable } from "@/ui/composites/data-table-firebase";
 import { columns, patterns } from "./patterns";
 
-export default function RowsPerPage() {
-  const [list, setList] = useState({ index: 0, size: 4 });
-  // Stands in for your Firestore query, read at the chosen size.
-  const rows = patterns.slice(
-    list.index * list.size,
-    (list.index + 1) * list.size,
-  );
-
+export default function NextPageLoading() {
   return (
     <DataTable
-      caption="Patterns for sale"
+      caption="Patterns loading the next page"
       columns={columns}
-      rows={rows}
+      rows={patterns.slice(0, 3)}
       rowKey={(pattern) => pattern.id}
-      pageSize={list.size}
-      pageSizeOptions={[4, 8, 12]}
-      onPageSizeChange={(size) => setList({ index: 0, size })}
-      hasPreviousPage={list.index > 0}
-      hasNextPage={(list.index + 1) * list.size < patterns.length}
-      onNavigate={(direction) =>
-        setList((current) => ({
-          ...current,
-          index: current.index + (direction === "previous" ? -1 : 1),
-        }))
-      }
-    />
-  );
-}
-```
-
-The control is labeled "Rows per page" unless you set `labels.pageSize`.
-
-### Sort the rows
-
-`sortable: true` on a column makes its header a button. A click calls `onSortChange` with the next sort: ascending, then descending, then `undefined` to clear it. Keep the sort in state, pass it back as `sort` and send it with your query, so the whole collection is sorted and not only the page on screen. With `list`, the list's sort drives the headers instead:
-
-```tsx preview
-import { useState } from "react";
-import {
-  DataTable,
-  type DataTableSort,
-} from "@/ui/composites/data-table-firebase";
-import { columns, patterns } from "./patterns";
-
-const sortableColumns = columns.map((column) =>
-  column.id === "name" || column.id === "price"
-    ? { ...column, sortable: true }
-    : column,
-);
-
-export default function SortTheRows() {
-  const [sort, setSort] = useState<DataTableSort>();
-  // Stands in for your Firestore query with an orderBy on the sorted column.
-  const rows = sort
-    ? [...patterns].sort((a, b) => {
-        const order = sort.direction === "asc" ? 1 : -1;
-        return sort.columnId === "price"
-          ? (a.price - b.price) * order
-          : a.name.localeCompare(b.name) * order;
-      })
-    : patterns;
-
-  return (
-    <DataTable
-      caption="Patterns for sale"
-      columns={sortableColumns}
-      rows={rows.slice(0, 4)}
-      rowKey={(pattern) => pattern.id}
-      sort={sort}
-      onSortChange={setSort}
-      hasPreviousPage={false}
+      range="Page 1"
       hasNextPage
-      onNavigate={() => {}}
+      busy
     />
-  );
-}
-```
-
-`sortDescFirst: true` on a column starts its sort descending, then ascending, such as for a date or a price, so "newest first" takes one click.
-
-### Let the reader hide and resize columns
-
-`hideable: true` on a column lists it in a columns menu, where the reader shows or hides it. With `list`, the menu sits at the end of the toolbar; without it, in a row above the table. The `rowHeader` column always shows, so a row never loses its name. `hiddenColumns` with `onHiddenColumnsChange` keeps the hidden ids in your state, and `defaultHiddenColumns` starts some hidden.
-
-`resizable: true` adds a handle on the header's edge that drags, or moves with the arrow keys, to change the column's width, down to `minWidth` pixels, 64 by default. `columnWidths` with `onColumnWidthsChange` keeps the widths in your state, such as to save them:
-
-```tsx preview
-import { DataTable } from "@/ui/composites/data-table-firebase";
-import { columns, patterns } from "./patterns";
-
-const flexibleColumns = columns.map((column) =>
-  column.rowHeader
-    ? { ...column, resizable: true }
-    : { ...column, hideable: true, resizable: true },
-);
-
-export default function HideAndResize() {
-  return (
-    <DataTable
-      caption="Patterns for sale"
-      columns={flexibleColumns}
-      defaultHiddenColumns={["market"]}
-      rows={patterns.slice(0, 4)}
-      rowKey={(pattern) => pattern.id}
-      hasPreviousPage={false}
-      hasNextPage
-      onNavigate={() => {}}
-    />
-  );
-}
-```
-
-A resized column takes its width in pixels, which switches the table to a fixed layout. `DataTableColumnsMenu` is the same menu on its own, for a toolbar you build yourself.
-
-### Select rows and act on them
-
-`selectedIds` adds a checkbox to each row and one in the header that selects every row on the page. `onSelectionChange` reports the new list of ids, from `rowKey`, for you to store. `rowLabel` is required with selection and names each row's checkbox. `getSelectionDisabledReason` returns why a row can't be selected, and the row keeps a disabled checkbox with that reason. `selectionActions` returns the actions for the selected rows, shown in a bar above them with the count while any row is selected:
-
-```tsx preview
-import { useState } from "react";
-import { Button } from "@/ui/base/button";
-import { DataTable } from "@/ui/composites/data-table-firebase";
-import { columns, patterns } from "./patterns";
-
-export default function SelectRows() {
-  const [selected, setSelected] = useState<string[]>(["p1"]);
-
-  return (
-    <DataTable
-      caption="Patterns for sale"
-      columns={columns}
-      rows={patterns.slice(0, 4)}
-      rowKey={(pattern) => pattern.id}
-      selectedIds={selected}
-      onSelectionChange={setSelected}
-      rowLabel={(pattern) => `Select ${pattern.name}`}
-      getSelectionDisabledReason={(pattern) =>
-        pattern.stock === 0 ? "Out of stock" : undefined
-      }
-      selectionActions={(ids) => (
-        <Button size="sm" variant="outline" onClick={() => setSelected([])}>
-          Mark {ids.length} as sold
-        </Button>
-      )}
-      hasPreviousPage={false}
-      hasNextPage
-      onNavigate={() => {}}
-    />
-  );
-}
-```
-
-Selected ids stay in your state when the reader moves to another page, so a selection can span pages.
-
-### Open or act on each row
-
-`rowHref` returns the address each row opens. The cell in the `rowHeader` column holds a real link stretched across the row, so a click anywhere on the row follows it, and ⌘-click, middle-click and copying the link work as on any link. `onRowAction` does the same with a button, for a press that runs your code, such as opening the record in a drawer:
-
-```tsx preview
-import { useState } from "react";
-import { DataTable } from "@/ui/composites/data-table-firebase";
-import { columns, patterns } from "./patterns";
-
-export default function RowAction() {
-  const [opened, setOpened] = useState("none yet");
-
-  return (
-    <div className="grid w-full gap-2">
-      <DataTable
-        caption="Patterns for sale"
-        columns={columns}
-        rows={patterns.slice(0, 4)}
-        rowKey={(pattern) => pattern.id}
-        onRowAction={(pattern) => setOpened(pattern.name)}
-        hasPreviousPage={false}
-        hasNextPage
-        onNavigate={() => {}}
-      />
-      <p className="text-sm text-muted">Opened: {opened}</p>
-    </div>
-  );
-}
-```
-
-Both need a `rowHeader` column, and DataTable warns in development when there isn't one. Only rows that respond to a press tint on hover.
-
-`rowActions` returns controls for one row instead, which DataTable puts in a column at the end with a hidden header that `labels.rowActions` names. Name each control after its row, so a screen reader doesn't hear "Edit" on every row.
-
-### Choose the look
-
-`variant` sets the table's look: `outline`, the default, frames the table, fills the header row and keeps the page bar inside the frame; `plain` draws only the rules between rows, for a table inside a card that already frames it. A column's `align` is `start`, `center` for short marks or `end` for numbers, so their digits line up:
-
-```tsx preview
-import { DataTable } from "@/ui/composites/data-table-firebase";
-import { columns, patterns } from "./patterns";
-
-const centeredMarket = columns.map((column) =>
-  column.id === "market" ? { ...column, align: "center" as const } : column,
-);
-
-export default function Look() {
-  return (
-    <DataTable
-      variant="plain"
-      caption="Patterns for sale"
-      columns={centeredMarket}
-      rows={patterns.slice(0, 4)}
-      rowKey={(pattern) => pattern.id}
-      hasPreviousPage={false}
-      hasNextPage
-      onNavigate={() => {}}
-    />
-  );
-}
-```
-
-`size`, `striped`, `borders`, `radius`, `headerFilled`, `footerFilled`, `stickyHeader` with `maxHeight`, and `layout` work as in Adire UI's own [DataTable](/docs/composites/data-table).
-
-### Show loading and busy states
-
-`loading` replaces the table with a [LoadingState](/docs/composites/loading-state), for the first query when there are no rows to show. `loading="skeleton"` draws placeholder rows in the table's own shape instead, and still says it's loading to screen readers. `busy` is for a query that replaces rows already on screen, such as the next page: the rows stay, dimmed and inert, so the table doesn't flicker, and `labels.busy` is announced. `spinner={false}` drops the spinner over them, and `spinnerSize` sets its size:
-
-```tsx preview
-import { DataTable } from "@/ui/composites/data-table-firebase";
-import { columns, patterns } from "./patterns";
-
-export default function LoadingAndBusy() {
-  return (
-    <div className="grid w-full gap-8">
-      <DataTable
-        caption="Patterns loading"
-        columns={columns}
-        rows={[]}
-        rowKey={(pattern) => pattern.id}
-        loading="skeleton"
-        pageSize={4}
-        labels={{ loading: "Loading patterns" }}
-      />
-      <DataTable
-        caption="Patterns updating"
-        columns={columns}
-        rows={patterns.slice(0, 4)}
-        rowKey={(pattern) => pattern.id}
-        hasPreviousPage
-        hasNextPage
-        onNavigate={() => {}}
-        busy
-        labels={{ busy: "Loading the next patterns" }}
-      />
-    </div>
-  );
-}
-```
-
-With `list`, the table also shows as busy while a change to the list is being applied, such as during a router transition. `DataTableSkeleton` draws the same placeholder on its own, such as for a `<Suspense>` fallback. It's hidden from screen readers, so mark the area as loading yourself, such as with `aria-busy`.
-
-### Write your own empty state
-
-With no rows, DataTable shows an [EmptyState](/docs/composites/empty-state) in place of the table. `labels.emptyTitle` and `labels.emptyDescription` change its words, and `empty` replaces it with your own content. With `list`, a search or filter that matches nothing shows a "Nothing matches" state with a way to clear them instead:
-
-```tsx preview
-import { DataTable } from "@/ui/composites/data-table-firebase";
-import { columns } from "./patterns";
-
-export default function Empty() {
-  return (
-    <DataTable
-      caption="Patterns for sale"
-      columns={columns}
-      rows={[]}
-      rowKey={(pattern) => pattern.id}
-      labels={{
-        emptyTitle: "No patterns listed",
-        emptyDescription: "Patterns show here once a dyer lists one.",
-      }}
-    />
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the first column sits at the right and columns with `align: "end"` line up at the left. The page controls move to the left end of the bar with their chevrons flipped, and the range line keeps its numbers in order. A resize handle moves toward the end of the row with the Left arrow key.
-
-This example's Arabic headers say "Pattern", "Dyer" and "Price", its rows "Moon and stars", "Stitched waves" and "Folded squares", its caption "Patterns for sale" and its range line "Page 2", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import {
-  DataTable,
-  type DataColumn,
-} from "@/ui/composites/data-table-firebase";
-import { naira } from "./patterns";
-
-type Row = { id: string; name: string; dyer: string; price: number };
-
-const rows: Row[] = [
-  { id: "1", name: "قمر ونجوم", dyer: "آدا لوفليس", price: 24000 },
-  { id: "2", name: "أمواج مخيطة", dyer: "غريس هوبر", price: 18500 },
-  { id: "3", name: "مربعات مطوية", dyer: "كاثرين جونسون", price: 12000 },
-];
-
-const columns: DataColumn<Row>[] = [
-  { id: "name", header: "النقش", cell: (row) => row.name, rowHeader: true },
-  { id: "dyer", header: "الصباغ", cell: (row) => row.dyer },
-  {
-    id: "price",
-    header: "السعر",
-    cell: (row) => naira.format(row.price),
-    align: "end",
-  },
-];
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="w-full">
-      <DataTable
-        caption="النقوش المعروضة للبيع"
-        columns={columns}
-        rows={rows}
-        rowKey={(row) => row.id}
-        range="الصفحة 2"
-        hasPreviousPage
-        hasNextPage
-        onNavigate={() => {}}
-      />
-    </div>
-  );
-}
-
-const englishRows: Row[] = [
-  { id: "1", name: "Moon and stars", dyer: "Adeola Lawal", price: 24000 },
-  { id: "2", name: "Stitched waves", dyer: "Gbemi Haruna", price: 18500 },
-  { id: "3", name: "Folded squares", dyer: "Kemi Jimoh", price: 12000 },
-];
-
-const englishColumns: DataColumn<Row>[] = [
-  { id: "name", header: "Pattern", cell: (row) => row.name, rowHeader: true },
-  { id: "dyer", header: "Dyer", cell: (row) => row.dyer },
-  {
-    id: "price",
-    header: "Price",
-    cell: (row) => naira.format(row.price),
-    align: "end",
-  },
-];
-
-export function English() {
-  return (
-    <div className="w-full">
-      <DataTable
-        caption="Patterns for sale"
-        columns={englishColumns}
-        rows={englishRows}
-        rowKey={(row) => row.id}
-        range="Page 2"
-        hasPreviousPage
-        hasNextPage
-        onNavigate={() => {}}
-      />
-    </div>
   );
 }
 ```
 
 ## Accessibility
 
-DataTable handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
-
-- It renders a real `<table>` with a `<caption>`, header cells scoped to their column and row headers scoped to their row, so a screen reader can say which column and row a cell is in.
-- The table sits in a scrolling region named after the caption. The region takes a tab stop only while it scrolls, so a keyboard user can reach columns that overflow, and its focus ring is drawn inside the frame so the corners can't clip it.
-- A sortable header is a button, and only the sorted column carries `aria-sort`.
-- The header checkbox shows a mixed state when some rows are selected, and a status message announces how many rows are selected. The selection bar's count is shown, not read twice.
-- A row link or row action is one real link or button in the row header cell, so the row is named by that cell.
-- A resize handle is a focusable separator named after its column, such as "Resize Dyer", with its width as its value.
-- The page controls sit in a navigation landmark named after the caption, such as "Patterns for sale pages". A control with no page that way stays in the row, disabled, so focus stays on Next when the last page arrives.
-- After the reader moves to another page or page size, the range line is announced once the new rows arrive, without moving focus. The line is a `<bdi>`, so a right-to-left page keeps its numbers in order.
-- `loading="skeleton"` announces `labels.loading`, since the placeholder rows are hidden from screen readers. With `busy`, the rows can't be clicked or focused.
-- With `list`, the number of results is announced after a search, filter or page change, without moving focus.
-
-Your part:
-
-- Write a `caption` that says what the rows are, such as "Cloth orders".
-- Set `rowHeader: true` on the column that names each row, and write a `rowLabel` that names each row, such as "Select order 1042".
-- Pass `range`, or `page` and `totalCount`, so the reader knows where they are and hears it after each move.
-- Name each control in `rowActions` and `selectionActions` after what it acts on, and return formatted text from `cell`.
-- Translate `labels`, including `columns` and `resizeColumn`, with the rest of your interface.
+This DataTable handles the same things as [Adire UI's own](/docs/composites/data-table#accessibility), and your part is the same too. The paging differs in one way: screen readers say the `range` line after each move. Without `range`, or `page` and `totalCount`, they hear nothing when the new page arrives, so pass one of them.
 
 ### Keyboard
 
-These keys work on the table's parts:
+The [keys on DataTable's page](/docs/composites/data-table#keyboard) all work here. These two work the paging:
 
-| Key                   | What it does                                                                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>        | Moves through the scrolling region while it scrolls, then each sort button, resize handle, checkbox, row link or button, row action and page control. |
-| <kbd>Enter</kbd>      | Sorts by a focused header, follows a focused row link, runs a focused row action, or presses a focused page control.                                  |
-| <kbd>Space</kbd>      | Sorts by a focused header, ticks a focused checkbox, or runs a focused row action.                                                                    |
-| Left and Right arrows | Widen or narrow the column of a focused resize handle, by 16 pixels.                                                                                  |
-| Arrow keys            | Scroll the table when the scrolling region has focus.                                                                                                 |
+| Key                                | What it does                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves to each paging button, after the rows.                               |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses the button. With `pageHref`, they're links, which take only Enter. |
 
 ## Styling
 
-`className` styles the box that holds the table and its paging bar, so a background or border there covers both. It lands on the same box while the table is loading or empty. `tableClassName` styles the `<table>` alone, and `contentClassName` the box the busy state blocks. All three are merged with [`cn`](/docs/utilities/cn), so your classes win where they clash:
+The slots have the same names as in Adire UI's own DataTable, so one rule in your `overrides.css` styles both. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the paging bar's text smaller:
 
-```tsx
-<DataTable
-  className="shadow-sm"
-  tableClassName="tabular-nums"
-  caption="Cloth orders"
-  columns={columns}
-  rows={page.rows}
-  rowKey={(order) => order.id}
-  hasPreviousPage={page.previousCursor !== null}
-  hasNextPage={page.nextCursor !== null}
-  onNavigate={loadPage}
-/>
-```
-
-To change every table, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This DataTable has the same slot names as Adire UI's own, so one rule styles both. For example, to set the header row's text in small capitals:
-
-```css
-[data-slot="data-table-head"] {
-  font-variant-caps: all-small-caps;
+```css title="overrides.css"
+[data-slot="data-table-page-bar"] {
+  font-size: var(--text-xs);
 }
 ```
 
-DataTable is your own file in `ui/composites/data-table-firebase.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+`className` styles the box around the table and its paging bar, and `tableClassName` the `<table>` alone. Here the table gets a shadow:
+
+```tsx
+<DataTable
+  className="shadow-md"
+  caption="Cloth orders"
+  columns={columns}
+  rows={page.orders}
+  rowKey={(order) => order.id}
+/>
+```
+
+DataTable is your own file, `data-table-firebase.tsx` in your `ui/composites` folder, so you can also edit it there.
 
 ## API reference
 
@@ -737,54 +333,33 @@ DataTable is your own file in `ui/composites/data-table-firebase.tsx`, so you ca
 
 <PropsTable item="@adire-ui-firebase/data-table" />
 
+The toolbar's parts, DataTableColumnsMenu, and DataTableSkeleton take the same props as in [Adire UI's own DataTable](/docs/composites/data-table#props).
+
 ### Slots
 
 <SlotsTable item="@adire-ui-firebase/data-table" />
 
-The page controls keep [Pagination](/docs/firebase/pagination#slots)'s own slots, and the columns menu keeps [Menu](/docs/composites/menu#slots)'s.
-
 ### Tokens
 
-DataTable reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
-
-| Token                         | Used for                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `--border`, `--border-strong` | The rules between rows and cells, the frame, and the resize handles           |
-| `--bg`                        | The sticky header's background                                                |
-| `--bg-subtle`                 | The stripe on every other row, with `striped`                                 |
-| `--bg-inset`                  | The header fill with `outline` or `headerFilled`, and the footer fill         |
-| `--neutral-soft`              | The hover on a row that responds to a press                                   |
-| `--accent-soft`               | A selected row, and the selection bar                                         |
-| `--accent`, `--accent-text`   | A resize handle on hover, and the selection bar's count                       |
-| `--text`, `--muted`           | Header and cell text, and the visible caption                                 |
-| `--subtle`                    | The sort arrows                                                               |
-| `--nav-item-hover`            | A sort button's hover                                                         |
-| `--border-focus`              | The focus ring on the scrolling region, sort buttons, resize handles and rows |
-| `--radius`                    | The outer corners, at every `radius` step                                     |
-| `--type-root`, `--type-ratio` | The text size at each `size`                                                  |
-| `--density`                   | The cell padding at each `size`                                               |
+It reads the same tokens as Adire UI's own DataTable, for the same parts. [Its page](/docs/composites/data-table#tokens) lists them.
 
 ### Types and exports
 
 <TypesAndExports item="@adire-ui-firebase/data-table" />
 
-The paging props come from `paging-firebase.tsx`, which installs with DataTable:
-
-<ExportReference
-  file="composites/paging-firebase.tsx"
-  names="PagingProps, PagingLabels"
-/>
-
 ## Related
 
 <Cards>
-  <Card title="CardGrid (Firebase)" href="/docs/firebase/card-grid">
-    The same records as cards, paged by cursor the same way.
+  <Card title="Firebase" href="/docs/firebase">
+    The components in the Firebase registry, and how to add them.
+  </Card>
+  <Card title="DataTable" href="/docs/composites/data-table">
+    Columns, sorting, selection, and everything else the two share.
   </Card>
   <Card title="useListControls" href="/docs/utilities/use-list-controls">
-    The search, filter, sort and cursor state behind the table's toolbar.
+    The search, filters, sort, and cursor behind `list`.
   </Card>
-  <Card title="Firebase" href="/docs/firebase">
-    The Firebase registry, how to install from it and how its components differ.
+  <Card title="CardGrid" href="/docs/firebase/card-grid">
+    The same records as cards, paged by cursor.
   </Card>
 </Cards>

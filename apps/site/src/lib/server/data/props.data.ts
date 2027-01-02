@@ -204,12 +204,46 @@ function typeText(symbol: ts.Symbol, checker: ts.TypeChecker): string {
   return checker.typeToString(checker.getNonNullableType(type));
 }
 
-/** Every prop a component declares itself, from its `<Name>Props` type, with the defaults its function sets. */
-export function getProps(
+/** The function of a component the item's file exports, its own or re-exported; any other name throws, so the build fails on it. */
+function getComponentFunction(
   entry: ComponentEntry,
-  requestedName?: string,
-): PropDoc[] {
-  const componentName = requestedName ?? entry.title;
+  name: string,
+): ts.FunctionDeclaration {
+  const checker = getProgram().getTypeChecker();
+  const sourceFile = getSourceFile(entry);
+  const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+  const symbol = moduleSymbol
+    ? checker
+        .getExportsOfModule(moduleSymbol)
+        .find((candidate) => candidate.name === name)
+    : undefined;
+  const target =
+    symbol && symbol.flags & ts.SymbolFlags.Alias
+      ? checker.getAliasedSymbol(symbol)
+      : symbol;
+  const declaration = target?.declarations?.find(ts.isFunctionDeclaration);
+  if (!declaration || !/^[A-Z]/.test(name))
+    throw new Error(`"${name}" isn't a component that ${entry.path} exports.`);
+  return declaration;
+}
+
+/**
+ * Every prop a component declares itself, with the defaults its function sets: the item's main
+ * component, from its `<Name>Props` type, or the exported one named, from its function's own.
+ */
+export function getProps(entry: ComponentEntry, component?: string): PropDoc[] {
+  if (component !== undefined) {
+    const declaration = getComponentFunction(entry, component);
+    const [parameter] = declaration.parameters;
+    if (!parameter) return [];
+    const checker = getProgram().getTypeChecker();
+    return readProps(
+      declaration.getSourceFile(),
+      declaration.name?.text ?? component,
+      checker.getTypeAtLocation(parameter),
+      checker,
+    );
+  }
   const sourceFile = getSourceFile(entry);
   if (!sourceFile) return [];
   const checker = getProgram().getTypeChecker();
@@ -220,22 +254,20 @@ export function getProps(
   const exportNames = new Set(moduleExports.map((symbol) => symbol.name));
   /* An item named for its concept, such as Toast, documents the component it exports (Toaster). */
   const propsSymbol =
-    moduleExports.find((symbol) => symbol.name === `${componentName}Props`) ??
-    (requestedName !== undefined
-      ? undefined
-      : moduleExports.find(
-          (symbol) =>
-            symbol.name.endsWith("Props") &&
-            /^[A-Z]/.test(symbol.name) &&
-            exportNames.has(symbol.name.slice(0, -"Props".length)) &&
-            kindOf(symbol, sourceFile) === "type",
-        ));
+    moduleExports.find((symbol) => symbol.name === `${entry.title}Props`) ??
+    moduleExports.find(
+      (symbol) =>
+        symbol.name.endsWith("Props") &&
+        /^[A-Z]/.test(symbol.name) &&
+        exportNames.has(symbol.name.slice(0, -"Props".length)) &&
+        kindOf(symbol, sourceFile) === "type",
+    );
   if (!propsSymbol) return [];
   /* Defaults come from the function the props belong to: Toaster's, not Toast's. */
   return readProps(
     sourceFile,
     propsSymbol.name.slice(0, -"Props".length),
-    propsSymbol,
+    checker.getDeclaredTypeOfSymbol(propsSymbol),
     checker,
   );
 }
@@ -244,10 +276,20 @@ export function getProps(
  * Whether a component's props type takes props Adire UI doesn't declare itself, such as an
  * element's attributes or `ref`; false for one like ThemeModeScript, whose table is all it takes.
  */
-export function takesOtherProps(entry: ComponentEntry): boolean {
+export function takesOtherProps(
+  entry: ComponentEntry,
+  component?: string,
+): boolean {
   const sourceFile = getSourceFile(entry);
   if (!sourceFile) return true;
   const checker = getProgram().getTypeChecker();
+  if (component !== undefined) {
+    const [parameter] = getComponentFunction(entry, component).parameters;
+    return (
+      parameter !== undefined &&
+      hasOtherProps(checker.getTypeAtLocation(parameter), checker)
+    );
+  }
   const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
   const propsSymbol = moduleSymbol
     ? checker
@@ -256,7 +298,10 @@ export function takesOtherProps(entry: ComponentEntry): boolean {
     : undefined;
   /* Nothing known about the props, so the table's lead stays general. */
   if (!propsSymbol) return true;
-  const propsType = checker.getDeclaredTypeOfSymbol(propsSymbol);
+  return hasOtherProps(checker.getDeclaredTypeOfSymbol(propsSymbol), checker);
+}
+
+function hasOtherProps(propsType: ts.Type, checker: ts.TypeChecker): boolean {
   const branches = propsType.isUnion() ? propsType.types : [propsType];
   return branches.some((branch) =>
     checker
@@ -270,10 +315,9 @@ export function takesOtherProps(entry: ComponentEntry): boolean {
 function readProps(
   sourceFile: ts.SourceFile,
   componentName: string,
-  propsSymbol: ts.Symbol,
+  propsType: ts.Type,
   checker: ts.TypeChecker,
 ): PropDoc[] {
-  const propsType = checker.getDeclaredTypeOfSymbol(propsSymbol);
   /* A union of shapes (a button or a link) is read branch by branch, so props only one branch has still appear. */
   const branches = propsType.isUnion() ? propsType.types : [propsType];
   const defaults = readDefaults(sourceFile, componentName);
@@ -307,12 +351,14 @@ function readProps(
   );
 }
 
-/** The native elements a component's props spread onto, from each `ComponentProps<"tag">` its `<Name>Props` type uses, in source order. */
+/** The native elements a component's props spread onto, from each `ComponentProps<"tag">` its props type uses, in source order. */
 export function getRootElements(
   entry: ComponentEntry,
-  componentName = entry.title,
+  component?: string,
 ): string[] {
-  const sourceFile = getSourceFile(entry);
+  const declaration =
+    component === undefined ? null : getComponentFunction(entry, component);
+  const sourceFile = declaration?.getSourceFile() ?? getSourceFile(entry);
   if (!sourceFile) return [];
   const elements: string[] = [];
   const visited = new Set<string>();
@@ -359,7 +405,9 @@ export function getRootElements(
       reference(node.expression.text, node.typeArguments);
     ts.forEachChild(node, walk);
   };
-  visitType(`${componentName}Props`);
+  if (!declaration) visitType(`${entry.title}Props`);
+  else if (declaration.parameters[0]?.type)
+    walk(declaration.parameters[0].type);
   return isUnknown ? [] : elements;
 }
 

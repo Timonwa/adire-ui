@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "ChoiceCard",
-      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a title, a line under it and an icon. It's a `<label>` around a native checkbox or radio, so the keys, a form and what a screen reader says come from the browser.",
+      "description": "A card the reader chooses as a whole, such as a delivery option or a plan, with a label, a description, and an icon. It's a `<label>` around a native checkbox or radio, so the keys, a form, and what a screen reader says come from the browser.",
       "props": [
         {
           "name": "label",
           "type": "ReactNode",
           "required": true,
-          "description": "The card's title"
+          "description": "The card's label, which names the input inside"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title"
+          "description": "A description under the label, read with the input by screen readers"
         },
         {
           "name": "icon",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon at the card's start"
+          "description": "An icon or a picture at the card's start. An `<svg>` is drawn at `1.25em` whatever `size` is"
         },
         {
           "name": "type",
@@ -32,7 +32,7 @@
           ],
           "required": false,
           "default": "\"checkbox\"",
-          "description": "A checkbox, or a radio in a set"
+          "description": "The native input inside: a checkbox, or a radio that shares a `name` with the other cards in its set"
         },
         {
           "name": "size",
@@ -48,7 +48,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The card's padding, text and box"
+          "description": "The card's padding, text, and checkbox or radio together"
         },
         {
           "name": "radius",
@@ -66,7 +66,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The card's corners"
+          "description": "The card's corners. `full` rounds the ends, for a card with one line"
         },
         {
           "name": "defaultChecked",
@@ -78,7 +78,7 @@
           "name": "onChange",
           "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
           "required": false,
-          "description": "The native change event"
+          "description": "Called with the input's change event"
         },
         {
           "name": "checked",
@@ -90,7 +90,7 @@
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Turns the card off"
+          "description": "Fades the card, stops the reader from choosing it, and leaves it out of a form"
         }
       ],
       "passesThrough": [
@@ -109,15 +109,15 @@
     },
     {
       "slot": "choice-card-body",
-      "part": "The label and the line under it."
+      "part": "The box that holds the label and the description."
     },
     {
       "slot": "choice-card-label",
-      "part": "The card's title."
+      "part": "The card's label."
     },
     {
       "slot": "choice-card-description",
-      "part": "The line under the title."
+      "part": "The description under the label."
     },
     {
       "slot": "choice-card-input",
@@ -135,7 +135,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the padding, the box and the text together.",
+      "description": "Each size sets the padding, the text, and the checkbox together.",
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <ChoiceCard key={size} label={size} size={size} />\n  ))}\n</div>"
     },
     {

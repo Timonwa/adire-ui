@@ -1,0 +1,193 @@
+---
+title: "Recharts"
+description: "Give Recharts your theme's colors with one theme object, so every chart follows light mode, dark mode, and high contrast on its own."
+---
+
+Recharts draws charts with colors of its own, which ignore your theme and your dark mode. Its theme object accepts CSS variables, and every Adire UI color is one. Map them once, and the browser changes the charts' colors with the rest of your app.
+
+## What you need
+
+- Adire UI [set up in your app](/docs/get-started/installation), with a theme installed.
+- Recharts 3.11 or later, the first version with themes.
+
+Install Recharts with `react-is`, which it needs beside it. Use the version of `react-is` that matches your React:
+
+```bash
+npm install recharts react-is
+```
+
+## Map your theme's colors
+
+Create a theme that points at Adire UI's variables. Recharts hands each value to the page as it is, so there's no mode to read and nothing to switch:
+
+```tsx title="src/components/chart-theme.tsx"
+"use client";
+
+import type { ReactNode } from "react";
+import { RechartsThemeProvider, type RechartsTheme } from "recharts";
+
+// Recharts gives these to the series in the alphabetical order of their dataKeys.
+const SERIES_COLORS = ["var(--accent)", "var(--secondary)", "var(--neutral)"];
+
+const chartTheme: RechartsTheme = {
+  graphicalItems: SERIES_COLORS.map((color) => ({
+    fill: color,
+    stroke: color,
+    active: { fill: "var(--surface)", stroke: color, strokeWidth: 2 },
+  })),
+  typography: { color: "var(--text)", fontSize: "var(--text-sm)" },
+  pageBackground: "var(--surface)",
+  axis: { stroke: "var(--muted)" },
+  grid: { stroke: "var(--border)", fill: "none" },
+  cursor: { stroke: "var(--border-strong)", fill: "var(--neutral-soft)" },
+  reference: { stroke: "var(--border-strong)", fill: "var(--neutral-soft)" },
+  errorBar: { stroke: "var(--muted)" },
+  barBackground: { fill: "var(--neutral-soft)" },
+  brush: { stroke: "var(--muted)", fill: "var(--surface)" },
+  tooltip: {
+    contentStyle: {
+      padding: "0.5rem 0.75rem",
+      backgroundColor: "var(--surface-raised)",
+      border: "1px solid var(--border)",
+      borderRadius: "var(--radius-md)",
+      boxShadow: "var(--elevation-2)",
+    },
+    labelStyle: { margin: 0, fontWeight: 600 },
+  },
+  legend: { labelStyle: { color: "var(--text)" } },
+};
+
+export function ChartTheme({ children }: { children: ReactNode }) {
+  return (
+    <RechartsThemeProvider value={chartTheme}>{children}</RechartsThemeProvider>
+  );
+}
+```
+
+Your theme replaces all of Recharts' own colors, so a part you leave out has none. Keep every entry, even for parts you don't use yet.
+
+The three series colors are the ones with no meaning attached. Keep `--success`, `--warning`, and `--danger` for series that are about success, a warning, or a failure. [Colors](/docs/theme-parts/colors) lists every variable.
+
+## Draw a chart
+
+With `chart-theme.tsx` in place, this draws two markets' sales as lines:
+
+```tsx title="src/components/sales-chart.tsx"
+"use client";
+
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { ChartTheme } from "@/components/chart-theme";
+
+const sales = [
+  { month: "Jan", abeokuta: 120, ibadan: 90 },
+  { month: "Feb", abeokuta: 150, ibadan: 110 },
+  { month: "Mar", abeokuta: 140, ibadan: 135 },
+  { month: "Apr", abeokuta: 185, ibadan: 150 },
+  { month: "May", abeokuta: 210, ibadan: 160 },
+  { month: "Jun", abeokuta: 240, ibadan: 175 },
+];
+
+export function SalesChart() {
+  return (
+    <ChartTheme>
+      <p>Abeokuta sold twice as much cloth in June as it did in January.</p>
+      <LineChart
+        data={sales}
+        responsive
+        style={{ width: "100%", height: 280 }}
+        title="Cloth sold by market, January to June"
+        desc="Abeokuta rose from 120 to 240 meters a month, and Ibadan from 90 to 175."
+      >
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" />
+        <YAxis width="auto" unit=" m" />
+        <Tooltip />
+        <Legend />
+        <Line dataKey="abeokuta" name="Abeokuta" strokeWidth={2} dot={false} />
+        <Line
+          dataKey="ibadan"
+          name="Ibadan"
+          strokeWidth={2}
+          strokeDasharray="6 4"
+          dot={false}
+        />
+      </LineChart>
+    </ChartTheme>
+  );
+}
+```
+
+Import `SalesChart` from `@/components/sales-chart` and put `<SalesChart />` on a page. Then set your device to dark mode and reload. The lines, the axes, and the tooltip change with everything else. They also change at once when the reader [chooses a mode](/docs/theme-modes) in your app.
+
+If several pages have charts, put `ChartTheme` around your whole app instead of around each chart.
+
+## Give the chart a size
+
+A chart with no size draws nothing. SalesChart sets `responsive`, and has a width and a height in `style`:
+
+```tsx
+responsive
+style={{ width: "100%", height: 280 }}
+```
+
+## Make it work without color
+
+Some readers can't tell the colors apart, and some can't see the chart:
+
+- **Give each series a second difference.** Set `strokeDasharray` on a line to dash it, and `dot={false}`, so the legend shows the dashes too.
+- **Name the chart.** Set `title` to what it shows and `desc` to what it says.
+- **Say the main point in text**, next to the chart. Where exact numbers matter, show them in a [Table](/docs/base/table) too.
+
+Recharts handles the keyboard. When the chart has focus, the arrow keys move between points and show each one's tooltip. It also leaves out its animations when the reader's device asks for less motion.
+
+## Common problems
+
+### Nothing shows where the chart should be
+
+The chart has no height. Give it one in `style`, as in [Give the chart a size](#give-the-chart-a-size). A height of `"100%"` works only when the element around it has a height of its own.
+
+### The chart is drawn, but parts are black or missing
+
+Either the theme has no entry for that part, or your theme's stylesheet isn't loaded on the page. A variable the page doesn't know leaves the color out.
+
+### Every line is the same blue
+
+The chart is outside `ChartTheme`, so it has Recharts' own colors. Put it inside.
+
+### One series ignores the theme
+
+A `fill` or `stroke` on the series replaces both of its theme colors. Pass a variable there, such as `stroke="var(--info)"`, or remove the prop.
+
+### A series changes color when another is added
+
+Recharts sorts the series by `dataKey` and hands out the colors in that order, so a new one can move the rest along. To fix a series to one color, set its `stroke` and `fill` yourself.
+
+### The chart reads left to right in a right-to-left page
+
+Recharts doesn't follow the page's direction. Turn the chart around with these in place of its two axes:
+
+```tsx
+<XAxis dataKey="month" reversed />
+<YAxis
+  orientation="right"
+  width="auto"
+  unit=" m"
+  tick={{ textAnchor: "end" }}
+/>
+```
+
+Without `textAnchor`, the numbers sit on top of the axis, because right-to-left text starts from its other side.
+
+## Next steps
+
+- [Colors](/docs/theme-parts/colors): every color variable, and how to change one.
+- [Light and dark mode](/docs/theme-modes): let the reader choose a mode.
+- [Recharts' theming guide](https://recharts.github.io/en-US/guide/theming/): every part of a theme, and patterns for filled charts.

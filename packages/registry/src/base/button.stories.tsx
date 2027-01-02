@@ -83,7 +83,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The height, padding, text size and icon size together",
+      description: "The height, padding, text size, and icon size together",
     },
     radius: {
       control: "select",
@@ -93,7 +93,7 @@ const meta = {
     loading: {
       control: "boolean",
       description:
-        "Shows a spinner in place of the `start` icon and ignores clicks, while the button keeps focus",
+        "Shows a spinner in place of the `start` icon and ignores clicks, while the button keeps focus. With `href`, the link still works",
     },
     disabled: {
       control: "boolean",
@@ -136,7 +136,7 @@ const meta = {
     focusableWhenDisabled: {
       control: "boolean",
       description:
-        "Keeps a disabled button in the Tab order with `aria-disabled`, so a tooltip can say why",
+        "Keeps a disabled button in the Tab order with `aria-disabled`, so a tooltip can say why. Does nothing with `href`",
     },
     href: {
       control: false,
@@ -198,7 +198,7 @@ export const Tones: Story = {
 };
 
 /**
- * Height, padding and text together. A button and a field at the same step line up in
+ * Height, padding, and text together. A button and a field at the same step line up in
  * one row, which is what makes forms sit straight.
  */
 export const Sizes: Story = {
@@ -265,7 +265,7 @@ export const Justify: Story = {
 };
 
 /**
- * With href it renders an anchor, which brings Enter, the context menu and
+ * With href it renders an anchor, which brings Enter, the context menu, and
  * open-in-new-tab with it.
  */
 export const AsLink: Story = {
@@ -414,7 +414,7 @@ export const BesideAField: Story = {
 
 /**
  * `getButtonClasses` dresses an element that can't be a Button, such as the label of a
- * file input, in the same variant, tone, size and radius.
+ * file input, in the same variant, tone, size, and radius.
  */
 export const ButtonClassesOnALabel: Story = {
   /* The rendered label would show the resolved class string; readers write the call. */

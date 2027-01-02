@@ -54,26 +54,26 @@
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "What sits before the input: `InputGroupText`, `InputGroupSelect`, a Button or an IconButton"
+          "description": "What sits before the input: an InputGroupText, an InputGroupSelect, a Button, or an IconButton"
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "What sits after the input, taking the same parts as `start`"
+          "description": "What sits after the input, made of the same parts as `start`"
         },
         {
           "name": "attached",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Fills each addon with a subtle background, so it reads as a box joined to the input"
+          "description": "Fills `start` and `end` with a subtle background, so each looks like a box joined to the input"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Disables the input and every part inside the frame"
+          "description": "Turns off the input and a select inside; a button needs its own `disabled`"
         },
         {
           "name": "required",
@@ -106,7 +106,7 @@
     },
     {
       "name": "InputGroupText",
-      "description": "Text inside the frame, before or after the input, such as a currency sign, a unit or `https://`. Screen readers read it with the label, so repeat it there when it matters.",
+      "description": "Text inside the frame, before or after the input, such as a currency sign, a unit, or `https://`. It isn't part of the input's name or description, so say it in the `label` or the `description` too when it matters.",
       "props": [],
       "passesThrough": [
         "span"
@@ -114,7 +114,7 @@
     },
     {
       "name": "InputGroupSelect",
-      "description": "Adire UI's Select, bare inside the frame, for a choice that goes with the input, such as a currency or a dial code.",
+      "description": "A Select with no border of its own, inside the frame, for a choice that goes with the input, such as a currency or a dial code.",
       "props": [
         {
           "name": "defaultValue",
@@ -132,7 +132,7 @@
           "name": "aria-label",
           "type": "string",
           "required": true,
-          "description": "The field's accessible name when it has no visible label, such as a select in a toolbar.\nThe select's accessible name, such as \"Currency\". The group's visible label names only the input."
+          "description": "The field's accessible name when it has no visible label, such as a select in a toolbar.\nThe select's accessible name, such as \"Currency\". The group's `label` names only the input."
         },
         {
           "name": "autoComplete",
@@ -199,7 +199,7 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with an option's `value` when the reader chooses a different one, with `\"\"` when the field is cleared, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`."
+          "description": "Called with an option's `value` when the reader chooses a different one, with `\"\"` when they clear the field, and with the value the field started at when a form reset returns to it."
         },
         {
           "name": "defaultOpen",
@@ -251,23 +251,23 @@
     },
     {
       "slot": "input-group-frame",
-      "part": "The frame holding the input and its addons, which draws the border and focus ring."
+      "part": "The frame around the input and what's beside it, which draws the border and the focus ring."
     },
     {
       "slot": "input-group-start",
-      "part": "What sits before the input, divided from it by a rule."
+      "part": "The box for `start`, with a line between it and the input."
     },
     {
       "slot": "input-group",
-      "part": "The input, which takes `className`."
+      "part": "The input. It takes `className`."
     },
     {
       "slot": "input-group-end",
-      "part": "What sits after the input, divided from it by a rule."
+      "part": "The box for `end`, with a line between it and the input."
     },
     {
       "slot": "input-group-text",
-      "part": "Text inside the frame, such as a unit or a prefix."
+      "part": "The text in an InputGroupText."
     }
   ],
   "setup": "import { Button } from \"@/ui/base/button\";\nimport {\n  InputGroup,\n  InputGroupSelect,\n  InputGroupText,\n} from \"@/ui/composites/input-group\";\nimport { SelectOption } from \"@/ui/composites/select\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";\n\nconst CURRENCIES: SelectOption[] = [\n  { value: \"USD\", label: \"USD\" },\n  { value: \"EUR\", label: \"EUR\" },\n  { value: \"NGN\", label: \"NGN\" },\n];\n\nconst DIAL_CODES: SelectOption[] = [\n  { value: \"+1\", label: \"+1\" },\n  { value: \"+44\", label: \"+44\" },\n  { value: \"+234\", label: \"+234\" },\n];",

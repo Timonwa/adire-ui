@@ -13,26 +13,29 @@ const meta = {
   argTypes: {
     end: {
       control: false,
-      description: "An icon after the text, before the remove button",
+      description:
+        "An icon after the text, before the remove button, hidden from screen readers",
     },
     href: {
       control: "text",
-      description: "Makes the tag's text a link to this address",
+      description:
+        "Makes the tag's text a link to this address, such as the page for a keyword",
     },
     linkAs: {
       control: false,
       description:
-        'Replaces the router link for a tag with `href`, such as `"a"`',
+        "The component this tag's link renders in place of your router's, such as `\"a\"`",
     },
     disabled: {
       control: "boolean",
-      description: "Dims the tag and disables its link and remove button",
+      description:
+        "Disables the remove button and shows the text without its link",
     },
     variant: {
       control: "select",
       options: [...TAG_VARIANTS],
       description:
-        "How the tag is painted: a solid fill, a tint with a border, a tint or an outline",
+        "How the tag is painted: `solid` fills it, `surface` tints it with a border, `soft` tints it, and `outline` draws only its border",
     },
     tone: {
       control: "select",
@@ -43,16 +46,16 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Sets the height, padding and text size together.",
+      description: "Sets the height, padding, and text size together.",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Sets the corners.",
+      description: "Sets the corners. `full` makes the tag a pill.",
     },
     onRemove: {
       description:
-        "Renders a remove button that calls this. Removing the tag is your code's job.",
+        "Adds a remove button that calls this. Take the tag out of your own list here, because Tag doesn't remove itself.",
     },
     removeLabel: {
       control: "text",
@@ -94,7 +97,7 @@ function FilterListDemo() {
   );
 }
 
-/** A label for a thing the reader chose, such as a topic, a person or a saved filter. */
+/** A label for a thing the reader chose, such as a topic, a person, or a saved filter. */
 export const Default: Story = {};
 
 /** Each look in one tone, from the loudest to an outline. */
@@ -217,7 +220,7 @@ export const Removable: Story = {
   },
 };
 
-/** A tag that can't be changed for now: its remove button is disabled, and its text stays readable. */
+/** A tag the reader can't remove: its remove button is disabled, and its text stays readable. */
 export const Disabled: Story = {
   args: { disabled: true, onRemove: fn() },
 };

@@ -43,7 +43,7 @@ declare const process: { env: { NODE_ENV?: string } };
 export const POPOVER_RADII = BOX_RADII;
 /** A value of `radius`: the panel's corners. */
 export type PopoverRadius = BoxRadius;
-/** A value of `size`: the panel's width, padding and text size together, from `xs` to `3xl`. */
+/** A value of `size`: the panel's width, padding, and text size together, from `xs` to `3xl`. */
 export type PopoverSize = Size;
 
 const SIZES: Record<PopoverSize, { panel: string; close: Size }> = {
@@ -65,38 +65,30 @@ const ARROW_EDGES: Record<AnchorSide, string> = {
   end: "border-b border-l rtl:border-b-0 rtl:border-l-0 rtl:border-t rtl:border-r",
 };
 
-/** Popover's props, plus the panel's `<div>` attributes. */
+/** Popover's props, plus every other `<div>` attribute, which goes on the panel. */
 export interface PopoverProps extends Omit<
   ComponentProps<"div">,
   "children" | "title" | "onToggle"
 > {
   /**
-   * The control that opens it, such as a Button. Popover renders it as given and adds
-   * `aria-expanded`, `aria-controls` and a click that toggles the panel; its own `onClick` still runs first.
+   * The control that opens the panel, such as a Button. Popover adds `aria-expanded`,
+   * `aria-controls`, and a click that toggles the panel, so a component of yours has to pass
+   * those on to its button. Its own `onClick` runs first, and can stop the panel with `preventDefault()`.
    */
   trigger: ReactNode;
   /** Whether the panel is open, for a panel you control. Pair it with `onOpenChange`. */
   open?: boolean;
-  /** Whether the panel is open at first, when `open` isn't passed. */
+  /** Whether the panel is open at first, when `open` isn't passed. Focus then moves into it as the page loads. */
   defaultOpen?: boolean;
-  /** Called with the new open state when the trigger is clicked, or with `false` on Escape, an outside press or the close button. */
+  /** Called with the new open state when the trigger is clicked, or with `false` on Escape, a press or focus outside, or the close button. */
   onOpenChange?: (open: boolean) => void;
-  /** Opens the panel while the pointer rests on the trigger, too, such as for a profile card. A click still opens and closes it. */
+  /** Opens the panel while a mouse rests on the trigger, too, such as for a profile card. Focus moves into it then as well, and a click still opens and closes it. */
   openOnHover?: boolean;
-  /**
-   * With `openOnHover`, milliseconds of hover before it opens.
-   * @default 300
-   */
+  /** With `openOnHover`, how long the pointer rests before the panel opens, in milliseconds. */
   delay?: number;
-  /**
-   * With `openOnHover`, milliseconds it stays after the pointer leaves, long enough to move onto the panel.
-   * @default 150
-   */
+  /** With `openOnHover`, how long the panel stays after the pointer leaves, in milliseconds. The reader needs enough to move onto the panel. */
   closeDelay?: number;
-  /**
-   * The space between the trigger and the panel, in pixels.
-   * @default 6
-   */
+  /** The space between the trigger and the panel, in pixels. */
   offset?: number;
   /** Makes the panel at least as wide as the trigger. */
   matchAnchorWidth?: boolean;
@@ -108,32 +100,28 @@ export interface PopoverProps extends Omit<
   label: string;
   /** Shows `label` as a heading at the top of the panel, with a close button beside it. */
   showLabel?: boolean;
-  /** The edge of the trigger the panel opens from. It flips to the opposite edge when there's no room. */
+  /** The edge of the trigger the panel opens from. It opens from the opposite edge when there's no room. */
   side?: AnchorSide;
-  /** Where the panel sits along that edge: lined up with the trigger's start, center or end. */
+  /** Where the panel sits along that edge: lined up with the trigger's start, center, or end. */
   align?: AnchorAlign;
-  /** Sets the panel's width, padding and text size together. */
+  /** Sets the panel's width, padding, and text size together. */
   size?: PopoverSize;
   /** Rounds the panel's corners. */
   radius?: PopoverRadius;
   /** The close button's accessible name, shown with `showLabel`. */
   closeLabel?: string;
-  /** Classes for the panel, merged after Popover's own. */
+  /** Classes for the panel, merged with Popover's own. */
   className?: string;
-  /** What the panel holds: text, a form or any other controls. */
+  /** What the panel holds: text, a form, or any other controls. It stays in the page while the panel is closed, so a field keeps what the reader typed. */
   children: ReactNode;
 }
 
 /**
- * A panel of content or controls anchored to what opened it, and non-modal: the page
- * behind stays live, so a reader can scroll it, click it and keep working. That is
- * the whole difference from a dialog, and it decides everything else: no scrim, no
- * focus trap, Escape closes, a click outside closes, and focus goes into the panel
- * so its controls can be reached without a mouse.
+ * A panel of text or controls beside the button that opens it. The page behind stays
+ * usable, and focus moves into the panel. Escape, or a press or focus outside it, closes it.
  *
- * For choosing one value, use `Select`; for a list of actions, `Menu`; for a short
- * phrase on hover, `Tooltip`. Use Popover when the content is neither a list nor a
- * sentence, such as a filter form, a profile card or a date picker.
+ * Use it for a few filters, a short form, or a profile card. To choose one value, use
+ * Select; for a list of actions, Menu; for a short phrase about a control, Tooltip.
  */
 export function Popover({
   trigger,
@@ -248,7 +236,7 @@ export function Popover({
     <>
       <span
         ref={anchorRef}
-        /* The wrapper around the trigger, which the panel is placed against. */
+        /* The box around the trigger, which the panel is placed against. */
         data-slot="popover-trigger"
         className="inline-flex"
         {...hoverHandlers}
@@ -271,7 +259,7 @@ export function Popover({
         ref={mergedRef}
         popover="manual"
         id={panelId}
-        /* The panel, a named group in the top layer. */
+        /* The panel, a named group. It takes `className`. */
         data-slot="popover"
         /* A named region, not a dialog: role="dialog" on a non-modal panel tells a
 				   screen reader the page behind is unavailable, which is untrue here. */
@@ -297,12 +285,12 @@ export function Popover({
       >
         {showLabel && (
           <div
-            /* The row holding the heading and the close button, with `showLabel`. */
+            /* The row with the heading and the close button, shown with `showLabel`. */
             data-slot="popover-header"
             className="mb-2 flex items-start justify-between gap-3"
           >
             <p
-              /* The heading, which shows `label`. */
+              /* The heading, which shows `label`, with `showLabel`. */
               data-slot="popover-title"
               className={SUBTITLE_TEXT}
             >
@@ -321,7 +309,7 @@ export function Popover({
         )}
         <div
           ref={contentRef}
-          /* The box holding `children`. */
+          /* The box around `children`. It scrolls when `arrow` is set and the content is too tall. */
           data-slot="popover-body"
           /* The extra room keeps a focus ring at the edge from being cut off. */
           className={arrow ? "-m-1 min-h-0 overflow-auto p-1" : undefined}
@@ -331,7 +319,7 @@ export function Popover({
         {arrow && (
           <span
             aria-hidden="true"
-            /* The arrow pointing at the trigger, on the edge facing it. */
+            /* The small arrow pointing at the trigger, with `arrow`. */
             data-slot="popover-arrow"
             className={cn(
               "absolute size-2.5 rotate-45 border-border bg-inherit forced-colors:hidden",

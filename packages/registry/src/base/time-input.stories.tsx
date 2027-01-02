@@ -13,30 +13,47 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "The visible label above the field",
+      description:
+        "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label",
     },
     description: {
       control: "text",
-      description: "A description under the field",
+      description:
+        "A description under the field, read with it by screen readers",
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description, which shows in place of the browser's own message about `min` and `max`",
     },
     value: {
       control: false,
-      description: "The chosen time, to control the field",
+      description:
+        "The chosen time as 24-hour `HH:mm`, to control the field with `onValueChange`",
     },
-    defaultValue: { control: "text", description: "The time shown at first" },
+    defaultValue: {
+      control: "text",
+      description: "The time shown at first, as `HH:mm`",
+    },
     onValueChange: {
       control: false,
-      description: "Called with the new time as 24-hour HH:mm",
+      description:
+        "Called with the new time as 24-hour `HH:mm`, or an empty string when it's cleared",
     },
-    min: { control: "text", description: "The earliest time allowed" },
-    max: { control: "text", description: "The latest time allowed" },
+    min: {
+      control: "text",
+      description:
+        "The earliest time allowed, as `HH:mm`. An earlier one shows an error",
+    },
+    max: {
+      control: "text",
+      description:
+        "The latest time allowed, as `HH:mm`. A later one shows an error",
+    },
     step: {
       control: "number",
-      description: "The step between times, in seconds",
+      description:
+        "The step between times, in seconds. A step under 60 adds seconds to the field",
     },
     variant: {
       control: "inline-radio",
@@ -46,10 +63,19 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The field's height, padding and text size",
+      description:
+        "The height, padding, and text size together, matching Input's at the same step",
     },
-    disabled: { control: "boolean", description: "Turns the field off" },
-    required: { control: "boolean", description: "Marks the field required" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Dims the field, takes it out of the Tab order, and leaves it out of the form",
+    },
+    required: {
+      control: "boolean",
+      description:
+        "Sets the native `required` attribute and shows an asterisk after the label",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof TimeInput>;

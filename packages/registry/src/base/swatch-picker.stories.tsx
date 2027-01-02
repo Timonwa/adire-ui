@@ -14,7 +14,7 @@ const meta = {
     swatches: {
       control: false,
       description:
-        "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label` and an optional `disabled`. Defaults to `SWATCHES`.",
+        "The colors to pick from, in order, each with a `key`, a CSS `color`, a `label`, and an optional `disabled`. Defaults to `SWATCHES`.",
     },
     defaultValue: {
       control: false,
@@ -57,7 +57,7 @@ const meta = {
     showCheck: {
       control: "boolean",
       description:
-        "Draws a check mark on the chosen swatch, along with the ring around it.",
+        "Draws a check mark on the chosen swatch, along with its ring.",
     },
     getSwatchLabel: {
       control: false,
@@ -126,7 +126,7 @@ export const WithACheckMark: Story = {
   args: { value: undefined, defaultValue: "teal", showCheck: true },
 };
 
-/** `swatches` takes any colors, each with its own key, color and name. */
+/** `swatches` takes any colors, each with its own key, color, and name. */
 export const WithYourOwnColors: Story = {
   args: {
     value: undefined,

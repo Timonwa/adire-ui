@@ -16,13 +16,13 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
-/** The values of `variant`: `solid` fills the tag, `surface` tints it with a border, `soft` tints it and `outline` draws its border. */
+/** The values of `variant`: `solid` fills the tag, `surface` tints it with a border, `soft` tints it, and `outline` draws its border. */
 export const TAG_VARIANTS = ["solid", "surface", "soft", "outline"] as const;
 /** A value of `variant`: how the tag is painted. */
 export type TagVariant = (typeof TAG_VARIANTS)[number];
-/** A value of `tone`: the color family, such as `neutral` or `info`. */
+/** A value of `tone`: the color family, such as `neutral` or `success`. */
 export type TagTone = Tone;
-/** A value of `size`: the height, padding and text size together, from `xs` to `3xl`. */
+/** A value of `size`: the height, padding, and text size together, from `xs` to `3xl`. */
 export type TagSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type TagRadius = Radius;
@@ -44,32 +44,32 @@ const SIZES: Record<TagSize, { tag: string; close: string }> = {
 
 /** Tag's props. Every other `<span>` prop passes through to the tag. */
 export interface TagProps extends ComponentProps<"span"> {
-  /** The tag's text. Text that doesn't fit is cut off with an ellipsis. */
+  /** The tag's text. Text that doesn't fit is cut off with an ellipsis, and screen readers still read all of it. */
   children: ReactNode;
-  /** How the tag is painted. `TAG_VARIANTS` describes each. */
+  /** How the tag is painted: `solid` fills it, `surface` tints it with a border, `soft` tints it, and `outline` draws only its border. */
   variant?: TagVariant;
-  /** The color family. Use a status tone only when the tag marks that status. */
+  /** The color family. Use a status tone, such as `success` or `danger`, only when the tag marks that status. */
   tone?: TagTone;
-  /** Sets the height, padding and text size together. */
+  /** Sets the height, padding, and text size together. */
   size?: TagSize;
-  /** Sets the corners. */
+  /** Sets the corners. `full` makes the tag a pill. */
   radius?: TagRadius;
-  /** An icon or avatar before the text, hidden from screen readers. */
+  /** An icon or a small picture before the text, hidden from screen readers. */
   start?: ReactNode;
   /** An icon after the text, before the remove button, hidden from screen readers. */
   end?: ReactNode;
-  /** Makes the tag's text a link to this address, such as the page for a keyword, through your router's link. */
+  /** Makes the tag's text a link to this address, such as the page for a keyword. It goes through the link `LinkProvider` sets. */
   href?: string;
   /**
-   * Replaces the router link for a tag with `href`, such as `"a"`.
+   * The component this tag's link renders in place of your router's, such as `"a"`.
    * @default LinkProvider's link, or "a"
    */
   linkAs?: ElementType;
-  /** Disables the remove button, which dims, and shows the text without its link. The text keeps its full contrast, since it's still read. */
+  /** Disables the remove button, which dims, and shows the text without its link. The text doesn't dim, because people still read it. */
   disabled?: boolean;
   /**
-   * Renders a remove button that calls this. Removing the tag is your code's job. When it
-   * goes with focus inside, focus moves to the next control after it, or the one before.
+   * Adds a remove button that calls this. Take the tag out of your own list here, because
+   * Tag doesn't remove itself.
    */
   onRemove?: () => void;
   /** The first word of the remove button's accessible name, which ends with the tag's text, as in "Remove indigo". */
@@ -82,7 +82,7 @@ export interface TagProps extends ComponentProps<"span"> {
 }
 
 /**
- * A label for something chosen, such as a keyword, an applied filter or a person, with an
+ * A label for something chosen, such as a keyword, an applied filter, or a person, with an
  * optional remove button. It's read, not pressed: for a label that toggles, use Chip, and
  * for a status or a count, use Badge.
  */

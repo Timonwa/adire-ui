@@ -38,7 +38,7 @@ const meta = {
       control: "select",
       options: [...CARD_VARIANTS],
       description:
-        "How the card is painted: `outline` has a border, and `raised` a border and a shadow",
+        "How the card is painted: `outline` has a border, and `raised` adds a shadow",
     },
     orientation: {
       control: "inline-radio",
@@ -50,7 +50,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The padding, which `CardImage` and a divided `CardFooter` reach past",
+        "The padding and the gap between the parts, from `xs` to `3xl`",
     },
     radius: {
       control: "select",
@@ -60,7 +60,8 @@ const meta = {
     elevation: {
       control: "select",
       options: [...ELEVATION_STEPS],
-      description: "Adds a shadow from your theme's ramp, from `1` to `4`",
+      description:
+        "Adds a shadow from your theme, from `1` to `4`, in place of the `raised` card's own",
     },
     href: {
       control: "text",
@@ -69,7 +70,7 @@ const meta = {
     linkAs: {
       control: false,
       description:
-        'Replaces the router link for this one card, such as `"a"` so the browser handles the address',
+        "Replaces your router's link for this one card, such as `a` so the browser handles the address",
     },
     as: {
       control: false,
@@ -114,7 +115,7 @@ function WorkshopParts() {
 /** A card with nothing but its content. */
 export const Default: Story = {};
 
-/** Each look: a border, or a border and a shadow. Both have a solid fill, so a colored page never shows through. */
+/** Each look: a border, or a border and a shadow. Both are filled, so a colored page never shows through. */
 export const Variants: Story = {
   args: { children: undefined },
   render: (args) => (

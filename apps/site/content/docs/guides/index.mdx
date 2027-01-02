@@ -1,8 +1,40 @@
 ---
 title: "Guides"
 sidebarTitle: "Overview"
-description: "Step-by-step guides to common tasks with Adire UI, such as connecting your router, building forms and showing tables."
-full: true
+description: "Each guide takes one job from start to finish. Find the kind of help you need here, and where to look when it isn't in a guide."
 ---
 
-<GuideGrid folder="guides" />
+Use a guide when a job takes more than one component, or connects Adire UI to the rest of your app. Each one has code you can paste and ends with where to go next.
+
+## Find your guide
+
+<Cards>
+  <Card title="Build your app" href="/docs/guides/connect-your-router">
+    Make Adire UI work with your router, images, icons, and server components.
+    Start with your router, because every link in the components uses it.
+  </Card>
+  <Card title="Forms and tables" href="/docs/guides/forms">
+    Collect what someone types, show what's wrong with it, and list records from
+    your app or your server.
+  </Card>
+  <Card title="Customize" href="/docs/guides/shared-props">
+    Change how components look and work, from a prop to the component's own
+    code. Start with the props, because they cover most changes.
+  </Card>
+  <Card title="Languages and accessibility" href="/docs/guides/default-text">
+    Translate the components' own text, lay your app out from right to left, and
+    learn which parts of accessibility are yours.
+  </Card>
+  <Card title="Integrations" href="/docs/integrations">
+    Connect a tool your app already uses, such as a form library or a chart
+    library.
+  </Card>
+</Cards>
+
+## Look somewhere else
+
+- **Adire UI isn't in your app:** [set it up](/docs/get-started/installation) first.
+- **You want to know what one component can do:** its own page in [Components](/docs/components) has the examples and every prop.
+- **You want different colors, fonts, or corners everywhere:** change your [theme](/docs/theming), not the components.
+- **A command failed, or something looks broken:** run [`doctor`](/docs/cli/doctor), which finds setup problems and says how to fix them.
+- **You're still stuck:** ask in [GitHub discussions](https://github.com/Timonwa/adire-ui/discussions).

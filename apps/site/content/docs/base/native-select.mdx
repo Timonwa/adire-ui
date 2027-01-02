@@ -1,21 +1,24 @@
 ---
 title: "NativeSelect"
-description: "Picks one value from a list in the browser's own `<select>`, with its label, hint and error wired to it, and the system's picker on a phone."
+description: "The browser's own `<select>`, with its label, description, and error wired to it. On a phone it opens the system's picker."
 ---
 
 ```tsx preview
 import { NativeSelect } from "@/ui/base/native-select";
 
-export default function WorkshopCity() {
+export default function DeliveryTown() {
   return (
     <div className="w-full max-w-sm">
       <NativeSelect
-        label="Workshop city"
+        label="Delivery town"
+        name="town"
+        placeholder="Choose a town…"
         options={[
           { value: "abeokuta", label: "Abeokuta" },
           { value: "ibadan", label: "Ibadan" },
-          { value: "lagos", label: "Lagos" },
+          { value: "osogbo", label: "Osogbo" },
         ]}
+        required
       />
     </div>
   );
@@ -26,94 +29,76 @@ export default function WorkshopCity() {
 
 <Install item="native-select" />
 
-## Usage
-
-Import NativeSelect from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { NativeSelect } from "@/ui/base/native-select";
 ```
 
-Pass the text above the field as `label`, and the options as `options`, each with a `value` and a `label`:
+## Usage
+
+Give the field a `label`, and its choices as `options`:
 
 ```tsx
 <NativeSelect
-  label="Workshop city"
+  label="Delivery town"
+  name="town"
+  placeholder="Choose a town…"
   options={[
     { value: "abeokuta", label: "Abeokuta" },
     { value: "ibadan", label: "Ibadan" },
+    { value: "osogbo", label: "Osogbo" },
   ]}
+  required
 />
 ```
 
-NativeSelect renders a native `<select>` with a `<label>` tied to it. `ref` and every `<select>` attribute you pass reach the `<select>`. With a `name`, the form submits the chosen `value` with no extra code. The open list is the browser's, which on a phone is the system's own picker.
+These are the props most apps set:
 
-You can also pass `<option>` and `<optgroup>` elements as `children`, in place of `options` or after them.
+- `label` is the text above the field, and the field's name for screen readers. To leave it out, pass an `aria-label`, or an `id` that a [Label](/docs/base/label) of your own points at. The type refuses a field with none of the three.
+- `options` lists the choices. `value` is what a form submits, and `label` is the text the reader sees. You can write `<option>` elements as children instead.
+- `placeholder` is a first option that says what to choose, and can't be chosen itself. Without one, the first option is chosen from the start.
+- `name` is the key a form submits the choice under.
+- `required` stops the browser from submitting the form while the placeholder is showing, and adds an asterisk after the label. Pair it with a placeholder, because without one the first option already counts as chosen.
+- `defaultValue` is the option chosen at first, and the browser keeps track of it from there. To hold the choice in your own state, see [Control the choice](#control-the-choice).
+
+Every other `<select>` attribute, such as `onChange` or `autoComplete`, goes to the select, and so do `ref` and `className`. `wrapperClassName` goes to the box around the field and its label.
+
+NativeSelect has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use NativeSelect to pick one value from a list, such as a city, a country or a month, when the browser's own list is enough. These do nearby jobs:
+Use NativeSelect to choose one option from a list of plain text, such as a town or a quantity. The browser draws the open list, so it works the way the reader's own device does. These do nearby jobs:
 
-- **[Select](/docs/composites/select)** picks one value from a list drawn in your theme, with the same look on every platform.
-- **[Radio](/docs/base/radio)** shows every option at once, for a few options the reader should compare before choosing.
-- **[InputGroup](/docs/composites/input-group)** joins a field and a list, such as an amount and its currency.
-- **[SegmentedControl](/docs/composites/segmented-control)** picks one of a few short options shown side by side as one control.
+- **[Select](/docs/composites/select)** draws the list from your theme, so it looks the same on every device.
+- **[Combobox](/docs/composites/combobox)** filters a long list as the reader types, and can take several choices.
+- **[Radio](/docs/base/radio)** shows every option at once, which is quicker to choose from when there are only a few.
 
 ## Examples
 
-### Add a placeholder option
-
-`placeholder` adds a first option with an empty value, which shows until the reader picks a real option. The reader can't pick it back once they've chosen another. Without it, the field starts on the first option, as if the reader had chosen it.
-
-```tsx preview
-import { NativeSelect } from "@/ui/base/native-select";
-
-export default function Placeholder() {
-  return (
-    <div className="w-full max-w-sm">
-      <NativeSelect
-        label="Dye"
-        placeholder="Choose a dye…"
-        options={[
-          { value: "indigo", label: "Indigo" },
-          { value: "kola", label: "Kola nut brown" },
-          { value: "camwood", label: "Camwood red" },
-        ]}
-      />
-    </div>
-  );
-}
-```
-
-When you control the field with `value`, set `value` to `""` to show the placeholder.
-
 ### Group the options
 
-Put a group in `options` to list its options under a heading: a `label` for the heading and its own `options`. NativeSelect renders it as an `<optgroup>`, and screen readers read the heading with each option in it.
+Put options under a heading by giving an entry a `label` and `options` of its own:
 
 ```tsx preview
 import { NativeSelect } from "@/ui/base/native-select";
 
-export default function GroupOptions() {
+export default function Grouped() {
   return (
     <div className="w-full max-w-sm">
       <NativeSelect
-        label="Reviewer"
-        placeholder="Assign to…"
+        label="Dyer"
         options={[
           {
-            label: "Dyers",
+            label: "Abeokuta",
             options: [
               { value: "adeola", label: "Adeola Lawal" },
               { value: "gbemi", label: "Gbemi Haruna" },
             ],
           },
           {
-            label: "Pattern makers",
-            options: [
-              { value: "kemi", label: "Kemi Jimoh" },
-              { value: "musa", label: "Musa Jibril" },
-            ],
+            label: "Osogbo",
+            options: [{ value: "kemi", label: "Kemi Balogun" }],
           },
         ]}
       />
@@ -122,72 +107,47 @@ export default function GroupOptions() {
 }
 ```
 
-### Stop an option being chosen
+### Turn off one option
 
-`disabled` on an option keeps it in the list but stops the reader choosing it, such as a city where the workshop is full. `disabled` on a group stops every option in it:
-
-```tsx preview
-import { NativeSelect } from "@/ui/base/native-select";
-
-export default function FullCity() {
-  return (
-    <div className="w-full max-w-sm">
-      <NativeSelect
-        label="Workshop city"
-        placeholder="Choose a city…"
-        options={[
-          { value: "abeokuta", label: "Abeokuta" },
-          { value: "lagos", label: "Lagos (full)", disabled: true },
-        ]}
-      />
-    </div>
-  );
-}
-```
-
-Say in the option's text why it's unavailable, since a dimmed option alone doesn't tell every reader.
-
-### Add an icon
-
-`start` places an icon inside the field at its start, such as a pin for a place. NativeSelect sizes it to the text, so pass it without a size class, and add `aria-hidden` to it. This example uses `lucide-react`; any icon that renders an `<svg>` works the same way.
-
-```tsx preview
-import { MapPin } from "lucide-react";
-import { NativeSelect } from "@/ui/base/native-select";
-
-export default function WithIcon() {
-  return (
-    <div className="w-full max-w-sm">
-      <NativeSelect
-        label="Market"
-        start={<MapPin aria-hidden />}
-        options={[
-          { value: "oja-oba", label: "Oja Oba" },
-          { value: "balogun", label: "Balogun" },
-        ]}
-      />
-    </div>
-  );
-}
-```
-
-### Add a hint
-
-`description` shows a hint under the field. Screen readers read it after the label when the field takes focus.
+Set `disabled` on an option to keep it in the list when it can't be chosen. On a group, it turns off every option in it. Say why in the option's text:
 
 ```tsx preview
 import { NativeSelect } from "@/ui/base/native-select";
 
-export default function Hint() {
+export default function DisabledOption() {
   return (
     <div className="w-full max-w-sm">
       <NativeSelect
-        label="Market day"
-        description="The day your stall opens each week."
+        label="Workshop"
         options={[
-          { value: "monday", label: "Monday" },
-          { value: "wednesday", label: "Wednesday" },
           { value: "saturday", label: "Saturday" },
+          { value: "sunday", label: "Sunday (full)", disabled: true },
+          { value: "monday", label: "Monday" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+### Add a hint and a description
+
+`hint` is a short note at the end of the label's row, such as "Optional". `description` is a line under the field that helps the reader choose:
+
+```tsx preview
+import { NativeSelect } from "@/ui/base/native-select";
+
+export default function HintAndDescription() {
+  return (
+    <div className="w-full max-w-sm">
+      <NativeSelect
+        label="Border"
+        hint="Optional"
+        description="A border adds two days."
+        options={[
+          { value: "none", label: "No border" },
+          { value: "plain", label: "Plain indigo" },
+          { value: "combed", label: "Combed lines" },
         ]}
       />
     </div>
@@ -197,18 +157,18 @@ export default function Hint() {
 
 ### Show an error
 
-`error` shows a message under the hint and sets `aria-invalid` on the select, which turns its border to your theme's danger color:
+`error` shows a message under the field, marks the field as invalid, and turns its border to the danger color. It shows what your app found, and doesn't check anything itself:
 
 ```tsx preview
 import { NativeSelect } from "@/ui/base/native-select";
 
-export default function ErrorMessage() {
+export default function WithError() {
   return (
     <div className="w-full max-w-sm">
       <NativeSelect
-        label="Workshop city"
-        placeholder="Choose a city…"
-        error="Choose a city to book your place."
+        label="Delivery town"
+        placeholder="Choose a town…"
+        error="Choose a town, so we can work out the cost."
         options={[
           { value: "abeokuta", label: "Abeokuta" },
           { value: "ibadan", label: "Ibadan" },
@@ -219,25 +179,23 @@ export default function ErrorMessage() {
 }
 ```
 
-The message doesn't announce itself when it appears; screen readers read it as part of the field's description. When the reader submits a form with errors, move focus to the first invalid field or to an error summary.
+### Add an icon
 
-### Make a choice required
-
-`required` sets the native attribute. With `placeholder`, the browser stops the form from submitting until the reader picks a real option. NativeSelect adds an asterisk after the label that screen readers skip, since they announce `required` from the select.
+`start` puts an icon inside the field. Screen readers skip it. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
 
 ```tsx preview
+import { MapPin } from "lucide-react";
 import { NativeSelect } from "@/ui/base/native-select";
 
-export default function Required() {
+export default function WithIcon() {
   return (
     <div className="w-full max-w-sm">
       <NativeSelect
-        label="Payment"
-        placeholder="Choose how to pay…"
-        required
+        label="Pick up from"
+        start={<MapPin />}
         options={[
-          { value: "cash", label: "Cash at the stall" },
-          { value: "transfer", label: "Bank transfer" },
+          { value: "itoku", label: "Itoku market" },
+          { value: "oje", label: "Oje market" },
         ]}
       />
     </div>
@@ -247,7 +205,7 @@ export default function Required() {
 
 ### Show that the options are loading
 
-`loading` shows a [Spinner](/docs/base/spinner) in place of the chevron while your code fetches the options. The field stays in the Tab order and sets `aria-busy` and `aria-disabled`, but it doesn't open. A change made through a phone's picker is put back.
+`loading` shows a spinner in place of the arrow while your app fetches the options. The reader can still move to the field, but it doesn't open, and its choice doesn't change. `disabled` would take it out of the page's <kbd>Tab</kbd> order instead:
 
 ```tsx preview
 import { NativeSelect } from "@/ui/base/native-select";
@@ -256,8 +214,8 @@ export default function Loading() {
   return (
     <div className="w-full max-w-sm">
       <NativeSelect
-        label="Workshop city"
-        placeholder="Loading cities…"
+        label="Delivery town"
+        placeholder="Loading towns…"
         loading
       />
     </div>
@@ -265,92 +223,108 @@ export default function Loading() {
 }
 ```
 
-Use `disabled` instead when the field isn't available at all.
+### Control the choice
 
-### Set the size
+To use the choice elsewhere on the page, keep it in state. Set `value`, and update the state in `onChange`, which receives the select's change event. An empty `value` shows the placeholder:
 
-`size` sets the height, padding and text size together, from `xs` to `3xl`. It defaults to `md`, and each step matches [Input](/docs/base/input) and [Button](/docs/base/button) at the same step:
+```tsx preview
+import { useState } from "react";
+import { NativeSelect } from "@/ui/base/native-select";
+
+const CLOTHS = [
+  { value: "cotton", label: "Cotton", price: "₦6,000" },
+  { value: "silk", label: "Silk", price: "₦18,000" },
+];
+
+export default function ControlTheChoice() {
+  const [cloth, setCloth] = useState("");
+  const chosen = CLOTHS.find((option) => option.value === cloth);
+
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <NativeSelect
+        label="Cloth"
+        placeholder="Choose a cloth…"
+        options={CLOTHS}
+        value={cloth}
+        onChange={(event) => setCloth(event.target.value)}
+      />
+      <p role="status">
+        {chosen ? `${chosen.price} a yard` : "Choose a cloth to see its price."}
+      </p>
+    </div>
+  );
+}
+```
+
+Resetting the form doesn't change your state, and the field keeps showing what your state holds. To clear the choice as well, set the state in the form's `onReset`.
+
+### Turn the field off
+
+`disabled` fades the field, <kbd>Tab</kbd> skips it, and the form leaves it out. Use the description to say why:
 
 ```tsx preview
 import { NativeSelect } from "@/ui/base/native-select";
 
-const DYES = [
-  { value: "indigo", label: "Indigo" },
-  { value: "kola", label: "Kola nut brown" },
-];
+export default function Disabled() {
+  return (
+    <div className="w-full max-w-sm">
+      <NativeSelect
+        label="Delivery town"
+        description="You're picking this order up from the stall."
+        options={[{ value: "ibadan", label: "Ibadan" }]}
+        disabled
+      />
+    </div>
+  );
+}
+```
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills the field with a tint and no border:
+
+```tsx preview
+import { NativeSelect } from "@/ui/base/native-select";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="grid w-full max-w-sm gap-5">
+      {VARIANTS.map((variant) => (
+        <NativeSelect
+          key={variant}
+          variant={variant}
+          label={variant}
+          options={[{ value: "ibadan", label: "Ibadan" }]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the height, the padding, and the text together, from `xs` to `3xl`. The default is `md`. Each step is as tall as an [Input](/docs/base/input) and a [Button](/docs/base/button) at the same step:
+
+```tsx preview
+import { NativeSelect } from "@/ui/base/native-select";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
 export default function Sizes() {
   return (
     <div className="grid w-full max-w-sm gap-4">
-      <NativeSelect size="xs" label="xs" options={DYES} />
-      <NativeSelect size="md" label="md" options={DYES} />
-      <NativeSelect size="xl" label="xl" options={DYES} />
-      <NativeSelect size="3xl" label="3xl" options={DYES} />
-    </div>
-  );
-}
-```
-
-### Use a field without a visible label
-
-Pass `aria-label` in place of `label` when the page already shows what the field is for, such as a sort order above a list. The type requires one of the two, so a field always has a name.
-
-```tsx preview
-import { NativeSelect } from "@/ui/base/native-select";
-
-export default function NoVisibleLabel() {
-  return (
-    <div className="w-full max-w-xs">
-      <NativeSelect
-        aria-label="Sort patterns"
-        size="sm"
-        options={[
-          { value: "newest", label: "Newest first" },
-          { value: "price", label: "Lowest price first" },
-        ]}
-      />
-    </div>
-  );
-}
-```
-
-With no `label`, `description` or `error`, NativeSelect renders the field alone, with no outer box around it.
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the label and the chosen option start at the right, and the chevron sits at the left end. The chevron points down, so it doesn't flip.
-
-This example's Arabic label, placeholder and options say "Workshop city", "Choose a city…", "Abeokuta" and "Ibadan", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { NativeSelect } from "@/ui/base/native-select";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="w-full max-w-sm">
-      <NativeSelect
-        label="مدينة الورشة"
-        placeholder="اختر مدينة…"
-        options={[
-          { value: "abeokuta", label: "أبيوكوتا" },
-          { value: "ibadan", label: "إبادان" },
-        ]}
-      />
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <div className="w-full max-w-sm">
-      <NativeSelect
-        label="Workshop city"
-        placeholder="Choose a city…"
-        options={[
-          { value: "abeokuta", label: "Abeokuta" },
-          { value: "ibadan", label: "Ibadan" },
-        ]}
-      />
+      {SIZES.map((size) => (
+        <NativeSelect
+          key={size}
+          size={size}
+          label={size}
+          options={[{ value: "ibadan", label: "Ibadan" }]}
+        />
+      ))}
     </div>
   );
 }
@@ -360,53 +334,60 @@ export function English() {
 
 NativeSelect handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a native `<select>` with a `<label>` tied to it. The browser gives it its role, its keys and its list, and the label is its accessible name.
-- The type requires a `label` or an `aria-label`, so a field can't render without a name.
-- The hint and the error reach the select through `aria-describedby`, and the name stays the label. Ids you pass in `aria-describedby` stay, ahead of these.
-- `error` sets `aria-invalid` on the select.
-- `required` sets the native attribute. The asterisk after the label is hidden from screen readers.
-- `loading` keeps the field focusable and sets `aria-busy` and `aria-disabled`. The `disabled` attribute would take it out of the Tab order, and screen readers would never announce it as busy.
-- The chevron and the `start` icon are hidden from screen readers. The chevron sits at the end of the field, so it moves to the left in RTL.
-- At `md`, the text is never smaller than 16px, so iOS Safari doesn't zoom in when the field takes focus.
+- The label is tied to the native `<select>`, so it names the field, and a click on it moves focus there. The browser provides the role, the keys, and the list.
+- Screen readers read the hint, the description, and the error as the field's description, along with any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
+- `required` is the native attribute, which screen readers announce. They skip the asterisk.
+- `loading` sets `aria-busy` and `aria-disabled`, and the field keeps its focus.
 
 Your part:
 
-- Write a `label` that names the choice, such as "Workshop city".
-- Use `placeholder` with `required`, so the reader makes a choice rather than keeping the first option by accident.
-- Write an `error` that says what to choose, not only that the choice is missing.
-- After a failed submit, move focus to the first field with an error. `ref` reaches the `<select>`, so `ref.current.focus()` works.
+- After a failed submit, move focus to the first field with an error. A message that appears isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
+- Don't move to another page or submit the form as soon as the choice changes. With the arrow keys, some browsers change the choice at every press, before the reader has reached the one they want.
+- Say in words what an icon in `start` shows.
 
 ### Keyboard
 
-These keys come from the browser, and what each does differs between platforms:
+These keys come from the browser, and differ a little between systems:
 
-| Key               | What it does                                                                                                            |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| <kbd>Tab</kbd>    | Moves focus to the field. A `disabled` field is skipped, and a `loading` one isn't.                                     |
-| Arrow keys        | Choose the next or previous option, or open the list, depending on the platform. Inside the list, move between options. |
-| <kbd>Space</kbd>  | Opens the list.                                                                                                         |
-| <kbd>Enter</kbd>  | Chooses the highlighted option in the open list and closes it.                                                          |
-| <kbd>Escape</kbd> | Closes the list without changing the choice.                                                                            |
+| Key               | What it does                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>    | Moves focus to the field. Skips a disabled one.                                                                |
+| <kbd>Space</kbd>  | Opens the list.                                                                                                |
+| Arrow keys        | Move through the open list. With the list closed, they open it on a Mac, and change the choice on most others. |
+| A letter          | Moves to the next option that starts with it.                                                                  |
+| <kbd>Enter</kbd>  | Chooses the option and closes the list.                                                                        |
+| <kbd>Escape</kbd> | Closes the list and keeps the choice as it was.                                                                |
 
-While `loading`, the field ignores every key except <kbd>Tab</kbd>, <kbd>Escape</kbd> and shortcuts with <kbd>Ctrl</kbd> or <kbd>Cmd</kbd>.
+While `loading`, only <kbd>Tab</kbd>, <kbd>Escape</kbd>, and shortcuts with <kbd>Ctrl</kbd> or <kbd>Command</kbd> work.
 
 ## Styling
 
-`className` adds your classes to the `<select>` after NativeSelect's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. `wrapperClassName` adds classes to the outer box that holds the label, the select and the hints. Here `font-medium` sets the chosen option's text in a heavier weight:
+`className` adds your classes to the select, and `wrapperClassName` to the box around the whole field. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This makes a short field for a quantity:
 
 ```tsx
-<NativeSelect label="Workshop city" className="font-medium" options={cities} />
+<NativeSelect
+  label="Yards"
+  className="font-semibold"
+  wrapperClassName="max-w-24"
+  options={[
+    { value: "2", label: "2" },
+    { value: "5", label: "5" },
+  ]}
+/>
 ```
 
-To change every native select, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to color every chevron with your accent:
+The open list belongs to the browser, and most of it can't be styled. Use [Select](/docs/composites/select) where the list has to match your theme.
 
-```css
+To change every select, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives every chevron the theme's main color:
+
+```css title="overrides.css"
 [data-slot="native-select-icon"] {
-  color: var(--color-accent);
+  color: var(--accent);
 }
 ```
 
-NativeSelect is your own file in `ui/base/native-select.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+NativeSelect is your own file, `native-select.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -418,26 +399,33 @@ NativeSelect is your own file in `ui/base/native-select.tsx`, so you can also ed
 
 <SlotsTable item="native-select" />
 
+The label is a [Label](/docs/base/label#slots), with slots of its own.
+
 ### Tokens
 
-NativeSelect reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+NativeSelect reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                       |
-| ----------------------------- | -------------------------------------------------------------- |
-| `--field`                     | The field's fill                                               |
-| `--border-strong`             | The field's border                                             |
-| `--accent`                    | The border on hover                                            |
-| `--border-focus`              | The border on focus                                            |
-| `--accent-soft`               | The ring around the field on focus                             |
-| `--danger`                    | The border with an error, and the asterisk after the label     |
-| `--danger-soft`               | The ring around the field on focus with an error               |
-| `--danger-text`               | The error message                                              |
-| `--text`                      | The label                                                      |
-| `--muted`                     | The hint                                                       |
-| `--subtle`                    | The chevron, the `start` icon, and the spinner while `loading` |
-| `--radius`                    | The field's corners                                            |
-| `--type-root`, `--type-ratio` | The text sizes at each `size`                                  |
-| `--density`                   | The field's height and padding, and the space under the label  |
+| Token                                          | Used for                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--field`                                      | The fill of the `outline` variant                                                                        |
+| `--neutral-soft`                               | The fill of the `soft` variant                                                                           |
+| `--border-strong`                              | The border                                                                                               |
+| `--accent`                                     | The border on hover                                                                                      |
+| `--border-focus`, `--accent-soft`              | The border and the ring around it on focus                                                               |
+| `--danger`, `--danger-soft`                    | The border of a field with an error, and its ring on focus. `--danger` also colors the required asterisk |
+| `--danger-text`                                | The error message                                                                                        |
+| `--text`                                       | The label and the chosen option                                                                          |
+| `--muted`                                      | The description, and the icon in the `soft` variant                                                      |
+| `--subtle`                                     | The hint, the chevron, and the icon in the `outline` variant                                             |
+| `--radius`                                     | The corners                                                                                              |
+| `--density`                                    | The height, the padding, and the gaps                                                                    |
+| `--type-root`, `--type-ratio`, `--type-floor`  | The text size at each `size`. `--type-floor` sets only the description and the error at `xs`             |
+| `--font-weight-medium`, `--font-weight-normal` | The weight of the label, and of the hint                                                                 |
+| `--duration-base`                              | How long the border and the focus ring take to change                                                    |
+
+Set the fill, border, and focus colors in your theme. `--field`, `--border-strong`, `--accent`, `--border-focus`, `--accent-soft`, and `--danger-soft` do nothing when you set them on one field or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead.
+
+`--radius`, the three `--type-` tokens, and `--duration-base` work only in your theme too. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -447,12 +435,15 @@ NativeSelect reads these tokens from your [theme](/docs/theming/themes). The [To
 
 <Cards>
   <Card title="Select" href="/docs/composites/select">
-    A list drawn in your theme, the same on every platform.
+    The same choice, with a list drawn from your theme.
+  </Card>
+  <Card title="Combobox" href="/docs/composites/combobox">
+    A field that filters a long list as the reader types.
   </Card>
   <Card title="Radio" href="/docs/base/radio">
-    Every option shown at once, for a few options to compare.
+    One option from a few, all of them in view.
   </Card>
-  <Card title="Build forms" href="/docs/guides/forms">
-    Fields, labels, errors and a submit button together in one form.
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

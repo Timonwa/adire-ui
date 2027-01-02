@@ -1,124 +1,102 @@
 ---
 title: "add"
-description: "Install components into your app as your own source files, by name or from a list, with the helpers and npm packages they need."
+description: "Add Adire UI components to your app with `npx adire-ui add`, by name or from a list, with everything they need."
 ---
 
-`add` installs components into your app as source files you own, along with every item and npm package they need.
+`add` puts a component's file in your app, along with every other file and npm package it needs. The files are yours to read and change.
 
-## Usage
-
-Run `add` in your app's folder, after [`init`](/docs/cli/init), with the components to install:
+In your app's folder, name the components you want:
 
 ```bash
-npx adire-ui add [items...] [options]
+npx adire-ui add button data-table
 ```
 
-A component's item name is its name in lowercase with hyphens, such as `button` or `data-table`. Leave the names out to pick components from a list.
+It lists the files it will create, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. Your app needs [`init`](/docs/cli/init) first.
 
-`add` lists its changes, then asks `Make these changes?` before it writes anything.
+A component's page gives you its name and its command. To find one, [browse the components](/docs/components), or [pick from a list](#pick-from-a-list) in your terminal.
 
 ## What it changes
 
-- **Files:** it creates each item's files in the folders [adire-ui.json](/docs/cli/adire-ui-json) names, with the imports rewritten to your aliases. Components go in `<ui>/base/` and `<ui>/composites/`, and helpers in `<lib>/utils/`.
-- **Items they need:** Button also installs Spinner and `cn`, for example.
-- **npm packages:** it installs the ones your `package.json` doesn't list. In a pnpm workspace, a package that the workspace's catalog versions is added as `catalog:`.
-- **adire-ui.json:** it records each item, its version and its files.
+Your [`adire-ui.json`](/docs/cli/adire-ui-json) says where files go. In an app with a `src` folder and the `@/` alias, that's:
 
-`add` only creates files. One that's already there stays as it is, whether you've edited it or not. To bring installed components up to date, run [`update`](/docs/cli/update).
+| What `add` adds            | Where it goes                    | How you import it                                                  |
+| -------------------------- | -------------------------------- | ------------------------------------------------------------------ |
+| A component in base        | `src/ui/base/`                   | `import { Button } from "@/ui/base/button";`                       |
+| A composite                | `src/ui/composites/`             | `import { DataTable } from "@/ui/composites/data-table";`          |
+| The helpers they share     | `src/lib/utils/`                 | Your components already import them.                               |
+| The npm packages they need | `dependencies` in `package.json` | Your components already import them.                               |
+| A record of each file      | `adire-ui.json`                  | You don't. It's how [`update`](/docs/cli/update) knows your edits. |
+
+A component brings the components it's built from. Button, for example, comes with Link and Spinner, and with the helpers all three use. In a monorepo, everything goes in the shared UI package, whichever app you run `add` in.
+
+Files you already have stay as they are. `add` only creates the ones that are missing, so to get a newer version of a component, use [`update`](/docs/cli/update).
 
 ## Options
 
-| Option                  | What it does                                                                |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `--all`                 | Adds every component, without showing the list.                             |
-| `-y`, `--yes`           | Applies the changes without asking.                                         |
-| `--dry-run`             | Shows the changes and writes nothing.                                       |
-| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry) for this run. |
+| Option                  | What it does                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `--all`                 | Adds every component, as in `npx adire-ui add --all`.                                             |
+| `-y`, `--yes`           | Makes the changes without asking.                                                                 |
+| `--dry-run`             | Lists the changes and makes none of them.                                                         |
+| `--registry <location>` | Adds from [another copy of the registry](/docs/cli/registry#use-another-copy), for this run only. |
+| `--no-update-notice`    | Skips the question about a newer version of the CLI.                                              |
+| `-h`, `--help`          | Shows the command's help.                                                                         |
 
-## Examples
+## Pick from a list
 
-### Add components by name
-
-Name one or more components:
-
-```bash
-npx adire-ui add button alert-dialog data-table
-```
-
-Then import them through your alias:
-
-```tsx
-import { Button } from "@/ui/base/button";
-import { AlertDialog } from "@/ui/composites/alert-dialog";
-```
-
-### Pick components from a list
-
-With no names, `add` lists the components you don't have. Move with the up and down arrow keys, press <kbd>Space</kbd> to pick one or <kbd>A</kbd> to pick them all, then <kbd>Enter</kbd> to add them:
+With no names, `add` shows every component your app doesn't have:
 
 ```bash
 npx adire-ui add
 ```
 
-### Add every component
+Move through the list and choose with the keyboard:
 
-`--all` adds them all at once:
+| Key                    | What it does                                |
+| ---------------------- | ------------------------------------------- |
+| Up and Down arrow keys | Move to another component.                  |
+| <kbd>Space</kbd>       | Picks the component, or unpicks it.         |
+| <kbd>A</kbd>           | Picks every component, or unpicks them all. |
+| <kbd>Enter</kbd>       | Adds the ones you picked.                   |
+| <kbd>Esc</kbd>         | Closes the list and adds nothing.           |
 
-```bash
-npx adire-ui add --all
-```
+## Add a component's Storybook story
 
-Your JavaScript bundle holds only the components your code imports. Your CSS grows, because Tailwind CSS writes the classes of every component file it finds.
-
-### Add a component's Storybook story
-
-Each component has a story item named `<name>-story`, with the examples and interaction tests Adire UI runs on it:
+If your app uses [Storybook](https://storybook.js.org), add the component's name with `-story` after it:
 
 ```bash
 npx adire-ui add button-story
 ```
 
-The story goes beside the component, and the Storybook packages it imports go in `devDependencies`. Your app needs its own Storybook setup to show it.
+The story goes next to the component, as `button.stories.tsx`, along with any other component it shows. `add` installs `storybook` and `@storybook/react-vite` as development packages if your app doesn't list them.
 
 ## When a file is already there
 
-`add` treats a file that's in the way in one of two ways:
+`add` never replaces a file. What it says depends on whose file it is:
 
-- **Adire UI's file, with your edits:** `add` keeps it. [`update`](/docs/cli/update) merges Adire UI's changes into your edits.
-- **Your own file with the same name:** `add` keeps it and says the component wasn't installed there. To replace your file with Adire UI's, run `npx adire-ui update <item> --overwrite`. To keep both, rename yours, then run `add` again.
+| Message                                              | What it means                                                                                                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Kept the files you already have.`                   | Adire UI added these earlier. You've edited them, or there's a newer version. [`update`](/docs/cli/update) brings them up to date and keeps your edits. |
+| `Kept your own …, so Adire UI's … wasn't installed.` | You have a file of your own in that place. Rename yours and run `add` again to have both, or run the command in the message to replace yours.           |
 
-## When npm says it removed packages
+When your file holds the place of something the component imports, such as `link.tsx`, the component imports your file instead. Check that yours exports the same names.
 
-After an install, npm can report `removed 6 packages`, although `add` never removes a package. They're parts of Tailwind CSS's WebAssembly build, which npm puts in `node_modules` and then takes out. Your app doesn't use them.
+## Fix a problem
 
-## Errors and fixes
+These messages are about what you asked `add` for:
 
-| Message                                                                                           | Fix                                                                                                                  |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `Adire UI isn't set up here yet. Run npx adire-ui init first.`                                    | Run [`init`](/docs/cli/init), or run `add` in the folder that holds `adire-ui.json`.                                 |
-| `There's no item called "<name>".`                                                                | Use the name it suggests, or run `npx adire-ui add` to pick from the list.                                           |
-| `style-<name> can't be added on its own: a style is part of a theme.`                             | Install a theme that has the style with [`theme`](/docs/cli/theme), or [make your own](/docs/theming/make-your-own). |
-| `Several packages here have an adire-ui.json (<names>); run the command inside the one you mean.` | Run `add` in the package to install into.                                                                            |
-| `Installing <packages> failed; run <command> in <folder>.`                                        | Run that command. The components' files are already in place.                                                        |
+| Message                       | What to do                                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `There's no item called …`    | Check the spelling. The message suggests close names, and [Components](/docs/components) lists them all.                                               |
+| `Already installed: …`        | Your app has it, and nothing is missing. To see whether it has a newer version, run [`list`](/docs/cli/list).                                          |
+| `… can't be added on its own` | You named a style, which is part of a theme. Switch themes with [`theme`](/docs/cli/theme), or change the style with a [theme builder](/builder) code. |
+| `Installing … failed`         | The files are in place, but the npm packages aren't. Check your internet connection, then run the command in the message, in the folder it names.      |
+| `Name what to add`            | There's no terminal to show a list in. Name the components, or use `--all`.                                                                            |
 
-[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+[CLI commands](/docs/cli#fix-a-problem) covers the messages any command can show, and [Registry](/docs/cli/registry#fix-a-problem) those about GitHub or the registry.
 
-## Related
+## Next steps
 
-<Cards>
-  <Card title="update" href="/docs/cli/update">
-    Bring installed components to Adire UI's newest release, keeping your edits.
-  </Card>
-  <Card title="remove" href="/docs/cli/remove">
-    Uninstall components, keeping the files others still use.
-  </Card>
-  <Card
-    title="Install and update components"
-    href="/docs/get-started/install-and-update"
-  >
-    Follow a component from install to update, step by step.
-  </Card>
-  <Card title="Components" href="/docs/components">
-    Browse every component Adire UI has.
-  </Card>
-</Cards>
+- [Use your first component](/docs/get-started/first-component) on a page.
+- [Keep your components up to date](/docs/cli/update) without losing your edits.
+- [Delete a component](/docs/cli/remove) you no longer use.

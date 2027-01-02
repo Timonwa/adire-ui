@@ -15,7 +15,7 @@ import { useControllableState, useFormReset } from "@/lib/utils/state";
 /** A value of `size`: each star's size, from `xs` to `3xl`. */
 export type RatingSize = Size;
 
-/** The words for the stars and the value, so they can be in your app's language. */
+/** Rating's words for the stars and the value, so they can be in your app's language. Screen readers read them, and they aren't shown. */
 export interface RatingLabels {
   /** Names one star's radio, such as "3 stars". */
   star: (value: number, max: number) => string;
@@ -23,7 +23,7 @@ export interface RatingLabels {
   value: (value: number, max: number) => string;
 }
 
-/** The English words, which `labels` overrides one by one. */
+/** Rating's English words, which `labels` replaces one by one. */
 export const DEFAULT_RATING_LABELS: RatingLabels = {
   star: (value) => `${value} ${value === 1 ? "star" : "stars"}`,
   value: (value, max) => `${value} out of ${max} stars`,
@@ -73,7 +73,7 @@ export interface RatingProps extends Omit<
 > {
   /** What's rated, such as "Rate the cloth". It's the fieldset's legend, so screen readers read it on entering the stars. */
   label: string;
-  /** Shows `label` above the stars. It's hidden by default, since the stars explain themselves beside a heading. */
+  /** Shows `label` above the stars. Without it, only screen readers read the label. */
   showLabel?: boolean;
   /**
    * How many stars.
@@ -89,11 +89,11 @@ export interface RatingProps extends Omit<
   defaultValue?: number;
   /** Called with the new rating, or 0 when the reader clears it. */
   onValueChange?: (value: number) => void;
-  /** Lets the reader clear the rating by choosing the chosen star again. */
+  /** Lets the reader clear the rating by pressing the chosen star again. */
   clearable?: boolean;
   /** Shows the rating as a picture with its value in words, for reviews and averages. Nothing can be chosen. */
   readOnly?: boolean;
-  /** Submits the chosen rating with a form under this name, from the native radios. */
+  /** Submits the chosen rating with a form under this name. With no star chosen, or with `readOnly`, it submits nothing. */
   name?: string;
   /** Sets each star's size. */
   size?: RatingSize;
@@ -103,7 +103,7 @@ export interface RatingProps extends Omit<
 
 /**
  * Stars the reader chooses a rating with, from one to `max`. Each star is a native radio
- * in a fieldset, so the arrow keys, a form and what a screen reader says come from the
+ * in a fieldset, so the arrow keys, a form, and what a screen reader says come from the
  * browser. With `readOnly`, it shows a rating, fractions included, with its value in words.
  */
 export function Rating({
@@ -192,13 +192,18 @@ export function Rating({
 
   return (
     <fieldset
-      /* The fieldset holding the stars, named by its legend. It takes `className`. */
+      /* The `<fieldset>` holding the stars, named by its legend. It takes `className`. */
       data-slot="rating"
       disabled={disabled}
       className={cn("min-w-0", disabled && DISABLED_BOX, className)}
       {...props}
     >
-      <legend ref={labelRef} data-slot="rating-label" className={labelClasses}>
+      <legend
+        ref={labelRef}
+        /* The `<legend>` that says what's rated, hidden unless `showLabel`. */
+        data-slot="rating-label"
+        className={labelClasses}
+      >
         {label}
       </legend>
       {readOnly ? (

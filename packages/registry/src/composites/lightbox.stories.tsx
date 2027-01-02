@@ -71,11 +71,11 @@ const meta = {
     zoom: {
       control: "boolean",
       description:
-        "Lets the reader zoom with a pinch, the wheel or a double-click",
+        "Lets the reader zoom with the toolbar's buttons, a pinch, a double-click, or Ctrl and the scroll wheel",
     },
     counter: {
       control: "boolean",
-      description: "Shows the photo's position, such as 3 of 12",
+      description: "Shows the photo's position, such as 3 / 12",
     },
     fullscreen: {
       control: "boolean",
@@ -95,7 +95,7 @@ const meta = {
     },
     ref: {
       control: false,
-      description: "Reaches the viewer's root element while it's open",
+      description: "A ref to the viewer's root element, set while it's open",
     },
   },
   parameters: { layout: "centered" },
@@ -157,7 +157,7 @@ export const WithThumbnails: Story = {
   args: { thumbnails: true },
 };
 
-/** Captions ride under the picture. */
+/** A `caption` on a photo shows under it. */
 export const WithCaptions: Story = {
   args: {
     photos: PHOTOS.map((photo, index) => ({
@@ -182,7 +182,7 @@ export const WithoutCounter: Story = {
   args: { counter: false },
 };
 
-/** `labels` replaces every word the viewer says, here in French. */
+/** `labels` replaces the viewer's own words, here four of them in French. */
 export const WithYourOwnWords: Story = {
   args: {
     labels: {

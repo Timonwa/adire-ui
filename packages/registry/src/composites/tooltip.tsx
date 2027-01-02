@@ -45,27 +45,24 @@ const SIZES: Record<TooltipSize, string> = {
    the trigger still reaches the button when a Tooltip sits between them. */
 /** Tooltip's props, plus every `aria-*` attribute, which it passes on to the child. */
 export interface TooltipProps extends AriaAttributes {
-  /** The one element the tip describes, such as a Button. It must take focus, or keyboard users never see the tip. */
+  /** The one control the tip describes, such as a Button. It has to take focus, or keyboard users never see the tip, and a component of yours has to pass `aria-*` props on to its element. */
   children: ReactElement<OverlayTriggerProps>;
   /** Runs after the child's own `onClick`, unless that calls `preventDefault()`. A Popover or Menu wrapped around the Tooltip opens through it. */
   onClick?: MouseEventHandler<HTMLElement>;
-  /** The tip's text: a short phrase, never links or buttons, which the pointer can't reach. */
+  /** The tip's text: a short phrase, never links or buttons, which the keyboard can't reach. */
   content: ReactNode;
-  /** The edge of the child the tip opens from. It flips to the opposite edge when there's no room. */
+  /** The edge of the control the tip opens from. It opens from the opposite edge when there's no room. */
   side?: AnchorSide;
-  /** Where the tip sits along that edge: lined up with the child's start, center or end. */
+  /** Where the tip sits along that edge: lined up with the control's start, center, or end. */
   align?: AnchorAlign;
   /** Sets the tip's padding and text size together. */
   size?: TooltipSize;
   /**
-   * Milliseconds of hover before it appears. Keyboard focus shows it at once: a
-   * reader who tabbed to the control has already asked for it.
+   * How long the pointer rests on the control before the tip shows, in milliseconds.
+   * Keyboard focus shows it at once.
    */
   delay?: number;
-  /**
-   * Milliseconds the tip stays after the pointer leaves, long enough to move onto the tip.
-   * @default 150
-   */
+  /** How long the tip stays after the pointer leaves, in milliseconds. The reader needs enough to move onto the tip. */
   closeDelay?: number;
   /** Whether the tip shows, for a tip you control. Pair it with `onOpenChange`. */
   open?: boolean;
@@ -73,26 +70,22 @@ export interface TooltipProps extends AriaAttributes {
   defaultOpen?: boolean;
   /** Called with the new state when the tip opens or closes. */
   onOpenChange?: (open: boolean) => void;
-  /** Stops the tip showing, such as while the control's own words say enough. */
+  /** Stops the tip from showing, such as while the control's own words say enough. Screen readers still read it. */
   disabled?: boolean;
   /** Draws a small arrow on the tip's edge, pointing at the control. */
   arrow?: boolean;
-  /**
-   * The space between the control and the tip, in pixels.
-   * @default 6
-   */
+  /** The space between the control and the tip, in pixels. */
   offset?: number;
   /**
    * Makes the tip the child's accessible name, through `aria-labelledby`, instead of its
-   * description. Use it for a control with no text of its own, where the tip is its only name.
+   * description. Use it on a button with only an icon, where the tip says what the button is.
    */
   asLabel?: boolean;
   /** Classes for the tip itself, such as its color or its width. The arrow takes the same background color. */
   className?: string;
   /**
-   * Classes for the `inline-flex` box around the child. In a flex row it
-   * hugs the child, so a `w-full` child collapses with it: give the box `flex-1` or
-   * `w-full` there. A grid track already stretches it.
+   * Classes for the box around the control. The box is only as wide as the control, so for
+   * a control that fills its share of a flex row, give the box `flex-1` or `w-full` too.
    */
   wrapperClassName?: string;
   /** A ref to the tip itself, the element that takes `className`. For the control, put a ref on the child. */
@@ -100,14 +93,11 @@ export interface TooltipProps extends AriaAttributes {
 }
 
 /**
- * A short phrase about the control under the pointer or focus. Takes text only: a
- * pointer cannot reach the tip without leaving the control that triggered it, so
- * anything interactive inside would be unreachable. Use `Popover` for content with
- * controls in it.
+ * A short phrase about a control, shown when a mouse rests on it or the keyboard moves
+ * focus to it, but never on touch. Screen readers read it after the control's name.
  *
- * Wired with `aria-describedby`, so a screen reader reads the control's own name and
- * then the tip. Hover waits out `delay`, focus shows it at once, and Escape dismisses it without
- * moving the pointer, which WCAG 1.4.13 requires of any hover-triggered content.
+ * It holds text only, because the keyboard can't reach anything inside it. For links or
+ * controls, use Popover.
  */
 export function Tooltip({
   children,
@@ -207,7 +197,7 @@ export function Tooltip({
     <>
       <span
         ref={anchorRef}
-        /* The box around the child, which the tip is placed against. It takes `wrapperClassName`. */
+        /* The box around the control, which the tip is placed against. It takes `wrapperClassName`. */
         data-slot="tooltip-trigger"
         className={cn("inline-flex", wrapperClassName)}
         onPointerEnter={(event) => {
@@ -242,7 +232,7 @@ export function Tooltip({
         popover="manual"
         id={tipId}
         role="tooltip"
-        /* The tip, in the top layer. It takes `className`. */
+        /* The tip. It takes `className`. */
         data-slot="tooltip"
         /* Hoverable, so the pointer can move onto the tip to read it (WCAG 1.4.13). */
         onPointerEnter={keepOpen}
@@ -263,7 +253,7 @@ export function Tooltip({
         {arrow && (
           <span
             aria-hidden="true"
-            /* The arrow pointing at the control, on the edge facing it. */
+            /* The small arrow pointing at the control, with `arrow`. */
             data-slot="tooltip-arrow"
             className={cn(
               "absolute size-2 rotate-45 bg-inherit forced-colors:hidden",

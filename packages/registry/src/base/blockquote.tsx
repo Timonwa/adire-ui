@@ -11,19 +11,19 @@ const LINE = "border-s-4 border-border-strong ps-4";
 /* Forced colors drops the tint, so the box gets an edge there. */
 const SOFT_BOX = `${FORCED_COLORS_EDGE} rounded-lg bg-neutral-soft px-5 py-4`;
 
-/** Blockquote's props, plus a `<blockquote>`'s attributes. */
+/** Blockquote's props, plus every `<blockquote>` attribute. */
 export interface BlockquoteProps extends ComponentProps<"blockquote"> {
-  /** Who said it, or where it's from, shown under the quote, such as "Adeola Lawal, dyer". */
+  /** Who said it, or where it's from, shown under the quote, such as "Adeola Lawal, dyer". It puts the quote in a `<figure>`. */
   attribution?: ReactNode;
   /** How the quote is set apart: `line` draws a line at its start, and `soft` puts it in a tinted box, with its attribution. */
   variant?: BlockquoteVariant;
-  /** Classes for the `<figure>` that holds the quote and its attribution, when there's an `attribution`. */
+  /** Classes for the `<figure>` around the quote and its attribution. Without an `attribution` there's no figure, so they do nothing. */
   wrapperClassName?: string;
 }
 
 /**
- * A quotation set apart from the text around it, by a line at its start or a tinted box
- * and, with `attribution`, who said it underneath. The native `cite` attribute takes the source's URL.
+ * A quotation set apart from the text around it, by a line at its start or a tinted box,
+ * with who said it underneath when you pass `attribution`. The native `cite` attribute takes the source's URL.
  */
 export function Blockquote({
   attribution,

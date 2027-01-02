@@ -1,22 +1,19 @@
 ---
 title: "Indicator"
-description: "A dot or a count anchored to the corner of another element, such as unread messages on a bell button, with a cap such as 99+ and words for screen readers."
+description: "A dot or a count on the corner of another element, such as the number of new updates on a bell button."
 ---
 
 ```tsx preview
 import { Bell } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
 import { Indicator } from "@/ui/base/indicator";
 
-export default function Messages() {
+export default function NewUpdates() {
   return (
-    <Indicator count={3} label="3 unread messages">
-      <button
-        type="button"
-        aria-label="Messages"
-        className="grid size-10 place-items-center rounded-md border border-border"
-      >
-        <Bell aria-hidden className="size-5" />
-      </button>
+    <Indicator count={3}>
+      <IconButton label="Order updates, 3 new" variant="outline">
+        <Bell aria-hidden />
+      </IconButton>
     </Indicator>
   );
 }
@@ -26,76 +23,81 @@ export default function Messages() {
 
 <Install item="indicator" />
 
-## Usage
-
-Import Indicator from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Indicator } from "@/ui/base/indicator";
 ```
 
-Wrap the element the badge sits on, and pass the `count` and a `label` that says what it means:
+## Usage
+
+Wrap the element in Indicator, and pass the number as `count`. Put the number in the element's own name too, because screen readers skip the badge:
 
 ```tsx
-<Indicator count={unread} label={`${unread} unread messages`}>
-  <IconButton label="Messages">
+<Indicator count={3}>
+  <IconButton label="Order updates, 3 new" variant="outline">
     <Bell aria-hidden />
   </IconButton>
 </Indicator>
 ```
 
-Indicator renders a `<span>` around the element, with the badge on its top end corner. The badge is hidden from screen readers. `label` is read in its place, as text right after the element.
+[IconButton](/docs/base/icon-button) is a separate component, which you add with `npx adire-ui add icon-button`. Indicator works around any element.
+
+These are the props most apps set:
+
+- `count` is the number to show. Without it, the badge is a dot. At `0`, the badge goes away.
+- `max` is the largest number to show, and is `99` by default. Above it, the badge reads "99+".
+- `label` is text for screen readers, for an element that has no name of its own to put the count in. [Mark someone as online](#mark-someone-as-online) shows one.
+- `tone` is the badge's color. The default is `danger`.
+
+Every other `<span>` attribute goes to the box around the element and its badge, and so do `className` and `ref`. Indicator works from a server component.
 
 ## When to use it
 
-Use Indicator to flag something new or waiting on another element, such as unread messages on a button or a status on an avatar. These do nearby jobs:
+Use Indicator to show that something is waiting behind a button or a link, such as unread messages or items in a cart. These do nearby jobs:
 
-- **[Badge](/docs/base/badge)** is a label of its own, in the flow of the text, such as a status beside a name.
-- **[Avatar](/docs/base/avatar)** shows a person, which Indicator can mark as online.
+- **[Badge](/docs/base/badge)** shows a count or a status in a line of text, not on a corner.
+- **[Toast](/docs/composites/toast)** tells the reader about something as it happens.
 
 ## Examples
 
+One example on this page also uses [Avatar](/docs/base/avatar), which you add with `npx adire-ui add avatar`. The icons are from `lucide-react`. `dyerPhotos` holds the addresses of sample portraits, so use your own photos' addresses in their place.
+
 ### Show a dot
 
-Without `count`, the badge is a dot, which says something new is there without saying how much:
+Leave `count` out for a dot, when the reader only needs to know that there's something new:
 
 ```tsx preview
-import { Bell } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
 import { Indicator } from "@/ui/base/indicator";
 
 export default function NewMessages() {
   return (
-    <Indicator label="New messages">
-      <button
-        type="button"
-        aria-label="Messages"
-        className="grid size-10 place-items-center rounded-md border border-border"
-      >
-        <Bell aria-hidden className="size-5" />
-      </button>
+    <Indicator>
+      <IconButton label="Messages, new" variant="outline">
+        <MessageCircle aria-hidden />
+      </IconButton>
     </Indicator>
   );
 }
 ```
 
-### Cap a large count
+### Limit a large count
 
-`max` sets the largest number shown. Above it, the badge shows `max` and a plus, such as "99+". It defaults to `99`. Say the real count in `label`, since the badge doesn't:
+`max` sets where the number stops. Here anything over 9 shows as "9+". Keep the full number in the button's name:
 
 ```tsx preview
-import { Bell } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
 import { Indicator } from "@/ui/base/indicator";
 
-export default function ManyMessages() {
+export default function LimitTheCount() {
   return (
-    <Indicator count={140} label="140 unread messages">
-      <button
-        type="button"
-        aria-label="Messages"
-        className="grid size-10 place-items-center rounded-md border border-border"
-      >
-        <Bell aria-hidden className="size-5" />
-      </button>
+    <Indicator count={12} max={9}>
+      <IconButton label="Cart, 12 cloths" variant="outline">
+        <ShoppingBag aria-hidden />
+      </IconButton>
     </Indicator>
   );
 }
@@ -103,72 +105,120 @@ export default function ManyMessages() {
 
 ### Hide the badge
 
-A `count` of `0` hides the badge and its label, since there's nothing to flag. `showZero` shows it anyway. `hidden` hides the badge for any count, such as once the reader has opened the messages:
+A `count` of `0` hides the badge, so you can pass the number as it is. To show the 0, add `showZero`. A dot has no count, so use `hidden` to take it away, such as once the reader opens their messages:
 
-```tsx
-<Indicator count={unread} hidden={isOpen} label={`${unread} unread messages`}>
-  <IconButton label="Messages">
-    <Bell aria-hidden />
-  </IconButton>
-</Indicator>
+```tsx preview
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+import { Indicator } from "@/ui/base/indicator";
+
+export default function HideOnceRead() {
+  const [read, setRead] = useState(false);
+
+  return (
+    <Indicator hidden={read}>
+      <IconButton
+        label={read ? "Messages" : "Messages, new"}
+        variant="outline"
+        onClick={() => setRead(true)}
+      >
+        <MessageCircle aria-hidden />
+      </IconButton>
+    </Indicator>
+  );
+}
 ```
 
-### Choose a corner and a tone
+`hidden` takes away only the badge and its `label`. The button stays.
 
-`placement` sets the corner the badge sits on: `top-end`, the default, `top-start`, `bottom-end` or `bottom-start`. `tone` sets its color, from `primary` to `info`. It defaults to `danger`, the usual color for something waiting. Here a `success` dot on an avatar's bottom corner marks a dyer who's online:
+### Mark someone as online
+
+An avatar isn't a button, so its dot can carry its own words. `label` is read right after the person's name:
 
 ```tsx preview
 import { Avatar } from "@/ui/base/avatar";
 import { Indicator } from "@/ui/base/indicator";
+import { dyerPhotos } from "./dyer-photos";
 
 export default function Online() {
   return (
-    <Indicator placement="bottom-end" tone="success" label="Online">
-      <Avatar name="Adeola Lawal" />
+    <Indicator tone="success" placement="bottom-end" label="Online">
+      <Avatar name="Dumisani Vilakazi" src={dyerPhotos.dumisani} radius="md" />
     </Indicator>
   );
 }
 ```
 
-A status tone such as `success` or `danger` needs words that say the status, which `label` gives.
+The badge sits on the corner of the element's box. A round avatar doesn't reach that corner, so give it a squarer `radius`, as here.
 
-### Lay it out right to left
+### Choose the corner
 
-In a right-to-left (RTL) layout, `top-end` puts the badge on the top left corner, since the end of the line is on the left.
-
-This example's Arabic button and label say "Messages" and "3 unread messages", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`placement` puts the badge on one of the four corners. The default is `top-end`. `start` and `end` follow the reading direction, so `top-end` is the top left in a right-to-left layout:
 
 ```tsx preview
 import { Bell } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
 import { Indicator } from "@/ui/base/indicator";
 
-export default function RightToLeft() {
+const PLACEMENTS = [
+  "top-start",
+  "top-end",
+  "bottom-start",
+  "bottom-end",
+] as const;
+
+export default function Placements() {
   return (
-    <div dir="rtl" lang="ar">
-      <Indicator count={3} label="3 رسائل غير مقروءة">
-        <button
-          type="button"
-          aria-label="الرسائل"
-          className="grid size-10 place-items-center rounded-md border border-border"
-        >
-          <Bell aria-hidden className="size-5" />
-        </button>
-      </Indicator>
+    <div className="flex flex-wrap gap-6">
+      {PLACEMENTS.map((placement) => (
+        <div key={placement} className="grid justify-items-center gap-3">
+          <Indicator placement={placement} count={3}>
+            <IconButton label={`3 new, ${placement}`} variant="outline">
+              <Bell aria-hidden />
+            </IconButton>
+          </Indicator>
+          <span className="text-sm">{placement}</span>
+        </div>
+      ))}
     </div>
   );
 }
+```
 
-export function English() {
+### Choose the color
+
+`tone` takes one of your theme's color families. `danger`, the default, stands out most. Use a quieter one for something that can wait:
+
+```tsx preview
+import { Bell } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+import { Indicator } from "@/ui/base/indicator";
+
+const TONES = [
+  "primary",
+  "secondary",
+  "neutral",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+export default function Tones() {
   return (
-    <Indicator count={3} label="3 unread messages">
-      <button
-        type="button"
-        aria-label="Messages"
-        className="grid size-10 place-items-center rounded-md border border-border"
-      >
-        <Bell aria-hidden className="size-5" />
-      </button>
-    </Indicator>
+    <div className="flex flex-wrap gap-6">
+      {TONES.map((tone) => (
+        <div key={tone} className="grid justify-items-center gap-3">
+          <Indicator tone={tone} count={3}>
+            <IconButton label={`3 new, ${tone}`} variant="outline">
+              <Bell aria-hidden />
+            </IconButton>
+          </Indicator>
+          <span className="text-sm">{tone}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 ```
@@ -177,30 +227,38 @@ export function English() {
 
 Indicator handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The badge has `aria-hidden="true"`, so a screen reader never reads a bare number or nothing at all for a dot.
-- `label` is text for screen readers only, right after the element, so it's read in order.
-- A hidden badge hides its label too, so a screen reader never hears "3 unread messages" when none are shown.
-- In Windows forced colors mode, the badge takes the system highlight colors, so it stays visible.
+- The badge is hidden from screen readers, so nobody hears a bare "3" with nothing to explain it.
+- `label` is read after the element, and goes away with the badge.
+- In forced colors mode, the badge takes the system's selection colors, so it still shows.
+- The badge lets clicks through to the element, and takes no keyboard focus.
 
 Your part:
 
-- Pass a `label` whenever the badge means something, in words that make sense on their own, such as "3 unread messages".
-- Or put the count in the element's own name, such as `label="Messages, 3 unread"` on an IconButton, and leave Indicator's `label` out.
-- Update the label when the count changes; Indicator doesn't announce changes.
-
-Indicator takes no keyboard input; the element inside it keeps its own.
+- On a button or a link, put the count in its own name, such as "Order updates, 3 new". Someone moving with <kbd>Tab</kbd> hears only that name, and not a `label` beside it.
+- Use `label` for anything else, such as an avatar. Don't say the same thing in both places.
+- Keep the words in step with `count`. Indicator doesn't announce a change, so use a [Toast](/docs/composites/toast) for news the reader should hear at once.
 
 ## Styling
 
-`className` adds your classes to the wrapping `<span>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every badge, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the ring around every badge:
+`className` adds your classes to the box around the element, merged with [`cn`](/docs/utilities/cn). A class can also reach the badge inside it. The ring around the badge is the color of your page, so on a card, give it the card's color:
 
-```css
+```tsx
+<Indicator count={3} className="**:data-[slot=indicator-badge]:ring-card-bg">
+  <IconButton label="Order updates, 3 new">
+    <Bell aria-hidden />
+  </IconButton>
+</Indicator>
+```
+
+To change every badge, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule takes the ring away:
+
+```css title="overrides.css"
 [data-slot="indicator-badge"] {
   box-shadow: none;
 }
 ```
 
-Indicator is your own file in `ui/base/indicator.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Indicator is your own file, `indicator.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -214,14 +272,19 @@ Indicator is your own file in `ui/base/indicator.tsx`, so you can also edit it d
 
 ### Tokens
 
-Indicator reads these tokens from your [theme](/docs/theming/themes). The color rows show the default `danger` tone. The other tones read their own roles, such as `--accent` and `--on-accent`. The [Token reference](/docs/theming/tokens) lists every token.
+Indicator reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token         | Used for                                           |
-| ------------- | -------------------------------------------------- |
-| `--danger`    | The badge's fill                                   |
-| `--on-danger` | The count                                          |
-| `--bg`        | The ring that separates the badge from the element |
-| `--density`   | The badge's size                                   |
+| Token                     | Used for                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `--danger`, `--on-danger` | The badge's fill and its number, in the default tone                                            |
+| `--<tone>`, `--on-<tone>` | The same two for `secondary`, `neutral`, `success`, `warning`, and `info`, named after the tone |
+| `--accent`, `--on-accent` | The same two for the `primary` tone                                                             |
+| `--bg`                    | The ring around the badge                                                                       |
+| `--density`               | The size of the badge                                                                           |
+| `--type-floor`            | The size of the number                                                                          |
+| `--font-weight-semibold`  | The weight of the number                                                                        |
+
+Set `--type-floor` in your theme, because it does nothing on Indicator itself. On one Indicator or area, set `--text-2xs` instead.
 
 ### Types and exports
 
@@ -230,10 +293,13 @@ Indicator reads these tokens from your [theme](/docs/theming/themes). The color 
 ## Related
 
 <Cards>
-  <Card title="Badge" href="/docs/base/badge">
-    A short label for a status, a category or a count, in the text.
+  <Card title="IconButton" href="/docs/base/icon-button">
+    The button under most badges, named for screen readers by its `label`.
   </Card>
-  <Card title="Avatar" href="/docs/base/avatar">
-    A person's photo or initials, which Indicator can mark.
+  <Card title="Badge" href="/docs/base/badge">
+    A count or a status in a line of text.
+  </Card>
+  <Card title="Toast" href="/docs/composites/toast">
+    A short message that announces what has changed.
   </Card>
 </Cards>

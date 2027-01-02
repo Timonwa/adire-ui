@@ -9,7 +9,7 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The group's name"
+          "description": "The group's name, read by screen readers even when hidden"
         },
         {
           "name": "showLabel",
@@ -22,20 +22,20 @@
           "name": "options",
           "type": "readonly ToggleGroupOption[]",
           "required": true,
-          "description": "The buttons, in order"
+          "description": "The buttons, in order, each with a `value` and a `label`"
         },
         {
           "name": "multiple",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets the reader press several buttons at once"
+          "description": "Lets the reader turn on several buttons at once"
         },
         {
           "name": "value",
           "type": "string[]",
           "required": false,
-          "description": "The pressed values, to control the group"
+          "description": "The pressed values, when you keep them in state"
         },
         {
           "name": "defaultValue",
@@ -61,7 +61,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows each button as its icon alone"
+          "description": "Shows each button as its icon alone, with its label as the accessible name"
         },
         {
           "name": "size",
@@ -77,7 +77,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Each button's height, padding, text and icon size"
+          "description": "Each button's height, padding, text, and icon size"
         },
         {
           "name": "radius",
@@ -144,7 +144,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Buttons that stay pressed. Pressing one lifts the one before.",
+      "description": "Buttons that stay pressed. Turning one on turns off the one before.",
       "code": "<ToggleGroup label=\"Text style\" options={STYLES} />"
     },
     {

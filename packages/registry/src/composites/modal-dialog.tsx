@@ -22,11 +22,11 @@ import {
 export interface ModalDialogOptions {
   /** Whether the dialog is open. It opens with `showModal()` when this turns true. */
   open: boolean;
-  /** Called when the dialog closes itself, such as on Escape, so your state can follow. */
+  /** Called when the browser closes the dialog, such as on Escape. Set your `open` state to `false` here, or the dialog can't open again. */
   onClose: () => void;
-  /** The element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */
+  /** A ref to the element to focus when the dialog opens, in place of the one marked `data-initial-focus`. */
   initialFocus?: RefObject<HTMLElement | null>;
-  /** The element to focus when the dialog closes, in place of the one that had focus before it opened. */
+  /** A ref to the element to focus when the dialog closes, in place of the one that had focus before it opened. */
   finalFocus?: RefObject<HTMLElement | null>;
 }
 
@@ -42,11 +42,11 @@ export const PANEL_CLOSE_REASONS = [
 export type PanelCloseReason = (typeof PANEL_CLOSE_REASONS)[number];
 
 /**
- * Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns true and closes
- * it when `open` turns false. It calls `onClose` only when the dialog closes itself, such
- * as on Escape, and puts focus back on whatever had it before the dialog opened.
+ * Opens the `<dialog>` in `dialogRef` with `showModal()` when `open` turns `true`, and closes
+ * it when `open` turns `false`. It calls `onClose` only when the browser closes the dialog,
+ * such as on Escape, and puts focus back on whatever had it before the dialog opened.
  *
- * Focus starts on `initialFocus`, or else on the element marked `data-initial-focus`:
+ * Focus starts on `initialFocus`, or else on the first element marked `data-initial-focus`.
  * React's `autoFocus` does nothing on a control already mounted when the dialog opens.
  */
 export function useModalDialog(
@@ -159,7 +159,7 @@ export const PANEL_SIZE: Record<Size, { pad: string; close: Size }> = {
   "3xl": { pad: "p-10", close: FIELD_BUTTON_SIZE_FOR["3xl"] },
 };
 
-/** The props AlertDialog, Modal and Drawer share: the panel's size and every way it can be closed. */
+/** The props AlertDialog, Modal, and Drawer share: the panel's size and every way it can be closed. */
 export interface PanelAxes {
   /**
    * The panel's maximum width, from `xs` to `3xl`. It doesn't change the text size, which `size` sets.
@@ -172,24 +172,24 @@ export interface PanelAxes {
    */
   radius?: PanelRadius;
   /**
-   * Sets the padding and the close button's size together.
+   * Sets the padding and the close button's size together. It doesn't change the panel's width.
    * @default "md"
    */
   size?: Size;
   /**
-   * Set to `false` for a panel the reader has to finish: it removes the close button and
-   * the backdrop click, and Escape does nothing. Give the content its own way out.
+   * Set to `false` for a panel the reader has to finish. It removes the close button, and
+   * a backdrop click and Escape do nothing, so give the content its own way out.
    * @default true
    */
   dismissible?: boolean;
   /**
-   * Marks work inside as running. The close button, a backdrop click and Escape stop
-   * closing the panel, so it can't be closed while the work runs.
+   * Marks work inside as running, such as a save. The close button, a backdrop click, and
+   * Escape do nothing until it's `false` again.
    * @default false
    */
   busy?: boolean;
   /**
-   * Removes the close button. The backdrop click and Escape still close the panel.
+   * Removes the close button. A backdrop click and Escape still close the panel.
    * @default false
    */
   hideClose?: boolean;
@@ -203,9 +203,9 @@ export interface PanelAxes {
    * @default true
    */
   closeOnBackdrop?: boolean;
-  /** The control to focus when the panel opens, in place of the panel's own first choice. */
+  /** A ref to the control to focus when the panel opens, in place of the panel's own first choice. */
   initialFocus?: RefObject<HTMLElement | null>;
-  /** The control to focus when the panel closes, in place of the one that opened it, such as when that one is gone. */
+  /** A ref to the control to focus when the panel closes, for when the one that opened it is gone, such as after a delete. */
   finalFocus?: RefObject<HTMLElement | null>;
   /** Classes for the `<dialog>` element, merged with the panel's own. */
   className?: string;
@@ -265,7 +265,7 @@ export function PanelClose({
 export interface ModalPanelProps extends PanelAxes {
   /** Whether the panel is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` and how the reader closed the panel: the close button, a backdrop click or Escape. */
+  /** Called with `false` and how the reader closed the panel: the close button, a backdrop click, or Escape. */
   onOpenChange: (open: boolean, reason?: PanelCloseReason) => void;
   /** The panel's accessible name, for a panel with no heading to name it. */
   label?: string;
@@ -293,8 +293,8 @@ export interface ModalPanelProps extends PanelAxes {
 }
 
 /**
- * The modal surface AlertDialog, Modal and Drawer are built on: a native `<dialog>` opened with
- * `showModal()`, with the shared widths, corners, padding and close button, and every way
+ * The modal surface AlertDialog, Modal, and Drawer are built on: a native `<dialog>` opened with
+ * `showModal()`, with the shared widths, corners, padding, and close button, and every way
  * the panel can and can't be closed.
  */
 export function ModalPanel({

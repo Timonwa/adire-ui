@@ -27,7 +27,7 @@ export function getNodeText(node: ReactNode): string {
   return "";
 }
 
-/** Whether an element lays out right to left, from the `dir` it inherits, so arrow keys and placement can mirror. */
+/** Whether an element is laid out right to left, from the `dir` it inherits, for code that has to mirror. */
 export function isRightToLeft(element: Element): boolean {
   return element.matches(":dir(rtl)");
 }
@@ -54,12 +54,12 @@ export interface ArrowKeyOptions {
    * @default true
    */
   loop?: boolean;
-  /** Says which items to pass over. */
+  /** Returns `true` for an item to pass over, such as a disabled one. */
   isDisabled?: (index: number) => boolean;
 }
 
 /**
- * Returns the index an arrow key, Home or End moves to among a set of items, or `null` when
+ * Returns the index an arrow key, Home, or End moves to among a set of items, or `null` when
  * the key isn't one of them. Left and right follow the reading direction. It returns `from`
  * when there's nowhere to go, and leaves moving focus and `preventDefault()` to you.
  */
@@ -102,14 +102,14 @@ export function getArrowKeyIndex(
 }
 
 /**
- * The elements that can take keyboard focus by themselves. Pair it with `isFocusable`,
- * since a disabled, hidden or inert element can match the selector.
+ * A CSS selector for the elements that can take keyboard focus. Check each match with
+ * `isFocusable`, since a disabled, hidden, or inert one matches too.
  */
 export const FOCUSABLE_SELECTOR =
   'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]';
 
 /**
- * Whether an element is rendered: not inside `[hidden]`, `display: none` or a closed
+ * Whether an element is rendered: not inside `[hidden]`, `display: none`, or a closed
  * `<details>`. Where the browser lacks `checkVisibility`, an element with no box isn't.
  */
 export function isShown(element: Element): boolean {
@@ -118,7 +118,7 @@ export function isShown(element: Element): boolean {
     : element.getClientRects().length > 0;
 }
 
-/** Whether an element can take keyboard focus now: focusable by tag or `tabindex`, enabled, shown and not inert. */
+/** Whether an element can take keyboard focus now: focusable by tag or `tabindex`, enabled, shown, and not inert. */
 export function isFocusable(element: HTMLElement): boolean {
   if (!element.matches(FOCUSABLE_SELECTOR) || element.tabIndex < 0)
     return false;

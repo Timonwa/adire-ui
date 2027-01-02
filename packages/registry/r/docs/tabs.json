@@ -3,19 +3,19 @@
   "components": [
     {
       "name": "Tabs",
-      "description": "A row of tabs that each show a panel on the same page, following the ARIA tabs pattern. The arrow keys move between tabs, and every panel stays in the DOM, so what the reader typed in one survives a switch. For tabs that go to other pages, use `TabsNav`.",
+      "description": "A row of tabs that each show a panel on the same page, following the ARIA tabs pattern. The arrow keys move between tabs, and every panel stays in the page, so what the reader typed in one is kept. For tabs that go to other pages, use `TabsNav`.",
       "props": [
         {
           "name": "items",
           "type": "TabsItem[]",
           "required": true,
-          "description": "The tabs, in order, each with a `value`, a `label` and its panel's `content`"
+          "description": "The tabs, in order, each with a `value`, a `label`, and its panel's `content`"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The tab list's accessible name, saying what the tabs switch between"
+          "description": "The tab list's name for screen readers, saying what the tabs switch between"
         },
         {
           "name": "defaultValue",
@@ -34,7 +34,7 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with a tab's `value` when the reader selects a different tab, whether or not you pass `value`."
+          "description": "Called with the new tab's `value` when the reader selects a different tab, whether or not you pass `value`."
         },
         {
           "name": "activation",
@@ -45,26 +45,26 @@
           ],
           "required": false,
           "default": "\"automatic\"",
-          "description": "Whether the arrow keys select the tab they reach, or only move focus"
+          "description": "When the arrow keys select a tab: as they reach it, or with `manual`, only on Enter or Space"
         },
         {
           "name": "listClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the tab list, such as `sticky top-0` to keep it in view"
+          "description": "Classes for the tab list, such as `sticky top-0` to keep it in view while the panels scroll"
         },
         {
           "name": "actions",
           "type": "ReactNode",
           "required": false,
-          "description": "Controls at the end of the tab row, outside the tab list. Horizontal tabs only"
+          "description": "Controls at the end of the tab row, such as a button. Vertical tabs leave them out"
         },
         {
           "name": "lazy",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Renders a panel's content only once its tab is first selected, then keeps it"
+          "description": "Renders a panel's content only once its tab is first selected, for panels that are slow to render"
         },
         {
           "name": "size",
@@ -80,7 +80,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Each tab's padding, text size and icon size together"
+          "description": "Each tab's padding, text size, and icon size together"
         },
         {
           "name": "orientation",
@@ -98,7 +98,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Spreads horizontal tabs evenly across the full width"
+          "description": "Shares the full width evenly between the tabs in a row, instead of fitting each one to its label"
         },
         {
           "name": "variant",
@@ -109,7 +109,7 @@
           ],
           "required": false,
           "default": "\"line\"",
-          "description": "How the tabs are drawn: `line` underlines the selected one, `pills` raises it in a tinted tray"
+          "description": "How the selected tab is marked: `line` underlines it, and `pills` raises it in a tinted tray"
         }
       ],
       "passesThrough": [

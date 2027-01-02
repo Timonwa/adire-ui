@@ -1,62 +1,143 @@
 ---
 title: "Accessibility"
-description: "What Adire UI's components do so people can use them with a keyboard, a screen reader or low vision, how that's tested, and what's left for you."
+description: "See what Adire UI's components do for people who use a keyboard, a screen reader, or a larger or stronger display, and what's left for you to do."
 ---
 
-Adire UI's components are built and tested to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. That covers the components. Whether your app meets it also depends on how you put them together, so this page covers both sides.
+Adire UI's components are built and tested to meet level AA of the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), the standard that many accessibility laws are based on. That covers the components, not your whole app. How you name them, arrange them, and color them is up to you, and this page covers both parts.
 
 ## What the components do
 
-- **Work with a keyboard.** Every control can be reached and used without a mouse. A dialog keeps focus inside it, closes with <kbd>Escape</kbd> and returns focus to where it was. Each component's page lists its keys.
-- **Show where focus is.** Keyboard focus draws a ring in your theme's focus color. A mouse click on a button doesn't.
-- **Have a name.** A control that needs a name asks for it, and TypeScript refuses one without it.
-- **Say what state they're in.** Selected, expanded, invalid and current are set as attributes a screen reader reads, and shown by more than a color.
-- **Say what changed.** A new toast, a finished search or a moved page is announced once the screen reader finishes what it's saying.
-- **Are large enough to press.** Small controls, such as a checkbox, respond to a press in an area at least 24 pixels square.
-- **Stay readable.** Every theme Adire UI ships passes AA contrast in light and dark mode, and a higher bar in [high contrast](/docs/theme-modes/high-contrast).
-- **Respect the reader's settings.** Animations stop for people who ask for less motion. Borders, focus rings and controls stay visible in Windows' contrast themes, which replace the page's colors.
+Each component's page has an **Accessibility** section with the details. These hold across them:
 
-They do this by using the browser's own elements wherever one exists, such as `<button>`, `<dialog>` and `<details>`, so what assistive technology expects is there from the start.
+- **Native elements:** the components are built on the browser's own `<button>`, `<input>`, `<dialog>`, and `<details>` wherever one fits. Keyboards, screen readers, and voice control already know how to work with these.
+- **Keyboard:** they're made to be used without a mouse. The **Keyboard** section on each page lists the keys.
+- **Focus:** the control in use has an outline in your theme's focus color. A dialog takes focus when it opens, keeps it inside, and gives it back when it closes.
+- **States:** what's selected, open, or wrong is set in an attribute that screen readers read.
+- **Announcements:** news that appears away from focus, such as a toast or the number of results, is passed to screen readers.
+- **Contrast:** in every theme Adire UI comes with, text and controls meet AA in light and dark mode. [High contrast](/docs/theme-modes/high-contrast) goes further, for people who ask their device for it.
+- **Forced colors:** when a system such as a Windows contrast theme replaces the page's colors, borders and the focus outline still show.
 
-## How that's tested
+### Reduced motion
 
-Every example in [Storybook](https://storybook.adire-ui.com/) is also a test, run in a real browser. Each one runs again in dark mode, high contrast, right to left, Windows-style forced colors, the tightest spacing, Safari's engine and Firefox. In each run:
+Some people ask their device for less motion, because movement on screen can make them ill. For them, Adire UI's stylesheet ends animations and transitions as soon as they start, on your own elements too.
 
-- **Axe**, an accessibility checker, looks for WCAG failures. Any failure fails the test.
-- **Keyboard tests** press the keys and check where focus goes and what changes.
+Two things still move: an [Accordion](/docs/composites/accordion) or [Collapsible](/docs/base/collapsible) slides open, and the page behind a dialog fades. [Animation](/docs/theming/animation#what-readers-who-ask-for-less-motion-get) has the CSS that ends these as well.
 
-Separate tests check what a simulated screen reader says for each component.
+### Small sizes
 
-Automated tests find only some problems, so test your own pages by hand too.
+WCAG asks for something at least 24 by 24 pixels to press, or enough space around it. Checkbox, Radio, Switch, and Chip keep an area that large at every size.
+
+Other components get small at `size="xs"`. Use `sm` or larger for anything people press on a phone, such as a button or a [Badge](/docs/base/badge) that's a link.
+
+## How they're tested
+
+The stories in [Storybook](https://storybook.adire-ui.com), which show each component in its different states, are opened in a real browser and checked with [Axe](https://github.com/dequelabs/axe-core). Axe is a tool that finds common accessibility failures in a page. The checks run again in dark mode, high contrast, forced colors, and right to left, and in the engines behind Safari and Firefox.
+
+Other tests cover what Axe can't see, such as where focus goes, what a key does, and what a simulated screen reader says.
+
+Tests like these find only some of the problems a person would. If a component gets in someone's way, [report it](https://github.com/Timonwa/adire-ui/issues).
 
 ## What's left for you
 
 ### Give each page a structure
 
-Set `lang` on `<html>`, a `<title>` that differs on each page, one `<h1>`, and headings in order under it. Mark the areas of the page with `<header>`, `<nav>` and `<main>`, so a screen reader can jump between them. A [SkipLink](/docs/base/skip-link) lets keyboard users pass your navigation.
+People who use a screen reader move through a page by its headings and its areas:
 
-Components that render a heading take `headingLevel`, because only you know where they sit on the page.
+- Set `lang` on `<html>`, and a `<title>` that says which page it is.
+- Put the parts of the page in `<header>`, `<nav>`, `<main>`, and `<footer>`.
+- Give the page one `<h1>`, and don't skip a level below it.
+- Start the page with a [SkipLink](/docs/base/skip-link), so keyboard users can pass your navigation.
 
-### Write names and messages
+Components with a title, such as [CardTitle](/docs/composites/card), [Modal](/docs/composites/modal), and [Accordion](/docs/composites/accordion), take `headingLevel`. Set it to fit the headings around it. It doesn't change the size of the text:
 
-The components ask for the words, and you write them. A button's name should say what it does, an image's `alt` what it shows, and an error [how to fix it](/docs/guides/forms#show-whats-wrong).
+```tsx
+<h2>Patterns from Abeokuta</h2>
+<Card>
+  <CardHeader>
+    <CardTitle headingLevel={3}>Moonlight</CardTitle>
+  </CardHeader>
+</Card>
+```
 
-### Move focus when you change the page
+### Name things
 
-The components manage focus inside themselves. When your code replaces what's on screen, move it yourself: to the new page's heading after a route change, or to the first field with an error after a failed submit.
+Controls need a name that says what they do. TypeScript refuses an [IconButton](/docs/base/icon-button) or an [Input](/docs/base/input) without one, but it can't tell whether the name is a good one:
+
+- **Buttons and links:** say what happens, such as "Delete the draft", and not "Click here".
+- **Pictures:** describe what matters in `alt`, or pass `alt=""` to one that only decorates.
+- **Errors:** say how to fix the problem, such as "Enter a price above zero". [Validate a form](/docs/guides/validate-a-form) covers when to show it.
+- **Status:** say it in words as well as in a `tone`.
+
+If your app isn't in English, [translate the words the components bring](/docs/guides/default-text) too.
+
+### Move focus when the page changes
+
+Components look after focus inside themselves. When your own code replaces what's on screen, move focus to what's new. Without that, keyboard users start again from the top, and screen readers say nothing:
+
+- After your router changes the page, focus the new page's heading, unless your framework already handles it.
+- After a form is sent with mistakes, [focus the first field that has one](/docs/guides/validate-a-form#move-focus-to-the-first-error).
+- After you delete a row, focus the next one or the heading of the list.
+
+Give a heading `tabIndex={-1}`, so your code can focus it while <kbd>Tab</kbd> still skips it:
+
+```tsx
+<h1 ref={headingRef} tabIndex={-1}>
+  Your orders
+</h1>
+```
+
+### Leave room for a header that stays in place
+
+A header that stays at the top of the window can cover what a link on the page jumps to. Adire UI leaves `5rem` above every element that has an `id`. If your header is taller, set its height in your own CSS:
+
+```css title="overrides.css"
+:root {
+  --header-height: 7rem;
+}
+```
+
+This is for links to a place on a page, such as SkipLink and [TableOfContents](/docs/composites/table-of-contents). Your themes don't set it, so you only write it once.
+
+The header can also cover the control in focus as someone moves up the page with the keyboard. Check for that, and if it happens, give the page the same space:
+
+```css title="overrides.css"
+html {
+  scroll-padding-top: 7rem;
+}
+```
+
+Links on the page then leave both spaces, so what they jump to stops lower down.
 
 ### Check your colors
 
-If you change a theme, run `npx adire-ui theme check` in your app's folder and fix the pairs it lists. It checks your theme's colors, not ones you write straight into a class.
+After you change a theme, run this in your app's folder. It lists each pair of colors that's hard to read:
 
-### Test the finished page
+```bash
+npx adire-ui theme check
+```
 
-1. Put the mouse away and use the page with only the keyboard. You should always see where focus is.
-2. Turn on a screen reader, such as VoiceOver on a Mac or NVDA on Windows, and do the same.
-3. Zoom to 400% and check that nothing is cut off.
+It can't see colors you put together in your own code, such as text on a photo or a [gradient](/docs/guides/gradients). Check those with the color picker in your browser's developer tools. Text needs a contrast of 4.5:1 against what's behind it, or 3:1 when it's large.
+
+### Let people make it larger
+
+Many people zoom in, or set a larger text size. The components make room, so check that your layout does too:
+
+- **Zoom to 200%.** Everything should still be there, with nothing cut off or overlapping.
+- **Make the window 320 pixels wide.** The page should scroll only up and down. This is what someone sees on a normal laptop at 400% zoom.
+
+Wide things, such as a table or a map, can scroll sideways inside their own box. When something else doesn't fit, look for a fixed width or height, such as `w-96` or `h-16`. Use `max-w-96` or `min-h-16` instead.
+
+## Test the finished page
+
+Do these on each kind of page before you release it:
+
+1. **Put the mouse away.** Use the page with <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>Escape</kbd>, and the arrow keys. You should always see where you are, and never get stuck.
+2. **Listen to it.** Turn on a screen reader, such as VoiceOver on a Mac or NVDA on Windows, and do the page's main task. Every control should say what it is and what it does.
+3. **Run a checker.** Axe and Lighthouse both work in the browser, and find what's missing in your own markup.
+4. **Change the settings.** Look at the page in dark mode, with more contrast, and with reduced motion.
 
 ## Next steps
 
-- [Build a form](/docs/guides/forms): labels, hints and errors that everyone gets.
-- [High contrast](/docs/theme-modes/high-contrast): what your theme does for low vision.
-- [Lay out your app right to left](/docs/guides/right-to-left): what mirrors, and what you mirror.
+- [Validate a form](/docs/guides/validate-a-form): show what's wrong, and move focus to it.
+- [Right-to-left layouts](/docs/guides/right-to-left): set the direction for other languages.
+- [High contrast](/docs/theme-modes/high-contrast): see it in your app, and use it in your own elements.

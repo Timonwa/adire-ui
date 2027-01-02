@@ -1,0 +1,159 @@
+---
+title: "Colors"
+description: "Change your app's colors in light and dark mode, and find the variable and class for every surface, text, border, and tone in your theme."
+---
+
+Every color in Adire UI's components comes from your theme file. Change your main color there, and every button, link, and focus ring changes with it, in light and dark mode:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+import { Alert } from "@/ui/composites/alert";
+
+export default function ThemeColors() {
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button>Save the pattern</Button>
+        <Button variant="outline" tone="neutral">
+          Cancel
+        </Button>
+        <Badge tone="success">Dyed</Badge>
+      </div>
+      <Alert tone="warning" title="Two cloths left">
+        Adeola dyes the next batch on Friday.
+      </Alert>
+    </div>
+  );
+}
+```
+
+The samples on this page show this site's theme, Lilac, in both modes. Your theme has the same variables with its own colors.
+
+To try the examples on this page in your app, add the components they use with `npx adire-ui add alert badge button`.
+
+## Change your main colors
+
+Build the new colors in the [theme builder](/builder), which works out every shade for both modes and measures the contrast as you pick:
+
+1. In the theme builder, choose your **Primary**, **Secondary**, and **Base** colors.
+2. Select **Get code**, then **Already uses Adire UI**.
+3. Under **Take**, clear **Style** and **Fonts**.
+4. Copy the command and run it in your app's folder. It looks like this, with your own code in place of `<code>`:
+
+   ```bash
+   npx adire-ui theme --preset <code> --only colors
+   ```
+
+Your app's corners, spacing, and fonts stay as they are. The command replaces every color in your active theme, including any you changed by hand.
+
+## Change one color
+
+To move one color and leave the rest, edit its variable in your theme file. Most have a line for each mode, and each line needs your change. This makes secondary text darker in light mode:
+
+```css title="adire-ui/themes/default.css"
+:root {
+  --muted: var(--color-base-800);
+}
+```
+
+Look for the variable in each of these blocks, in the order the file has them:
+
+1. `:root` is light mode.
+2. `[data-mode="dark"]` is dark mode.
+3. `:root:not([data-mode="light"])`, inside `@media (prefers-color-scheme: dark)`, is dark mode again. Devices set to dark use this copy, so give it the same value.
+4. The blocks inside the two `@media (prefers-contrast: more)` rules hold the stronger [high contrast](/docs/theme-modes/high-contrast) colors. They list only the colors that get stronger, mostly text, borders, and solid fills, so your variable may not be there.
+
+Then check that the colors are still easy to read:
+
+```bash
+npx adire-ui theme check
+```
+
+To change a color for one component or one part of a page, set its variable in [overrides.css](/docs/theming/overrides) instead.
+
+## Use the colors on your own elements
+
+Each variable has a Tailwind CSS class, which works like any other color class: `bg-`, `text-`, `border-`, and the rest. An element with these classes follows the mode and the theme without a `dark:` class:
+
+```tsx preview
+export default function OwnElement() {
+  return (
+    <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-4">
+      <p className="text-heading">Indigo House</p>
+      <p className="text-muted">Open until six today</p>
+    </div>
+  );
+}
+```
+
+In your own CSS, read the variable with `var()`, such as `color: var(--muted)`.
+
+## Surfaces
+
+These color the page and what sits on it:
+
+<ThemeValues group="surfaces" />
+
+## Text and links
+
+Use these for text on the page or on a surface:
+
+<ThemeValues group="text" />
+
+## Borders and focus
+
+These draw lines and the focus ring:
+
+<ThemeValues group="borders" />
+
+## Tones
+
+A _tone_ is a set of colors with one meaning, and a component's `tone` prop picks the set. The `primary` tone's variables are named `accent`, and every other tone's have its own name:
+
+<ThemeValues group="tones" />
+
+Each color in a tone has its own job. This table uses `accent` and `danger` as the examples:
+
+| Variable              | Class                  | What it's for                                                                                                         |
+| --------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--accent`            | `bg-accent`            | A solid fill, such as a Button's                                                                                      |
+| `--accent-strong`     | `bg-accent-strong`     | That fill on hover                                                                                                    |
+| `--on-accent`         | `text-on-accent`       | Text on the fill                                                                                                      |
+| `--accent-soft`       | `bg-accent-soft`       | A tint, such as a `soft` Badge's                                                                                      |
+| `--accent-soft-hover` | `bg-accent-soft-hover` | That tint on hover                                                                                                    |
+| `--accent-text`       | `text-accent-text`     | Colored text, on the tint or the page. `neutral` has none, and uses `--text`                                          |
+| `--danger-bg`         | `bg-danger-bg`         | The background of a status message you build yourself. Only `success`, `warning`, `danger`, and `info` have it        |
+| `--danger-border`     | `border-danger-border` | That message's border. The same four tones have it. `--warning-border` is also the border of a component in that tone |
+
+One class has a different name. `--neutral` is `bg-neutral-tone`, because `neutral` is already one of Tailwind CSS's own colors.
+
+## Photos and ratings
+
+These stay readable over any picture, or keep a color people expect:
+
+<ThemeValues group="media" />
+
+## Color ramps
+
+A _ramp_ is one color in steps, from its lightest, `50`, to its darkest, `950`. The variables on the rest of this page point at these steps. Each step is a variable such as `--color-primary-500`, and a class such as `bg-primary-500`:
+
+<ThemeValues group="ramps" />
+
+A step keeps the same color in light and dark mode. Use it where that's what you want, such as in a [gradient](/docs/guides/gradients), and use the named colors everywhere else.
+
+If you change a ramp by hand, look at dark mode afterward. Its `--bg` and `--surface` are written out as colors of their own, so they don't follow the `base` ramp. The theme builder's command updates them for you.
+
+## Decorative colors
+
+These are for color coding that people choose, such as a color for each label. The variables are `--color-tint-1` to `--color-tint-11`, with classes such as `bg-tint-4`:
+
+<ThemeValues group="tints" />
+
+[SwatchPicker](/docs/base/swatch-picker) offers them to the reader. They're the same in every theme, so a saved choice keeps its color when your theme changes.
+
+## Next steps
+
+- [Make your own theme](/docs/theming/make-your-own): pick colors, a style, and fonts together.
+- [High contrast](/docs/theme-modes/high-contrast): the stronger colors for readers who ask for them.
+- [Shadows](/docs/theme-parts/shadows): the color of shadows and glass.

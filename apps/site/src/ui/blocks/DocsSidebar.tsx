@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose } from "lucide-react";
+import { Button } from "@/ui/base/button";
 import { IconButton } from "@/ui/base/icon-button";
 import { Link } from "@/ui/base/link";
 import { List, ListItem } from "@/ui/base/list";
 import { AccordionItem } from "@/ui/composites/accordion";
 import { SearchInput } from "@/ui/composites/search-input";
+import { useSearch } from "@/ui/providers/SearchProvider";
 import type { DocsLink, DocsNav } from "@/lib/types";
 
 /* Next.js serves pages with a trailing slash; the nav's hrefs have none. */
@@ -120,6 +122,7 @@ export function DocsSidebar({
   onNavigate,
 }: DocsSidebarProps) {
   const path = normalizePath(usePathname());
+  const { openSearch } = useSearch();
   const [find, setFind] = useState("");
   const sidebarRef = useRef<HTMLDivElement>(null);
 
@@ -143,8 +146,8 @@ export function DocsSidebar({
       <div className="mb-3 flex items-center gap-1.5">
         <div className="min-w-0 flex-1">
           <SearchInput
-            aria-label="Find in the menu"
-            placeholder="Find"
+            aria-label={`Find in ${label}`}
+            placeholder={`Find in ${label}`}
             size="sm"
             className="bg-surface-raised"
             value={find}
@@ -206,7 +209,21 @@ export function DocsSidebar({
         {query &&
           groups.length === 0 &&
           !(nav.introduction && matches(nav.introduction, query)) && (
-            <p className="px-3 py-2 text-muted">No page matches “{find}”.</p>
+            <div className="px-3 py-2 text-muted">
+              <p className="mb-2">No match in {label}.</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-surface-raised"
+                onClick={() => {
+                  /* Closes the phone's drawer, which would still be open over the page a result leads to. */
+                  onNavigate?.();
+                  openSearch();
+                }}
+              >
+                Search all docs
+              </Button>
+            </div>
           )}
       </nav>
     </div>

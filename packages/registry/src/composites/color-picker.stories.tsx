@@ -25,12 +25,21 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "What the color is for" },
-    value: { control: false, description: "The color, to control it" },
-    defaultValue: { control: "color", description: "The color at first" },
+    label: {
+      control: "text",
+      description: "What the color is for, shown as the group's legend",
+    },
+    value: {
+      control: false,
+      description: "The color as `#rrggbb`, when you keep it in state",
+    },
+    defaultValue: {
+      control: "color",
+      description: "The color at first, when you don't pass `value`",
+    },
     onValueChange: {
       control: false,
-      description: "Called with the new color as #rrggbb",
+      description: "Called with the new color as `#rrggbb`",
     },
     swatches: { control: false, description: "Colors to pick in one press" },
     description: {
@@ -45,14 +54,18 @@ const meta = {
     variant: {
       control: "inline-radio",
       options: [...FIELD_VARIANTS],
-      description: "How the field is painted: with a border, or as a soft tint",
+      description:
+        "How the two fields are painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",
       options: [...SIZES],
       description: "The fields' and swatches' size",
     },
-    labels: { control: false, description: "The words the fields read" },
+    labels: {
+      control: false,
+      description: "The accessible names of the fields and the swatches",
+    },
     disabled: { control: "boolean", description: "Turns every field off" },
   },
   parameters: { layout: "padded" },

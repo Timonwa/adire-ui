@@ -51,18 +51,31 @@ const meta = {
     onReject: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "What the files are for" },
-    files: { control: false, description: "The chosen files, to control them" },
-    defaultFiles: { control: false, description: "The files chosen at first" },
+    label: {
+      control: "text",
+      description: "What the files are for, which names the file input",
+    },
+    files: {
+      control: false,
+      description: "The chosen files, when you keep them in state",
+    },
+    defaultFiles: {
+      control: false,
+      description: "The files chosen at first, when you don't pass `files`",
+    },
     onFilesChange: {
       control: false,
-      description: "Called with the new list of files",
+      description:
+        "Called with the new list of files when one is added or removed",
     },
     onReject: {
       control: false,
       description: "Called with the files turned away, and why",
     },
-    accept: { control: "text", description: "The kinds of file taken" },
+    accept: {
+      control: "text",
+      description: "The kinds of file taken, such as `image/*,.pdf`",
+    },
     minSize: {
       control: "number",
       description: "The smallest file taken, in bytes",
@@ -73,15 +86,15 @@ const meta = {
     },
     maxFiles: {
       control: "number",
-      description: "How many files may be chosen",
+      description: "How many files may be chosen in all, with `multiple`",
     },
     multiple: {
       control: "boolean",
-      description: "Lets the reader choose several",
+      description: "Lets the reader choose several files",
     },
     icon: {
       control: false,
-      description: "The icon at the top of the area, or false for none",
+      description: "The icon at the top of the area, or `false` for none",
     },
     description: {
       control: "text",
@@ -91,17 +104,24 @@ const meta = {
       control: "text",
       description: "An error message under the description",
     },
-    locale: { control: "text", description: "The locale for file sizes" },
+    locale: {
+      control: "text",
+      description: "The locale to write file sizes in, such as en-NG",
+    },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The icon, text and spacing",
+      description: "The text, and the drop area's icon and spacing",
     },
     labels: {
       control: false,
-      description: "The words the field shows and reads",
+      description: "The words the field shows and reads, for another language",
     },
-    disabled: { control: "boolean", description: "Turns the field off" },
+    disabled: {
+      control: "boolean",
+      description:
+        "Stops files being chosen or dropped, and leaves them out of a form",
+    },
     name: { control: "text", description: "The name the files submit under" },
   },
   parameters: { layout: "padded" },
@@ -114,7 +134,7 @@ type Story = StoryObj<typeof meta>;
 /** An area to drop a file on. Pressing it anywhere opens the file picker. */
 export const Default: Story = {};
 
-/** Each size sets the icon, the text and the space around them together. */
+/** Each size sets the icon, the text, and the space around them together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -189,7 +209,7 @@ export const Disabled: Story = {
 
 /**
  * `className` styles the drop area, its icon included, and `wrapperClassName` the box
- * around it: the label, the lines under it and the list.
+ * around it: the label, the lines under it, and the list.
  */
 export const CustomClasses: Story = {
   args: {

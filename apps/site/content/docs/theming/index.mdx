@@ -1,93 +1,72 @@
 ---
-title: "How theming works"
-description: "A theme is one CSS file your app owns. Learn how a component gets its color, corners and spacing from it, and which file to change for what you want."
+title: "Theming overview"
+sidebarTitle: "Overview"
+description: "One CSS file sets the colors, fonts, corners, spacing, and motion of every component. See what's in it, and which page to open for the change you want."
 ---
 
-Every color, corner, space, text size, shadow and duration in Adire UI's components comes from one CSS file in your app: your theme. The components hold no values of their own. Change the file, and every component changes with it.
+Your theme is one CSS file in your app, and every component takes its look from it. Change a value there and every component that uses it follows.
 
-A _theme_ is a style plus colors and fonts:
+A theme is a style plus colors and fonts:
 
-- **Style:** the look without its colors. It sets corners, spacing, type sizes, shadows and motion.
-- **Colors:** the color ramps, and which step of a ramp each part of the interface uses in light mode, dark mode and high contrast.
-- **Fonts:** the font stacks for body text, headings and code.
-
-The three are independent, so any style works with any colors and any fonts.
+- **Style:** the look without color, which covers corners, spacing, text sizes, shadows, and motion.
+- **Colors:** a main color, a second color, and a gray, each worked out for light mode, dark mode, and [high contrast](/docs/theme-modes/high-contrast).
+- **Fonts:** one for body text and one for headings.
 
 ## Choose what to change
 
-This table gives the place to make each kind of change:
+Each of these changes has its own page:
 
-| You want to                                     | Go to                                                   |
-| ----------------------------------------------- | ------------------------------------------------------- |
-| Start from a theme that's already made          | [Themes](/docs/theming/themes)                          |
-| Use your brand's colors                         | [Make your own theme](/docs/theming/make-your-own)      |
-| Make everything rounder, tighter or quicker     | [Styles](/docs/theming/styles)                          |
-| Use your own font                               | [Use your own fonts](/docs/theming/fonts)               |
-| Change one component, or one area of a page     | [Customize with overrides.css](/docs/theming/overrides) |
-| Look up a variable or the class that applies it | [Token reference](/docs/theming/tokens)                 |
+| What you want                                | Where to do it                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| A finished look to start from                | [Switch to one of Adire UI's themes](/docs/theming/themes).                                                                   |
+| Your brand's colors, corners, and spacing    | [Make your own theme](/docs/theming/make-your-own) in the [theme builder](/builder).                                          |
+| Another feel with the same colors            | [Change the style](/docs/theming/styles).                                                                                     |
+| Your own font                                | [Load it and name it](/docs/theming/fonts) in one CSS variable.                                                               |
+| How components move, or whether they do      | [Change or turn off their animation](/docs/theming/animation).                                                                |
+| One kind of component, or one part of a page | [Write a rule in `overrides.css`](/docs/theming/overrides).                                                                   |
+| One value in the theme                       | Look it up in [Theme parts](/docs/theme-parts), then [change it by hand](/docs/theming/make-your-own#change-a-theme-by-hand). |
 
-## How a component gets its color
+## How a change reaches a component
 
-A primary button's fill passes through three layers on its way to the screen:
+A button's background shows each step between your theme file and the screen:
 
-```css
-/* 1. The ramp: a color in 11 steps */
---color-primary-700: #007595;
+1. The theme holds your main color in 11 shades, from `--color-primary-50` to `--color-primary-950`.
+2. A variable named for its use, called a _role_, points at one of those shades: `--accent: var(--color-primary-700)`. In dark mode, the same role points at a lighter one.
+3. Tailwind CSS makes a class from the role: `bg-accent`.
+4. The button uses the class.
 
-/* 2. The role: what the color is for */
---accent: var(--color-primary-700);
+Components use roles and never name a shade, so a new main color or a switch to dark mode needs no change in any component. Your own elements can use the same classes, such as `bg-surface`, `text-muted`, and `rounded-lg`.
 
-/* 3. The utility: the class the button uses */
---color-accent: var(--accent); /* bg-accent */
-```
-
-- A _ramp_ is one color from its lightest step, `50`, to its darkest, `950`. Your theme has `primary`, `secondary` and `base` ramps of its own.
-- A _role_ is a variable named for its job, such as `--bg`, `--text`, `--border` or `--accent`. It points at a step of a ramp.
-- A _utility_ is the Tailwind CSS class made from the role, such as `bg-accent`. It's what components use, and you can use it on your own elements too.
-
-Components use roles and never a ramp step. That's what makes dark mode work: it points each role at a different step, and no component has to know. Give your own elements roles as well, and they follow every mode and theme.
-
-Some roles come in sets called _tones_, such as `primary`, `neutral` and `danger`. A component's `tone` prop picks the set, and the set holds a fill, a tint, a text color and the rest. [Token reference](/docs/theming/tokens#tones) lists what's in each.
-
-## How a style shapes every component
-
-A style sets a few numbers called _seeds_, and works out the rest from them. Change the seed and everything calculated from it follows:
-
-| Seed           | What follows it                                                |
-| -------------- | -------------------------------------------------------------- |
-| `--radius`     | Every corner, from `rounded-xs` to `rounded-3xl`               |
-| `--density`    | Every padding, gap and control height inside the components    |
-| `--type-ratio` | How far apart the text sizes are, from `text-xs` to `text-4xl` |
-
-`--density` applies only inside Adire UI's components. On your own elements, classes such as `p-4` and `gap-2` keep Tailwind CSS's spacing.
-
-[Token reference](/docs/theming/tokens) lists every seed beside the values it sets.
+The style works the same way. `--radius` sets how round the theme is, and every corner size is calculated from it.
 
 ## What's in your theme file
 
-`init` puts your theme in `adire-ui/themes/` beside your stylesheet, as `default.css`. Its opening comment names the style, colors and fonts it's made of, and suggests an order to change things in. Below it, the file has these blocks, in order:
+The file is `themes/<name>.css` in your `adire-ui` folder, and `default.css` is the one `init` adds. Its parts come in this order:
 
-1. **`@theme`** holds the fonts, the color ramps and most of the style.
-2. **`:root`** holds the roles for light mode, and the rest of the style.
-3. **`[data-mode="dark"]`** holds the roles for dark mode. A copy follows in `@media (prefers-color-scheme: dark)`, for a page whose mode script didn't run.
-4. **`@media (prefers-contrast: more)`** holds the stronger colors for [high contrast](/docs/theme-modes/high-contrast), for light mode, dark mode and the dark copy.
-5. **`@theme inline`** turns each role into a class. Leave this block as it is, because changing a line there renames a class.
+| Part                                                               | What it holds                                                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `@theme`                                                           | The fonts, the shades of each color, and the style's corners, spacing, text sizes, and motion.               |
+| `:root`                                                            | Every color role in light mode, the shadows, and the style's headings and layers.                            |
+| `[data-mode="dark"]`                                               | The color roles again, with their dark values.                                                               |
+| `@media (prefers-color-scheme: dark)`                              | A copy of the dark values. Devices set to dark use this one.                                                 |
+| `@media (prefers-contrast: more)`                                  | Stronger colors for people who ask their device for more contrast, in light and in dark.                     |
+| `@media (prefers-contrast: more) and (prefers-color-scheme: dark)` | A copy of the dark ones, which devices set to dark use.                                                      |
+| `@theme inline`                                                    | The link from each role to its Tailwind CSS class. Leave it as it is, because a change here renames a class. |
 
-The style's values sit between `Style:` and `End of style` comments, once in `@theme` and once in `:root`.
+[Colors](/docs/theme-parts/colors), [Typography](/docs/theme-parts/typography), [Corners](/docs/theme-parts/corners), [Spacing](/docs/theme-parts/spacing), [Shadows](/docs/theme-parts/shadows), [Motion](/docs/theme-parts/motion), and [Layers](/docs/theme-parts/layers) show every value and what uses it.
 
-## Which files are yours
+## Decide which file to edit
 
-Your app holds all of Adire UI's CSS, but only two files are meant for your changes:
+All of these files are in your app, but not all of them are good places for a change:
 
-- **Your theme file.** Edit any value in it. The CLI doesn't overwrite a theme file you've changed unless you pass `--overwrite`, and only `theme --preset <code> --only <parts>` edits one in place.
-- **`overrides.css`**, a file you create for changes to one component or one area. No Adire UI command writes to it.
+- **`adire-ui/themes/<name>.css`** is where the look of the whole app belongs. A theme you made is never touched by [`update`](/docs/cli/update). If you edit a theme that came with Adire UI, `update` keeps your edits and adds what's new.
+- **`overrides.css`** is a file you create for one component or one area. Adire UI never writes to it.
+- **`adire-ui/index.css` and the files beside it** hold the base styles that every theme shares. You can edit them, but each update then has to merge your changes, so use the theme or `overrides.css` first.
 
-The other files in `adire-ui/`, such as `index.css` and `base.css`, are Adire UI's. You can edit them, but [`update`](/docs/cli/update) then has to merge each release into your edits.
-
-One line in `index.css` imports the active theme. `npx adire-ui theme <name>` changes it for you.
+Your app can hold several themes. One line in `adire-ui/index.css` says which is active, and [`npx adire-ui theme <name>`](/docs/cli/theme) changes it.
 
 ## Next steps
 
-- [Themes](/docs/theming/themes): see the same app in each theme, and switch to one.
-- [Make your own theme](/docs/theming/make-your-own): build one in the browser and write it into your app.
-- [Set up modes](/docs/theme-modes): check light and dark mode, and let the reader choose.
+- [Make your own theme](/docs/theming/make-your-own) and see each change as you make it.
+- [Browse the themes](/docs/theming/themes) Adire UI comes with.
+- [Set up light and dark mode](/docs/theme-modes), and let people choose between them.

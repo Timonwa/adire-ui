@@ -20,48 +20,63 @@ const meta = {
     onValueChange: fn(),
   },
   argTypes: {
-    label: { control: "text", description: "The group's name above the chips" },
+    label: {
+      control: "text",
+      description:
+        "The group's name, shown above the chips and read by screen readers",
+    },
     hideLabel: {
       control: "boolean",
-      description: "Hides the label but keeps it as the group's name",
+      description:
+        "Hides the label from view but keeps it as the group's name, for chips a heading nearby already names",
     },
-    options: { control: false, description: "The chips, in order" },
+    options: {
+      control: false,
+      description: "The chips, in order, each with a `value` and a `label`",
+    },
     multiple: {
       control: "boolean",
-      description: "Lets the reader press several chips at once",
+      description:
+        "Lets the reader select several chips at once. Without it, selecting a chip clears the one before.",
     },
     value: {
       control: false,
-      description: "The pressed values, to control the group",
+      description: "The selected values, when you keep them in your own state",
     },
     defaultValue: {
       control: false,
-      description: "The values pressed at first",
+      description: "The values selected at first, when you don't pass `value`",
     },
     onValueChange: {
       control: false,
-      description: "Called with the new list of pressed values",
+      description:
+        "Called with the new list of selected values, whether or not you pass `value`",
     },
     name: {
       control: "text",
-      description: "The name each pressed value submits under",
+      description:
+        "The name each selected value is submitted under in a form. Without it, the group submits nothing.",
     },
     variant: {
       control: "inline-radio",
       options: [...CHIP_VARIANTS],
-      description: "How a chip looks while it isn't pressed",
+      description:
+        "How every chip looks while it isn't selected: `outline` draws a border, and `soft` fills it with a gray tint",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The chips and label size",
+      description: "Sets the size of the chips and the label together",
     },
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "Every chip's corners",
+      description: "Sets every chip's corners. `full` makes them pills.",
     },
-    disabled: { control: "boolean", description: "Turns off every chip" },
+    disabled: {
+      control: "boolean",
+      description: "Turns off every chip in the group",
+    },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof ChipGroup>;
@@ -69,10 +84,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A row of chips where pressing one lifts the one pressed before. */
+/** A row of chips where selecting one clears the one before. */
 export const Default: Story = {};
 
-/** Each look, with one chip pressed. */
+/** Each look, with one chip selected. */
 export const Variants: Story = {
   args: { defaultValue: ["eleko"] },
   render: (args) => (
@@ -106,12 +121,12 @@ export const Radii: Story = {
   ),
 };
 
-/** A chip pressed at first, when you don't keep the value yourself. */
+/** A chip selected at first, when you don't keep the value yourself. */
 export const Preselected: Story = {
   args: { defaultValue: ["eleko"] },
 };
 
-/** Several chips pressed at once, such as filters over a list of cloths. */
+/** Several chips selected at once, such as filters over a list of cloths. */
 export const Multiple: Story = {
   args: { multiple: true, defaultValue: ["eleko", "batik"] },
 };

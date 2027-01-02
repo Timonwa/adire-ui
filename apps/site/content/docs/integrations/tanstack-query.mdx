@@ -1,0 +1,281 @@
+---
+title: "TanStack Query"
+description: "Load, page, sort, and refresh a DataTable with TanStack Query, and choose which of its states go to `loading` and `busy`."
+---
+
+TanStack Query fetches your data, keeps it, and fetches it again when it's out of date. DataTable draws one page of rows at a time and says which page the reader wants. This page joins the two, so the table stays in place while the next page loads.
+
+## What you need
+
+- Adire UI [set up in your app](/docs/get-started/installation).
+- TanStack Query 5.
+- An API that returns one page of rows and the total number of rows.
+
+Install TanStack Query:
+
+```bash
+npm install @tanstack/react-query
+```
+
+Then add the components that this page uses:
+
+```bash
+npx adire-ui add data-table error-state button
+```
+
+## Add the provider
+
+TanStack Query keeps what it fetches in a `QueryClient`. Create one and hold it in a provider of your own:
+
+```tsx title="src/components/query-provider.tsx"
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+export function QueryProvider({ children }: { children: ReactNode }) {
+  // In state, so a server never shares one reader's data with another.
+  const [queryClient] = useState(() => new QueryClient());
+
+  return (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+}
+```
+
+Put `<QueryProvider>` around your whole app, so every page shares what's been fetched.
+
+## Draw the table
+
+This table loads, searches, sorts, and pages orders. Create the file, and change `/api/orders` and the names of its parameters to match your API:
+
+```tsx title="src/components/orders-table.tsx"
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { DataTable, type DataColumn } from "@/ui/composites/data-table";
+import { ErrorState } from "@/ui/composites/error-state";
+import {
+  useListControls,
+  type PagedListParams,
+} from "@/ui/composites/list-controls";
+
+type Order = { id: string; pattern: string; customer: string; meters: number };
+type OrderPage = { rows: Order[]; total: number };
+
+const columns: DataColumn<Order>[] = [
+  {
+    id: "pattern",
+    header: "Pattern",
+    cell: (order) => order.pattern,
+    rowHeader: true,
+    sortable: true,
+  },
+  { id: "customer", header: "Customer", cell: (order) => order.customer },
+  {
+    id: "meters",
+    header: "Meters",
+    cell: (order) => order.meters,
+    align: "end",
+    sortable: true,
+  },
+];
+
+async function fetchOrders(
+  params: PagedListParams,
+  signal: AbortSignal,
+): Promise<OrderPage> {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    limit: String(params.pageSize),
+    sort: params.sortBy,
+    order: params.sortOrder,
+    search: params.search,
+  });
+  const response = await fetch(`/api/orders?${query}`, { signal });
+  // fetch doesn't fail on a 404 or a 500, so TanStack Query has to be told.
+  if (!response.ok) throw new Error(`Status ${response.status}`);
+  return response.json();
+}
+
+export function OrdersTable() {
+  const list = useListControls({
+    search: { label: "Search orders" },
+    sortOptions: [
+      { value: "pattern", label: "Pattern" },
+      { value: "meters", label: "Meters" },
+    ],
+    defaultSortBy: "pattern",
+  });
+
+  const orders = useQuery({
+    queryKey: ["orders", list.params],
+    queryFn: ({ signal }) => fetchOrders(list.params, signal),
+    placeholderData: keepPreviousData,
+  });
+
+  if (orders.isLoadingError) {
+    return (
+      <ErrorState
+        title="The orders couldn't be loaded"
+        onRetry={() => void orders.refetch()}
+      />
+    );
+  }
+
+  return (
+    <DataTable
+      list={list}
+      caption="Orders"
+      columns={columns}
+      rows={orders.data?.rows ?? []}
+      rowKey={(order) => order.id}
+      totalCount={orders.data?.total}
+      loading={orders.isPending && "skeleton"}
+      busy={orders.isPlaceholderData}
+    />
+  );
+}
+```
+
+Import `OrdersTable` from `@/components/orders-table` and put `<OrdersTable />` on a page inside the provider.
+
+Go to the second page and back. The second page dims the first one's rows while it loads, and the first comes back at once, because TanStack Query kept it.
+
+The next sections take this table apart, then add a button to each row.
+
+## Fetch the page the reader wants
+
+[useListControls](/docs/utilities/use-list-controls) holds the page, the sort, the search, and the filters in `list.params`. The table puts that object in the query key, so each change fetches the matching rows:
+
+```tsx
+const orders = useQuery({
+  queryKey: ["orders", list.params],
+  queryFn: ({ signal }) => fetchOrders(list.params, signal),
+  placeholderData: keepPreviousData,
+});
+```
+
+`keepPreviousData` keeps the old rows until the new ones arrive. Without it, the table would go back to its loading state on every page.
+
+## Tell DataTable what's happening
+
+TanStack Query has several words for "waiting". Each of DataTable's states matches one of them:
+
+| Pass this                                  | When it's true                                                       | What the reader sees                            |
+| ------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------- |
+| `loading={orders.isPending && "skeleton"}` | There are no rows to show, because the first fetch is running        | Gray bars in the shape of the columns           |
+| `busy={orders.isPlaceholderData}`          | The rows on screen belong to the page or search the reader just left | The old rows, dimmed, until the new ones arrive |
+
+Don't pass `isFetching` to `busy`. It's also true when TanStack Query refreshes in the background, such as when the reader comes back to the tab. The rows would dim and stop working each time, for no reason the reader can see.
+
+## Show an error
+
+The table gives way to an [ErrorState](/docs/composites/error-state) when `isLoadingError` is true, which means the fetch failed and there are no rows. Its button calls `refetch`:
+
+```tsx
+if (orders.isLoadingError) {
+  return (
+    <ErrorState
+      title="The orders couldn't be loaded"
+      onRetry={() => void orders.refetch()}
+    />
+  );
+}
+```
+
+`isLoadingError` turns false as soon as the reader tries again. The table then comes back, waiting for its rows, so ErrorState doesn't need its `retrying` prop.
+
+When a refresh fails, `isRefetchError` is true instead. The rows are still there, so leave the table up.
+
+## Refresh after a change
+
+After you add, edit, or delete a record, call `invalidateQueries` with the first part of the key. Every page of orders is then out of date, and the one on screen is fetched again.
+
+This puts a button that cancels the order on each row. Add to the imports in `orders-table.tsx`:
+
+```tsx
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Button } from "@/ui/base/button";
+```
+
+Put the change itself after `orders` and before the check for an error, because a hook can't come after a `return`:
+
+```tsx
+const queryClient = useQueryClient();
+
+const cancelOrder = useMutation({
+  mutationFn: async (id: string) => {
+    const response = await fetch(`/api/orders/${id}`, { method: "DELETE" });
+    if (!response.ok) throw new Error(`Status ${response.status}`);
+  },
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
+});
+```
+
+Then pass DataTable one more column, in place of `columns={columns}`:
+
+```tsx
+columns={[
+  ...columns,
+  {
+    id: "cancel",
+    header: "Cancel",
+    cell: (order) => (
+      <Button
+        size="sm"
+        variant="outline"
+        aria-label={`Cancel ${order.pattern} for ${order.customer}`}
+        loading={cancelOrder.isPending && cancelOrder.variables === order.id}
+        onClick={() => cancelOrder.mutate(order.id)}
+      >
+        Cancel
+      </Button>
+    ),
+  },
+]}
+```
+
+Because `onSuccess` returns the promise, `cancelOrder.isPending` stays true until the new rows are in, and the button shows its spinner for as long.
+
+## Common problems
+
+### The table flashes gray bars on every page
+
+The query has no `placeholderData`, so each new page starts with no rows. Add `placeholderData: keepPreviousData`.
+
+### The rows never change when the reader sorts or searches
+
+The query key is missing something the fetch depends on. Put the whole `list.params` object in it, not only the page.
+
+### The error takes several seconds to show
+
+TanStack Query tries a failed fetch three more times before it reports the error, and waits longer before each one. Set `retry: 1` on the query to report it sooner.
+
+### A failed request shows an empty table
+
+`fetch` treats a 404 or a 500 as a success. Throw when `response.ok` is false, as `fetchOrders` does.
+
+### The table is empty after deleting the last row of the last page
+
+The reader is on a page that no longer exists. Go back a page before you refresh, with this in place of the `onSuccess` in [Refresh after a change](#refresh-after-a-change):
+
+```tsx
+onSuccess: () => {
+  if (orders.data?.rows.length === 1 && list.params.page > 1) {
+    list.pagination.onPageChange(list.params.page - 1);
+  }
+  return queryClient.invalidateQueries({ queryKey: ["orders"] });
+},
+```
+
+## Next steps
+
+- [Load a table from your server](/docs/guides/server-tables): what your API needs to return.
+- [Show records in a table](/docs/guides/tables): filters, row actions, and selection.
+- [TanStack Query's documentation](https://tanstack.com/query/latest/docs/framework/react/overview): fetching on the server first, and how long data stays fresh.

@@ -74,7 +74,7 @@ const STRIPES =
 
 /** Props for `ProgressBar`: a `<div>`'s own props, which reach the outer element, plus the bar's. */
 export interface ProgressBarProps extends ComponentProps<"div"> {
-  /** How far along the work is, from `min` to `max`. Values outside that range are clamped. Leave it out when the length of the wait is unknown. */
+  /** How far along the work is, from `min` to `max`. A value outside that range is clamped to the nearest end. Leave it out when you don't know how long the wait is. */
   value?: number;
   /** The value that means nothing is done yet. */
   min?: number;
@@ -87,7 +87,7 @@ export interface ProgressBarProps extends ComponentProps<"div"> {
   /** Shows the value as text at the end of the bar, written by `valueLabel`. It shows only when `value` is set. */
   showValue?: boolean;
   /**
-   * Returns the value as words, given the percentage, the value, the minimum and the maximum,
+   * Returns the value as words, given the percentage, the value, the minimum, and the maximum,
    * such as "3 of 12 photos". It's shown with `showValue` and read by screen readers as `aria-valuetext`.
    * @default The percentage in `locale`, such as "42%"
    */

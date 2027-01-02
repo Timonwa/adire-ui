@@ -1,0 +1,175 @@
+---
+title: "Use Tailwind CSS with Adire UI"
+sidebarTitle: "Use Tailwind CSS"
+description: "Lay out your app and adjust Adire UI's components with Tailwind CSS classes, and know which class wins when two set the same thing."
+---
+
+Adire UI's components are styled with Tailwind CSS, and so is the rest of your app. Put components inside your own layout, pass them classes of your own, and use your theme's colors on your own elements.
+
+To try the examples on this page, add the components they use with `npx adire-ui add button input icon-button`.
+
+## Lay out components
+
+Components leave the space around them to you. Use Tailwind CSS on your own elements for the grid, the gaps, and the widths. Add a breakpoint, such as `sm:`, where the layout should change:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+
+export default function MarketSignUp() {
+  return (
+    <form className="grid w-full max-w-lg gap-4 sm:grid-cols-2">
+      <Input label="First name" name="first" autoComplete="given-name" />
+      <Input label="Last name" name="last" autoComplete="family-name" />
+      <div className="sm:col-span-2 sm:justify-self-end">
+        <Button type="submit" className="w-full sm:w-auto">
+          Join the market list
+        </Button>
+      </div>
+    </form>
+  );
+}
+```
+
+Props such as `size` take one value, not one for each breakpoint. To change something as the screen grows, use a class with a breakpoint, or show one component on small screens and another on large ones. `Filter` is [an icon](/docs/guides/icons) from `lucide-react`:
+
+```tsx
+<IconButton label="Filters" className="sm:hidden">
+  <Filter aria-hidden />
+</IconButton>
+<Button className="hidden sm:inline-flex">Filters</Button>
+```
+
+A hidden component is hidden from screen readers and the keyboard too, so each reader meets only one of the two.
+
+## Add classes to a component
+
+Pass `className` to change what the props don't cover:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+
+export default function WideButton() {
+  return (
+    <Button className="px-10 tracking-wide uppercase">Order the cloth</Button>
+  );
+}
+```
+
+Look for a prop first. `size="lg"` changes the padding, text, and icon together, where a class such as `text-lg` changes only one of them. `tone="success"` changes a button's color and its hover color, where `bg-success` changes only the first.
+
+Most components put `className` on their outermost element. [Shared props](/docs/guides/shared-props#pass-your-own-classes-and-attributes) covers the exceptions. To reach a part inside, see [Style a component's parts](/docs/guides/style-parts).
+
+## Style a state
+
+A class with no variant in front of it sets the normal state. The component's own hover, focus, and dark mode classes stay, because they're for other moments. To replace one of those, write the same variant:
+
+```tsx
+<Button variant="outline" className="border-accent hover:bg-accent-soft">
+  See the patterns
+</Button>
+```
+
+These variants cover most states:
+
+| Variant          | When it applies                                                              |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `hover:`         | The pointer is over it                                                       |
+| `focus-visible:` | The reader reached it with the keyboard                                      |
+| `disabled:`      | It's turned off                                                              |
+| `aria-selected:` | It's the chosen tab or option                                                |
+| `aria-pressed:`  | It's a toggle that's on                                                      |
+| `open:`          | It's an open dialog, or an open [Accordion](/docs/composites/accordion) item |
+| `dark:`          | The page is in [dark mode](/docs/theme-modes)                                |
+| `contrast-more:` | The reader asked for [high contrast](/docs/theme-modes/high-contrast)        |
+| `rtl:`           | The page [runs right to left](/docs/guides/right-to-left)                    |
+| `motion-reduce:` | The reader asked for less motion                                             |
+
+Leave the focus outline alone unless you replace it with another one. Without it, people who use a keyboard can't see where they are.
+
+If you style a child from its parent's state, give the group a name, such as `group/row` and `group-hover/row:`. Some components, such as Accordion and [Select](/docs/composites/select), use an unnamed `group` of their own. Inside one, a plain `group-hover:` follows the component instead of your element.
+
+## Use your theme's classes
+
+Your theme gives Tailwind CSS new classes, and new values for some of its own. Use them on your own elements, and they follow the theme, dark mode, and high contrast with the components:
+
+```tsx preview
+export default function MarketNotice() {
+  return (
+    <div className="w-full max-w-md rounded-lg border border-border bg-surface-raised p-5 shadow-1">
+      <h3 className="text-lg font-semibold text-heading">Ojude market</h3>
+      <p className="mt-1 text-sm text-muted">
+        Open from Thursday to Saturday, rain or shine.
+      </p>
+    </div>
+  );
+}
+```
+
+These are the groups of classes, each with a page that lists them:
+
+| Classes                                    | What they are                                                                     |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| `bg-accent`, `text-muted`, `border-border` | [Colors with a job](/docs/theme-parts/colors#use-the-colors-on-your-own-elements) |
+| `bg-primary-100`, `text-base-600`          | [Color ramps](/docs/theme-parts/colors#color-ramps), from light to dark           |
+| `rounded-sm`, `rounded-lg`                 | [Corners](/docs/theme-parts/corners#round-your-own-elements)                      |
+| `text-sm`, `font-semibold`, `font-sans`    | [Text sizes, weights, and fonts](/docs/theme-parts/typography)                    |
+| `shadow-1`, `glass-surface`                | [Shadows and glass](/docs/theme-parts/shadows)                                    |
+| `duration-fast`, `ease-out-expo`           | [Speeds and curves](/docs/theme-parts/motion)                                     |
+
+Everything else in Tailwind CSS works as its own docs describe, including its palettes, such as `bg-amber-200`. Those colors don't change with your theme or in dark mode.
+
+Two names look alike:
+
+- **`base` and `text-base`:** `text-base` is a text size. `text-base-600` is a gray from your theme, whose gray ramp is named `base`.
+- **`neutral`:** `bg-neutral-200` is Tailwind CSS's own gray. Your theme's neutral tone is `bg-neutral-tone` or `bg-neutral-soft`.
+
+Spacing classes such as `p-4` keep Tailwind CSS's values on your elements, and use your theme's density on a component. [Spacing](/docs/theme-parts/spacing#why-your-own-spacing-stays-the-same) explains why.
+
+## Use Adire UI's own utilities
+
+Adire UI's stylesheet adds these classes, which work on any element:
+
+| Class                                             | What it does                                                                                                                |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `prose`                                           | Styles the headings, lists, links, and tables inside it, for an article or text from a CMS                                  |
+| `not-prose`                                       | Leaves one block inside `prose` alone                                                                                       |
+| `press-scale`, `hover-lift`                       | [Shrink an element a little when pressed, or raise it under the pointer](/docs/theming/animation#animate-your-own-elements) |
+| `scrollbar-none`                                  | Hides the scrollbar of an element that still scrolls                                                                        |
+| `overflow-fade`                                   | Fades the edges of a row that scrolls sideways, where there's more to see                                                   |
+| `bg-ambient`, `ambient-gradient`, `text-gradient` | Paint [gradients](/docs/guides/gradients)                                                                                   |
+| `glass-surface`, `glass-control`                  | Make [frosted glass](/docs/theme-parts/shadows#glass)                                                                       |
+
+`prose` is the one for content you don't write in JSX, such as Markdown:
+
+```tsx
+<article className="prose">{post}</article>
+```
+
+## Know which class wins
+
+When two styles set the same thing on a component, the later one in this list wins:
+
+1. Adire UI's rules for plain elements, such as the look of an `<h2>`.
+2. The component's own classes.
+3. Your `className`.
+4. Your CSS outside any `@layer`, such as a rule in [`overrides.css`](/docs/theming/overrides).
+
+Your `className` beats the component's classes because [`cn`](/docs/utilities/cn) removes the ones yours replace. With `<Button className="rounded-full">`, `rounded-md` is gone from the page. It removes a class only when yours sets the same thing in the same state.
+
+If one class still has to beat a rule in your CSS, add `!` to its end, as in `rounded-full!`.
+
+### When a class does nothing
+
+These are the usual causes:
+
+- **The class is built from pieces.** Tailwind CSS reads your files as text, so it can't find `` `bg-${tone}-soft` ``. Write every class out in full, such as in an object with one entry for each tone.
+- **Your own CSS beats it.** A rule such as `button { padding: 0 }` outside any layer overrides every component. Put it inside `@layer base { … }`, or delete it. [`npx adire-ui doctor`](/docs/cli/doctor) finds these.
+- **It's on the wrong element.** Inspect the page to see where the class went. The component's page may list another prop, such as `wrapperClassName`.
+- **Your theme has a new key.** If you add a text size or a shadow of your own to the theme, [tell `cn` about it](/docs/utilities/cn#add-your-themes-own-keys).
+
+## Next steps
+
+- [Style a component's parts](/docs/guides/style-parts): write CSS for one part of a component, everywhere it appears.
+- [Change a component's code](/docs/guides/change-a-component): edit the file when a class can't do it.
+- [Colors](/docs/theme-parts/colors): see every color class and what it's for.

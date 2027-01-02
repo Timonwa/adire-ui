@@ -52,7 +52,7 @@ export const TEXTAREA_RESIZES = [
   "horizontal",
   "both",
 ] as const;
-/** A value of `resize`: `vertical`, `none`, `horizontal` or `both`. */
+/** A value of `resize`: `vertical`, `none`, `horizontal`, or `both`. */
 export type TextareaResize = (typeof TEXTAREA_RESIZES)[number];
 
 const RESIZE_CLASSES: Record<TextareaResize, string> = {
@@ -81,19 +81,19 @@ export interface TextareaBaseProps extends Omit<
   autoGrow?: boolean;
   /** The most rows `autoGrow` grows to, after which the field scrolls. With no value, it keeps growing. */
   maxRows?: number;
-  /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
+  /** Shows how many characters the field holds under it, at its end, with the most it takes when you set `maxLength`, such as `12/40`. */
   showCount?: boolean;
   /**
    * Which way the reader can drag the field's corner to resize it. `autoGrow` turns the handle off.
    * @default "vertical"
    */
   resize?: TextareaResize;
-  /** Classes for the field's outer box, which holds the label, the textarea and the lines under it. `className` styles the textarea itself. */
+  /** Classes for the field's outer box, which holds the label, the textarea, and the lines under it. `className` styles the textarea itself. */
   wrapperClassName?: string;
 }
 
 /**
- * Textarea's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * Textarea's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type TextareaProps = TextareaBaseProps &
@@ -122,7 +122,7 @@ export type TextareaProps = TextareaBaseProps &
 
 /**
  * A native `<textarea>` for text over more than one line, with its label, description,
- * error and character count wired to it. It can grow with its content.
+ * error, and character count wired to it. It can grow with its content.
  */
 export function Textarea({
   label,
@@ -202,7 +202,7 @@ export function Textarea({
 
   return (
     <span
-      /* The field's outer box: its label, the textarea and the lines under it. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the textarea, and the lines under it. It takes `wrapperClassName`. */
       data-slot="textarea-field"
       className={cn("block", disabled && DISABLED_BOX, wrapperClassName)}
     >

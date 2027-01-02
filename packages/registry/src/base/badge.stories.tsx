@@ -43,7 +43,7 @@ const meta = {
       control: "select",
       options: [...BADGE_VARIANTS],
       description:
-        "How the badge is painted: a fill, a tint with a border, a tint, an outline or colored text",
+        "How the badge is painted: a fill, a tint with a border, a tint, an outline, or colored text",
     },
     tone: {
       control: "select",
@@ -53,7 +53,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The padding, text size and icon size together",
+      description: "The padding, text size, and icon size together",
     },
     radius: {
       control: "select",
@@ -123,7 +123,7 @@ export const Tones: Story = {
 };
 
 /**
- * Each size sets the padding, text and icons together. Pick it by what the badge sits
+ * Each size sets the padding, text, and icons together. Pick it by what the badge sits
  * beside, not by how important the label is.
  */
 export const Sizes: Story = {
@@ -151,7 +151,7 @@ export const Radii: Story = {
   ),
 };
 
-/** Status dots beside words that name each status, such as live, pending and failed. */
+/** Status dots beside words that name each status, such as live, pending, and failed. */
 export const WithDot: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.5rem" }}>

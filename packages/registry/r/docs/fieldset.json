@@ -21,7 +21,7 @@
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message for the whole group; sets `aria-invalid` on the fieldset"
+          "description": "An error message for the whole group; sets `aria-invalid` on the `<fieldset>`"
         },
         {
           "name": "size",
@@ -37,7 +37,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The legend and helper text size and the gap between controls"
+          "description": "The text size of the legend and the lines under it, and the gap between controls"
         },
         {
           "name": "layout",
@@ -62,7 +62,7 @@
           "type": "string",
           "required": false,
           "default": "\"12rem\"",
-          "description": "The narrowest a column gets in the `columns` layout"
+          "description": "The narrowest a column gets in the `columns` layout, as a CSS length"
         },
         {
           "name": "variant",
@@ -97,7 +97,7 @@
   "slots": [
     {
       "slot": "fieldset",
-      "part": "The `<fieldset>` around the whole group."
+      "part": "The `<fieldset>` around the whole group. It takes `className`."
     },
     {
       "slot": "fieldset-legend",

@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Input",
-      "description": "A native `<input>` with its label, description, error and character count wired to it. The error look comes from `aria-invalid`, so a form library that sets only the attribute gets it too.",
+      "description": "A native `<input>` with its label, description, error, and character count wired to it. The error look comes from `aria-invalid`, so a form library that sets only the attribute gets it too.",
       "props": [
         {
           "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A short note at the end of the label's row, such as Optional, read as part of the description"
+          "description": "A short note at the end of the label's row, such as `Optional`, which screen readers read as part of the description"
         },
         {
           "name": "description",
@@ -27,13 +27,13 @@
           "name": "start",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description."
+          "description": "An icon or a short prefix, such as `$`, inside the field at its start. Screen readers read a prefix's text as part of the field's description."
         },
         {
           "name": "end",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is."
+          "description": "An icon or a short suffix, such as `kg`, inside the field at its end. Screen readers read a suffix's text as they read `start`'s."
         },
         {
           "name": "endAction",
@@ -62,7 +62,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The height, padding and text size together, matching Button's heights"
+          "description": "The height, padding, and text size together, matching Button's heights"
         },
         {
           "name": "variant",
@@ -97,7 +97,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the outer box holding the label, the input and the lines under it"
+          "description": "Classes for the outer box holding the label, the input, and the lines under it"
         },
         {
           "name": "type",
@@ -172,7 +172,7 @@
     },
     {
       "slot": "input-field",
-      "part": "The field's outer box: its label, the input and the lines under it. It takes `wrapperClassName`."
+      "part": "The field's outer box: its label, the input, and the lines under it. It takes `wrapperClassName`."
     },
     {
       "slot": "input-count",
@@ -184,7 +184,7 @@
     {
       "name": "Default",
       "kind": "example",
-      "description": "Label, control and message in one field, wired together, with nothing to connect by hand.",
+      "description": "Label, control, and message in one field, wired together, with nothing to connect by hand.",
       "code": "<Input label=\"Email\" />"
     },
     {

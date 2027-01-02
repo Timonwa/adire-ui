@@ -8,12 +8,12 @@ export const SCROLL_AREA_ORIENTATIONS = [
   "horizontal",
   "both",
 ] as const;
-/** A value of `orientation`: `vertical`, `horizontal` or `both`. */
+/** A value of `orientation`: `vertical`, `horizontal`, or `both`. */
 export type ScrollAreaOrientation = (typeof SCROLL_AREA_ORIENTATIONS)[number];
 
 /** The values of `scrollbar`: how wide the scrollbar is. */
 export const SCROLL_AREA_SCROLLBARS = ["thin", "auto"] as const;
-/** A value of `scrollbar`: the platform's `thin` scrollbar or its usual one. */
+/** A value of `scrollbar`: `thin`, or `auto` for the device's usual width. */
 export type ScrollAreaScrollbar = (typeof SCROLL_AREA_SCROLLBARS)[number];
 
 const ORIENTATIONS: Record<ScrollAreaOrientation, string> = {
@@ -29,7 +29,7 @@ const SCROLLBARS: Record<ScrollAreaScrollbar, string> = {
 
 /** ScrollArea's props, plus a `<div>`'s attributes. */
 export interface ScrollAreaProps extends ComponentProps<"div"> {
-  /** Names the area for screen readers, such as "Order history". Required, because the area is a Tab stop a keyboard user scrolls with the arrow keys. */
+  /** Names the area for screen readers, such as "Order history". Required, because the area is a Tab stop, which keyboard users scroll with the arrow keys. */
   label: string;
   /**
    * The directions the content scrolls in.
@@ -37,7 +37,7 @@ export interface ScrollAreaProps extends ComponentProps<"div"> {
    */
   orientation?: ScrollAreaOrientation;
   /**
-   * How wide the scrollbar is. The color is your theme's, set for the whole page.
+   * How wide the scrollbar is: `thin`, or `auto` for the device's usual width. Its color is your theme's, set for the whole page.
    * @default "thin"
    */
   scrollbar?: ScrollAreaScrollbar;

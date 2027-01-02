@@ -18,13 +18,13 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The padding, gaps, text and badge size together",
+      description: "The padding, gaps, text, and badge size together",
     },
     variant: {
       control: "inline-radio",
       options: [...STATE_VARIANTS],
       description:
-        "Whether the panel draws a box: none, a border or a dashed border",
+        "Whether the panel draws a box: none, a border, or a dashed border",
     },
     radius: {
       control: "select",
@@ -115,7 +115,7 @@ export const Variants: Story = {
   ),
 };
 
-/** Each size sets the icon, the text and the padding together. Match the space the panel fills. */
+/** Each size sets the icon, the text, and the padding together. Match the space the panel fills. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.5rem" }}>

@@ -1,9 +1,11 @@
 ---
 title: "Menu"
-description: "A list of actions anchored to what opened it, following the ARIA menu pattern, with checkbox and radio items, groups, descriptions and shortcuts."
+description: "A list of actions that opens from a button, with icons, groups, links, submenus, and settings to turn on or off."
 ---
 
 ```tsx preview
+import { Archive, Copy, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
 export default function PatternActions() {
@@ -11,16 +13,21 @@ export default function PatternActions() {
     <Menu
       label="Pattern actions"
       trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
+        <Button variant="outline" tone="neutral">
           Actions
-        </button>
+        </Button>
       }
       items={[
-        { id: "edit", label: "Edit pattern" },
-        { id: "duplicate", label: "Duplicate" },
+        { id: "rename", label: "Rename", icon: <Pencil aria-hidden /> },
+        { id: "duplicate", label: "Duplicate", icon: <Copy aria-hidden /> },
+        { id: "archive", label: "Archive", icon: <Archive aria-hidden /> },
+        {
+          id: "delete",
+          label: "Delete pattern",
+          icon: <Trash2 aria-hidden />,
+          tone: "danger",
+          separatorBefore: true,
+        },
       ]}
     />
   );
@@ -31,154 +38,118 @@ export default function PatternActions() {
 
 <Install item="menu" />
 
-## Usage
-
-Import Menu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Menu } from "@/ui/composites/menu";
 ```
 
-Pass the control that opens it as `trigger`, a `label` that says what the actions are for, and the items, each with an `id`, a `label` and what it does:
+The button that opens it is a separate component. If you don't have one, add it with `npx adire-ui add button`.
+
+## Usage
+
+Pass the button as `trigger`, and the actions as `items`:
 
 ```tsx
 <Menu
   label="Pattern actions"
-  trigger={<Button>Actions</Button>}
+  trigger={
+    <Button variant="outline" tone="neutral">
+      Actions
+    </Button>
+  }
   items={[
-    { id: "edit", label: "Edit pattern", onSelect: editPattern },
-    { id: "help", label: "Help", href: "/help" },
+    { id: "rename", label: "Rename", onSelect: renamePattern },
+    { id: "duplicate", label: "Duplicate", onSelect: duplicatePattern },
+    {
+      id: "delete",
+      label: "Delete pattern",
+      tone: "danger",
+      separatorBefore: true,
+      onSelect: deletePattern,
+    },
   ]}
 />
 ```
 
-Menu renders the trigger as given and adds `aria-haspopup`, `aria-expanded` and a click that opens the menu. Focus moves onto the first item; an action runs its `onSelect` and closes the menu, and an item with `href` follows its link.
+These props are required:
+
+- `trigger` is the button that opens the menu. It has to be an element that passes its props to a `<button>`, as Button and [IconButton](/docs/base/icon-button) do. Plain text can't open the menu, and the console warns about it while you develop.
+- `label` names the menu for screen readers, and isn't shown.
+- `items` are the actions, in order.
+
+Each item is an object. It needs an `id`, which no other item in the menu has, and a `label`. `onSelect` is what it does. The [examples](#examples) cover the rest, such as `icon`, `tone`, and `separatorBefore`, and [Types and exports](#types-and-exports) lists every field under `MenuItem`.
+
+The menu opens under the button, keeps track of whether it's open, and closes when the reader chooses an item, presses <kbd>Escape</kbd>, or presses outside it.
+
+Every other `<div>` attribute goes to the panel that holds the items, and so do `className` and `ref`.
+
+Menu has `"use client"` at the top of its file. A server component can render it, but can't pass it a function such as `onSelect`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Menu for a list of actions on something, such as a row's actions or an account menu. These do nearby jobs:
+Use Menu for a few actions on one thing, such as an order or a pattern, where a row of buttons would take too much space. These do nearby jobs:
 
-- **[Select](/docs/composites/select)** chooses one value, keeping focus on the field.
-- **[Popover](/docs/composites/popover)** holds content that isn't a list, such as a form.
-- **[ButtonGroup](/docs/base/button-group)** shows a few actions at once, with no menu to open.
-- **[ContextMenu](/docs/composites/context-menu)** opens the same list where the reader right-clicks or long-presses.
-- **[Menubar](/docs/composites/menubar)** lines up several menus along a bar, as at the top of an editor.
+- **[ContextMenu](/docs/composites/context-menu)** opens the same items where the reader right-clicks or presses and holds.
+- **[Menubar](/docs/composites/menubar)** puts several menus in a bar, as at the top of an editor.
+- **[CommandMenu](/docs/composites/command-menu)** searches every action in your app from the keyboard.
+- **[Select](/docs/composites/select)** chooses a value for a form, rather than running an action.
+- **[NavigationMenu](/docs/composites/navigation-menu)** links to the main pages of a site.
+- **[Popover](/docs/composites/popover)** opens from a button too, and holds anything, such as a short form.
 
 ## Examples
 
-### Group and set apart items
+The icons are from `lucide-react`.
 
-`separatorBefore` draws a rule above an item. Adjacent items with the same `groupLabel` form one named group under a heading. `tone` colors an item for what it does, such as `danger` for a delete:
+### Add a shortcut
+
+`shortcut` shows a key at the end of an item. Menu only shows it, so your app has to listen for the key itself:
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-export default function Grouped() {
+export default function WithShortcuts() {
   return (
     <Menu
-      label="Order actions"
-      defaultOpen
+      label="Edit the pattern"
       trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          Order
-        </button>
+        <Button variant="outline" tone="neutral">
+          Edit
+        </Button>
       }
       items={[
-        { id: "ship", label: "Mark shipped", groupLabel: "Status" },
-        { id: "hold", label: "Put on hold", groupLabel: "Status" },
-        {
-          id: "cancel",
-          label: "Cancel order",
-          tone: "danger",
-          separatorBefore: true,
-        },
+        { id: "undo", label: "Undo", shortcut: "⌘Z" },
+        { id: "copy", label: "Copy", shortcut: "⌘C" },
+        { id: "paste", label: "Paste", shortcut: "⌘V" },
       ]}
     />
   );
 }
 ```
 
-### Toggle settings with checkbox and radio items
+### Add a description
 
-An item's `type` sets what choosing it does. `checkbox` toggles a setting, and `radio` picks one of its group; pass whether each is on as `checked`. Both keep the menu open, so the reader can set several:
-
-```tsx preview
-import { useState } from "react";
-import { Menu } from "@/ui/composites/menu";
-
-export default function ViewOptions() {
-  const [showDyed, setShowDyed] = useState(true);
-  const [sort, setSort] = useState("newest");
-  return (
-    <Menu
-      label="View options"
-      trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          View
-        </button>
-      }
-      items={[
-        {
-          id: "dyed",
-          label: "Show dyed cloths",
-          type: "checkbox",
-          checked: showDyed,
-          onSelect: () => setShowDyed(!showDyed),
-        },
-        {
-          id: "newest",
-          label: "Newest first",
-          type: "radio",
-          checked: sort === "newest",
-          groupLabel: "Sort",
-          separatorBefore: true,
-          onSelect: () => setSort("newest"),
-        },
-        {
-          id: "price",
-          label: "Price",
-          type: "radio",
-          checked: sort === "price",
-          groupLabel: "Sort",
-          onSelect: () => setSort("price"),
-        },
-      ]}
-    />
-  );
-}
-```
-
-### Add descriptions, icons and shortcuts
-
-`description` adds a second line under an item's label, read as its description. `icon` shows before the label, and `shortcut` at the end, drawn as a key and hidden from screen readers. Menu only shows a shortcut; bind the keys in your app:
+`description` adds a smaller line under the label. Use it when the label alone doesn't say what will happen:
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
-export default function Described() {
+export default function WithDescriptions() {
   return (
     <Menu
       label="Pattern actions"
       trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
+        <Button variant="outline" tone="neutral">
           Actions
-        </button>
+        </Button>
       }
       items={[
         {
           id: "duplicate",
           label: "Duplicate",
-          description: "A copy with the same colors",
-          shortcut: "⌘D",
+          description: "A new pattern with the same colors",
         },
         {
           id: "archive",
@@ -191,11 +162,150 @@ export default function Described() {
 }
 ```
 
-### Open a submenu
+### Group the items
 
-An item with `items` opens a submenu of those items beside it, at its inline end, and shows an arrow. The right arrow, <kbd>Enter</kbd> or a click opens it with focus on its first item, and the pointer opens it without moving focus. The left arrow or <kbd>Escape</kbd> closes it and returns focus to its item. Choosing an item in the submenu closes the whole menu:
+Items next to each other with the same `groupLabel` sit under it as one group. `separatorBefore` draws a line above an item. In a group, put it on the first item, because on a later one it starts the group again and repeats the heading:
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+export default function GroupTheItems() {
+  return (
+    <Menu
+      label="Order actions"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Order actions
+        </Button>
+      }
+      items={[
+        { id: "pack", label: "Mark as packed", groupLabel: "Delivery" },
+        { id: "rider", label: "Call the rider", groupLabel: "Delivery" },
+        {
+          id: "receipt",
+          label: "Send the receipt",
+          groupLabel: "Payment",
+          separatorBefore: true,
+        },
+        { id: "refund", label: "Refund the order", groupLabel: "Payment" },
+      ]}
+    />
+  );
+}
+```
+
+### Color an item
+
+`tone` colors an item's text. Use `danger` for an action that deletes something, and `success` for one that confirms something. The default is `neutral`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+export default function Tones() {
+  return (
+    <Menu
+      label="Review the order"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Review
+        </Button>
+      }
+      items={[
+        { id: "ask", label: "Ask a question", tone: "neutral" },
+        { id: "accept", label: "Accept the order", tone: "success" },
+        { id: "decline", label: "Decline the order", tone: "danger" },
+      ]}
+    />
+  );
+}
+```
+
+### Link to a page
+
+With `href`, an item is a real link, which the reader can open in a new tab. It goes through your router once you [connect it](/docs/guides/connect-your-router):
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+export default function LinkToAPage() {
+  return (
+    <Menu
+      label="Your shop"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Your shop
+        </Button>
+      }
+      items={[
+        { id: "orders", label: "Orders", href: "#" },
+        { id: "patterns", label: "Patterns", href: "#" },
+        { id: "sign-out", label: "Sign out", separatorBefore: true },
+      ]}
+    />
+  );
+}
+```
+
+A link doesn't call its own `onSelect`, and it always closes the menu. The menu's `onSelect` still runs.
+
+### Turn settings on and off
+
+Set `type` to `checkbox` for a setting, or to `radio` for one choice from a group. Keep the value in your own state, pass it as `checked`, and change it in `onSelect`. The menu stays open after each choice:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu, type MenuItem } from "@/ui/composites/menu";
+
+const SORTS = ["Newest first", "Lowest price"];
+
+export default function TurnSettingsOn() {
+  const [showsSold, setShowsSold] = useState(true);
+  const [sort, setSort] = useState("Newest first");
+
+  const sortItems: MenuItem[] = SORTS.map((name) => ({
+    id: name,
+    label: name,
+    type: "radio",
+    checked: sort === name,
+    groupLabel: "Sort by",
+    onSelect: () => setSort(name),
+  }));
+
+  return (
+    <Menu
+      label="View options"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          View
+        </Button>
+      }
+      items={[
+        {
+          id: "sold",
+          label: "Show sold cloths",
+          type: "checkbox",
+          checked: showsSold,
+          onSelect: () => setShowsSold(!showsSold),
+        },
+        ...sortItems,
+      ]}
+    />
+  );
+}
+```
+
+To close the menu after one of these, set `closeOnSelect: true` on the item.
+
+### Open a submenu
+
+Give an item its own `items`, and it opens them beside it instead of running:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
 export default function Submenu() {
@@ -203,21 +313,18 @@ export default function Submenu() {
     <Menu
       label="Pattern actions"
       trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
+        <Button variant="outline" tone="neutral">
           Actions
-        </button>
+        </Button>
       }
       items={[
-        { id: "edit", label: "Edit pattern" },
+        { id: "rename", label: "Rename" },
         {
           id: "share",
           label: "Share",
           items: [
-            { id: "link", label: "Copy link" },
-            { id: "email", label: "Email" },
+            { id: "copy-link", label: "Copy the link" },
+            { id: "email", label: "Send by email" },
           ],
         },
         { id: "archive", label: "Archive" },
@@ -227,60 +334,259 @@ export default function Submenu() {
 }
 ```
 
-The submenu is named by its item's label, and its item reports it with `aria-haspopup` and `aria-expanded`. Keep submenus one level deep where you can, since each level is harder to reach with a pointer.
+A submenu takes its `size`, `radius`, and `closeOnSelect` from the menu. Choosing an item in it closes them all.
 
-### Handle every item in one place
+### Turn an item off
 
-The menu's `onSelect` is called with the item the reader chose, after the item's own `onSelect`, for one handler for the whole menu:
+`disabled` stops an item from running and keeps it in the list, so the reader knows the action exists. A `description` can say why it isn't available:
 
-```tsx
-<Menu
-  label="Pattern actions"
-  trigger={<Button>Actions</Button>}
-  items={actions}
-  onSelect={(item) => track("pattern_action", { id: item.id })}
-/>
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+export default function TurnAnItemOff() {
+  return (
+    <Menu
+      label="Order actions"
+      trigger={
+        <Button variant="outline" tone="neutral">
+          Order actions
+        </Button>
+      }
+      items={[
+        { id: "receipt", label: "Send the receipt" },
+        {
+          id: "cancel",
+          label: "Cancel the order",
+          description: "The rider already has it",
+          disabled: true,
+        },
+      ]}
+    />
+  );
+}
 ```
 
-### Choose what closes the menu
+### Handle every choice in one place
 
-`closeOnSelect` sets whether choosing an action closes the menu, and defaults to `true`. An item's own `closeOnSelect` wins, such as for a "Copy link" action that can be pressed again. Checkbox and radio items stay open unless they set it:
+Instead of an `onSelect` on each item, pass one to Menu. It receives the chosen item, after the item's own `onSelect` if it has one:
 
-```tsx
-<Menu
-  label="Share"
-  closeOnSelect={false}
-  trigger={<Button>Share</Button>}
-  items={shareActions}
-/>
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+export default function HandleEveryChoice() {
+  const [chosen, setChosen] = useState("none");
+
+  return (
+    <div className="grid justify-items-center gap-3">
+      <Menu
+        label="Dye the cloth"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            Dye the cloth
+          </Button>
+        }
+        items={[
+          { id: "indigo", label: "Indigo" },
+          { id: "kola", label: "Kola nut" },
+        ]}
+        onSelect={(item) => setChosen(item.id)}
+      />
+      <p role="status">Last choice: {chosen}</p>
+    </div>
+  );
+}
 ```
 
-### Control the open state
+### Keep the menu open
 
-`open` and `onOpenChange` let your component hold the menu's state; `onOpenChange` reports `true` or `false` on a trigger click, and `false` when an action runs or the menu is dismissed. `defaultOpen` opens it at first when you don't control it.
+`closeOnSelect={false}` keeps the menu open after a choice, so the reader can make another. To change one item instead, set `closeOnSelect` on that item, which wins over the menu's:
 
-### Place and size the menu
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
 
-`side` sets the edge of the trigger the menu opens from, `bottom` by default, and `align` where it sits along that edge, `start` by default. `size` sets the items' padding, the text and the menu's width, from `xs` to `3xl`, and `radius` the corners:
+export default function KeepItOpen() {
+  const [meters, setMeters] = useState(5);
 
-```tsx
-<Menu
-  label="Pattern actions"
-  side="top"
-  align="end"
-  size="sm"
-  trigger={<Button>Actions</Button>}
-  items={actions}
-/>
+  return (
+    <Menu
+      label="Length of cloth"
+      closeOnSelect={false}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          {meters} meters
+        </Button>
+      }
+      items={[
+        {
+          id: "add",
+          label: "Add a meter",
+          onSelect: () => setMeters(meters + 1),
+        },
+        {
+          id: "remove",
+          label: "Remove a meter",
+          disabled: meters === 1,
+          onSelect: () => setMeters(meters - 1),
+        },
+      ]}
+    />
+  );
+}
+```
+
+### Control the menu
+
+To know when the menu is open, or to open it from your own code, keep `open` in state and update it in `onOpenChange`:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+export default function ControlTheMenu() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Menu
+      label="Pattern actions"
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button variant="outline" tone="neutral">
+          {open ? "Hide the actions" : "Show the actions"}
+        </Button>
+      }
+      items={[
+        { id: "rename", label: "Rename" },
+        { id: "archive", label: "Archive" },
+      ]}
+    />
+  );
+}
+```
+
+### Choose where it opens
+
+`side` is the edge of the button the menu opens from: `top`, `bottom`, `start`, or `end`. The default is `bottom`. `align` lines the menu up with the button's `start`, `center`, or `end`, and the default is `start`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+const ITEMS = [
+  { id: "rename", label: "Rename" },
+  { id: "archive", label: "Archive" },
+];
+
+export default function WhereItOpens() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Menu
+        side="end"
+        label="Actions beside the button"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            side: end
+          </Button>
+        }
+        items={ITEMS}
+      />
+      <Menu
+        align="end"
+        label="Actions lined up with the button's end"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            align: end
+          </Button>
+        }
+        items={ITEMS}
+      />
+    </div>
+  );
+}
+```
+
+Where there isn't enough space on that side, the menu opens on the opposite one. It also shifts to stay on screen, and scrolls inside when it's taller than the space.
+
+### Set the size
+
+`size` sets the items' padding, the text size, and the menu's narrowest width together, from `xs` to `3xl`. The default is `md`. The button has a `size` of its own:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {SIZES.map((size) => (
+        <Menu
+          key={size}
+          size={size}
+          label={`Pattern actions, ${size}`}
+          trigger={
+            <Button variant="outline" tone="neutral" size={size}>
+              {size}
+            </Button>
+          }
+          items={[
+            { id: "rename", label: "Rename" },
+            { id: "archive", label: "Archive" },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Round the corners
+
+`radius` sets the menu's corners, from `none` to `3xl`, and the items' corners follow. The default is `md`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Menu } from "@/ui/composites/menu";
+
+const RADII = ["none", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Radii() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {RADII.map((radius) => (
+        <Menu
+          key={radius}
+          radius={radius}
+          label={`Pattern actions, ${radius}`}
+          trigger={
+            <Button variant="outline" tone="neutral">
+              {radius}
+            </Button>
+          }
+          items={[
+            { id: "rename", label: "Rename" },
+            { id: "archive", label: "Archive" },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
 ```
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, items start at the right, shortcuts sit at the left, and `align="start"` lines the menu up with the trigger's right edge.
-
-This example's Arabic items say "Edit pattern" and "Duplicate", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left layout, a submenu opens to the left, and its arrow points that way. The left arrow key opens it and the right one closes it. The items here say "Rename", "Share", with "Copy the link" and "Send by email" inside it, and "Archive":
 
 ```tsx preview
+import { Button } from "@/ui/base/button";
 import { Menu } from "@/ui/composites/menu";
 
 export default function RightToLeft() {
@@ -289,16 +595,21 @@ export default function RightToLeft() {
       <Menu
         label="إجراءات النقش"
         trigger={
-          <button
-            type="button"
-            className="rounded-md border border-border px-3 py-1.5"
-          >
-            إجراءات
-          </button>
+          <Button variant="outline" tone="neutral">
+            الإجراءات
+          </Button>
         }
         items={[
-          { id: "edit", label: "تعديل النقش" },
-          { id: "duplicate", label: "تكرار", shortcut: "⌘D" },
+          { id: "rename", label: "إعادة التسمية" },
+          {
+            id: "share",
+            label: "مشاركة",
+            items: [
+              { id: "copy-link", label: "نسخ الرابط" },
+              { id: "email", label: "إرسال بالبريد الإلكتروني" },
+            ],
+          },
+          { id: "archive", label: "أرشفة" },
         ]}
       />
     </div>
@@ -307,67 +618,94 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <Menu
-      label="Pattern actions"
-      trigger={
-        <button
-          type="button"
-          className="rounded-md border border-border px-3 py-1.5"
-        >
-          Actions
-        </button>
-      }
-      items={[
-        { id: "edit", label: "Edit pattern" },
-        { id: "duplicate", label: "Duplicate", shortcut: "⌘D" },
-      ]}
-    />
+    <div>
+      <Menu
+        label="Pattern actions"
+        trigger={
+          <Button variant="outline" tone="neutral">
+            Actions
+          </Button>
+        }
+        items={[
+          { id: "rename", label: "Rename" },
+          {
+            id: "share",
+            label: "Share",
+            items: [
+              { id: "copy-link", label: "Copy the link" },
+              { id: "email", label: "Send by email" },
+            ],
+          },
+          { id: "archive", label: "Archive" },
+        ]}
+      />
+    </div>
   );
 }
 ```
 
 ## Accessibility
 
-Menu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+Menu follows the [ARIA menu pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). It handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the ARIA menu pattern: a `menu` named by `label`, with `menuitem`, `menuitemcheckbox` and `menuitemradio` items, and `aria-checked` on the last two.
-- Focus moves onto the items, which are one Tab stop. The arrow keys move and wrap, Home and End jump, and typing a letter jumps to the next item that starts with it.
-- A disabled item still takes focus, so a reader moving through learns the action exists, but it doesn't run; a disabled link has no address at all.
-- A group heading names its items and takes no focus or typeahead.
-- An item with a submenu has `aria-haspopup="menu"` and `aria-expanded`, and its submenu is a `menu` named by the item's label.
-- Escape closes the menu and returns focus to the trigger, and Tab closes it rather than walking into the page behind.
+- The button has `aria-haspopup` and `aria-expanded`, so screen readers say it opens a menu, and whether the menu is open.
+- Opening the menu moves focus to its first item that isn't disabled. Closing it returns focus to the button, unless the reader pressed or moved somewhere else.
+- Checkbox and radio items are read as checked or not, as well as showing a tick.
+- A `groupLabel` names its group, and the arrow keys pass over it.
+- A disabled item still takes focus, so a reader using the keyboard learns the action exists. A disabled link has no address.
 
 Your part:
 
-- Write a `label` that says what the actions are for, and labels that say what each does, not only a tone.
-- Pass a trigger that's an element, such as a button; Menu warns in development when it isn't.
+- Write a `label` that says what the actions are for, such as "Pattern actions".
+- Say what an item does in its own `label`, because `tone` is only a color.
+- Add `aria-hidden` to an icon, since the label already names the item.
+- Screen readers don't read `shortcut`. List your app's shortcuts somewhere as text too.
+- When an item opens a [Modal](/docs/composites/modal), an [AlertDialog](/docs/composites/alert-dialog), or a [Drawer](/docs/composites/drawer), give the dialog a `finalFocus`: a ref to the menu's button. The item is hidden by the time the dialog closes, so focus needs somewhere to go.
 
 ### Keyboard
 
-| Key                                        | What it does                                                        |
-| ------------------------------------------ | ------------------------------------------------------------------- |
-| <kbd>Enter</kbd>, <kbd>Space</kbd>         | Opens the menu from the trigger, or runs the focused item.          |
-| <kbd>Down arrow</kbd>, <kbd>Up arrow</kbd> | Moves to the next or previous item, wrapping.                       |
-| <kbd>Home</kbd>, <kbd>End</kbd>            | Moves to the first or last item.                                    |
-| <kbd>Right arrow</kbd>                     | Opens a submenu onto its first item.                                |
-| <kbd>Left arrow</kbd>                      | Closes a submenu and returns to its item.                           |
-| A letter                                   | Moves to the next item that starts with it.                         |
-| <kbd>Escape</kbd>                          | Closes a submenu, or the menu, and returns focus to what opened it. |
-| <kbd>Tab</kbd>                             | Closes the menu and moves on.                                       |
+These keys work on the button and in the menu:
 
-In a right-to-left layout, the left and right arrows swap, so they follow the reading order.
+| Key                                | What it does                                                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the button, open the menu. On an item, run it, follow its link, or open its submenu.                                      |
+| Up and down arrow keys             | Move to the previous or next item. They go round from one end to the other.                                                  |
+| <kbd>Home</kbd>, <kbd>End</kbd>    | Move to the first or last item.                                                                                              |
+| Right arrow key                    | Opens the submenu of the item with focus, and moves to its first item. In a right-to-left layout, it's the left arrow key.   |
+| Left arrow key                     | Closes a submenu and returns to the item that opened it. In a right-to-left layout, it's the right arrow key.                |
+| A letter                           | Moves to the next item that starts with it. Type several quickly to match more of the label. Disabled items are passed over. |
+| <kbd>Escape</kbd>                  | Closes the submenu, or the menu when no submenu is open, and returns focus to what opened it.                                |
+| <kbd>Tab</kbd>                     | Closes the menu and moves to what follows the button. With <kbd>Shift</kbd>, it returns to the button.                       |
 
 ## Styling
 
-`className` adds your classes to the menu panel, merged with [`cn`](/docs/utilities/cn), and every other `<div>` attribute goes on it too, `ref` included. To change every menu, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+`className` adds your classes to the menu's panel, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. It doesn't reach a submenu. This makes the menu wider:
 
-Menu is your own file in `ui/composites/menu.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+```tsx
+<Menu
+  className="min-w-72"
+  label="Pattern actions"
+  trigger={<Button>Actions</Button>}
+  items={items}
+/>
+```
+
+To change every menu, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the group headings larger and turns off their capitals:
+
+```css title="overrides.css"
+[data-slot="menu-group-label"] {
+  font-size: 0.9em;
+  text-transform: none;
+}
+```
+
+ContextMenu and Menubar use the same parts, so the rule changes their menus too.
+
+Menu is your own code, in two files in your `ui/composites` folder. `menu.tsx` has the button and the open state, and `menu-shared.tsx` has the panel and its items. You can edit either one there. To change the menu through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
-
-The table lists Menu's props. Each item's fields are in `MenuItem`, under [Types and exports](#types-and-exports).
 
 <PropsTable item="menu" />
 
@@ -377,23 +715,29 @@ The table lists Menu's props. Each item's fields are in `MenuItem`, under [Types
 
 ### Tokens
 
-Menu reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Menu reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                | Used for                                                                      |
-| ------------------------------------ | ----------------------------------------------------------------------------- |
-| `--surface-raised`                   | The menu's fill                                                               |
-| `--border`                           | The menu's border, and the rules between items                                |
-| `--elevation-3`                      | The shadow under the menu                                                     |
-| `--text`                             | An item's label, at the `neutral` tone                                        |
-| `--danger-text`, `--success-text`    | An item's label, at the `danger` and `success` tones                          |
-| `--muted`                            | An item's description                                                         |
-| `--neutral-soft`                     | The fill of the item under the pointer or with focus                          |
-| `--subtle`                           | Disabled items, shortcuts and group headings                                  |
-| `--border-focus`                     | The focus ring inside an item, on keyboard focus                              |
-| `--radius`                           | The menu's corners at every `radius` step, and the items' corners             |
-| `--type-root`, `--type-ratio`        | The text size at each `size`                                                  |
-| `--density`                          | The items' padding, the menu's padding and its narrowest width at each `size` |
-| `--duration-fast`, `--ease-out-expo` | The fade and scale as the menu opens and closes                               |
+| Token                                | Used for                                                                |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| `--surface-raised`                   | The menu's background, and a shortcut's key                             |
+| `--border`                           | The menu's border, and the lines between items                          |
+| `--elevation-3`                      | The shadow under the menu                                               |
+| `--text`                             | An item's text, in the `neutral` tone                                   |
+| `--danger-text`, `--success-text`    | An item's text, in the `danger` and `success` tones                     |
+| `--neutral-soft`                     | The fill of an item on hover or with focus, or whose submenu is open    |
+| `--muted`                            | An item's description                                                   |
+| `--subtle`                           | Disabled items, group headings, and the arrow of an item with a submenu |
+| `--accent-text`                      | The tick on a checkbox or radio item                                    |
+| `--border-strong`, `--heading`       | The border and the text of a shortcut's key                             |
+| `--font-mono`                        | The font of a shortcut's key                                            |
+| `--border-focus`                     | The focus ring                                                          |
+| `--radius`                           | The corners at every `radius` step from `xs` to `3xl`                   |
+| `--density`                          | The padding, the gaps, and the menu's narrowest width                   |
+| `--type-root`, `--type-ratio`        | The text size at each `size`                                            |
+| `--font-weight-semibold`             | The weight of a group heading                                           |
+| `--duration-fast`, `--ease-out-expo` | How the menu fades in and out                                           |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the menu itself. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why. A shortcut's key is drawn by Kbd, which [reads its own names](/docs/base/kbd#tokens).
 
 ### Types and exports
 
@@ -402,10 +746,16 @@ Menu reads these tokens from your [theme](/docs/theming/themes). The [Token refe
 ## Related
 
 <Cards>
-  <Card title="Popover" href="/docs/composites/popover">
-    A panel of content anchored to its trigger.
+  <Card title="ContextMenu" href="/docs/composites/context-menu">
+    The same items, opened by a right-click or a long press on an area.
   </Card>
-  <Card title="Kbd" href="/docs/base/kbd">
-    The keycap a shortcut is drawn as.
+  <Card title="Menubar" href="/docs/composites/menubar">
+    Several menus side by side, as at the top of an editor.
+  </Card>
+  <Card title="Select" href="/docs/composites/select">
+    One value from a list, for a form.
+  </Card>
+  <Card title="Button" href="/docs/base/button">
+    The button that opens the menu, and its variants.
   </Card>
 </Cards>

@@ -1,13 +1,43 @@
 ---
 title: "ChoiceCard"
-description: "A card the reader chooses as a whole, with a title, a line under it and an icon, around a native checkbox or radio, so it works in any form and renders on the server."
+description: "An option the reader chooses by clicking anywhere on its card, with a label, a description, and an icon, built on a native checkbox or radio."
 ---
 
 ```tsx preview
+import { Bike, Package, Store } from "lucide-react";
 import { ChoiceCard } from "@/ui/base/choice-card";
+import { Fieldset } from "@/ui/composites/fieldset";
 
-export default function GiftWrap() {
-  return <ChoiceCard label="Gift wrap the cloth" />;
+export default function ChooseDelivery() {
+  return (
+    <Fieldset legend="Delivery" className="w-full max-w-md">
+      <ChoiceCard
+        type="radio"
+        name="delivery"
+        value="pickup"
+        label="Pick up at the stall"
+        description="Free, from Adeola's stall in the market"
+        icon={<Store aria-hidden />}
+      />
+      <ChoiceCard
+        type="radio"
+        name="delivery"
+        value="rider"
+        label="Rider delivery"
+        description="The same day in Ibadan, ₦2,000"
+        icon={<Bike aria-hidden />}
+        defaultChecked
+      />
+      <ChoiceCard
+        type="radio"
+        name="delivery"
+        value="post"
+        label="Post"
+        description="Three to five days, ₦4,500"
+        icon={<Package aria-hidden />}
+      />
+    </Fieldset>
+  );
 }
 ```
 
@@ -15,129 +45,234 @@ export default function GiftWrap() {
 
 <Install item="choice-card" />
 
-## Usage
-
-Import ChoiceCard from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { ChoiceCard } from "@/ui/base/choice-card";
 ```
 
-Pass the card's title as `label`:
+## Usage
+
+To let the reader choose one option from a set, give each card `type="radio"` and the same `name`. Put the set in a [Fieldset](/docs/composites/fieldset), whose `legend` asks the question:
 
 ```tsx
-<ChoiceCard label="Gift wrap the cloth" />
+<Fieldset legend="Delivery">
+  <ChoiceCard
+    type="radio"
+    name="delivery"
+    value="pickup"
+    label="Pick up at the stall"
+  />
+  <ChoiceCard
+    type="radio"
+    name="delivery"
+    value="rider"
+    label="Rider delivery"
+    description="The same day in Ibadan, ₦2,000"
+    icon={<Bike aria-hidden />}
+    defaultChecked
+  />
+</Fieldset>
 ```
 
-ChoiceCard is a `<label>` around a native checkbox, so clicking anywhere on the card ticks it. `description` adds a line under the title. Every prop the card doesn't use itself reaches the checkbox, so `name`, `value`, `checked`, `defaultChecked` and `onChange` work as they do on one. ChoiceCard holds no state of its own and renders on the server.
+Fieldset is a separate component, which you add with `npx adire-ui add fieldset`. A native `<fieldset>` with a `<legend>` also works.
+
+These are the props most apps set:
+
+- `label` is the card's title and the name of the input inside it. It's the only required prop.
+- `description` is a second line under the label. Leave it out when the label says enough.
+- `icon` goes at the start of the card, and is optional. This one is from `lucide-react`.
+- `type` is `checkbox` by default, which the reader can also clear. With `radio`, choosing one card clears the others that share its `name`.
+- `name` and `value` are what a form submits for a chosen card. Without a `value`, the form submits `on`.
+- `defaultChecked` chooses the card at first, and the browser keeps track of the choice from there. To hold the choice in your own state, see [Control the choice](#control-the-choice).
+- `required` stops the form from submitting until the card is chosen. In a radio set, put it on one card and it covers the whole set.
+
+Every other `<input>` attribute, such as `onChange` or `disabled`, goes to the input, and so does `ref`. `className` goes to the card.
+
+ChoiceCard has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use ChoiceCard when each choice needs more than a short label to compare, such as delivery options with their prices or plans with what each includes. These do nearby jobs:
+Use ChoiceCard for a few options that each need a line of explanation, such as delivery methods, plans, or extras on an order. These do nearby jobs:
 
-- **[Checkbox](/docs/base/checkbox)** and **[Radio](/docs/base/radio)** suit choices a short label explains.
-- **[CheckboxGroup](/docs/base/checkbox-group)** lists checkboxes that answer one question and reports them as one list.
-- **[SegmentedControl](/docs/composites/segmented-control)** picks one of a few short options in one row.
+- **[Radio](/docs/base/radio)** chooses one option from a set without a card around each, which takes less space.
+- **[Checkbox](/docs/base/checkbox)** is a box with its label beside it, such as for accepting terms.
+- **[SegmentedControl](/docs/composites/segmented-control)** chooses one of a few short options in a row, such as a sort order.
+- **[Card](/docs/composites/card)** groups content. With `href`, the whole card is a link, not a choice.
 
 ## Examples
 
-### Choose one card from a set
+### Let the reader choose several
 
-`type="radio"` puts a radio in the card. Give the cards in a set the same `name`, and put them in a `<fieldset>` with a `<legend>` that asks the question. The arrow keys move the choice between them, as with any radios:
+Leave `type` out and each card is a checkbox, chosen on its own. Cards that share a `name` submit every chosen `value` under it, which you read with `formData.getAll("extras")`:
 
 ```tsx preview
 import { ChoiceCard } from "@/ui/base/choice-card";
+import { Fieldset } from "@/ui/composites/fieldset";
 
-const DELIVERY = [
-  {
-    value: "pickup",
-    label: "Pick up at the stall",
-    description: "Free, from the Oje market",
-  },
-  {
-    value: "rider",
-    label: "Rider delivery",
-    description: "Same day in Ibadan, ₦2,000",
-  },
-  { value: "post", label: "Post", description: "Three to five days, ₦4,500" },
-];
-
-export default function Delivery() {
+export default function ChooseSeveral() {
   return (
-    <fieldset className="grid max-w-sm gap-3">
-      <legend className="mb-2 font-medium">Delivery</legend>
-      {DELIVERY.map((option) => (
-        <ChoiceCard
-          key={option.value}
-          type="radio"
-          name="delivery"
-          value={option.value}
-          label={option.label}
-          description={option.description}
-          defaultChecked={option.value === "rider"}
-        />
-      ))}
-    </fieldset>
+    <Fieldset legend="Extras" className="w-full max-w-md">
+      <ChoiceCard
+        name="extras"
+        value="hem"
+        label="Hem the edges"
+        description="Adds one day"
+        defaultChecked
+      />
+      <ChoiceCard
+        name="extras"
+        value="wash"
+        label="Wash the cloth first"
+        description="Removes loose indigo"
+        defaultChecked
+      />
+      <ChoiceCard
+        name="extras"
+        value="gift-wrap"
+        label="Gift wrap the cloth"
+        description="Folded in paper with a printed tag"
+      />
+    </Fieldset>
   );
 }
 ```
 
-### Add an icon
+### Add a description
 
-`icon` puts an icon or a small picture at the card's start. Give it `aria-hidden`, since the title names the card:
+`description` adds a smaller, quieter line under the label. Use it for what the choice means, such as its cost or how long it takes:
 
 ```tsx preview
 import { ChoiceCard } from "@/ui/base/choice-card";
 
-function Truck() {
+export default function WithDescription() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-    </svg>
-  );
-}
-
-export default function WithIcon() {
-  return (
-    <div className="max-w-sm">
+    <div className="w-full max-w-md">
       <ChoiceCard
-        icon={<Truck />}
-        label="Rider delivery"
-        description="Same day in Ibadan, ₦2,000"
+        label="Send me a dyed sample first"
+        description="A small square of the cloth, by post, ₦1,500"
       />
     </div>
   );
 }
 ```
 
-### Change the look
+### Add an icon
 
-`tone` sets the color of a chosen card's border and its box, `size` the padding and text from `xs` to `3xl`, and `radius` the corners. `disabled` reaches the input and dims the card:
+`icon` takes an icon or a small picture. An `<svg>` is drawn at `1.25em` whatever `size` is, so pass it without a size class. Give a picture its own width and height. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
+
+```tsx preview
+import { Gift } from "lucide-react";
+import { ChoiceCard } from "@/ui/base/choice-card";
+
+export default function WithIcon() {
+  return (
+    <div className="w-full max-w-md">
+      <ChoiceCard label="Gift wrap the cloth" icon={<Gift aria-hidden />} />
+    </div>
+  );
+}
+```
+
+### Put the cards in columns
+
+A card fills the width it's given, so the layout is up to what's around it. Fieldset's `layout="columns"` sets the cards side by side at equal heights, and uses fewer columns when there isn't space:
+
+```tsx preview
+import { ChoiceCard } from "@/ui/base/choice-card";
+import { Fieldset } from "@/ui/composites/fieldset";
+
+export default function Columns() {
+  return (
+    <Fieldset
+      legend="Workshop"
+      layout="columns"
+      minColumnWidth="10rem"
+      className="w-full"
+    >
+      <ChoiceCard
+        type="radio"
+        name="workshop"
+        value="morning"
+        label="Morning"
+        description="Tie and fold, ₦8,000"
+        defaultChecked
+      />
+      <ChoiceCard
+        type="radio"
+        name="workshop"
+        value="full-day"
+        label="Full day"
+        description="Tie, fold, and dye two cloths to take home, ₦15,000"
+      />
+      <ChoiceCard
+        type="radio"
+        name="workshop"
+        value="weekend"
+        label="Weekend"
+        description="Draw and dye a pattern of your own, ₦28,000"
+      />
+    </Fieldset>
+  );
+}
+```
+
+### Control the choice
+
+To use the choice elsewhere on the page, keep it in state. Set `checked` on each card and update the state in `onChange`, which receives the input's change event:
+
+```tsx preview
+import { useState } from "react";
+import { ChoiceCard } from "@/ui/base/choice-card";
+import { Fieldset } from "@/ui/composites/fieldset";
+
+const LENGTHS = [
+  { value: "2", label: "Two meters", price: "₦12,000" },
+  { value: "5", label: "Five meters", price: "₦28,000" },
+];
+
+export default function ControlTheChoice() {
+  const [length, setLength] = useState("2");
+  const chosen = LENGTHS.find((option) => option.value === length);
+
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <Fieldset legend="Length of cloth">
+        {LENGTHS.map((option) => (
+          <ChoiceCard
+            key={option.value}
+            type="radio"
+            name="length"
+            value={option.value}
+            label={option.label}
+            checked={length === option.value}
+            onChange={(event) => setLength(event.target.value)}
+          />
+        ))}
+      </Fieldset>
+      <p role="status">Total: {chosen?.price}</p>
+    </div>
+  );
+}
+```
+
+For a checkbox card, read `event.target.checked` instead of `event.target.value`.
+
+Resetting the form doesn't change your state, and a card with `checked` keeps showing what your state holds. To clear the choice as well, set the state in the form's `onReset`. A card without `checked` goes back to its `defaultChecked`.
+
+### Turn a card off
+
+`disabled` fades the card and stops the reader from choosing it, and the form leaves it out. Use the description to say why it isn't available:
 
 ```tsx preview
 import { ChoiceCard } from "@/ui/base/choice-card";
 
-export default function Looks() {
+export default function Disabled() {
   return (
-    <div className="grid max-w-sm gap-3">
+    <div className="w-full max-w-md">
       <ChoiceCard
-        label="Rush the order"
-        description="Ready in two days"
-        size="lg"
-        radius="xl"
-        defaultChecked
-      />
-      <ChoiceCard
-        label="Gift wrap"
-        description="Not available for indigo cloth"
+        label="Rider delivery"
+        description="Not available outside Ibadan"
         disabled
       />
     </div>
@@ -145,78 +280,58 @@ export default function Looks() {
 }
 ```
 
-### Submit it with a form
+To turn a whole set off, put `disabled` on the Fieldset.
 
-The input inside submits under its `name`, so a checkbox card sends its `value`, or `on` with none, and a radio set sends the chosen card's `value`:
+### Set the size
+
+`size` sets the padding, the text, and the checkbox or radio together, from `xs` to `3xl`. The default is `md`:
 
 ```tsx preview
-import { useState } from "react";
-import { Button } from "@/ui/base/button";
 import { ChoiceCard } from "@/ui/base/choice-card";
 
-export default function SubmitAForm() {
-  const [sent, setSent] = useState("");
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
+export default function Sizes() {
   return (
-    <form
-      className="grid max-w-sm gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(String(new FormData(event.currentTarget).get("delivery")));
-      }}
-    >
-      <fieldset className="grid gap-3">
-        <legend className="mb-2 font-medium">Delivery</legend>
+    <div className="grid w-full max-w-md gap-3">
+      {SIZES.map((size) => (
         <ChoiceCard
-          type="radio"
-          name="delivery"
-          value="pickup"
-          label="Pick up at the stall"
-          defaultChecked
+          key={size}
+          size={size}
+          label={size}
+          description="Gift wrap the cloth"
         />
-        <ChoiceCard
-          type="radio"
-          name="delivery"
-          value="rider"
-          label="Rider delivery"
-        />
-      </fieldset>
-      <Button type="submit" className="justify-self-start">
-        Place the order
-      </Button>
-      {sent && <p>The form sent {sent}.</p>}
-    </form>
+      ))}
+    </div>
   );
 }
 ```
 
-### Lay it out right to left
+### Round the corners
 
-In a right-to-left (RTL) layout, the icon and the text start at the right, and the box sits at the left.
-
-This example's Arabic text says "Gift wrap the cloth" and "Folded in kraft paper with a printed tag", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+`radius` sets the corners, from `none` to `full`. The default is `lg`. Keep `full` for a card with one line, because its curve cuts into the corners of a taller one:
 
 ```tsx preview
 import { ChoiceCard } from "@/ui/base/choice-card";
 
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar" className="max-w-sm">
-      <ChoiceCard
-        label="تغليف القماش كهدية"
-        description="مطوي في ورق كرافت مع بطاقة مطبوعة"
-      />
-    </div>
-  );
-}
+const RADII = [
+  "none",
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "full",
+] as const;
 
-export function English() {
+export default function Radii() {
   return (
-    <div className="max-w-sm">
-      <ChoiceCard
-        label="Gift wrap the cloth"
-        description="Folded in kraft paper with a printed tag"
-      />
+    <div className="grid w-full max-w-md gap-3">
+      {RADII.map((radius) => (
+        <ChoiceCard key={radius} radius={radius} label={radius} />
+      ))}
     </div>
   );
 }
@@ -226,38 +341,50 @@ export function English() {
 
 ChoiceCard handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The input inside is a native checkbox or radio, so the keys, form submission and what a screen reader says come from the browser.
-- The input is named by `label` alone through `aria-labelledby`, and `description` reaches it through `aria-describedby`, so a screen reader reads the title, then the line under it, then the state.
-- The card is the input's `<label>`, so the whole card is the hit area.
-- A chosen card shows its box ticked as well as a thicker border in the tone, so the state never rests on color alone. In forced colors, the border takes the system's selection color.
-- While the input has keyboard focus, the ring goes around the whole card.
+- The card is a `<label>` around a native checkbox or radio. The browser provides the role, the keys, and the checked state, and a click anywhere on the card chooses it.
+- The input is named by `label` alone. Screen readers read `description` after it, as the input's description, along with any `aria-describedby` you pass.
+- A chosen card has a thicker border in your theme's main color, and the checkbox or radio is always visible, so color isn't the only sign.
+- In forced colors mode, a chosen card's border takes the system's selection color.
+- With the keyboard, the focus ring goes around the whole card.
 
 Your part:
 
-- Put a set of cards in a `<fieldset>` with a `<legend>` that asks the question, so a screen reader reads it on entering the set.
-- Keep the title short, and put details such as a price in `description`.
+- Put cards that answer one question in a Fieldset, so screen readers say the question with the options.
+- Pass text or inline elements to `label` and `description`. Keep links, buttons, and other fields outside the card, because a click anywhere on it chooses it.
+- Add `aria-hidden` to an icon, and `alt=""` to a picture, since the label already names the card.
+- ChoiceCard has no error message of its own. Show one for the set with Fieldset's `error`.
 
 ### Keyboard
 
 These keys come from the browser:
 
-| Key              | What it does                                                      |
-| ---------------- | ----------------------------------------------------------------- |
-| <kbd>Tab</kbd>   | Moves to a checkbox card, or into a radio set on its chosen card. |
-| <kbd>Space</kbd> | Ticks or clears a checkbox card, or chooses a radio card.         |
-| Arrow keys       | Move the choice between the radio cards in a set.                 |
+| Key              | What it does                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the next checkbox card. A radio set is one stop: its chosen card, or its first when none is chosen. A disabled card is skipped. |
+| <kbd>Space</kbd> | Chooses or clears a checkbox card. Chooses the radio card that has focus, if it isn't chosen already.                                          |
+| Arrow keys       | In a radio set, move to the next or previous card and choose it. They do nothing on a checkbox card.                                           |
 
 ## Styling
 
-`className` adds your classes to the card, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `ref` reaches the input. To change every card, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to fill a chosen card with a tint:
+`className` adds your classes to the card, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `items-center` lines up the icon, the text, and the checkbox by their middles instead of their tops:
 
-```css
-[data-slot="choice-card"]:has(:checked) {
-  background-color: var(--accent-soft);
+```tsx
+<ChoiceCard
+  className="items-center"
+  label="Gift wrap the cloth"
+  description="Folded in paper with a printed tag"
+/>
+```
+
+To change every card, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every card's label heavier:
+
+```css title="overrides.css"
+[data-slot="choice-card-label"] {
+  font-weight: var(--font-weight-semibold);
 }
 ```
 
-ChoiceCard is your own file in `ui/base/choice-card.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+ChoiceCard is your own file, `choice-card.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -271,19 +398,22 @@ ChoiceCard is your own file in `ui/base/choice-card.tsx`, so you can also edit i
 
 ### Tokens
 
-ChoiceCard reads these tokens from your [theme](/docs/theming/themes). The chosen rows show the `primary` tone. The other tones read their own roles, such as `--danger`. The [Token reference](/docs/theming/tokens) lists every token.
+ChoiceCard reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                   |
-| ----------------------------- | ------------------------------------------ |
-| `--surface`                   | The card's fill                            |
-| `--border`, `--border-strong` | The card's border, and its border on hover |
-| `--accent`                    | A chosen card's border and its box         |
-| `--text`                      | The title                                  |
-| `--muted`                     | The line under the title and the icon      |
-| `--border-focus`              | The focus ring                             |
-| `--radius`                    | The corners at every `radius` step         |
-| `--type-root`, `--type-ratio` | The text size at each `size`               |
-| `--density`                   | The padding and the gaps                   |
+| Token                                         | Used for                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `--surface`                                   | The card's background                                                          |
+| `--border`, `--border-strong`                 | The card's border, and the same border on hover                                |
+| `--accent`                                    | The border of a chosen card, and the fill of its checkbox or radio             |
+| `--accent-soft`                               | The ring around the checkbox or radio on hover                                 |
+| `--border-focus`                              | The focus ring                                                                 |
+| `--text`                                      | The label                                                                      |
+| `--muted`                                     | The description and the icon                                                   |
+| `--radius`                                    | The corners at every `radius` step from `xs` to `3xl`                          |
+| `--density`                                   | The padding, the gaps, and the size of the checkbox or radio                   |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the description at `xs` |
+| `--font-weight-medium`                        | The weight of the label                                                        |
+| `--duration-base`                             | How long the border's color takes to change                                    |
 
 ### Types and exports
 
@@ -292,10 +422,17 @@ ChoiceCard reads these tokens from your [theme](/docs/theming/themes). The chose
 ## Related
 
 <Cards>
-  <Card title="Checkbox" href="/docs/base/checkbox">
-    One choice with a short label.
+  <Card title="Fieldset" href="/docs/composites/fieldset">
+    Names a set of cards with a legend, and adds a description, an error, and a
+    layout.
   </Card>
   <Card title="Radio" href="/docs/base/radio">
-    One of a set, with short labels.
+    One option from a set, as a radio and its label without a card.
+  </Card>
+  <Card title="Checkbox" href="/docs/base/checkbox">
+    One box to tick, with its label and description beside it.
+  </Card>
+  <Card title="Build forms" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

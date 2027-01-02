@@ -23,7 +23,7 @@ import {
 } from "@/lib/utils/scales";
 import { STATUS_ICON_PATHS } from "@/ui/composites/status-icons-shared";
 
-/** A value of `size`: the padding, text, buttons and icon together, from `xs` to `3xl`. */
+/** A value of `size`: the padding, text, buttons, and icon together, from `xs` to `3xl`. */
 export type AlertDialogSize = Size;
 /* The panel's own ladders under this component's name. */
 /** The values `width` takes, from `xs` to `3xl`. */
@@ -43,7 +43,7 @@ export const ALERT_DIALOG_TONES = TONES;
 export type AlertDialogTone = Tone;
 /** A value of `headingLevel`: the level of the title's heading. */
 export type AlertDialogHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-/** How the reader closed the dialog: `"cancel"`, `"close-button"`, `"backdrop"` or `"escape"`. */
+/** How the reader closed the dialog: `"cancel"`, `"close-button"`, `"backdrop"`, or `"escape"`. AlertDialog never sends `"swipe"`, which Drawer uses. */
 export type AlertDialogCloseReason = PanelCloseReason;
 
 /* Padding and type only. Width is its own prop, so a wide dialog can hold ordinary
@@ -96,12 +96,12 @@ const ICONS: Record<AlertDialogTone, ReactNode> = {
 export interface AlertDialogProps extends PanelAxes {
   /** Whether the dialog is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` and how the reader closed the dialog: Cancel, the close button, a backdrop click or Escape. Pass your state's setter. */
+  /** Called with `false` and how the reader closed the dialog: the cancel button, the close button, a backdrop click, or Escape. Pass your state's setter. */
   onOpenChange: (open: boolean, reason?: AlertDialogCloseReason) => void;
   /** The question, as a heading at `headingLevel`. It's also the dialog's accessible name. */
   title: ReactNode;
   /**
-   * The level of the title's heading.
+   * The level of the title's heading. Match it to your page's outline.
    * @default 2
    */
   headingLevel?: AlertDialogHeadingLevel;
@@ -109,28 +109,28 @@ export interface AlertDialogProps extends PanelAxes {
   description?: ReactNode;
   /**
    * Content under the description, such as a list of what the answer covers or a checkbox.
-   * It sits above the footer, and is dimmed and blocked while `busy`.
+   * It sits above the buttons, and is dimmed and blocked while `busy`.
    */
   children?: ReactNode;
   /** The confirm button's text. Name the action, such as "Delete order". */
   confirmLabel?: string;
   /** The text on the button that closes the dialog. Write "Got it" when it's the only button. */
   cancelLabel?: string;
-  /** Called when the confirm button is pressed. Without it, the dialog shows only the cancel button. */
+  /** Called when the confirm button is pressed. The dialog stays open until you set `open` to `false`. Without `onConfirm`, only the cancel button shows. */
   onConfirm?: () => void;
   /**
-   * Disables the confirm button until something inside is done, such as a phrase typed or
-   * a box ticked. The cancel button stays active.
+   * Disables the confirm button until something inside is done, such as a box ticked. The
+   * cancel button keeps working.
    */
   confirmDisabled?: boolean;
   /**
-   * Announced to screen readers while `busy`. The confirm button shows the spinner, so the
-   * content gets none of its own.
+   * What screen readers announce while `busy`. Sighted readers see a spinner on the confirm
+   * button.
    */
   busyLabel?: string;
   /**
    * The color of the confirm button, or of the cancel button when there's no `onConfirm`.
-   * `success`, `warning`, `danger` and `info` also show an icon beside the title.
+   * `success`, `warning`, `danger`, and `info` also show an icon beside the title.
    */
   tone?: AlertDialogTone;
 }
@@ -139,10 +139,10 @@ export interface AlertDialogProps extends PanelAxes {
  * A question the reader answers before going on: a title, its consequence, and a cancel
  * and a confirm button. For a modal panel with your own content, use Modal.
  *
- * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims
- * and blocks the page behind and closes it on Escape. Focus starts on the cancel button,
- * so Enter dismisses rather than confirms; mark another control `data-initial-focus` to
- * start there. `dismissible={false}` leaves the two buttons as the only way out.
+ * It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside,
+ * blocks the page behind, and closes it on Escape. Focus starts on the cancel button, so
+ * pressing Enter right away never confirms. `dismissible={false}` leaves the two buttons as
+ * the only way out.
  */
 export function AlertDialog({
   open,
@@ -192,14 +192,14 @@ export function AlertDialog({
       {(close) => (
         <>
           <div
-            /* The row with the icon, the title and the close button. */
+            /* The row with the icon, the title, and the close button. */
             data-slot="alert-dialog-header"
             className={PANEL_HEADER}
           >
             <div className="flex min-w-0 items-start gap-3">
               {ICONS[tone] && (
                 <svg
-                  /* The tone's icon, shown for `success`, `warning`, `danger` and `info`. */
+                  /* The tone's icon, shown for `success`, `warning`, `danger`, and `info`. */
                   data-slot="alert-dialog-icon"
                   viewBox="0 0 24 24"
                   fill="none"

@@ -1,0 +1,154 @@
+---
+title: "Change a component's code"
+description: "Edit a component's file to change a default, add a value or a prop, or move its parts, and keep your edits when you update Adire UI."
+---
+
+Each component you add is a file in your app, and you can edit it like any other. [`update`](/docs/cli/update) merges Adire UI's later changes into your edited file instead of replacing it.
+
+## Decide whether to edit the file
+
+Edit the file to change what a component renders or does, or what it does by default. For anything smaller, a change outside the file leaves you less to merge later:
+
+| What you want                                             | Where to do it                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| A different look on one page                              | [A prop](/docs/guides/shared-props) or [a class](/docs/guides/tailwind-css) |
+| A different look everywhere                               | [A rule in `overrides.css`](/docs/guides/style-parts)                       |
+| Other colors, corners, spacing, or fonts in the whole app | [The theme](/docs/theming)                                                  |
+| The same props, words, or icon every time you use it      | [A component of your own around it](#wrap-it-instead)                       |
+| Another default, a new value or prop, or other markup     | The component's file                                                        |
+| Something that only starts out like this component        | [A copy under a new name](#make-a-separate-copy)                            |
+
+## Find the file
+
+Components are in `base` and `composites`, inside your `ui` folder. In `src/components/ui`, for example, Separator is at `base/separator.tsx`. To follow the steps with it, add it with `npx adire-ui add separator`. [adire-ui.json](/docs/cli/adire-ui-json) records where your folders are.
+
+Commit your work first. Then you can see your change on its own, and undo it.
+
+## Change a default
+
+A component's defaults are in the list of props at the start of its function. This is where [Separator](/docs/base/separator) sets its own, with `variant` changed from `"solid"` to `"dashed"`:
+
+```tsx title="base/separator.tsx" {6}
+export function Separator({
+  orientation = "horizontal",
+  semantic = false,
+  label,
+  labelPlacement = "center",
+  variant = "dashed",
+  thickness = "thin",
+```
+
+Every Separator in your app is now dashed unless it sets `variant` itself. Some components are also used inside others, as Button is in AlertDialog, and the new default reaches those too.
+
+## Add a value to a prop
+
+The values a prop takes are in a list near the top of the file, and the classes for each are in an object under it. Add to both. This gives Separator a double line:
+
+```tsx title="base/separator.tsx"
+export const SEPARATOR_VARIANTS = [
+  "solid",
+  "dashed",
+  "dotted",
+  "double",
+] as const;
+```
+
+Then add its classes:
+
+```tsx title="base/separator.tsx"
+const STYLE_CLASSES: Record<SeparatorVariant, string> = {
+  solid: "border-solid",
+  dashed: "border-dashed",
+  dotted: "border-dotted",
+  double: "border-double",
+};
+```
+
+The prop's type comes from the list, so `variant="double"` now works, and your editor suggests it. TypeScript marks the object until it has an entry for every value. Two lines and the gap between them need more than the one pixel of a `thin` Separator, so pass `thickness="thick"` with this one.
+
+Write each class out in full, because Tailwind CSS can't find one that's built from pieces. Use your theme's classes, such as `border-border-strong`, rather than a color code, and the new value works in dark mode too.
+
+## Add a prop or change the markup
+
+To add a prop, add it to the props type, take it out of the props in the function, and use it. To move, add, or take out a part, edit the JSX. As you do, keep what the rest of the component depends on:
+
+- **`data-slot`** names each part for [your CSS](/docs/guides/style-parts), and some components find their parts by it.
+- **`{...props}`** passes on native attributes, event handlers, and the `ref`.
+- **`className` last in `cn(…)`** lets a class from outside win over the component's own.
+- **Attributes that start with `aria-`, `role`, and hidden text** tell screen readers what something is. If you take out a part that another one points to by `id`, take out the reference too.
+- **Native elements**, such as `<button>` and `<dialog>`, bring their keyboard behavior with them. A `<div>` in their place has none.
+
+## Know what else your change reaches
+
+Components share code. A change to a file that several use reaches all of them:
+
+- **Another component's file.** IconButton and Pagination draw their buttons with Button's classes, and SearchInput and PasswordInput are built on Input.
+- **A file that ends in `-shared.tsx`.** It holds what two or more components have in common.
+- **`scales.ts`**, in the `utils` folder of your `lib` folder. It holds [the classes for each size, tone, and corner](/docs/utilities/scales), and almost every component reads it.
+
+Before you edit one, search your project for its name to see what imports it.
+
+## Wrap it instead
+
+If you keep passing the same props, write a component of your own that passes them. Its file is yours alone, so no update touches it. The icon here is from `lucide-react`, which you add with `npm install lucide-react`:
+
+```tsx title="src/components/delete-button.tsx"
+import type { ComponentProps } from "react";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/ui/base/button";
+
+export function DeleteButton(props: ComponentProps<typeof Button>) {
+  return (
+    <Button
+      variant="outline"
+      tone="danger"
+      start={<Trash2 aria-hidden />}
+      {...props}
+    />
+  );
+}
+```
+
+Use it as you would a Button, such as `<DeleteButton>Delete the draft</DeleteButton>`. `{...props}` comes last, so one place can still pass something different.
+
+## Make a separate copy
+
+For a large rewrite, leave Adire UI's file alone and make your own from it:
+
+1. Copy the file to a folder of your own, such as `src/components`, under a new name.
+2. Rename the component and its exports.
+3. Change its `data-slot` names, so CSS for the original doesn't reach it.
+4. Import the new component where you need it.
+
+`update` changes only the files Adire UI added, so your copy never changes. It gets no fixes from later versions either.
+
+## Check your change
+
+1. Run your type checker, such as `npx tsc --noEmit`. In a new Vite app, use `npx tsc -b`, because the first one finds no files to check there.
+2. Look at the component in light mode, in dark mode, and on a phone's width.
+3. Use it with only the keyboard. Each page's **Keyboard** section lists what its keys should do.
+4. Compare it with Adire UI's version, and check that only the lines you meant to change are marked:
+
+```bash
+npx adire-ui diff separator
+```
+
+Lines that start with `-` are yours, and lines that start with `+` are Adire UI's.
+
+## Keep your edits through updates
+
+`update` compares three versions: the one you installed, yours, and the new one. Where you and Adire UI changed different lines, you get both changes. Where you both changed the same lines, it writes both into the file, and you [choose between them](/docs/get-started/install-and-update#choose-between-two-versions).
+
+To have fewer of those to settle:
+
+- **Change only the lines you need.** Don't reorder or rename what you aren't changing.
+- **Keep your formatter away from Adire UI's files.** If its settings differ, such as single quotes, it rewrites nearly every line. Each of those lines then counts as your edit. Add your `ui` folder's `base` and `composites` to the formatter's ignore file, such as `.prettierignore`.
+- **Update often.** Small merges are easier to read than one large one.
+
+After an update, run `npx adire-ui diff` on the component again to see that your change is still there.
+
+## Next steps
+
+- [`update`](/docs/cli/update): see what happens to each file, and how to settle a conflict.
+- [Utilities](/docs/utilities): use the same hooks and helpers the components do.
+- [Accessibility](/docs/guides/accessibility): check a component you changed with a keyboard and a screen reader.

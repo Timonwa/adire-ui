@@ -24,17 +24,17 @@ const meta = {
     src: {
       control: "text",
       description:
-        "The photo's URL, shown in place of the initials unless it fails to load",
+        "The photo's URL; without one, or when it fails to load, the initials show",
     },
     name: {
       control: "text",
       description:
-        "The person's name, which gives the initials, the `auto` color and the default `alt`",
+        "The person's name, which gives the initials, the `auto` color, and the accessible name",
     },
     alt: {
       control: "text",
       description:
-        'The photo\'s alt text and the accessible name, defaulting to `name`; `""` hides the avatar from screen readers',
+        'The photo\'s alt text and the accessible name, defaulting to `name`; `""` hides the avatar from screen readers, unless it has `href`',
     },
     fallbackLabel: {
       control: "text",
@@ -66,7 +66,7 @@ const meta = {
       control: "select",
       options: [...PASSIVE_VARIANTS],
       description:
-        "How the tone is painted: a fill, a tint or an outline; the tint reads as identity rather than an action",
+        "How the tone is painted behind the initials: as a fill, a tint, or an outline",
     },
     fallback: {
       control: false,
@@ -104,7 +104,7 @@ function FrameworkImage(props: ComponentProps<"img">) {
 /** With no image, the name becomes initials on a color made from it. */
 export const Default: Story = {};
 
-/** Each look: a fill, a tint or an outline. */
+/** Each look: a fill, a tint, or an outline. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>

@@ -17,9 +17,9 @@ import {
 } from "@/lib/utils/scales";
 import { useFormReset } from "@/lib/utils/state";
 
-/** A value of `size`: each option's height, padding, text and icon size, from `xs` to `3xl`. */
+/** A value of `size`: each option's height, padding, text, and icon size, from `xs` to `3xl`. */
 export type SegmentedControlSize = Size;
-/** A value of `radius`: the corners of the track, from `none` to `full`. */
+/** A value of `radius`: the corners of the track and the options, from `none` to `full`. */
 export type SegmentedControlRadius = Radius;
 /** The values of `orientation`: the options in a row or a column. */
 export const SEGMENTED_CONTROL_ORIENTATIONS = [
@@ -104,7 +104,7 @@ export interface SegmentedControlProps extends Omit<
    * string label becomes the option's `title` tooltip. An option with no `icon` keeps its text.
    */
   hideOptionLabels?: boolean;
-  /** The options, in order, each with a `value` and a `label`. */
+  /** The options, in order. Each has a `value` and a `label`, and can have an `icon` or be `disabled`. */
   options: SegmentedControlOption[];
   /**
    * The `name` of every radio inside, which a form submits the chosen value under. It
@@ -113,15 +113,15 @@ export interface SegmentedControlProps extends Omit<
    */
   name?: string;
   /**
-   * The option chosen at first, when you don't keep the value yourself. It works with no JavaScript.
+   * The value of the option chosen at first, when you don't pass `value`.
    * @default The first option that isn't disabled
    */
   defaultValue?: string;
-  /** The chosen option's value, when you keep it yourself. Pair it with `onValueChange`. */
+  /** The chosen option's value, when you keep it in state. Pair it with `onValueChange`. */
   value?: string;
   /** Called with the option's `value` when the reader chooses one. */
   onValueChange?: (value: string) => void;
-  /** Sets each option's height, padding, text size and icon size together. */
+  /** Sets each option's height, padding, text, and icon size together. */
   size?: SegmentedControlSize;
   /** Sets the track's corners. The selected option's corners sit one step tighter, so the two curves nest. */
   radius?: SegmentedControlRadius;
@@ -187,7 +187,7 @@ export function SegmentedControl({
 
   return (
     <fieldset
-      /* The `<fieldset>` around the whole control. */
+      /* The `<fieldset>` around the whole control. It takes `className`. */
       data-slot="segmented-control"
       disabled={disabled}
       /* A fieldset can't be read-only, so a read-only one is a radiogroup, which can. */

@@ -53,8 +53,7 @@ const meta = {
     },
     error: {
       control: "text",
-      description:
-        "An error message under the description; marks the group invalid",
+      description: "An error message above the radios; marks the group invalid",
     },
   },
   render: (args) => (

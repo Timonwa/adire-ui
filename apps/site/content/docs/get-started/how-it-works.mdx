@@ -1,0 +1,132 @@
+---
+title: "How Adire UI works"
+sidebarTitle: "How it works"
+description: "What Adire UI puts in your app, what owning the files means when you update, and how the theme, a component's file, and its props decide the final look."
+---
+
+Adire UI gives your app files, not a package to import from. Its command line tool (CLI), `npx adire-ui`, writes components, stylesheets, and a theme into your app, and your app builds them like the rest of its code. The CLI's other job is to keep those files up to date without losing your changes.
+
+## What goes in your app
+
+You run [`init`](/docs/cli/init) once. It adds the stylesheets every component relies on, a theme, and a script that sets light or dark mode before the page shows. You run [`add`](/docs/cli/add) each time you want a component. It copies that component's file, and the files that one imports.
+
+After `init` and `npx adire-ui add button`, a Next.js app with a `src/` folder has these files. Other setups have the same ones in folders that suit them:
+
+```text
+adire-ui.json                    the record of your setup
+src/
+  app/
+    globals.css                  your stylesheet, which now imports adire-ui/index.css
+    layout.tsx                   your layout, which now sets light or dark mode
+    adire-ui/
+      index.css                  imports the theme and the files beside it
+      base.css and others        the CSS every theme shares
+      themes/
+        default.css              your theme
+  ui/
+    base/
+      button.tsx                 the component you added
+      link.tsx, spinner.tsx      the components Button uses
+      theme-mode-script.tsx      the light and dark mode script
+  lib/
+    utils/
+      cn.ts and others           the helpers they share
+```
+
+Some of these files import npm packages, such as `tailwind-merge`, which joins class names. `add` installs those in your app. Adire UI itself never becomes a dependency, so nothing changes in your app until you run a command.
+
+### What adire-ui.json is for
+
+`adire-ui.json` is the CLI's record. It holds three things:
+
+- **Where your files go**, and how your code imports them.
+- **Which theme is active.**
+- **Which version of each component you have**, with a fingerprint of every file as Adire UI wrote it.
+
+Your app never reads this file as it runs. The CLI does, so commit it with your code. [Its page](/docs/cli/adire-ui-json) covers every setting.
+
+## What owning the files means
+
+A component's file is as much yours as a page you wrote. You can read it to see what it does, rename a class, add a prop, or take a part out. No setting has to exist first.
+
+Components in your app also share files. AlertDialog and Pagination import your copy of Button, so a change to `button.tsx` shows in them too.
+
+What you change is then yours to check. Adire UI's tests cover the files it ships, so after an edit, try the component with a keyboard and in dark mode yourself.
+
+### How an update keeps your changes
+
+[`update`](/docs/get-started/install-and-update#update-your-components) works with three versions of a file: the one Adire UI first gave you, yours, and the new one.
+
+1. The fingerprint in `adire-ui.json` shows whether you've edited the file. If you haven't, the new version replaces it.
+2. If you have, the CLI fetches the version you started from and compares it with yours, so it knows which lines are your own.
+3. It puts your lines into the new version. Where you and Adire UI changed the same lines, it writes both in the file for you to choose.
+
+So small edits to a file merge more often than a rewrite does. When a change can live in your theme or in a stylesheet of your own, put it there, and the component's file stays ready to replace.
+
+## Base, composites, and utilities
+
+Everything you can add is in one of three groups. The group says what a file is built from, and where it goes:
+
+| Group                          | What it is                                                                                                          | Where it goes   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- | --------------- |
+| [Base](/docs/base)             | Renders one element, such as Button or Input. A few set several of one component side by side, such as AvatarGroup. | `ui/base`       |
+| [Composites](/docs/composites) | Put together from other components, such as Modal, Select, or DataTable.                                            | `ui/composites` |
+| [Utilities](/docs/utilities)   | Helpers and hooks the components use, which your own code can call too, such as `cn` or `useEscapeKey`.             | `lib/utils`     |
+
+Composites import base, and base never imports composites. Adding Button brings in a few small files, and adding AlertDialog brings Button with it.
+
+Most utilities arrive with the components that need them. A few ship inside a component's own file, and each one's page says where to import it from.
+
+## What decides the final look
+
+Three things set how a component looks, each more specific than the last:
+
+1. **The theme holds the values.** It says what your main color is, how round a medium corner is, and how much space the components leave.
+2. **The component's file picks from them.** Button's file says that a solid button is filled with the main color and has medium corners. It names the theme's classes, such as `bg-accent` and `rounded-md`, and never a color code or a corner size of its own.
+3. **Props choose another of the same values.** `tone="danger"` swaps the main color for the theme's danger color, and `radius="full"` swaps the medium corners for round ones.
+
+Props use the same words across components. `size="lg"` on a button and on a field gives them one height, so they line up with no CSS:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+
+const SIZES = ["sm", "lg"] as const;
+
+export default function PatternSearch() {
+  return (
+    <div className="grid gap-6">
+      {SIZES.map((size) => (
+        <div key={size} className="flex items-end gap-2">
+          <Input label="Pattern" size={size} placeholder="Moonlight" />
+          <Button size={size}>Search</Button>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+Because the values are in one place, a new theme changes every component and no component's file. [Theming](/docs/theming) follows one color from the theme to the screen.
+
+### When two of them disagree
+
+Your own CSS goes on top. A `className` is added after the component's classes and wins where both set the same thing, so `<Button className="px-8">` is wider than its size says. A rule in your [`overrides.css`](/docs/theming/overrides) wins over every class.
+
+### Where to make a change
+
+Pick the place by how much of the app should follow:
+
+| What should change                           | Where to change it                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| One button on one page                       | A prop, or a `className` when no prop does it                             |
+| Every button, or everything in one area      | A rule in [`overrides.css`](/docs/theming/overrides)                      |
+| What a component renders, or what it does    | [Its file](/docs/get-started/first-component#change-the-component-itself) |
+| The color, corners, or spacing of everything | [The theme](/docs/theming)                                                |
+
+## Next steps
+
+- [Set up Adire UI](/docs/get-started/installation), if it isn't in your app.
+- [Add your first component](/docs/get-started/first-component), then change your copy of it.
+- [Add, update, and remove components](/docs/get-started/install-and-update), with what to do when an update needs your help.
+- [Look up a command](/docs/cli) and its options.

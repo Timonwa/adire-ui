@@ -63,27 +63,50 @@ const meta = {
     onFinish: fn(),
   },
   argTypes: {
-    steps: { control: false, description: "The steps, in order" },
-    open: { control: false, description: "Whether the tour is showing" },
+    steps: {
+      control: false,
+      description:
+        "The steps, in order, each with the element it points at, a title, and content",
+    },
+    open: {
+      control: false,
+      description: "Whether the tour is showing, kept in your state",
+    },
     onOpenChange: {
       control: false,
-      description: "Called with false when the tour closes",
+      description:
+        "Called with `false` when the reader closes the tour, finishes it, or presses Escape",
     },
-    step: { control: false, description: "The step shown, to control it" },
-    defaultStep: { control: "number", description: "The step shown at first" },
-    onStepChange: { control: false, description: "Called with the new step" },
+    step: {
+      control: false,
+      description:
+        "The step shown, counted from 0, for a step you control. Pair it with `onStepChange`",
+    },
+    defaultStep: {
+      control: "number",
+      description:
+        "The step shown at first, counted from 0, when `step` isn't passed",
+    },
+    onStepChange: {
+      control: false,
+      description:
+        "Called with the new step, counted from 0, when the reader presses Next or Back",
+    },
     onFinish: {
       control: false,
-      description: "Called when the reader presses Done",
+      description:
+        "Called when the reader presses Done on the last step, before the tour closes",
     },
     labels: {
       control: false,
-      description: "The words the tour shows and reads",
+      description:
+        "The words the tour shows and screen readers read. Pass only the ones you change",
     },
     headingLevel: {
       control: "select",
       options: [2, 3, 4, 5, 6],
-      description: "The level of each step's title",
+      description:
+        "The heading level of each step's title, so it fits the page's outline",
     },
     className: { control: false, description: "Classes for the panel" },
   },

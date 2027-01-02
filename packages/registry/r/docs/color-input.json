@@ -3,26 +3,26 @@
   "components": [
     {
       "name": "ColorInput",
-      "description": "A field for one color, on the browser's own `<input type=\"color\">`, with Input's label, description and error. Pressing it opens the browser's own picker, and the value is always `#rrggbb`. To type the code as well, use ColorPicker; for a fixed set of colors, SwatchPicker.",
+      "description": "A field for one color, on the browser's own `<input type=\"color\">`, with Input's label, description, and error. Pressing it opens the browser's own picker, and the value is always `#rrggbb`. To type the code as well, use ColorPicker; for a fixed set of colors, SwatchPicker.",
       "props": [
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "The chosen color as #rrggbb, to control the field"
+          "description": "The chosen color as `#rrggbb`, to control the field with `onValueChange`"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
           "default": "\"#000000\"",
-          "description": "The color shown at first, as #rrggbb"
+          "description": "The color shown at first, as `#rrggbb`. Without it, the field starts black"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the new color as lowercase #rrggbb"
+          "description": "Called with the new color as lowercase `#rrggbb`"
         },
         {
           "name": "size",
@@ -38,7 +38,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The square's size and the text around it"
+          "description": "The square's size and the text size of the label and the lines under it, matching Input's height"
         },
         {
           "name": "variant",
@@ -55,7 +55,7 @@
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Turns the field off"
+          "description": "Dims the field, takes it out of the Tab order, and leaves it out of the form"
         },
         {
           "name": "hint",
@@ -67,25 +67,25 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A description under the field"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description, which sets `aria-invalid` and the danger border"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input, and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label above the field"
+          "description": "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label"
         },
         {
           "name": "aria-label",
@@ -108,7 +108,7 @@
   "slots": [
     {
       "slot": "color-input",
-      "part": "The `<input type=\"color\">` itself, renamed from Input's slot; the label, description and error keep Input's."
+      "part": "The `<input type=\"color\">` itself, renamed from Input's slot; the label, description, and error keep Input's slots."
     }
   ],
   "setup": "import { ColorInput } from \"@/ui/base/color-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",

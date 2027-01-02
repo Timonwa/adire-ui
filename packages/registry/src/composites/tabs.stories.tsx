@@ -83,12 +83,12 @@ const meta = {
     items: {
       control: "object",
       description:
-        "The tabs, in order, each with a `value`, a `label` and its panel's `content`",
+        "The tabs, in order, each with a `value`, a `label`, and its panel's `content`",
     },
     label: {
       control: "text",
       description:
-        "The tab list's accessible name, saying what the tabs switch between",
+        "The tab list's name for screen readers, saying what the tabs switch between",
     },
     defaultValue: {
       control: "text",
@@ -103,7 +103,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Each tab's padding, text size and icon size together",
+      description: "Each tab's padding, text size, and icon size together",
     },
     orientation: {
       control: "inline-radio",
@@ -115,32 +115,33 @@ const meta = {
       control: "inline-radio",
       options: [...TABS_VARIANTS],
       description:
-        "How the tabs are drawn: `line` underlines the selected one, `pills` raises it in a tinted tray",
+        "How the selected tab is marked: `line` underlines it, and `pills` raises it in a tinted tray",
     },
     lazy: {
       control: "boolean",
       description:
-        "Renders a panel's content only once its tab is first selected, then keeps it",
+        "Renders a panel's content only once its tab is first selected, for panels that are slow to render",
     },
     activation: {
       control: "inline-radio",
       options: [...TABS_ACTIVATIONS],
       description:
-        "Whether the arrow keys select the tab they reach, or only move focus",
+        "When the arrow keys select a tab: as they reach it, or with `manual`, only on Enter or Space",
     },
     fullWidth: {
       control: "boolean",
-      description: "Spreads horizontal tabs evenly across the full width",
+      description:
+        "Shares the full width evenly between the tabs in a row, instead of fitting each one to its label",
     },
     listClassName: {
       control: "text",
       description:
-        "Classes for the tab list, such as `sticky top-0` to keep it in view",
+        "Classes for the tab list, such as `sticky top-0` to keep it in view while the panels scroll",
     },
     actions: {
       control: false,
       description:
-        "Controls at the end of the tab row, outside the tab list. Horizontal tabs only",
+        "Controls at the end of the tab row, such as a button. Vertical tabs leave them out",
     },
   },
   parameters: { layout: "padded" },

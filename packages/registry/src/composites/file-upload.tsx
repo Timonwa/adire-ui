@@ -31,7 +31,7 @@ const MESSAGE_SLOTS: FieldMessageSlots = {
   },
 };
 
-/** A value of `size`: the drop area's icon, text and spacing, from `xs` to `3xl`. */
+/** A value of `size`: the drop area's icon, text, and spacing, from `xs` to `3xl`. */
 export type FileUploadSize = Size;
 
 const AREA_SIZES: Record<FileUploadSize, string> = {
@@ -79,18 +79,18 @@ export const FILE_REJECTION_REASONS = [
   "too-large",
   "count",
 ] as const;
-/** A value of `reason`: `type` for a kind `accept` doesn't take, `too-small` for one under `minSize`, `too-large` for one over `maxSize`, `count` for one past `maxFiles`. */
+/** A value of `reason`: `type` for a kind `accept` doesn't take, `too-small` for one under `minSize`, `too-large` for one over `maxSize`, and `count` for one past `maxFiles`. */
 export type FileRejectionReason = (typeof FILE_REJECTION_REASONS)[number];
 
 /** A file that wasn't added, and why. */
 export interface FileRejection {
-  /** The file. */
+  /** The file that was turned away, as the browser gave it. */
   file: File;
-  /** Why it was turned away. */
+  /** Why it was turned away, such as `too-large`. */
   reason: FileRejectionReason;
 }
 
-/** What FileUpload takes, ready to read: what `labels.limits` and `labels.rejected` build their words from. */
+/** What FileUpload takes, in words a person reads: what `labels.limits` and `labels.rejected` build their words from. */
 export interface FileUploadLimits {
   /** The kinds of file in `accept`, such as `["images", "PDF"]`. Empty when any kind is taken. */
   kinds: string[];
@@ -98,7 +98,7 @@ export interface FileUploadLimits {
   minSize?: string;
   /** The largest file taken, such as "5 MB". */
   maxSize?: string;
-  /** How many files may be chosen in all. */
+  /** How many files may be chosen in all. Unset without `multiple`. */
   maxFiles?: number;
   /** Whether the reader may choose several files. */
   multiple: boolean;
@@ -106,11 +106,11 @@ export interface FileUploadLimits {
 
 /** The words FileUpload shows and reads, so they can be in your app's language. */
 export interface FileUploadLabels {
-  /** The first words in the drop area, when it takes one file. */
+  /** The first words in the drop area when it takes one file. They're also part of the file input's accessible name. */
   choose: string;
   /** The words after `choose`, inviting a drop. */
   drop: string;
-  /** The first words in the drop area, with `multiple`. */
+  /** The same words with `multiple`. */
   chooseSeveral: string;
   /** The words after `chooseSeveral`, inviting a drop. */
   dropSeveral: string;
@@ -161,7 +161,7 @@ function describeLimits({
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** The English words, which `labels` overrides one by one. */
+/** FileUpload's English words, which `labels` replaces one by one. */
 export const DEFAULT_FILE_UPLOAD_LABELS: FileUploadLabels = {
   choose: "Choose a file",
   drop: "or drop it here",
@@ -285,9 +285,9 @@ export interface FileUploadProps extends Omit<
   accept?: string;
   /** The smallest file taken, in bytes. Smaller ones are turned away. */
   minSize?: number;
-  /** The largest file taken, in bytes. Larger ones are turned away. */
+  /** The largest file taken, in bytes, such as `5_000_000` for 5 MB. Larger ones are turned away. */
   maxSize?: number;
-  /** How many files may be chosen in all, with `multiple`. Files past it are turned away. */
+  /** How many files may be chosen in all, with `multiple`. Files past it are turned away. Without `multiple`, it does nothing. */
   maxFiles?: number;
   /** Lets the reader choose several files. Without it, a new file replaces the one before. */
   multiple?: boolean;
@@ -296,23 +296,23 @@ export interface FileUploadProps extends Omit<
    * @default An upload icon
    */
   icon?: ReactNode | false;
-  /** A description under the drop area. The area itself already says the kinds, sizes and number of files it takes. */
+  /** A description under the drop area. The area itself already says the kinds, sizes, and number of files it takes. */
   description?: ReactNode;
   /** An error message under the description. It marks the file input invalid. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /** The locale to write file sizes in. */
+  /** The locale to write file sizes in, such as `"en-NG"`. Without it, the server and the browser each use their own, so pass one when your server renders the page. */
   locale?: string;
-  /** Sets the drop area's icon, text and spacing together. */
+  /** Sets the text, and the drop area's icon and spacing, together. */
   size?: FileUploadSize;
   /** The words FileUpload shows and reads, merged over `DEFAULT_FILE_UPLOAD_LABELS`. */
   labels?: Partial<FileUploadLabels>;
-  /** Classes for the outer box, which holds the label, the drop area and the list. `className` styles the drop area. */
+  /** Classes for the outer box, which holds the label, the drop area, and the list. `className` styles the drop area. */
   wrapperClassName?: string;
 }
 
 /**
  * An area to press or drop files on, which says what it takes. It checks each file against
- * `accept`, `minSize`, `maxSize` and `maxFiles`, and lists them with a remove button each.
+ * `accept`, `minSize`, `maxSize`, and `maxFiles`, and lists them with a remove button each.
  * It never uploads: your app reads the files from `onFilesChange`, or a form submits them
  * from the native input. For a plain field one line tall, use FileInput.
  */
@@ -417,7 +417,7 @@ export function FileUpload({
 
   return (
     <div
-      /* The outer box: the label, the drop area, the lines under it and the list. It takes `wrapperClassName`. */
+      /* The outer box: the label, the drop area, the lines under it, and the list. It takes `wrapperClassName`. */
       data-slot="file-upload-field"
       className={cn("flex flex-col", TEXT_CLASSES[size], wrapperClassName)}
     >
@@ -514,7 +514,7 @@ export function FileUpload({
           {limitsText && (
             <span
               id={limitsId}
-              /* The kinds, sizes and number of files the area takes. */
+              /* The kinds, sizes, and number of files the area takes. */
               data-slot="file-upload-limits"
               className={cn("text-muted", FIELD_HELPER_CLASSES[size])}
             >

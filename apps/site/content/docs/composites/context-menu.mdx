@@ -1,71 +1,19 @@
 ---
 title: "ContextMenu"
-description: "A menu of actions over an area, opened where the reader right-clicks or long-presses, or with Shift+F10 from inside it, with Menu's items, keys and submenus."
+description: "A menu of actions that opens where the reader right-clicks, or presses and holds, on something such as a card or a photo."
 ---
 
 ```tsx preview
+import { Link } from "@/ui/base/link";
 import { ContextMenu } from "@/ui/composites/context-menu";
 
-export default function PatternActions() {
+export default function PatternCard() {
   return (
     <ContextMenu
       label="Pattern actions"
+      className="grid w-full max-w-sm gap-1 rounded-lg border border-border p-6"
       items={[
-        { id: "open", label: "Open pattern" },
-        { id: "duplicate", label: "Duplicate" },
-      ]}
-    >
-      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
-        <button type="button">Eleko pattern</button>
-      </div>
-    </ContextMenu>
-  );
-}
-```
-
-## Install
-
-<Install item="context-menu" />
-
-## Usage
-
-Import ContextMenu from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
-
-```tsx
-import { ContextMenu } from "@/ui/composites/context-menu";
-```
-
-Wrap the area the menu belongs to, and pass a `label` and the `items`, the same shape [Menu](/docs/composites/menu) takes:
-
-```tsx
-<ContextMenu label="Pattern actions" items={actions}>
-  <PatternCard pattern={pattern} />
-</ContextMenu>
-```
-
-A right-click inside the area opens the menu at the pointer, in place of the browser's own. On touch screens, a long press does the same. From the keyboard, <kbd>Shift</kbd> + <kbd>F10</kbd> or the menu key opens it under whatever has focus inside the area. Focus moves onto the first item, and the items, keys and submenus work as Menu's do.
-
-## When to use it
-
-Use ContextMenu for shortcuts to the actions on one thing, such as a pattern in a grid. Readers often don't know a context menu is there, so put every action somewhere visible too, such as a [Menu](/docs/composites/menu) behind a button. These do nearby jobs:
-
-- **[Menu](/docs/composites/menu)** opens the same kind of list from a button the reader can see.
-- **[Menubar](/docs/composites/menubar)** lists an editor's menus along a bar.
-
-## Examples
-
-### Set apart an item that deletes
-
-`separatorBefore` draws a rule above an item, and `tone` colors it for what it does, as in [Menu](/docs/composites/menu#group-and-set-apart-items):
-
-```tsx preview
-import { ContextMenu } from "@/ui/composites/context-menu";
-
-export default function SetApart() {
-  return (
-    <ContextMenu
-      label="Pattern actions"
-      items={[
+        { id: "rename", label: "Rename" },
         { id: "duplicate", label: "Duplicate" },
         {
           id: "delete",
@@ -75,82 +23,213 @@ export default function SetApart() {
         },
       ]}
     >
-      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
-        <button type="button">Eleko pattern</button>
-      </div>
+      <Link href="#" variant="underline">
+        Eleko
+      </Link>
+      <p className="text-muted">Right-click this card, or press and hold it.</p>
     </ContextMenu>
   );
 }
 ```
 
-### Add a submenu and shortcuts
+## Install
 
-An item with `items` opens a submenu beside it, and `shortcut` shows a key at an item's end. Both work as in [Menu](/docs/composites/menu#open-a-submenu):
+<Install item="context-menu" />
 
-```tsx preview
+Import it from your `ui` folder:
+
+```tsx
 import { ContextMenu } from "@/ui/composites/context-menu";
-
-export default function Submenu() {
-  return (
-    <ContextMenu
-      label="Pattern actions"
-      items={[
-        { id: "duplicate", label: "Duplicate", shortcut: "⌘D" },
-        {
-          id: "move",
-          label: "Move to",
-          items: [
-            { id: "indigo", label: "Indigo collection" },
-            { id: "kola", label: "Kola collection" },
-          ],
-        },
-      ]}
-    >
-      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
-        <button type="button">Eleko pattern</button>
-      </div>
-    </ContextMenu>
-  );
-}
 ```
 
-### Leave the browser's menu in place
+## Usage
 
-`disabled` leaves the browser's own context menu, for a moment the actions don't apply, such as while the area is being edited. `longPressDelay` sets how long a touch has to be held, in milliseconds, 500 unless you set it:
+Put ContextMenu around the thing the actions are for, and pass the actions as `items`:
 
 ```tsx
 <ContextMenu
   label="Pattern actions"
-  items={actions}
-  disabled={isEditing}
-  longPressDelay={600}
+  items={[
+    { id: "rename", label: "Rename", onSelect: renamePattern },
+    { id: "duplicate", label: "Duplicate", onSelect: duplicatePattern },
+  ]}
 >
   <PatternCard pattern={pattern} />
 </ContextMenu>
 ```
 
-### Lay it out right to left
+These props are required:
 
-In a right-to-left (RTL) layout, the menu opens at the pointer as before, its items start at the right, and a submenu opens to the left.
+- `children` is the area the menu opens over, such as a card. Put a link or a button in it, so the keyboard can open the menu too.
+- `label` names the menu for screen readers, and isn't shown.
+- `items` are the actions, in order. Each has an `id`, a `label`, and an `onSelect` with what it does.
 
-This example's Arabic text names the actions, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+The items are [Menu](/docs/composites/menu)'s, so icons, groups, links, checkbox and radio items, and submenus all work here. Menu's [examples](/docs/composites/menu#examples) show each one.
+
+ContextMenu renders a `<div>` around `children`. Every other `<div>` attribute goes to it, and so do `className` and `ref`. Because of that `<div>`, it can't go around a table row or a list item. Put it inside the cell or the item instead.
+
+ContextMenu has `"use client"` at the top of its file. A server component can render it, but can't pass it a function such as `onSelect`. [Server components](/docs/guides/server-components) covers where handlers go.
+
+## When to use it
+
+Use ContextMenu as a quicker way to actions the reader can also find elsewhere, such as on files in a grid. Nothing on the page shows that it's there, so never make it the only way to an action. These do nearby jobs:
+
+- **[Menu](/docs/composites/menu)** opens the same items from a button the reader can see.
+- **[Menubar](/docs/composites/menubar)** lists an editor's actions in a bar of menus.
+- **[CommandMenu](/docs/composites/command-menu)** searches every action in your app from the keyboard.
+
+## Examples
+
+### Handle every choice in one place
+
+Instead of an `onSelect` on each item, pass one to ContextMenu. It receives the chosen item:
 
 ```tsx preview
+import { useState } from "react";
+import { Link } from "@/ui/base/link";
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function HandleEveryChoice() {
+  const [chosen, setChosen] = useState("none");
+
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      <ContextMenu
+        label="Order actions"
+        className="rounded-lg border border-border p-6"
+        items={[
+          { id: "pack", label: "Mark as packed" },
+          { id: "receipt", label: "Send the receipt" },
+        ]}
+        onSelect={(item) => setChosen(item.id)}
+      >
+        <Link href="#" variant="underline">
+          Order from Gbemi Haruna
+        </Link>
+      </ContextMenu>
+      <p role="status">Last choice: {chosen}</p>
+    </div>
+  );
+}
+```
+
+### Turn the menu off
+
+`disabled` leaves the browser's own menu in place. Use it while none of the actions apply, such as on a pattern that's only for reading:
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function TurnTheMenuOff() {
+  return (
+    <ContextMenu
+      disabled
+      label="Pattern actions"
+      className="w-full max-w-sm rounded-lg border border-border p-6"
+      items={[{ id: "rename", label: "Rename" }]}
+    >
+      <Link href="#" variant="underline">
+        Ibadandun, shared by Adeola Lawal
+      </Link>
+    </ContextMenu>
+  );
+}
+```
+
+### Change the long press
+
+On a touch screen, the menu opens once a finger has rested on the area for 500 milliseconds. Moving the finger more than a few pixels cancels it, so scrolling doesn't open the menu. `longPressDelay` changes the time:
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+export default function LongPress() {
+  return (
+    <ContextMenu
+      longPressDelay={800}
+      label="Pattern actions"
+      className="grid w-full max-w-sm gap-1 rounded-lg border border-border p-6"
+      items={[
+        { id: "rename", label: "Rename" },
+        { id: "archive", label: "Archive" },
+      ]}
+    >
+      <Link href="#" variant="underline">
+        Olokun
+      </Link>
+      <p className="text-muted">Press and hold for a little longer.</p>
+    </ContextMenu>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the items' padding, the text size, and the menu's narrowest width together, from `xs` to `3xl`. The default is `md`. Right-click an area to see its menu:
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+import { ContextMenu } from "@/ui/composites/context-menu";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-3">
+      {SIZES.map((size) => (
+        <ContextMenu
+          key={size}
+          size={size}
+          label={`Pattern actions, ${size}`}
+          className="rounded-lg border border-border p-4"
+          items={[
+            { id: "rename", label: "Rename" },
+            { id: "archive", label: "Archive" },
+          ]}
+        >
+          <Link href="#" variant="underline">
+            {size}
+          </Link>
+        </ContextMenu>
+      ))}
+    </div>
+  );
+}
+```
+
+`radius` sets the menu's corners, from `none` to `3xl`, as it does on [Menu](/docs/composites/menu#round-the-corners).
+
+### Lay it out right to left
+
+In a right-to-left layout, the menu opens to the left of the pointer, and a submenu opens to the left of its item. The link here says "Eleko pattern", and the items say "Rename" and "Move to", with "Indigo cloths" and "Kola cloths" inside it:
+
+```tsx preview
+import { Link } from "@/ui/base/link";
 import { ContextMenu } from "@/ui/composites/context-menu";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar">
+    <div dir="rtl" lang="ar" className="w-full max-w-sm">
       <ContextMenu
         label="إجراءات النقش"
+        className="rounded-lg border border-border p-6"
         items={[
-          { id: "open", label: "افتح النقش" },
-          { id: "duplicate", label: "تكرار" },
+          { id: "rename", label: "إعادة التسمية" },
+          {
+            id: "move",
+            label: "نقل إلى",
+            items: [
+              { id: "indigo", label: "أقمشة النيلة" },
+              { id: "kola", label: "أقمشة الكولا" },
+            ],
+          },
         ]}
       >
-        <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
-          <button type="button">نقش إليكو</button>
-        </div>
+        <Link href="#" variant="underline">
+          نقش إليكو
+        </Link>
       </ContextMenu>
     </div>
   );
@@ -158,55 +237,79 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <ContextMenu
-      label="Pattern actions"
-      items={[
-        { id: "open", label: "Open pattern" },
-        { id: "duplicate", label: "Duplicate" },
-      ]}
-    >
-      <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-border-strong">
-        <button type="button">Eleko pattern</button>
-      </div>
-    </ContextMenu>
+    <div className="w-full max-w-sm">
+      <ContextMenu
+        label="Pattern actions"
+        className="rounded-lg border border-border p-6"
+        items={[
+          { id: "rename", label: "Rename" },
+          {
+            id: "move",
+            label: "Move to",
+            items: [
+              { id: "indigo", label: "Indigo cloths" },
+              { id: "kola", label: "Kola cloths" },
+            ],
+          },
+        ]}
+      >
+        <Link href="#" variant="underline">
+          Eleko pattern
+        </Link>
+      </ContextMenu>
+    </div>
   );
 }
 ```
 
 ## Accessibility
 
-ContextMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component and what [Menu](/docs/composites/menu#accessibility) covers for its list:
+ContextMenu handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- <kbd>Shift</kbd> + <kbd>F10</kbd> and the menu key open it from the keyboard,
-  under the focused element, so the menu doesn't need a mouse.
-- The menu is a `menu` named by `label`, and focus moves onto its first item. <kbd>Escape</kbd> closes it and returns focus to where it was.
-- A long press opens it on touch screens that don't send a right-click.
+- The menu follows the [ARIA menu pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/), with the same roles and states as [Menu](/docs/composites/menu#accessibility)'s.
+- It opens from the keyboard too, under the link or button that has focus.
+- Opening it moves focus to its first item that isn't disabled. Closing it returns focus to where it was, unless the reader pressed or moved somewhere else.
 
 Your part:
 
-- Put something focusable inside the area, such as a button or a link, so keyboard readers can reach it to open the menu.
-- Make every action reachable some other way too, since a context menu can't be seen until it's opened.
+- Give the reader another way to every action, such as a Menu on the card. Screen readers don't say that the area has a menu.
+- Put a link or a button inside the area. Without one, nothing in it can take focus, so the keyboard can't open the menu.
+- Write a `label` that says what the actions are for, such as "Pattern actions".
+- When an item opens a [Modal](/docs/composites/modal), an [AlertDialog](/docs/composites/alert-dialog), or a [Drawer](/docs/composites/drawer), give the dialog a `finalFocus`: a ref to the link or button inside the area. The item is hidden by the time the dialog closes, so focus needs somewhere to go.
 
 ### Keyboard
 
-| Key                                         | What it does                               |
-| ------------------------------------------- | ------------------------------------------ |
-| <kbd>Shift</kbd> + <kbd>F10</kbd>, menu key | Opens the menu from focus inside the area. |
-| Arrow keys, <kbd>Home</kbd>, <kbd>End</kbd> | Move through the items, as in Menu.        |
-| <kbd>Enter</kbd>, <kbd>Space</kbd>          | Runs the focused item.                     |
-| <kbd>Escape</kbd>                           | Closes the menu, or a submenu.             |
+Once the menu is open, its keys are [Menu's](/docs/composites/menu#keyboard). These open and close it:
+
+| Key                                                | What it does                                                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| <kbd>Shift</kbd> + <kbd>F10</kbd>, or the menu key | Opens the menu, while focus is on something inside the area.                                  |
+| <kbd>Escape</kbd>                                  | Closes the submenu, or the menu when no submenu is open, and returns focus to what opened it. |
+| <kbd>Tab</kbd>                                     | Closes the menu and moves to what follows the link or button that had focus.                  |
 
 ## Styling
 
-`className` adds your classes to the area, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. The menu is Menu's panel, with Menu's slots and tokens; target `[data-slot="menu"]` in your `overrides.css` to change it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file:
+`className` adds your classes to the area, not to the menu, merged with [`cn`](/docs/utilities/cn). The area has no look of its own, so style it as you would a `<div>`:
 
-```css
-[data-slot="context-menu"]:focus-within {
-  outline: 2px dashed var(--border-focus);
+```tsx
+<ContextMenu
+  className="rounded-lg border border-border p-6"
+  label="Pattern actions"
+  items={items}
+>
+  <PatternCard pattern={pattern} />
+</ContextMenu>
+```
+
+To style the menu, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes every menu wider, Menu's and Menubar's included, because they share these parts:
+
+```css title="overrides.css"
+[data-slot="menu"] {
+  min-width: 16rem;
 }
 ```
 
-ContextMenu is your own file in `ui/composites/context-menu.tsx`, so you can also edit it directly. Its menu draws from `menu-shared.tsx`, which Menu and Menubar share.
+ContextMenu is your own code, in two files in your `ui/composites` folder. `context-menu.tsx` has the area and how the menu opens, and `menu-shared.tsx` has the panel and its items. You can edit either one there. To change the menu through your theme instead, see [Tokens](#tokens).
 
 ## API reference
 
@@ -218,17 +321,40 @@ ContextMenu is your own file in `ui/composites/context-menu.tsx`, so you can als
 
 <SlotsTable item="context-menu" />
 
+### Tokens
+
+The area reads no tokens. The menu reads the ones in this table from your [theme](/docs/theming/themes), and [Menu's table](/docs/composites/menu#tokens) has the rest, for tones, descriptions, and shortcuts. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                         | Used for                                              |
+| ----------------------------- | ----------------------------------------------------- |
+| `--surface-raised`            | The menu's background                                 |
+| `--border`                    | The menu's border, and the lines between items        |
+| `--elevation-3`               | The shadow under the menu                             |
+| `--text`                      | An item's text                                        |
+| `--neutral-soft`              | The fill of an item on hover or with focus            |
+| `--border-focus`              | The focus ring                                        |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl` |
+| `--density`                   | The padding, the gaps, and the menu's narrowest width |
+| `--type-root`, `--type-ratio` | The text size at each `size`                          |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the area or the menu. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
 ### Types and exports
 
 <TypesAndExports item="context-menu" />
+
+The type of one item, `MenuItem`, is in `menu-shared.tsx`, beside it in your `ui/composites` folder.
 
 ## Related
 
 <Cards>
   <Card title="Menu" href="/docs/composites/menu">
-    The same list behind a button.
+    The same items, opened from a button the reader can see.
   </Card>
   <Card title="Menubar" href="/docs/composites/menubar">
-    An editor's menus along a bar.
+    Several menus side by side, as at the top of an editor.
+  </Card>
+  <Card title="CommandMenu" href="/docs/composites/command-menu">
+    Every action in your app, found by typing.
   </Card>
 </Cards>

@@ -1,0 +1,109 @@
+---
+title: "Typography"
+description: "Make your app's text larger, smaller, looser, or heavier, and find the variable and class for every text size, heading, weight, and font."
+---
+
+Two values in your theme file set your text sizes: how large `text-base` is, and how much larger each step is than the one before. Components pick their text sizes from those steps, so they grow and shrink together:
+
+```tsx preview
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+
+export default function ThemeType() {
+  return (
+    <div className="grid w-full max-w-md justify-items-start gap-3">
+      <Badge>New</Badge>
+      <h3>Moonlight over Osogbo</h3>
+      <p>Hand-drawn with a feather, then dyed four times for a deep indigo.</p>
+      <Button>Order the cloth</Button>
+    </div>
+  );
+}
+```
+
+The samples on this page show this site's theme, Lilac. Your app uses the same names with its own theme's sizes. To change the typeface, see [Use your own fonts](/docs/theming/fonts).
+
+To try the examples on this page in your app, add the components they use with `npx adire-ui add badge button`.
+
+## Change the size of all text
+
+Edit these in the `@theme` block of your theme file, between the `Style:` comments:
+
+```css title="adire-ui/themes/default.css"
+--type-root: 1.0625rem;
+--type-ratio: 1.2;
+```
+
+- `--type-root` is the size of `text-base`. Raise it, and every step gets larger.
+- `--type-ratio` sets how far apart the steps are. Raise it, and large text gets larger while small text gets smaller.
+- `--type-floor` is the smallest size, `text-2xs`. It's set on its own, so small badges stay readable whatever the other two are.
+
+Your own text with no size class, such as a plain paragraph, stays at the browser's size, usually 16 pixels. To have it follow your theme, add `text-base` to your `<body>`.
+
+Headings have [sizes of their own](#headings), so change those too if you change these a lot.
+
+## Text sizes
+
+`text-base` is `--type-root`. Each step up from it multiplies by `--type-ratio`, and each step down divides by it:
+
+<ThemeValues group="textSizes" />
+
+These are Tailwind CSS's own class names with your theme's sizes, so they change on your elements too. Classes your theme doesn't set, such as `text-5xl`, keep Tailwind CSS's sizes.
+
+A component's `size` prop picks the step, and the component pages show what each size looks like. To change which step a size uses in every component, edit the maps in [`scales.ts`](/docs/utilities/scales).
+
+One more size is for form fields. `text-control` is the same as `text-base`, but never less than 16 pixels, because Safari on a phone zooms in on a field with smaller text. Input uses it at its default size.
+
+## Line height
+
+`--prose-leading` is the line height of body text, as a multiple of its size. Your theme file sets it twice, in `@theme` and again in `:root`. The one in `:root` is the one your app uses, so change both to keep them the same:
+
+```css title="adire-ui/themes/default.css"
+--prose-leading: 1.7;
+```
+
+Larger text needs less space between its lines. Each step above `text-base` takes away `--type-tighten` once more, down to a line height of 1. A text class sets the matching line height with the size, from a variable named after it, such as `--text-lg--line-height`. To set another on one element, add a class such as `leading-tight`.
+
+## Headings
+
+These are the headings you write yourself, as plain `h1` to `h6` elements, and the ones that come from Markdown or a content management system:
+
+<ThemeValues group="headings" />
+
+The first three grow with the width of the window, between a smallest and a largest size. Edit them in the `:root` block of your theme file:
+
+```css title="adire-ui/themes/default.css"
+--heading-1: clamp(1.75rem, 1.5rem + 1.5vw, 2.5rem);
+```
+
+Four more variables set the rest of a heading's look, and have no classes:
+
+| Variable                                         | What it sets                       |
+| ------------------------------------------------ | ---------------------------------- |
+| `--heading-weight`                               | How heavy every heading is         |
+| `--heading-leading`                              | The line height of every heading   |
+| `--heading-1-tracking` to `--heading-3-tracking` | The letter spacing of `h1` to `h3` |
+
+A title inside a component, such as a Card's, doesn't use these sizes or `--heading-weight`. It takes the ones that suit the component. A class on one of your headings also wins, so `<h2 className="text-lg">` is the size of `text-lg`.
+
+## Weights
+
+Your theme sets four weights:
+
+<ThemeValues group="weights" />
+
+These are Tailwind CSS's class names with your theme's values. The other weights, such as `font-light`, keep Tailwind CSS's own. Some themes use a weight between the usual hundreds, such as 650, which only shows if your font has it. [Choose a font with enough weights](/docs/theming/fonts#choose-a-font-with-enough-weights) covers that.
+
+## Fonts
+
+Each variable holds a list of fonts, and the browser uses the first one the reader has:
+
+<ThemeValues group="fonts" />
+
+Don't edit these to use your own font. Each list looks first at a variable you can set, such as `--font-family` for body text. [Use your own fonts](/docs/theming/fonts) shows how to load one.
+
+## Next steps
+
+- [Use your own fonts](/docs/theming/fonts): load a typeface and give it to your theme.
+- [Styles](/docs/theming/styles): change text, corners, and spacing together.
+- [Spacing](/docs/theme-parts/spacing): the space around the text in every component.

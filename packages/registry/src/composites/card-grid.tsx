@@ -64,7 +64,7 @@ export interface CardGridProps<Row>
    * @default 12
    */
   defaultPageSize?: number;
-  /** The items to show. CardGrid pages them itself unless you pass `page`. */
+  /** The items to show. CardGrid pages them itself unless you pass `page` or `list`; then pass only that page's items. */
   items: Row[];
   /** Returns a stable, unique id for an item. It's the React key. */
   itemKey: (item: Row) => string;
@@ -77,7 +77,7 @@ export interface CardGridProps<Row>
    * never wider than the grid, so a narrow screen shows one column.
    */
   minItemWidth?: string;
-  /** The space between items. */
+  /** The space between items, as a step on the theme's spacing. */
   gap?: CardGridGap;
   /** Replaces the grid with a loading state, or with `renderSkeleton` placeholders, for the first fetch when there are no items to keep. */
   loading?: boolean;
@@ -102,7 +102,7 @@ export interface CardGridProps<Row>
   labels?: Partial<CardGridLabels>;
   /**
    * The list's state from `useListControls` with paging. Draws the toolbar with its search,
-   * filters and sort, the applied-filter chips and a "Nothing matches" state, and drives
+   * filters, and sort, the applied-filter chips, and a "Nothing matches" state, and drives
    * the paging, as DataTable's `list` does.
    */
   list?: UseListControlsResult<string, "paged">;
@@ -113,15 +113,15 @@ export interface CardGridProps<Row>
    * @default 2
    */
   headingLevel?: CardGridHeadingLevel;
-  /** Replaces the toolbar, such as with a `DataTableToolbar` holding the parts you want; false drops it. With `list`. */
+  /** Replaces the toolbar, such as with a `DataTableToolbar` holding the parts you want, or `false` drops it. With `list`. */
   toolbar?: ReactNode | false;
-  /** Replaces the row of applied-filter chips; false drops it. With `list`. */
+  /** Replaces the row of applied-filter chips, or `false` drops it. With `list`. */
   chips?: ReactNode | false;
-  /** Content under the grid in place of the paging bar, such as a "Load more" button for a list you grow in place. Set `paged={false}` with it. */
+  /** Content centered under the grid, such as a "Load more" button for a list you grow in place. Set `paged={false}` with it, so the paging bar doesn't show too. */
   loadMore?: ReactNode;
 }
 
-/** CardGrid's words: the paging's, the list's and the grid's own. */
+/** CardGrid's words: the paging's, the list's, and the grid's own. */
 export interface CardGridLabels extends PagingLabels, DataTableListLabels {
   /** The text the default loading state shows and announces. */
   loading: string;
@@ -149,7 +149,7 @@ export const DEFAULT_CARD_GRID_LABELS: CardGridLabels = {
 
 /**
  * Shows records as a grid of your own cards in a named list, with paging built in. It
- * owns the layout, the list semantics and the loading, busy and empty states; each card
+ * owns the layout, the list semantics, and the loading, busy, and empty states. Each card
  * comes from `renderItem`.
  */
 export function CardGrid<Row>({
@@ -238,7 +238,7 @@ export function CardGrid<Row>({
   const frame = (body: ReactNode) =>
     controls ? (
       <div
-        /* The box holding the toolbar, chips and grid, with `list`. */
+        /* The box holding the toolbar, chips, and grid, with `list`. */
         data-slot="card-grid-container"
         className="flex w-full flex-col gap-3"
       >
@@ -367,7 +367,7 @@ export function CardGrid<Row>({
         <PageBar
           slots={{
             bar: {
-              /* The bar under the grid, holding the count, the items-per-page control and the pages. */
+              /* The bar under the grid, holding the range line, the items-per-page control, and the page controls. */
               "data-slot": "card-grid-page-bar",
             },
             rows: {

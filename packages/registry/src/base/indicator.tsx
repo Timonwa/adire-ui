@@ -40,20 +40,17 @@ export interface IndicatorProps extends ComponentProps<"span"> {
   children: ReactNode;
   /** The number to show, such as unread messages. Without it, the badge is a dot. */
   count?: number;
-  /**
-   * The largest number shown; above it, the badge shows `max` and a plus, such as "99+".
-   * @default 99
-   */
+  /** The largest number shown; above it, the badge shows `max` and a plus, such as "99+". */
   max?: number;
   /** Shows the badge when `count` is 0, which it hides by default. */
   showZero?: boolean;
-  /** Hides the badge, such as once everything is read, while keeping the element. */
+  /** Hides the badge and its `label`, such as once everything is read, while keeping the element. */
   hidden?: boolean;
-  /** The corner the badge sits on. @default "top-end" */
+  /** The corner the badge sits on. `start` and `end` follow the reading direction. */
   placement?: IndicatorPlacement;
-  /** The badge's color. @default "danger" */
+  /** The badge's color. */
   tone?: IndicatorTone;
-  /** Words screen readers read for the badge, such as "3 unread messages". Without it, the badge is decoration. */
+  /** Words screen readers read for the badge, such as "3 unread messages". Without it, screen readers skip the badge. */
   label?: string;
 }
 

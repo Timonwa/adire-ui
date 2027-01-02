@@ -1,0 +1,112 @@
+---
+title: "Shadows"
+description: "Make shadows deeper, softer, or flat across your app, and find the variable and class for each level, for buttons, and for glass."
+---
+
+Shadows show what sits above the page: a card a little, a dialog a lot. Three values in your theme shape all of them, so one change makes the whole app flatter or deeper. Each level is an `elevation` on [Card](/docs/composites/card):
+
+```tsx preview
+import { Card } from "@/ui/composites/card";
+
+const LEVELS = ["1", "2", "3", "4"] as const;
+
+export default function Levels() {
+  return (
+    <div className="grid w-full max-w-lg grid-cols-2 gap-8 sm:grid-cols-4">
+      {LEVELS.map((level) => (
+        <Card key={level} elevation={level}>
+          Level {level}
+        </Card>
+      ))}
+    </div>
+  );
+}
+```
+
+To try the examples on this page in your app, add the component they use with `npx adire-ui add card`.
+
+## Change every shadow
+
+Edit these in the `@theme` block of your theme file, between the `Style:` comments:
+
+```css title="adire-ui/themes/default.css"
+--depth-y: 2px;
+--depth-blur: 8px;
+--depth-alpha: 0.08;
+```
+
+- `--depth-y` is how far a shadow falls below its surface.
+- `--depth-blur` is how soft its edge is. `0px` gives a hard edge. Keep the unit, because each level is worked out from it.
+- `--depth-alpha` is how dark it is, from `0` to `1`. For an app with no shadows, set it to `0`. Menus and dialogs keep their borders, so they still stand apart from the page.
+
+To try values first, move **Shadow distance**, **Shadow blur**, and **Shadow strength** in the [theme builder](/builder).
+
+### Change the color
+
+`--shadow-hue` is the color of every shadow, as red, green, and blue numbers with commas between them. It's set once for each mode, so change it in `:root`, in `[data-mode="dark"]`, and in the copy inside `@media (prefers-color-scheme: dark)`:
+
+```css title="adire-ui/themes/default.css"
+--shadow-hue: 40, 30, 80;
+```
+
+## Every shadow
+
+Each of these multiplies the three values by numbers of its own. The samples show this site's theme, Lilac, and are harder to see in dark mode, where the page is already dark:
+
+<ThemeValues group="shadows" />
+
+Use the classes on your own elements. Tailwind CSS's shadows, such as `shadow-md`, still work, but don't follow your theme.
+
+## Change one component
+
+Card and Banner take a level in `elevation`, or you can add a class to any component. To change one kind of component everywhere, select its slot in your `overrides.css`:
+
+```css title="overrides.css"
+[data-slot="popover"] {
+  box-shadow: var(--elevation-4);
+}
+```
+
+`popover` is the name of Popover's panel. Each component's page lists its names under **Slots**.
+
+Setting `--depth-y` or the other two values on a component does nothing, because the levels have already been worked out for the whole page.
+
+## Glass
+
+Glass is a see-through panel that blurs what's behind it. No Adire UI component uses it, so it's there for your own panels over a photo or a gradient. `glass-surface` puts it all together: the fill, the border, the blur, and the shadow:
+
+```tsx preview
+export default function Glass() {
+  return (
+    <div className="w-full rounded-xl bg-linear-to-r from-primary-300 to-secondary-300 p-8">
+      <div className="glass-surface mx-auto max-w-xs rounded-lg p-4 text-base-950">
+        Night market, Friday at six
+      </div>
+    </div>
+  );
+}
+```
+
+For a small button that moves on hover, use `glass-control`. It looks the same without the blur, which browsers redraw on every frame of a movement.
+
+Both read these colors, and `--glass-shadow` from the table of shadows:
+
+<ThemeValues group="glass" />
+
+Text on glass is only as readable as what's behind it. Check it over the lightest and darkest parts of the picture.
+
+## Blur
+
+`--blur-sm` is how much [Overlay](/docs/base/overlay) blurs the page behind it. It also sets Tailwind CSS's `blur-sm` and `backdrop-blur-sm` classes on your own elements. Change it in the `@theme` block:
+
+```css title="adire-ui/themes/default.css"
+--blur-sm: 4px;
+```
+
+Your theme has one more effect, `--gradient-ambient`, the soft glow behind a featured section. [Gradients](/docs/guides/gradients#use-the-themes-ambient-gradient) shows how to use it.
+
+## Next steps
+
+- [Colors](/docs/theme-parts/colors): the surfaces these shadows fall from.
+- [Styles](/docs/theming/styles): change shadows, corners, and spacing together.
+- [Layers](/docs/theme-parts/layers): which element sits on top when two overlap.

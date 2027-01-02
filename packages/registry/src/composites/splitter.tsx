@@ -21,45 +21,30 @@ export type SplitterOrientation = (typeof SPLITTER_ORIENTATIONS)[number];
 
 /** Splitter's props, plus every `<div>` attribute. */
 export interface SplitterProps extends Omit<ComponentProps<"div">, "children"> {
-  /** The two panels, in order: the first is the one the size measures. */
+  /** The two panels, in order. `size` is the first one's share of the space. */
   children: [ReactNode, ReactNode];
   /** The separator's accessible name, such as "Resize the pattern list". */
   label: string;
-  /**
-   * How the panels sit: side by side, or one above the other.
-   * @default "horizontal"
-   */
+  /** How the panels sit: side by side, or one above the other. */
   orientation?: SplitterOrientation;
-  /** The first panel's share of the space, as a percentage, to control it. Pair it with `onSizeChange`. */
+  /** The first panel's share of the space, as a percentage such as `40`, to control it. Pair it with `onSizeChange`. */
   size?: number;
-  /**
-   * The first panel's share at first, when you don't pass `size`.
-   * @default 50
-   */
+  /** The first panel's share at first, as a percentage, when you don't pass `size`. */
   defaultSize?: number;
-  /** Called with the first panel's new share, as a percentage. */
+  /** Called with the first panel's new share, as a percentage, rounded to one decimal place. It runs all through a drag. */
   onSizeChange?: (size: number) => void;
-  /**
-   * The smallest share the first panel may take.
-   * @default 10
-   */
+  /** The smallest share the first panel can take, as a percentage. */
   min?: number;
-  /**
-   * The largest share the first panel may take.
-   * @default 90
-   */
+  /** The largest share the first panel can take, as a percentage. */
   max?: number;
-  /**
-   * How much an arrow key moves the separator, in percentage points.
-   * @default 5
-   */
+  /** How much an arrow key moves the separator, in percentage points. */
   step?: number;
 }
 
 /**
  * Two panels with a separator between them the reader drags or moves with the arrow
- * keys, such as a list beside the pattern it opens. It's the ARIA window splitter
- * pattern: the separator is focusable and reports the first panel's share as its value.
+ * keys, such as a list beside the pattern it opens. It follows the ARIA window splitter
+ * pattern, so screen readers say the first panel's share as the separator's value.
  */
 export function Splitter({
   children,

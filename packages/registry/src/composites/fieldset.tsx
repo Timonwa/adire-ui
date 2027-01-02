@@ -13,11 +13,11 @@ import {
 
 /** A value of `size`: the legend's and the helper lines' text size and the gap between controls, from `xs` to `3xl`. */
 export type FieldsetSize = Size;
-/** The values `layout` takes: one under another, side by side, or in equal columns. */
+/** The values of `layout`: one under another, side by side, or in equal columns. */
 export const FIELDSET_LAYOUTS = ["stack", "row", "columns"] as const;
 /** A value of `layout`: how the controls inside the group are arranged. */
 export type FieldsetLayout = (typeof FIELDSET_LAYOUTS)[number];
-/** The values `variant` takes: no frame, or a border around the group with the legend set into it. */
+/** The values of `variant`: no frame, or a border around the group with the legend set into it. */
 export const FIELDSET_VARIANTS = ["plain", "outline"] as const;
 /** A value of `variant`: whether the group has a frame. */
 export type FieldsetVariant = (typeof FIELDSET_VARIANTS)[number];
@@ -65,7 +65,7 @@ const SIZES: Record<
 
 const WIDEST_GAP = "1.5rem";
 
-/** Fieldset's props, plus every `<fieldset>` attribute, such as `disabled`. */
+/** Fieldset's props, plus every `<fieldset>` attribute, such as `disabled`, which turns off every control inside. */
 export interface FieldsetProps extends Omit<
   ComponentProps<"fieldset">,
   "children"
@@ -74,7 +74,7 @@ export interface FieldsetProps extends Omit<
   legend: ReactNode;
   /** A description under the legend for the whole group. Screen readers read it with the group's name, through `aria-describedby`. */
   description?: ReactNode;
-  /** An error message for the whole group, under the description. It sets `aria-invalid` on the `<fieldset>`. Pass `true` to mark it invalid with no message. */
+  /** An error message for the whole group, under the description. It sets `aria-invalid` on the `<fieldset>`, not on the controls inside. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
   /** Sets the text size of the legend and the lines under it, and the gap between controls. Each control keeps its own `size`. */
   size?: FieldsetSize;
@@ -88,12 +88,11 @@ export interface FieldsetProps extends Omit<
    * narrower than `minColumnWidth`, such as on a phone. Unset, it has as many as fit.
    */
   columns?: number;
-  /** The narrowest a column gets in the `columns` layout, as a CSS length. */
+  /** The narrowest a column gets in the `columns` layout, as a CSS length, such as `10rem`. */
   minColumnWidth?: string;
   /**
-   * `outline` draws a border around the group, with the legend set into its top edge,
-   * to set one group apart from the fields around it.
-   * @default "plain"
+   * How the group is framed: `plain` has no border, and `outline` draws one with the
+   * legend set into its top edge, to set the group apart from the fields around it.
    */
   variant?: FieldsetVariant;
   /** Hides the legend from view but keeps it for screen readers, for a group a heading nearby already names. */
@@ -144,7 +143,7 @@ export function Fieldset({
 
   return (
     <fieldset
-      /* The `<fieldset>` around the whole group. */
+      /* The `<fieldset>` around the whole group. It takes `className`. */
       data-slot="fieldset"
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}

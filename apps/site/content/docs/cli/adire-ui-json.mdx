@@ -1,15 +1,17 @@
 ---
 title: "adire-ui.json"
-description: "The file where the CLI records your app's folders, import aliases, active theme and every installed item with its files."
+description: "What each setting in `adire-ui.json` does, when to change one by hand, and how to fix a file the CLI can't read."
 ---
 
-`adire-ui.json` tells the CLI where Adire UI lives in your app and what's installed. [`init`](/docs/cli/init) writes it and the other commands keep it up to date. Commit it with your app.
+`adire-ui.json` records how Adire UI is set up in your app. It says where files go, which theme is active, and which version of each component you have. [`init`](/docs/cli/init) creates it, and the other commands read it and keep it up to date.
 
-It sits beside your app's `package.json`. In a monorepo with a shared UI package, it sits in that package, and commands find it from any app in the workspace.
+Commit it with your code. Without it, the CLI can't tell which files are Adire UI's or which ones you've edited.
 
-## A sample
+It sits next to your app's `package.json`. In a monorepo with a shared UI package, it's in that package, and every app uses that one.
 
-This is the file for a Next.js app with a `src/` folder, shortened to one installed item. `<version>` and `<hash>` stand for values the CLI writes:
+## What it looks like
+
+This is the file in a Next.js app with one component added, shortened to one entry under `installed`:
 
 ```json title="adire-ui.json"
 {
@@ -26,58 +28,95 @@ This is the file for a Next.js app with a `src/` folder, shortened to one instal
   },
   "installed": {
     "button": {
-      "version": "<version>",
+      "version": "1.0.0",
       "files": {
-        "src/ui/base/button.tsx": "<hash>"
+        "src/ui/base/button.tsx": "95294c94647fa258"
       }
     }
   }
 }
 ```
 
-## Fields
+## Settings
 
-Paths are relative to the folder that holds `adire-ui.json`:
+Every path starts from the folder that holds `adire-ui.json`:
 
-| Field                   | What it holds                                                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `theme`                 | The active theme's name. Change it with [`theme`](/docs/cli/theme), which also changes the import in `adire-ui/index.css`. |
-| `stylesheet`            | Your app's main stylesheet, the one that imports Tailwind CSS.                                                             |
-| `css`                   | The folder with Adire UI's stylesheets and your themes.                                                                    |
-| `ui.dir`, `ui.import`   | Where components install, into `base/` and `composites/` folders, and the path your code imports them from.                |
-| `lib.dir`, `lib.import` | Where helpers install, into a `utils/` folder, and the path your code imports them from.                                   |
-| `registry`              | The [registry](/docs/cli/registry) to install from, as a URL or a folder. It's there only when you gave `init` one.        |
-| `installed`             | Each installed item, the version it came from and its files, each with a hash of what the CLI wrote.                       |
+| Setting      | What it is                                                                                                                                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme`      | The active theme's name. Change it with [`npx adire-ui theme`](/docs/cli/theme), which also changes the stylesheet that loads it.                                                                                                  |
+| `stylesheet` | Your app's main stylesheet, the one that imports Tailwind CSS and Adire UI.                                                                                                                                                        |
+| `css`        | The folder with Adire UI's stylesheets and your themes.                                                                                                                                                                            |
+| `ui`         | Where components go. `dir` is the folder, which has `base` and `composites` in it. `import` is how your code imports from it.                                                                                                      |
+| `lib`        | Where helpers go. `dir` is the folder, which has `utils` in it. `import` is how your code imports from it.                                                                                                                         |
+| `registry`   | Another copy of the registry to read from, a URL or a folder. It's there only if you gave `init` a [`--registry`](/docs/cli/registry#use-another-copy), or added it yourself. Without it, the CLI reads Adire UI's latest release. |
+| `installed`  | Everything Adire UI added, by name, each with its version and its files. The CLI writes this part.                                                                                                                                 |
 
-## How your edits are tracked
+The code after each file is a fingerprint of what Adire UI wrote. When your file no longer matches it, the CLI knows you've edited the file. That's how [`update`](/docs/cli/update) knows which files to replace and which to merge, and how `remove` knows to warn you.
 
-A file's hash is a short fingerprint of its content. When a file no longer matches its hash, you've edited it. [`update`](/docs/cli/update) then merges into the file instead of replacing it, and [`remove`](/docs/cli/remove) asks before deleting it.
+## Change it by hand
 
-A theme written from a preset isn't in `installed`. It's your own file, so `update` leaves it alone.
+Most changes have a command, so you rarely edit this file. These are the ones that don't:
 
-## Edit it by hand
+- **You want to use another registry, or stop using one.** Set `registry`, or delete it.
+- **You deleted one of Adire UI's themes.** Delete its `theme-<name>` entry from `installed`.
+- **You moved or renamed your main stylesheet.** Set `stylesheet` to its new path. If it's in another folder now, also correct the path in its `@import "./adire-ui/index.css";` line.
+- **You [moved a folder](#move-a-folder) of Adire UI's files, or [changed your import alias](#change-your-import-alias).** Each takes a few steps.
 
-You can change `ui`, `lib` and their import paths before you add components. The CLI doesn't move files that are already installed.
+Then run [`npx adire-ui doctor`](/docs/cli/doctor) to check the result.
 
-Leave `installed` to the CLI. With a wrong hash, `update` can't tell your edits from Adire UI's own code.
+<Callout type="warning" title="Don't run init after you change a folder">
 
-## Errors and fixes
+`init` works out `css`, `ui`, and `lib` again each time, so it undoes your change and adds a second copy of the files it can't find. To put back a file that's missing, run [`npx adire-ui update`](/docs/cli/update) instead.
 
-| Message                                                                                           | Fix                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Adire UI isn't set up here yet. Run npx adire-ui init first.`                                    | Run the command in the folder that holds `adire-ui.json`. If it's there, check that it's valid JSON and has `theme`, `stylesheet`, `css`, `ui` and `lib`. |
-| `Several packages here have an adire-ui.json (<names>); run the command inside the one you mean.` | In a monorepo with more than one, run the command in the package you want to change.                                                                      |
+</Callout>
 
-## Related
+### Move a folder
 
-<Cards>
-  <Card title="init" href="/docs/cli/init">
-    Set Adire UI up and write this file.
-  </Card>
-  <Card title="Registry" href="/docs/cli/registry">
-    How the CLI chooses where to install from.
-  </Card>
-  <Card title="Install in a monorepo" href="/docs/get-started/monorepo">
-    Share one set of components between apps.
-  </Card>
-</Cards>
+Commit your work, then move the folder and tell Adire UI where it is:
+
+1. In `adire-ui.json`, set the folder's new path: `dir` under `ui` or `lib`, or `css` for the stylesheets.
+2. Replace the old path with the new one everywhere under `installed`. The CLI treats a file with no entry as one you made.
+3. If your code now imports from another path, such as `@/components/ui`, set `import` to it, and change the imports in your own files.
+4. If you moved the stylesheets, correct the path to `adire-ui/index.css` in your main stylesheet.
+5. Run `npx adire-ui update`. It rewrites the imports in Adire UI's files that you haven't edited, and brings everything to the latest version. If you changed `import`, also see to the files you've edited, as [after a new alias](#change-your-import-alias).
+
+In a shared UI package, `import` is the package's name and stays the same. Change the folder in the package's `exports` instead.
+
+### Change your import alias
+
+Change the alias in your TypeScript config and build config first, and the imports in your own files, such as `ThemeModeScript`'s in your layout. Then set `import` under both `ui` and `lib` to the new alias, such as `~/ui` and `~/lib`, and run `npx adire-ui update`, which rewrites the imports in the files you haven't edited. It also brings everything to the latest version.
+
+`update` keeps the files you've edited as they are. Change the imports in those by hand. From then on, `update` can't merge new versions into them, because their record was made with the old alias. Compare each one with [`diff`](/docs/cli/diff) and copy in what you want, or [replace it](/docs/cli/update#go-back-to-adire-uis-version).
+
+## Fix a problem
+
+If the CLI says `Adire UI isn't set up here yet` in a folder that has this file, it can't read it. The file isn't valid JSON, or it has lost `theme`, `stylesheet`, `css`, `ui`, or `lib`. Two causes are common:
+
+- **A merge in Git left conflict markers in it.** Keep the `installed` entries from both sides, and delete the marker lines. If both sides have an entry for the same component, keep the one from the side whose files you kept. Git often puts a marker inside an entry, so check that each entry has its own closing braces and that a comma separates every two.
+- **It was edited by hand.** Look for a missing or extra comma, or a missing quote. You can also restore the file from Git.
+
+<Callout type="warning" title="Fix the file before you run init">
+
+`init` treats a file it can't read as no file, and writes a new one without your record of components.
+
+</Callout>
+
+### Replace a lost file
+
+If the file is gone, restore it from Git. If Git doesn't have it, build the record again:
+
+1. Look in `adire-ui/index.css` for the theme it imports, such as `./themes/ocean.css`. Run `npx adire-ui init --theme ocean` with that name. Without it, `init` records the default theme.
+2. Run [`npx adire-ui add`](/docs/cli/add) with the name of each component you have. Files that match the latest version are recorded. For a file that's older or edited, `add` says it kept your own.
+3. Run `npx adire-ui diff` to see how the files it kept differ.
+4. Replace the components you never edited, such as with `npx adire-ui update button --overwrite`. In the ones you did edit, copy in the changes you want from the comparison.
+
+Don't skip the last step, because from then on `update` counts every line that still differs as your own edit.
+
+If you have other Adire UI themes in `adire-ui/themes/`, record each one with `add`, such as `npx adire-ui add theme-default`. Otherwise `update` doesn't keep them up to date.
+
+If your app read from [another registry](/docs/cli/registry#use-another-copy), give `init` its `--registry` too.
+
+## Next steps
+
+- [Update your components](/docs/cli/update) and keep your edits.
+- [Read from another registry](/docs/cli/registry), such as a pinned version.

@@ -85,7 +85,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, gaps, text and spinner size together"
+          "description": "The padding, gaps, text, and spinner size together"
         },
         {
           "name": "variant",
@@ -97,7 +97,7 @@
           ],
           "required": false,
           "default": "\"plain\"",
-          "description": "Whether the panel draws a box: none, a border or a dashed border"
+          "description": "Whether the panel draws a box: none, a border, or a dashed border"
         },
         {
           "name": "actions",

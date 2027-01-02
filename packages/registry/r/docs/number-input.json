@@ -22,7 +22,7 @@
           "name": "onValueChange",
           "type": "(value: number | null) => void",
           "required": false,
-          "description": "Called with the new number, or null when emptied"
+          "description": "Called with the new number, or `null` when the field is emptied"
         },
         {
           "name": "min",
@@ -47,20 +47,20 @@
           "name": "largeStep",
           "type": "number",
           "required": false,
-          "default": "10 steps",
+          "default": "10 times `step`",
           "description": "How much Page Up and Page Down change the number"
         },
         {
           "name": "locale",
           "type": "string",
           "required": false,
-          "description": "The locale to show and read the number in"
+          "description": "The locale to show and read the number in, such as `de-DE`"
         },
         {
           "name": "formatOptions",
           "type": "Intl.NumberFormatOptions",
           "required": false,
-          "description": "How to show the number, such as a currency, a percentage or a unit, through Intl.NumberFormat"
+          "description": "How to show the number, such as a currency, a percentage, or a unit, through `Intl.NumberFormat`"
         },
         {
           "name": "hint",
@@ -72,13 +72,13 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A description under the field"
+          "description": "A description under the field, read with it through `aria-describedby`"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description; sets `aria-invalid` and the danger border"
         },
         {
           "name": "size",
@@ -94,7 +94,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The field's and the buttons' size"
+          "description": "The field's height, padding, and text size, and the step buttons' with them"
         },
         {
           "name": "variant",
@@ -112,13 +112,13 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Hides the step buttons"
+          "description": "Hides the step buttons, and leaves typing and the arrow keys"
         },
         {
           "name": "labels",
           "type": "Partial<NumberInputLabels>",
           "required": false,
-          "description": "The step buttons' names"
+          "description": "The step buttons' accessible names"
         },
         {
           "name": "disabled",
@@ -165,7 +165,7 @@
   "slots": [
     {
       "slot": "number-input",
-      "part": "The number field itself, renamed from InputGroup's slot."
+      "part": "The input. The label, the frame, and the parts around it keep InputGroup's slots."
     }
   ],
   "setup": "import { NumberInput } from \"@/ui/composites/number-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
@@ -197,7 +197,7 @@
     {
       "name": "FormatOptions",
       "kind": "example",
-      "description": "`formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit or a set number of decimals.",
+      "description": "`formatOptions` sets how the number is written: any option `Intl.NumberFormat` takes, such as a currency, a percentage, a unit, or a set number of decimals.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\", maxWidth: \"20rem\" }}>\n  <NumberInput\n    label=\"Currency\"\n    defaultValue={12500}\n    step={500}\n    formatOptions={{\n      style: \"currency\",\n      currency: \"NGN\",\n      currencyDisplay: \"narrowSymbol\",\n    }}\n  />\n  <NumberInput\n    label=\"Percent\"\n    defaultValue={0.15}\n    step={0.05}\n    formatOptions={{ style: \"percent\" }}\n  />\n  <NumberInput\n    label=\"Unit\"\n    defaultValue={12}\n    formatOptions={{ style: \"unit\", unit: \"meter\" }}\n  />\n  <NumberInput\n    label=\"Two decimals\"\n    defaultValue={2.5}\n    step={0.25}\n    formatOptions={{ minimumFractionDigits: 2 }}\n  />\n</div>"
     },
     {

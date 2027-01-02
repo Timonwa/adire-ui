@@ -17,7 +17,7 @@ const meta = {
       control: "inline-radio",
       options: [...LINK_VARIANTS],
       description:
-        "How the link looks: plain takes the look of the text around it, underline colors and underlines it",
+        "How the link looks: `plain` takes the look of the text around it, and `underline` colors and underlines it",
     },
     disabled: {
       control: "boolean",
@@ -27,7 +27,7 @@ const meta = {
     external: {
       control: "boolean",
       description:
-        "Opens another site in a new tab, with a hardened `rel`, an arrow and a note for screen readers",
+        'Opens another site in a new tab, with `rel="noopener noreferrer"`, an arrow, and a note for screen readers',
     },
     newTabLabel: {
       control: "text",
@@ -51,7 +51,7 @@ const meta = {
     },
     as: {
       control: false,
-      description: 'Replaces the router link for this one link, such as "a"',
+      description: 'Replaces the router link for this one link, such as `"a"`',
     },
   },
 } satisfies Meta<typeof Link>;
@@ -102,7 +102,7 @@ export const Variants: Story = {
   ),
 };
 
-/** A link to another site: it opens a new tab, says so to screen readers and ends in an arrow. */
+/** A link to another site: it opens a new tab, says so to screen readers, and ends in an arrow. */
 export const External: Story = {
   args: {
     href: "https://example.com/patterns",

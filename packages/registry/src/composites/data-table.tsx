@@ -109,7 +109,7 @@ export type DataTableSort = Sort;
 
 /** The values `layout` takes. */
 export const DATA_TABLE_LAYOUTS = ["auto", "fixed"] as const;
-/** A value of `variant`: `plain` draws a line between rows, `outline` adds a frame and a filled header, and `bordered` draws a line around every cell too. */
+/** A value of `variant`: `plain` draws a line between rows, `outline` adds a frame and a filled header, and `bordered` also draws lines between the columns. */
 export type DataTableVariant = TableVariant;
 /** The values a column's `align` takes. */
 export const DATA_COLUMN_ALIGNS = ["start", "center", "end"] as const;
@@ -171,15 +171,15 @@ const SKELETON_ALIGN: Record<DataColumnAlign, string> = {
 export interface DataColumn<Row> {
   /** A stable id for the column. It's also the `columnId` that `onSortChange` reports. */
   id: string;
-  /** The column's header, shown in the header row. */
+  /** The column's name, shown in the header row. In a `resizable` column, its text also names the handle. */
   header: ReactNode;
   /** Returns what the cell shows for a row, already formatted, such as a price with its currency. */
   cell: (row: Row) => ReactNode;
   /** Aligns the column. Use `end` for numbers, so their digits line up, and `center` for short marks such as a status dot. */
   align?: DataColumnAlign;
-  /** Makes the header a button that reports a sort through `onSortChange`. */
+  /** Makes the header a button that sorts by this column. It needs `onSortChange`, or a `list` with `sortOptions`. */
   sortable?: boolean;
-  /** Starts this column's sort descending, then ascending, such as for a date or a price, so "newest first" takes one click. */
+  /** Starts this column's sort descending, so "newest first" takes one click. With `list`, also name the column in the hook's `sortDescFirst`. */
   sortDescFirst?: boolean;
   /**
    * The column's CSS width, such as `"12rem"` or `"20%"`. Any width switches the table
@@ -189,10 +189,10 @@ export interface DataColumn<Row> {
   width?: string;
   /** Makes this column's cells the row headers, which name each row to a screen reader. */
   rowHeader?: boolean;
-  /** The footer cell for this column, given every row, such as a total or a count. */
+  /** Returns this column's footer cell, such as a total. It gets every row in `rows`, which is one page when your server pages the list. */
   footer?: (rows: Row[]) => ReactNode;
   /**
-   * Keeps this column's values on one line, for dates, codes and amounts. Text wraps
+   * Keeps this column's values on one line, for dates, codes, and amounts. Text wraps
    * in every other column, so a sentence never pushes the table sideways.
    */
   nowrap?: boolean;
@@ -203,7 +203,8 @@ export interface DataColumn<Row> {
   /**
    * The narrowest a resizable column gets, in pixels.
    * @default 64
-   */ minWidth?: number;
+   */
+  minWidth?: number;
   /**
    * Freezes the column at the `start` or `end` of the table while the rest scrolls
    * sideways, and moves it to that side. Freeze the row header, so each row keeps its
@@ -251,7 +252,7 @@ export interface DataTableBaseProps<Row>
   extends PagingProps, Omit<BusyProps, "busyLabel"> {
   /** The columns, in order. */
   columns: DataColumn<Row>[];
-  /** The rows to show. DataTable pages them itself unless you pass `page`. */
+  /** The rows to show. DataTable pages them itself unless you pass `page` or `list`. */
   rows: Row[];
   /** Returns a stable, unique id for a row. It's the React key and the id selection reports. */
   rowKey: (row: Row) => string;
@@ -268,13 +269,13 @@ export interface DataTableBaseProps<Row>
   striped?: boolean;
   /** The corners of the table's outer edge, worked out from your theme's `--radius`. They show where the table has a frame or a filled header. */
   radius?: DataTableRadius;
-  /** The sorted column and its direction. DataTable never sorts the rows itself, so sort them in your code. */
+  /** The sorted column and its direction. DataTable never sorts the rows itself, so sort them in your code. Unused when `list` has a sort. */
   sort?: DataTableSort;
-  /** The sort your list falls back to when none is chosen, so its column cycles without a cleared state. */
+  /** The sort your list uses when none is chosen. Its column then switches between the two directions, since clearing it would change nothing. */
   fallbackSort?: DataTableSort;
   /**
-   * Called with the next sort when a sortable header is clicked: unsorted, then ascending,
-   * then descending, then `undefined`, so the reader can get back to the original order.
+   * Called with the next sort when the reader presses a sortable header: ascending, then
+   * descending, then `undefined`, which means back to the original order.
    */
   onSortChange?: (sort: DataTableSort | undefined) => void;
   /**
@@ -283,9 +284,8 @@ export interface DataTableBaseProps<Row>
    */
   loading?: boolean | "skeleton";
   /**
-   * The lines the table draws: `plain` one between rows, `outline` a
-   * frame, a filled header and the page bar inside it as well, and `bordered` one around
-   * every cell.
+   * The lines the table draws: `plain` draws one between rows, `outline` adds a frame and a
+   * filled header, and `bordered` also draws lines between the columns.
    * @default "plain"
    */
   variant?: DataTableVariant;
@@ -323,11 +323,14 @@ export interface DataTableBaseProps<Row>
   maxHeight?: string;
   /**
    * How the browser sizes the columns. `auto` sizes them to the page on screen, so they
-   * can shift between pages. `fixed` uses the columns' `width`s, splits the rest evenly and
+   * can shift between pages. `fixed` uses the columns' `width`s, splits the rest evenly, and
    * holds still. Any column `width` turns on `fixed`.
    */
   layout?: DataTableLayout;
-  /** Tints the header row, a shade deeper than a stripe. On by default where the table has a frame. */
+  /**
+   * Tints the header row, a shade deeper than a stripe.
+   * @default true with a `variant` of `outline` or `bordered`, otherwise false
+   */
   headerFilled?: boolean;
   /** Tints the `<tfoot>` row of column footers, matching the header. */
   footerFilled?: boolean;
@@ -340,7 +343,7 @@ export interface DataTableBaseProps<Row>
   rowActions?: (row: Row) => ReactNode;
   /**
    * Returns the address each row opens. The row header cell holds a real link stretched
-   * across the row, so the whole row is clickable and middle-click, ⌘-click and copying
+   * across the row, so the whole row is clickable and middle-click, ⌘-click, and copying
    * the link still work. Needs a column with `rowHeader`.
    */
   rowHref?: (row: Row) => string;
@@ -355,11 +358,11 @@ export interface DataTableBaseProps<Row>
    */
   tableClassName?: string;
   /**
-   * The list's state from `useListControls`. Draws the toolbar, the filter chips and
+   * The list's state from `useListControls`. Draws the toolbar, the filter chips, and
    * a "nothing matches" state around the table, and drives its sort and paging.
    */
   list?: UseListControlsResult<string, "paged">;
-  /** A visible title at the start of the toolbar, with `list`. */
+  /** A visible title at the start of the toolbar. It shows only with `list`. */
   title?: string;
   /**
    * The heading level of `title`, to fit your page's outline.
@@ -372,23 +375,23 @@ export interface DataTableBaseProps<Row>
    */
   labels?: Partial<DataTableLabels>;
   /**
-   * Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; false drops it. With `list`.
-   * @default The title, search and filter menu
+   * Replaces the toolbar, usually with a `DataTableToolbar` holding the parts you want; `false` drops it. It needs `list`.
+   * @default The title, search, filter menu, and columns menu
    */
   toolbar?: ReactNode | false;
   /**
-   * Replaces the row of applied-filter chips; false drops it. With `list`.
+   * Replaces the row of applied-filter chips; `false` drops it. It needs `list`.
    * @default A chip for each applied filter
    */
   chips?: ReactNode | false;
   /**
-   * Replaces the paging bar under the table, with its range line and page controls; false drops it.
+   * Replaces the paging bar under the table, with its range line and page controls; `false` drops it.
    * @default The range line and page controls
    */
   pageBar?: ReactNode | false;
 }
 
-/** The selection props: none of them, or `selectedIds`, `onSelectionChange` and `rowLabel` together. */
+/** The selection props: none of them, or `selectedIds`, `onSelectionChange`, and `rowLabel` together. */
 export type DataTableSelection<Row> =
   | {
       selectedIds?: undefined;
@@ -413,9 +416,9 @@ export type DataTableSelection<Row> =
       getSelectionDisabledReason?: (row: Row) => string | undefined;
     };
 
-/** DataTable's words: the list's and the paging's, and the table's own. */
+/** DataTable's words: the list's, the paging's, and the table's own. */
 export interface DataTableLabels extends DataTableListLabels, PagingLabels {
-  /** The text the loading state shows and announces. */
+  /** What the loading state shows and screen readers say. With `loading="skeleton"`, it's only said. */
   loading: string;
   /** The empty state's title. Pass `empty` to replace the panel. */
   emptyTitle: string;
@@ -429,7 +432,7 @@ export interface DataTableLabels extends DataTableListLabels, PagingLabels {
   busy: string;
   /** Announced as the selection changes, given how many rows are selected and how many there are. */
   selectionStatus: (count: number, total: number) => string;
-  /** Names the pagination landmark, given the caption. */
+  /** Names the page controls for screen readers, given the caption. */
   pages: (caption: string) => string;
   /** The columns menu's button and name. */
   columns: string;
@@ -454,7 +457,7 @@ export const DEFAULT_DATA_TABLE_LABELS: DataTableLabels = {
   resizeColumn: (header) => `Resize ${header}`,
 };
 
-/** DataTable's props: the base props, the selection props and the `<table>` element's attributes. */
+/** DataTable's props: the base props, the selection props, and every `<table>` attribute except `children`. */
 export type DataTableProps<Row> = DataTableBaseProps<Row> &
   DataTableSelection<Row> &
   Omit<ComponentProps<"table">, "children">;
@@ -786,7 +789,7 @@ export function DataTable<Row>({
       /* A div, not a named section: the scroll region inside is the table's one
          landmark, and a second one with the same name is noise (1.3.1). */
       <div
-        /* The box holding the toolbar, chips and table, with `list`. */
+        /* The box holding the toolbar, the filter chips, and the table, with `list`. */
         data-slot="data-table-container"
         className="flex w-full flex-col gap-3"
       >
@@ -890,7 +893,7 @@ export function DataTable<Row>({
     <PageBar
       slots={{
         bar: {
-          /* The bar under the table, holding the count, the rows-per-page control and the pages. */
+          /* The bar under the table, holding the count, the rows-per-page control, and the page controls. */
           "data-slot": "data-table-page-bar",
         },
         rows: {
@@ -925,7 +928,7 @@ export function DataTable<Row>({
 
   return frame(
     <BusyWrap
-      /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+      /* The box around the table, the spinner over it, and the line screen readers hear. Focus waits here while busy. */
       data-slot="data-table-busy"
 
       busy={busy}
@@ -1051,7 +1054,7 @@ export function DataTable<Row>({
             </caption>
 
             <thead
-              /* The header row's group. */
+              /* The `<thead>` around the header row. */
               data-slot="data-table-header"
             >
               <tr
@@ -1205,7 +1208,7 @@ export function DataTable<Row>({
             </thead>
 
             <tbody
-              /* The group holding the rows. */
+              /* The `<tbody>` holding the rows. */
               data-slot="data-table-body"
             >
               {pageRows.map((row, index) => {
@@ -1214,7 +1217,7 @@ export function DataTable<Row>({
 
                 return (
                   <tr
-                    /* Each row. */
+                    /* Each row in the body. */
                     data-slot="data-table-row"
                     key={id}
                     className={cn(
@@ -1373,7 +1376,7 @@ export function DataTable<Row>({
 				    a screen reader announces it as a footer rather than another record. */}
             {columns.some((column) => column.footer) && (
               <tfoot
-                /* The footer row, holding the columns' `footer` cells. */
+                /* The `<tfoot>` holding the columns' `footer` cells. */
                 data-slot="data-table-footer"
               >
                 <tr
@@ -1674,7 +1677,7 @@ export function DataTableSkeleton({
 
   return (
     <div
-      /* `DataTableSkeleton`'s outer box. */
+      /* The outer box of DataTableSkeleton, which `loading="skeleton"` draws too. */
       data-slot="data-table-skeleton"
       {...props}
       ref={ref}

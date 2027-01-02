@@ -101,7 +101,11 @@ const meta = {
       control: false,
       description: "Called when the menu opens or closes",
     },
-    items: { control: false, description: "The commands, in order" },
+    items: {
+      control: false,
+      description:
+        "The commands, in order, with groups listed under their headings",
+    },
     onSelect: {
       control: false,
       description: "Called with the chosen command's value",
@@ -122,7 +126,8 @@ const meta = {
     },
     loading: {
       control: "boolean",
-      description: "Shows that results are arriving",
+      description:
+        "Results still arriving: a spinner beside the search, and a message while there are no commands",
     },
     empty: {
       control: "text",
@@ -130,17 +135,18 @@ const meta = {
     },
     shortcut: {
       control: "text",
-      description: "The key that opens the menu with Cmd or Ctrl",
+      description:
+        "The key that opens the menu, and closes it again, with Cmd or Ctrl",
     },
     label: { control: "text", description: "The menu's accessible name" },
     placeholder: {
       control: "text",
-      description: "The text in the empty search field",
+      description: "The text in the search field while it's empty",
     },
     footer: {
       control: false,
       description:
-        "The row under the commands: the keys by default, your own content, or `null` for none",
+        "The row under the commands: the keys to use by default, your own content, or `null` for none",
     },
     size: {
       control: "select",

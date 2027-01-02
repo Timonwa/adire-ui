@@ -87,7 +87,7 @@ const SIZES: Record<
 
 /** The look props an Accordion and each of its panels share. */
 export interface AccordionAxes {
-  /** How the panels are set apart: `plain` draws a line between them, `outline` adds one border around them all, and `separated` tints each one with a gap between. */
+  /** How the panels are set apart: `plain` draws a line between them, `outline` adds one border around them all, and `separated` tints each one and leaves a gap between. */
   variant?: AccordionVariant;
   /** Sets the padding and text size of the title and the content together. */
   size?: AccordionSize;
@@ -95,37 +95,37 @@ export interface AccordionAxes {
   radius?: AccordionRadius;
 }
 
-/** AccordionItem's props, plus a `<details>`'s attributes. */
+/** AccordionItem's props, plus every other `<details>` attribute, which goes to the panel. */
 export interface AccordionItemProps
   extends Omit<ComponentProps<"details">, "title">, AccordionAxes {
-  /** The panel's title, shown whether the panel is open or closed. */
+  /** The panel's title, which the reader presses to open and close it. */
   title: ReactNode;
-  /** The level of the title's heading, which sits inside the `<summary>` so screen readers list it with the page's headings. Match it to your page outline. */
+  /** The level of the title's heading, which puts the title in the list of headings that screen readers offer. Use one level under the heading that the panels sit under. */
   headingLevel?: AccordionHeadingLevel;
-  /** Opens the panel on first render, when `open` isn't passed. After that the browser keeps the open state. */
+  /** Whether the panel is open at first, when you don't pass `open`. After that, the browser keeps the open state. */
   defaultOpen?: boolean;
-  /** Whether the panel is open, for a panel you control. The panel follows it each time it changes; pass the new state back from `onOpenChange`. */
+  /** Whether the panel is open, for a panel you control. The panel follows it each time it changes, so update it in `onOpenChange`. */
   open?: boolean;
-  /** Called with the new state when the reader opens or closes the panel. Pass it from a client component. */
+  /** Called with the new state when the panel opens or closes. Pass it from a client component. */
   onOpenChange?: (open: boolean) => void;
-  /** Keeps the panel in place but stops the reader opening or closing it. */
+  /** Fades the title and stops the reader opening or closing the panel. Tab skips it. */
   disabled?: boolean;
   /**
-   * The icon at the end of the title, in place of the chevron. It turns upside down while the panel is open.
+   * The icon at the end of the title, in place of the chevron. It turns upside down while the panel is open, so choose one that points down.
    * @default A chevron pointing down
    */
   chevron?: ReactNode;
   /**
-   * Groups the panels that share it, so opening one closes the others, through the
-   * `<details>` `name` attribute. A browser without support lets several stay open.
+   * Groups the panels that share it, so opening one closes the others. It's the `<details>`
+   * element's own `name`, and a browser without support for it lets several stay open.
    */
   name?: string;
 }
 
 /**
- * One panel that opens and closes, built on `<details>` and `<summary>`, so the browser
- * gives it its keyboard support, focus and expanded state. Use it in place of `Accordion`
- * when a panel needs its own markup.
+ * One panel that opens and closes, built on `<details>` and `<summary>`, so the keys, the
+ * focus, and the open state come from the browser. Use it in place of `Accordion` when you
+ * control a panel's open state or write its markup yourself.
  */
 export function AccordionItem({
   title,
@@ -253,38 +253,38 @@ export function AccordionItem({
 export interface AccordionEntry {
   /** A unique id within the accordion, used as the panel's React key. */
   id: string;
-  /** The panel's title, shown whether the panel is open or closed. */
+  /** The panel's title, which the reader presses to open and close it. */
   title: ReactNode;
   /** What the panel shows while it's open. */
   content: ReactNode;
   /** Opens this panel on first render. */
   defaultOpen?: boolean;
-  /** Keeps this panel in place but stops the reader opening or closing it. */
+  /** Fades this panel's title and stops the reader opening or closing it. Tab skips it. */
   disabled?: boolean;
 }
 
-/** Accordion's props, plus a `<div>`'s attributes. */
+/** Accordion's props, plus every other `<div>` attribute, which goes to the stack of panels. */
 export interface AccordionProps
   extends Omit<ComponentProps<"div">, "children">, AccordionAxes {
-  /** The panels, in the order they show. */
+  /** The panels, in order, each with an `id`, a `title`, and its `content`. */
   items: AccordionEntry[];
-  /** The level of every panel's title heading. Match it to your page outline. */
+  /** The level of every title's heading. Use one level under the heading that the accordion sits under. */
   headingLevel?: AccordionHeadingLevel;
   /**
-   * Lets only one panel open at a time, through the `<details>` `name` attribute. Each
-   * accordion makes its own name, so two on a page never close each other's panels.
+   * Lets only one panel open at a time, so opening one closes the others. Two accordions on
+   * a page never close each other's panels.
    */
   exclusive?: boolean;
   /**
-   * The icon at the end of every title, in place of the chevron.
+   * The icon at the end of every title, in place of the chevron. It turns upside down while a panel is open, so choose one that points down.
    * @default A chevron pointing down
    */
   chevron?: ReactNode;
 }
 
 /**
- * A stack of panels that open and close, built from `items`. It uses no context and
- * no client JavaScript, so a server component can render it.
+ * A stack of panels that open and close, built from `items`. It runs in the browser only
+ * for a disabled panel, so a server component can render it.
  */
 export function Accordion({
   items,

@@ -1,75 +1,87 @@
 ---
-title: "Pagination"
-description: "Previous and next controls for a list paged by Firestore cursor: it takes whether a page exists each way and reports the direction the reader asked for."
+title: "Pagination (Firebase)"
+description: "Previous and Next for a list read from Firestore by cursor. It takes whether a page exists each way, and reports the way the reader asked to go."
+sidebarTitle: "Pagination"
 ---
 
 ```tsx preview
 import { useState } from "react";
 import { Pagination } from "@/ui/composites/pagination-firebase";
 
-// Stands in for your Firestore query: each page knows only whether a page exists each way.
-const PAGES = ["Indigo", "Kola nut", "Cassava starch", "Raffia"];
-
 export default function PatternPages() {
-  const [index, setIndex] = useState(1);
+  const [page, setPage] = useState(1);
+
   return (
     <Pagination
-      className="w-full"
-      hasPreviousPage={index > 0}
-      hasNextPage={index < PAGES.length - 1}
+      className="w-full max-w-lg"
+      label="Pattern pages"
+      hasPreviousPage={page > 1}
+      hasNextPage={page < 5}
+      summary={`Page ${page}`}
       onNavigate={(direction) =>
-        setIndex((current) =>
-          direction === "previous" ? current - 1 : current + 1,
-        )
+        setPage(direction === "next" ? page + 1 : page - 1)
       }
     />
   );
 }
 ```
 
-The previews on this page can't call Firestore. Each one keeps a local list of pages and moves through it as your query would, from the direction Pagination reports.
+The previews on this page can't reach Firestore, so they count pages in state instead.
 
 ## Install
 
-Pagination installs from the Firebase registry, by its full name. Set Adire UI up with [`init`](/docs/cli/init) first.
+Set up Adire UI first with [`init`](/docs/cli/init). Then add Pagination from the Firebase registry, by its full name:
 
 <Install item="@adire-ui-firebase/pagination" />
 
-It installs `pagination-firebase.tsx` into your `ui/composites/` folder, with [Link](/docs/base/link) and the [`cn`](/docs/utilities/cn) and [`scales`](/docs/utilities/scales) helpers from Adire UI's own registry. [Firebase](/docs/firebase) covers the registry.
-
-## Usage
-
-Import Pagination from your `ui` folder, by its `-firebase` file name:
+Import it from your `ui` folder. The `-firebase` in the file's name keeps it apart from Adire UI's own Pagination, so an app can have both:
 
 ```tsx
 import { Pagination } from "@/ui/composites/pagination-firebase";
 ```
 
-Pass whether a page exists before this one as `hasPreviousPage`, and after it as `hasNextPage`, from your latest query. Then pass `onNavigate`, which makes the controls buttons and reports the direction the reader asked for:
+## Usage
+
+A Firestore query can tell you whether more documents follow, but not how many pages there are. So this Pagination takes two flags in place of a page number, and calls `onNavigate` with the way the reader asked to go:
 
 ```tsx
 <Pagination
+  label="Pattern pages"
   hasPreviousPage={page.previousCursor !== null}
   hasNextPage={page.nextCursor !== null}
-  onNavigate={(direction) => loadPage(direction)}
+  onNavigate={loadPage}
 />
 ```
 
-A Firestore query returns a page and the cursors around it, not a total, so this Pagination has no page numbers. It reports `"first"`, `"previous"`, `"next"` or `"last"`, and your code fetches that page with the cursor it holds for that direction. `summary` puts your own words between the controls, such as "Page 3".
+Here `page` is your query's latest answer, and `loadPage` is your function that fetches another one. [Page a list by cursor](/docs/firebase#page-a-list-by-cursor) covers both.
+
+These are the props most apps set:
+
+- `hasPreviousPage` and `hasNextPage` say whether a page exists each way. A control with no page that way stays in the row, turned off.
+- `onNavigate` makes the controls buttons. It receives `"previous"` or `"next"`, and with `showEdges`, also `"first"` or `"last"`. To make them links, pass `href` instead. Pass one or the other, because TypeScript refuses both and neither.
+- `label` names the controls for screen readers. The default is "Pagination", so say what the pages hold.
+- `summary` is the text between the controls, such as "Page 3". It's optional, and your code writes it.
+
+Every other `<nav>` attribute goes to the `<nav>` around the controls, and so do `ref` and `className`.
+
+In an app with server components, one can render Pagination with `href`. With `onNavigate`, render it from a client component.
 
 ## When to use it
 
-Use this Pagination under a list you lay out yourself and read from Firestore by cursor, such as a feed of cards. These do nearby jobs:
+Use this Pagination under a list you lay out yourself and read from Firestore by cursor. These do nearby jobs:
 
-- **[DataTable](/docs/firebase/data-table)** shows records in a table paged by cursor, with these controls under it.
-- **[CardGrid](/docs/firebase/card-grid)** shows records as cards paged by cursor, with the same controls.
-- **[Pagination](/docs/composites/pagination)**, Adire UI's own, takes a page number and a page count, for a list that knows how many pages it has.
+- **[DataTable](/docs/firebase/data-table)** shows Firestore records in a table, and has these controls built in.
+- **[CardGrid](/docs/firebase/card-grid)** shows them as cards, and has the controls built in too.
+- **[Adire UI's own Pagination](/docs/composites/pagination)** takes a page number and a page count, for a list that knows how many pages it has.
 
 ## Examples
 
 ### Choose a shape
 
-`variant` sets the shape the controls take: `worded`, the default, shows outlined Previous and Next with the summary between them; `summary` puts chevrons around the summary; `edges` adds first and last controls. There's no `numbers` shape, because a cursor query can't jump to a page by number:
+`variant` sets how much the controls show:
+
+- `worded`, the default, has outlined Previous and Next buttons. With a `summary`, they sit at each side of it.
+- `summary` has arrows alone around the summary, for a narrow space.
 
 ```tsx preview
 import { Pagination } from "@/ui/composites/pagination-firebase";
@@ -93,126 +105,167 @@ export default function Shapes() {
         summary="Page 3"
         onNavigate={() => {}}
       />
-      <Pagination
-        showEdges
-        label="Edges"
-        hasPreviousPage
-        hasNextPage
-        summary="Page 3"
-        onNavigate={() => {}}
-      />
     </div>
   );
 }
 ```
 
-`showEdges` adds the first and last controls to any shape. First uses the same flag as Previous, and Last the same as Next; your code decides which page `"first"` and `"last"` load.
+Neither shape has page numbers, because a cursor query can't go straight to page 7.
 
-### Show a dead end
+### Add first and last buttons
 
-When your query reports no page in a direction, pass `false` for that flag. Its controls stay in the row, turned off, so the row doesn't shift. Here the reader is on the first page:
+`showEdges` adds a button to the start of the list and one to the end. They turn off with Previous and Next, and call `onNavigate` with `"first"` and `"last"`:
 
 ```tsx preview
-import { Pagination } from "@/ui/composites/pagination-firebase";
+import { useState } from "react";
+import {
+  Pagination,
+  type CursorDirection,
+} from "@/ui/composites/pagination-firebase";
 
-export default function FirstPage() {
+const LAST_PAGE = 5;
+
+export default function FirstAndLast() {
+  const [page, setPage] = useState(3);
+  const pages: Record<CursorDirection, number> = {
+    first: 1,
+    previous: page - 1,
+    next: page + 1,
+    last: LAST_PAGE,
+  };
+
   return (
     <Pagination
-      className="w-full"
+      label="Pattern pages"
+      variant="summary"
       showEdges
-      hasPreviousPage={false}
-      hasNextPage
-      summary="Page 1"
-      onNavigate={() => {}}
+      hasPreviousPage={page > 1}
+      hasNextPage={page < LAST_PAGE}
+      summary={`Page ${page}`}
+      onNavigate={(direction) => setPage(pages[direction])}
     />
   );
 }
 ```
 
-`disabled` turns off every control at once, such as while the next page loads.
+After `"last"`, your code knows the page's number only if it knows how many documents there are. Leave `summary` out if you can't count them.
 
 ### Make the controls links
 
-`href` makes each control a link, through your router's link. It's a function that returns the address for a direction, built from the cursors your code holds. Use it when the cursor lives in the address, so the reader can bookmark a page:
+Pass `href` in place of `onNavigate` when the cursor lives in the address, such as `/patterns?after=p12`. The reader can then bookmark a page or open it in a new tab. `href` takes the direction and returns its address. This preview uses `#` addresses, so that it stays on this page:
 
 ```tsx preview
 import { Pagination } from "@/ui/composites/pagination-firebase";
 
-// Stands in for the cursors your latest query returned.
-const cursors = { previous: "order-0141", next: "order-0160" };
-
-export default function Links() {
+export default function PageLinks() {
   return (
     <Pagination
+      label="Pattern pages"
       hasPreviousPage
       hasNextPage
-      summary="Page 8"
-      href={(direction) =>
-        direction === "previous" || direction === "first"
-          ? `#before-${cursors.previous}`
-          : `#after-${cursors.next}`
-      }
+      href={(direction) => `#patterns-${direction}`}
     />
   );
 }
 ```
 
-`linkAs` replaces the router link. Pagination has no `"use client"`, so a page your server renders can pass `href` to it. The type refuses `onNavigate` and `href` together.
+The links go through your router once you [connect it](/docs/guides/connect-your-router). `linkAs="a"` leaves these ones to the browser.
 
-### Change the words, size and corners
+### Turn the controls off
 
-`labels` replaces any of the words, such as for translation: `previous`, `next`, `first` and `last` name the controls, and `previousText` and `nextText` are the visible words in the `worded` shape. `label` names the `<nav>` landmark. `size` sets the controls' size, from `xs` to `3xl`, and `radius` their corners; both default to `md`:
+`disabled` turns off every control, such as while the next page loads. The buttons stay focusable, so the reader keeps their place:
 
 ```tsx preview
 import { Pagination } from "@/ui/composites/pagination-firebase";
 
-export default function Words() {
+export default function Disabled() {
   return (
     <Pagination
-      className="w-full"
-      size="sm"
-      radius="full"
+      label="Pattern pages"
       hasPreviousPage
       hasNextPage
-      summary="Bolt 2"
-      label="Bolts"
+      onNavigate={() => {}}
+      disabled
+    />
+  );
+}
+```
+
+### Change the words
+
+`labels` replaces any of the words, and the rest keep their English defaults. `previousText` and `nextText` are what the `worded` buttons show, and `previous` and `next` are what screen readers say. Change them together, and start both with the same word:
+
+```tsx preview
+import { Pagination } from "@/ui/composites/pagination-firebase";
+
+export default function OwnWords() {
+  return (
+    <Pagination
+      label="Order pages"
       labels={{
-        previous: "Earlier bolts",
-        next: "Later bolts",
-        previousText: "Earlier",
-        nextText: "Later",
+        previous: "Newer orders",
+        previousText: "Newer",
+        next: "Older orders",
+        nextText: "Older",
       }}
+      hasPreviousPage
+      hasNextPage
       onNavigate={() => {}}
     />
   );
 }
 ```
 
-Keep the visible word inside the accessible name, as "Earlier bolts" holds "Earlier", so a voice control user can say what they see.
+### Set the size
 
-### Lay it out right to left
+`size` sets the height, the text, and the arrows together, from `xs` to `3xl`. The default is `md`:
 
-In a right-to-left (RTL) layout, Previous sits at the right and Next at the left, and the chevrons flip to point the way they go.
+```tsx preview
+import { Pagination } from "@/ui/composites/pagination-firebase";
 
-This example's Arabic words say "Previous", "Next" and "Page 3", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid justify-items-start gap-4">
+      {SIZES.map((size) => (
+        <Pagination
+          key={size}
+          size={size}
+          label={`Pages at ${size}`}
+          hasPreviousPage
+          hasNextPage
+          onNavigate={() => {}}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+`radius` sets the corners of each control, from `none` to `full`, and also starts at `md`.
+
+### Use it right to left
+
+In a right-to-left layout, Previous is on the right, Next is on the left, and their arrows point the other way. The Arabic here says "Previous", "Next", and "Page 3":
 
 ```tsx preview
 import { Pagination } from "@/ui/composites/pagination-firebase";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar" className="w-full">
+    <div dir="rtl" lang="ar" className="w-full max-w-lg">
       <Pagination
-        hasPreviousPage
-        hasNextPage
-        summary="الصفحة 3"
-        label="الصفحات"
+        label="صفحات النقوش"
         labels={{
-          previous: "الصفحة السابقة",
-          next: "الصفحة التالية",
+          previous: "السابق",
           previousText: "السابق",
+          next: "التالي",
           nextText: "التالي",
         }}
+        summary="الصفحة 3"
+        hasPreviousPage
+        hasNextPage
         onNavigate={() => {}}
       />
     </div>
@@ -221,12 +274,12 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <div className="w-full">
+    <div className="w-full max-w-lg">
       <Pagination
+        label="Pattern pages"
+        summary="Page 3"
         hasPreviousPage
         hasNextPage
-        summary="Page 3"
-        label="Pages"
         onNavigate={() => {}}
       />
     </div>
@@ -238,30 +291,49 @@ export function English() {
 
 Pagination handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders a `<nav>` landmark named by `label`, around a list.
-- The summary carries `aria-current="page"`, read as "current page". Without `summary`, nothing does.
-- Every control is named by where it goes, such as "Next page", and the chevrons are hidden from screen readers.
-- A control that goes nowhere, or every control with `disabled`, stays in the row with `aria-disabled`. As a button it keeps its Tab stop, so focus stays on Next when the last page arrives.
-- Neighboring controls sit at least 24 pixels apart, center to center, at every size and density.
+- The controls are a list inside a `<nav>`, named by `label`, so screen reader users can jump to them.
+- Each control says what it does, such as "Next page", even where it shows only an arrow.
+- The `summary` has `aria-current="page"`, so a screen reader says it's the page the reader is on.
+- As buttons, the controls keep focus when they turn off, such as when the reader presses Next and arrives at the last page.
 
 Your part:
 
-- Pass a `summary` that says where the reader is, such as "Page 3".
-- After a page loads, move focus to the list's start or announce it, so a screen reader user knows the content changed.
+- Say what changed after a page change, because Pagination doesn't. Put the new position, such as "Page 4", in a live region, or move focus to the top of the list.
+- As links, the controls can't take focus while they're off. If your router changes the page without a reload, move focus to the list, or it's lost when the reader arrives at either end.
 
 ### Keyboard
 
-| Key              | What it does                                     |
-| ---------------- | ------------------------------------------------ |
-| <kbd>Tab</kbd>   | Moves through the controls.                      |
-| <kbd>Enter</kbd> | Presses the focused button, or follows the link. |
-| <kbd>Space</kbd> | Presses the focused button.                      |
+These keys come from the browser:
+
+| Key              | What it does                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves to the next control. A button that's turned off is still a stop, and a link isn't. |
+| <kbd>Enter</kbd> | Presses a button, or follows a link.                                                     |
+| <kbd>Space</kbd> | Presses a button. It does nothing on a link.                                             |
 
 ## Styling
 
-`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Its slots are the same as Adire UI's own Pagination, so `overrides.css` rules for one style both; [Slots](#slots) lists them.
+`className` adds your classes to the `<nav>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the controls go to the end of the row:
 
-Pagination is your own file in `ui/composites/pagination-firebase.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+```tsx
+<Pagination
+  className="ms-auto w-fit"
+  label="Pattern pages"
+  hasPreviousPage
+  hasNextPage
+  onNavigate={loadPage}
+/>
+```
+
+To change every Pagination, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. Adire UI's own Pagination has the same slot names, so a rule changes both. This one makes the text between the controls heavier:
+
+```css title="overrides.css"
+[data-slot="pagination-summary"] {
+  font-weight: var(--font-weight-semibold);
+}
+```
+
+Pagination is your own file, `pagination-firebase.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -275,20 +347,21 @@ Pagination is your own file in `ui/composites/pagination-firebase.tsx`, so you c
 
 ### Tokens
 
-Pagination reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Pagination reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| `--nav-item`                  | The controls' text and chevrons                                           |
-| `--nav-item-hover`            | A control's text on hover                                                 |
-| `--neutral-soft`              | A control's fill on hover                                                 |
-| `--subtle`                    | A control that goes nowhere                                               |
-| `--text`                      | The summary                                                               |
-| `--border-strong`, `--border` | The outline of Previous and Next in the `worded` shape, and of a dead end |
-| `--border-focus`              | The focus ring                                                            |
-| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`                     |
-| `--type-root`, `--type-ratio` | The text at each `size`                                                   |
-| `--density`                   | The controls' height, padding and the gaps between them                   |
+| Token                         | Used for                                                                |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `--muted`                     | The arrows, where a control has no word                                 |
+| `--text`                      | The summary, the `worded` buttons, and an arrow on hover                |
+| `--neutral-soft`              | A control's fill on hover                                               |
+| `--border-strong`             | The border of the `worded` buttons                                      |
+| `--border-focus`              | The focus ring                                                          |
+| `--radius`                    | The corners at every `radius` step from `xs` to `3xl`                   |
+| `--density`                   | The controls' height, their padding, the gaps, and the size of an arrow |
+| `--type-root`, `--type-ratio` | The text size at each `size`                                            |
+| `--font-weight-semibold`      | The weight of Previous and Next                                         |
+
+`--radius`, `--type-root`, and `--type-ratio` work only for the whole app. Set on one Pagination, they do nothing. [Customize with overrides.css](/docs/theming/overrides#know-which-variables-work-in-an-area) says what to set there instead.
 
 ### Types and exports
 
@@ -297,10 +370,13 @@ Pagination reads these tokens from your [theme](/docs/theming/themes). The [Toke
 ## Related
 
 <Cards>
-  <Card title="DataTable" href="/docs/firebase/data-table">
-    Records in a table paged by cursor, with these controls under it.
+  <Card title="DataTable (Firebase)" href="/docs/firebase/data-table">
+    Firestore records in a table, with these controls under it.
+  </Card>
+  <Card title="CardGrid (Firebase)" href="/docs/firebase/card-grid">
+    Firestore records as your own cards, with the same controls.
   </Card>
   <Card title="Firebase" href="/docs/firebase">
-    The Firebase registry and how its items install.
+    What the Firebase registry has, and how to page a list by cursor.
   </Card>
 </Cards>

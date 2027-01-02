@@ -14,35 +14,40 @@ const meta = {
   argTypes: {
     defaultSelected: {
       control: "boolean",
-      description: "Whether the chip starts pressed, when you don't control it",
+      description:
+        "Whether the chip is selected at first, when you don't pass `selected`",
     },
     onSelectedChange: {
       control: false,
-      description: "Called with the new state when the chip is pressed",
+      description:
+        "Called with the new state when the reader presses the chip, whether or not you pass `selected`",
     },
     variant: {
       control: "inline-radio",
       options: [...CHIP_VARIANTS],
-      description: "How an unselected chip is painted: a border or a gray tint",
+      description:
+        "How the chip is painted while it isn't selected: `outline` draws a border, and `soft` fills it with a gray tint",
     },
     start: {
       control: false,
-      description: "An icon before the text, sized to match `size`",
+      description:
+        "An icon before the text, sized to match `size`. Add `aria-hidden` to it, since the text names the chip.",
     },
     selected: {
       control: "boolean",
       description:
-        "Shows the chip as pressed, with a check mark in your theme's main color, and sets `aria-pressed`.",
+        "Whether the chip is selected, when you keep that in your own state. A selected chip shows a check mark in your theme's main color and sets `aria-pressed`.",
     },
     size: {
       control: "select",
       options: [...SIZES],
       description:
-        "Sets the height, padding, text size and icon size together.",
+        "Sets the height, padding, text size, and icon size together.",
     },
     children: {
       control: "text",
-      description: "The chip's text, which is also its accessible name.",
+      description:
+        "The chip's text, which is also its accessible name. It doesn't wrap, so keep it short.",
     },
   },
 } satisfies Meta<typeof Chip>;
@@ -73,10 +78,10 @@ function TogglingDemo() {
   );
 }
 
-/** A filter that is not currently applied. */
+/** A filter that isn't applied. */
 export const Default: Story = {};
 
-/** Each look, not pressed and pressed. */
+/** Each look, unselected and selected. */
 export const Variants: Story = {
   args: { selected: undefined },
   render: (args) => (
@@ -153,22 +158,21 @@ export const WithStartIcon: Story = {
 };
 
 /**
- * An applied filter reports aria-pressed, so the state reaches a screen reader instead
- * of living in color.
+ * A selected chip shows a check mark as well as your theme's main color, and sets
+ * `aria-pressed`, so screen readers say it's pressed.
  */
 export const Selected: Story = {
   args: { selected: true },
 };
 
 /**
- * A filter that cannot be changed right now: a facet with no matches, or one your plan
- * does not include.
+ * A filter the reader can't change, such as one with no matches.
  */
 export const Disabled: Story = {
   args: { disabled: true, selected: true },
 };
 
-/** Each chip owns its own pressed state, so a set toggles independently. */
+/** A row of filters, each turned on and off on its own. */
 export const Toggling: Story = {
   render: () => <TogglingDemo />,
 };

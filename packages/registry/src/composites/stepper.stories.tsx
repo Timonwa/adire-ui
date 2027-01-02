@@ -29,39 +29,39 @@ const meta = {
     current: {
       control: "number",
       description:
-        "The index of the step in progress, counting from zero. `steps.length` marks every step done",
+        "The index of the step in progress, counting from zero. Pass the number of steps when every one is done",
     },
     orientation: {
       control: "inline-radio",
       options: [...STEPPER_ORIENTATIONS],
       description:
-        "A row while the stepper is wide enough, or stacked at every width",
+        "A row while the stepper has 28rem or more, or a column at every width",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The markers, text and spacing together",
+      description: "The markers, text, and spacing together",
     },
     allowAhead: {
       control: "boolean",
       description:
-        "Makes the steps not yet reached links or buttons too, with `href` or `onStepChange`",
+        "Makes the current step and the ones after it links or buttons too, with `href` or `onStepChange`",
     },
     label: {
       control: "text",
       description:
-        "The list's accessible name, or the navigation landmark's when steps are links or buttons",
+        "The name screen readers use for the list, or for the navigation landmark when steps are links or buttons",
     },
     labels: {
       control: "object",
       description:
-        "The words for finished, failed and optional steps, to replace any of the English defaults",
+        "The words for finished, failed, and optional steps, to replace any of the English defaults",
     },
     tone: {
       control: "select",
       options: [...BRAND_TONES],
       description:
-        "The color of finished steps, the current step and the rules between them",
+        "The color of finished steps, the current step, and the rules between them",
     },
     onStepChange: {
       control: false,
@@ -75,7 +75,8 @@ const meta = {
     },
     linkAs: {
       control: false,
-      description: "Replaces the router link for every step link",
+      description:
+        "Replaces the router link for every step link, such as `a` so the browser handles the addresses",
     },
   },
   parameters: { layout: "padded" },
@@ -101,7 +102,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Each size sets the markers, the text and the line between them together. */
+/** Each size sets the markers, the text, and the spacing together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>
@@ -129,7 +130,7 @@ export const Vertical: Story = {
   args: { orientation: "vertical", current: 2 },
 };
 
-/** Labels alone, for steps that need no explaining. */
+/** Labels alone, for steps whose names say enough. */
 export const WithoutDescriptions: Story = {
   args: {
     steps: STEPS.map(({ id, label }) => ({ id, label })),

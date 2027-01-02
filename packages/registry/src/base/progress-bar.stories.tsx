@@ -13,7 +13,8 @@ const meta = {
   argTypes: {
     locale: {
       control: "text",
-      description: "The locale numbers are written in, such as de-DE",
+      description:
+        "The locale the percentage is written in, such as tr-TR, which sets where the percent sign goes",
     },
     min: {
       control: "number",
@@ -40,7 +41,7 @@ const meta = {
     value: {
       control: { type: "range", min: 0, max: 100 },
       description:
-        "How far along the work is, from 0 to `max`; leave it out when the length is unknown",
+        "How far along the work is, from `min` to `max`; leave it out when you don't know how long the wait is",
     },
     max: { control: "number", description: "The value that means done" },
     label: {
@@ -49,7 +50,8 @@ const meta = {
     },
     showValue: {
       control: "boolean",
-      description: "Shows the percentage as text at the end of the bar",
+      description:
+        "Shows the value as text at the end of the bar, a percentage unless `valueLabel` writes it",
     },
     tone: {
       control: "select",

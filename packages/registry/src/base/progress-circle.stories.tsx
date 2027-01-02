@@ -14,11 +14,12 @@ const meta = {
   argTypes: {
     locale: {
       control: "text",
-      description: "The locale numbers are written in, such as de-DE",
+      description:
+        "The locale the percentage is written in, such as tr-TR, which sets where the percent sign goes",
     },
     value: {
       control: { type: "range", min: 0, max: 100 },
-      description: "How far along the work is, between `min` and `max`",
+      description: "How far along the work is, from `min` to `max`",
     },
     min: {
       control: "number",
@@ -31,7 +32,8 @@ const meta = {
     },
     showValue: {
       control: "boolean",
-      description: "Shows the value as text in the middle",
+      description:
+        "Shows the value as text in the middle, a percentage unless `valueLabel` writes it",
     },
     valueLabel: {
       control: false,

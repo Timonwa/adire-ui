@@ -21,17 +21,17 @@ export type SpinnerSize = (typeof SPINNER_SIZES)[number];
 
 /** The values of `variant`: the spinner's shape. */
 export const SPINNER_VARIANTS = ["ring", "dots", "bars"] as const;
-/** A value of `variant`: a spinning `ring`, three pulsing `dots` or three pulsing `bars`. */
+/** A value of `variant`: a spinning `ring`, three pulsing `dots`, or three pulsing `bars`. */
 export type SpinnerVariant = (typeof SPINNER_VARIANTS)[number];
 
 /** The values of `thickness`: how heavy the ring's line is. */
 export const SPINNER_THICKNESSES = ["thin", "medium", "thick"] as const;
-/** A value of `thickness`: `thin`, `medium` or `thick`. */
+/** A value of `thickness`: `thin`, `medium`, or `thick`. */
 export type SpinnerThickness = (typeof SPINNER_THICKNESSES)[number];
 
 /** The values of `speed`: how fast the spinner moves. */
 export const SPINNER_SPEEDS = ["slow", "normal", "fast"] as const;
-/** A value of `speed`: `slow`, `normal` or `fast`. */
+/** A value of `speed`: `slow`, `normal`, or `fast`. */
 export type SpinnerSpeed = (typeof SPINNER_SPEEDS)[number];
 
 /** The values of `labelPlacement`: where a visible label sits. */
@@ -127,8 +127,8 @@ export interface SpinnerProps extends Omit<ComponentProps<"svg">, "children"> {
 }
 
 /**
- * Shows that something is loading, as a spinning ring, pulsing dots or pulsing bars. With
- * `children` and `loading`, it stands in for the content until it arrives. Button, IconButton
+ * Shows that something is loading, as a spinning ring, pulsing dots, or pulsing bars. With
+ * `children` and `loading`, it stands in for the content until it arrives. Button, IconButton,
  * and Select render it for their loading states.
  */
 export function Spinner({

@@ -21,14 +21,14 @@
           "name": "onCopy",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the text after it's copied"
+          "description": "Called with the text after it's copied, and not when the browser refuses"
         },
         {
           "name": "resetAfter",
           "type": "number",
           "required": false,
           "default": "2000",
-          "description": "How long the button shows `Copied`, in milliseconds"
+          "description": "How long the button shows `Copied`, in milliseconds, before it goes back"
         },
         {
           "name": "radius",
@@ -101,7 +101,7 @@
             "end"
           ],
           "required": false,
-          "description": "Pulls the button out by the space around its icon on one side, so the icon lines up with\nthe text above or below it, such as a close button at the end of a heading row."
+          "description": "Pulls the button out by the space around its icon on one side, so the icon lines up with\nthe text over or under it, such as a close button at the end of a heading row."
         }
       ],
       "passesThrough": [

@@ -9,33 +9,33 @@
           "name": "options",
           "type": "readonly (SelectOption | SelectOptionGroup)[]",
           "required": true,
-          "description": "The options, in order"
+          "description": "The options, in order, with option groups listed under their headings"
         },
         {
           "name": "inputValue",
           "type": "string",
           "required": false,
-          "description": "The typed text, to control it"
+          "description": "The typed text, to control it; pair it with `onInputValueChange`"
         },
         {
           "name": "onInputValueChange",
           "type": "(text: string) => void",
           "required": false,
-          "description": "Called with the typed text"
+          "description": "Called with the field's text as the reader types, and when the field changes it"
         },
         {
           "name": "filter",
           "type": "ComboboxFilter | false",
           "required": false,
           "default": "matchOptionText",
-          "description": "Which options show for the typed text"
+          "description": "Decides which options show for the typed text, or `false` when you filter them yourself"
         },
         {
           "name": "allowCustomValue",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Lets the reader add what they typed"
+          "description": "Lets the reader add what they typed, through an option at the end of the list"
         },
         {
           "name": "open",
@@ -54,7 +54,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows that the options are arriving"
+          "description": "Options still arriving: a spinner in the field, and a message in the list in their place"
         },
         {
           "name": "hint",
@@ -72,7 +72,7 @@
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description; sets `aria-invalid` and the danger border"
         },
         {
           "name": "name",
@@ -148,13 +148,13 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "The value or values chosen at first"
+          "description": "The value or values chosen at first without `value`, and what a form reset returns to"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the chosen value, or the list of them"
+          "description": "Called with the chosen value, or with the list of them when `multiple` is on"
         },
         {
           "name": "label",
@@ -184,7 +184,7 @@
     {
       "name": "matchOptionText",
       "signature": "matchOptionText(option, text)",
-      "description": "The default filter: the option's text contains what's typed, ignoring case."
+      "description": "The default filter: the option's text contains what's typed, ignoring case. Call it in a `filter` of your own to match more than the text."
     }
   ],
   "slots": [

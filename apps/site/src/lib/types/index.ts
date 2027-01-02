@@ -28,5 +28,14 @@ export {
   type ThemeColor,
   type ThemeFonts,
 } from "./theme.type";
+export type {
+  PaintedColor,
+  ThemeSample,
+  ThemeStripSwatch,
+  ThemeValueEntry,
+  ThemeValueGroup,
+  ThemeValueStrips,
+  ThemeValueTable,
+} from "./theme-value.type";
 export type { BlogAuthor, BlogPost } from "./blog.type";
 export type { ShowcaseProject } from "./showcase.type";

@@ -28,27 +28,29 @@ const meta = {
     },
     size: {
       control: false,
-      description: "The first panel's share, to control it",
+      description: "The first panel's share, as a percentage, to control it",
     },
     defaultSize: {
       control: "number",
-      description: "The first panel's share at first",
+      description: "The first panel's share at first, as a percentage",
     },
     onSizeChange: {
       control: false,
-      description: "Called with the first panel's new share",
+      description:
+        "Called with the first panel's new share, all through a drag",
     },
     min: {
       control: "number",
-      description: "The smallest share of the first panel",
+      description: "The smallest share the first panel can take",
     },
     max: {
       control: "number",
-      description: "The largest share of the first panel",
+      description: "The largest share the first panel can take",
     },
     step: {
       control: "number",
-      description: "How much an arrow key moves the separator",
+      description:
+        "How much an arrow key moves the separator, in percentage points",
     },
   },
   parameters: { layout: "padded" },

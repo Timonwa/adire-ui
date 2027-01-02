@@ -1,0 +1,280 @@
+---
+title: "Animation"
+description: "See what moves in Adire UI's components, use the same animations on your own elements, and make any of it quicker, slower, or off."
+---
+
+Animation is part of a theme, like corners and colors. Components fade, grow, and slide with CSS, at the speed your theme sets, and the same animations are there as classes for your own elements. None of it needs an animation library.
+
+Open each of these to compare how they arrive and leave:
+
+```tsx preview
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Drawer } from "@/ui/composites/drawer";
+import { Modal } from "@/ui/composites/modal";
+import { Popover } from "@/ui/composites/popover";
+
+export default function OpeningPanels() {
+  const [panel, setPanel] = useState<"modal" | "drawer" | null>(null);
+  const close = () => setPanel(null);
+
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button onClick={() => setPanel("modal")}>Modal</Button>
+      <Button onClick={() => setPanel("drawer")}>Drawer</Button>
+      <Popover label="Market day" trigger={<Button>Popover</Button>}>
+        The dyers are in on Saturday.
+      </Popover>
+      <Modal open={panel === "modal"} onOpenChange={close} title="Market day">
+        The dyers are in on Saturday.
+      </Modal>
+      <Drawer open={panel === "drawer"} onOpenChange={close} title="Market day">
+        The dyers are in on Saturday.
+      </Drawer>
+    </div>
+  );
+}
+```
+
+To try the examples on this page in your app, add the components they use with `npx adire-ui add button card drawer modal popover tooltip`.
+
+## What moves
+
+Most movement answers something the reader did. The speeds here are your theme's three, `fast`, `base`, and `slow`, and [Motion](/docs/theme-parts/motion#durations) shows how long each one is:
+
+| Component                                                                   | What it does                                                                      | Speed                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
+| Modal, AlertDialog, CommandMenu                                             | Fades in and grows a little, and the page behind it dims. It closes the same way. | `base`                       |
+| Drawer                                                                      | Slides in from its edge, and back out.                                            | `slow`                       |
+| Popover, Menu, Select, Combobox, Tooltip, and other panels beside a control | Fades in and grows a little, and closes the same way.                             | `fast`                       |
+| Accordion, Collapsible                                                      | Opens to the height of its content, and the arrow turns over.                     | `base`                       |
+| Toast                                                                       | Grows in, and shrinks as it leaves.                                               | `base` in, `fast` out        |
+| Overlay                                                                     | Fades in and out.                                                                 | `base` in, `fast` out        |
+| Switch, ChoiceSwitch                                                        | The thumb slides across.                                                          | `base`                       |
+| ProgressBar, ProgressCircle                                                 | The fill moves to its new value.                                                  | `slow`                       |
+| Meter                                                                       | The fill moves to its new value.                                                  | `base`                       |
+| Carousel                                                                    | The slides move along by one.                                                     | `slow`                       |
+| Card and Banner with `href`                                                 | Rises a little under the pointer, and its shadow grows.                           | `slow`                       |
+| SwatchPicker                                                                | A color grows a little under the pointer.                                         | `fast`                       |
+| Spinner, Skeleton, ProgressBar with no value                                | Repeats until the wait is over.                                                   | Its own, whatever your theme |
+
+Buttons, links, and fields change color under the pointer or when pressed, and don't move.
+
+Closing takes newer browser features than opening does. In Firefox, and in some versions of Safari, panels disappear at once. [Browser support](/docs/resources/browser-support#what-looks-different-in-an-older-browser) lists the versions.
+
+Two things keep a speed of their own. Button, Chip, Link, and the rows of a menu change color in 150 milliseconds, Tailwind CSS's default. [Lightbox](/docs/composites/lightbox) is built on another package, which fades and swipes at its own speed.
+
+When someone switches between light and dark mode, the page's colors fade to the new ones. To change them all at once, pass [`suppressTransitions`](/docs/theme-modes/theme-mode-provider) to ThemeModeProvider.
+
+## Animate your own elements
+
+These classes give your own elements the same movement, at your theme's speed. Select one to play it:
+
+```tsx preview
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Card } from "@/ui/composites/card";
+
+const ANIMATIONS = [
+  { name: "Fade in", className: "animate-fade-in" },
+  { name: "Scale in", className: "animate-scale-in" },
+  { name: "Slide up", className: "animate-slide-up" },
+  { name: "Slide left", className: "animate-slide-left" },
+];
+
+export default function EntranceClasses() {
+  const [play, setPlay] = useState({ className: "", count: 0 });
+
+  return (
+    <div className="grid w-full max-w-md gap-4">
+      <div className="flex flex-wrap gap-2">
+        {ANIMATIONS.map(({ name, className }) => (
+          <Button
+            key={name}
+            variant="outline"
+            size="sm"
+            onClick={() => setPlay({ className, count: play.count + 1 })}
+          >
+            {name}
+          </Button>
+        ))}
+      </div>
+      <Card key={play.count} className={play.className}>
+        Moonlight, by Adeola Lawal
+      </Card>
+    </div>
+  );
+}
+```
+
+An `animate-` class plays when the element is added to the page. The example gives the card a new `key` each time, so React adds it again.
+
+| Class                                       | What it does                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| `animate-fade-in`, `animate-fade-out`       | Fades in or out                                                            |
+| `animate-scale-in`, `animate-scale-out`     | Fades while growing or shrinking a little                                  |
+| `animate-slide-up`, `animate-slide-down`    | Fades in while moving up or down into place                                |
+| `animate-slide-left`, `animate-slide-right` | Fades in while moving left or right into place                             |
+| `press-scale`                               | Shrinks a little while it's pressed                                        |
+| `hover-lift`                                | Rises under the pointer, as a Card with `href` does                        |
+| `animate-ripple`                            | Swells and settles again and again, such as for rings behind a status icon |
+| `ambient-gradient`                          | Puts a slow-moving glow of your theme's colors behind the element          |
+
+For movement that none of these gives you, use Tailwind CSS's transition classes with your theme's [durations and curves](/docs/theme-parts/motion). [Add your own animation](/docs/guides/animation) goes further, with elements that animate as they leave and lists that close a gap.
+
+## Change the speed
+
+Change it for the whole app in your theme, with [`--duration-base`](/docs/theme-parts/motion#change-the-speed-everywhere). A lower value is quicker.
+
+For one Modal, AlertDialog, Drawer, Popover, Menu, or Tooltip, pass a duration class. This panel takes its time:
+
+```tsx
+<Popover
+  className="duration-slow"
+  label="Delivery"
+  trigger={<Button>Delivery</Button>}
+>
+  Orders leave the market on Saturday.
+</Popover>
+```
+
+For every one of a kind, write a rule in your [`overrides.css`](/docs/theming/overrides). The dimmed page behind a Modal is a part of its own, `::backdrop`, so name both:
+
+```css title="overrides.css"
+[data-slot="modal"],
+[data-slot="modal"]::backdrop {
+  transition-duration: var(--duration-slow);
+}
+```
+
+Spinner has a prop for it: `speed` takes `slow`, `normal`, or `fast`.
+
+## Change how a panel arrives
+
+The panels that take a duration class also take classes for how they look closed, open, and about to open. This Modal rises from below in place of growing:
+
+```tsx preview
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Modal } from "@/ui/composites/modal";
+
+export default function MarketHours() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Market hours</Button>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Market hours"
+        className="translate-y-12 scale-100 open:translate-y-0 starting:open:translate-y-12"
+      >
+        The dyers are in from 8 in the morning until the light goes.
+      </Modal>
+    </>
+  );
+}
+```
+
+- **`translate-y-12`** is where it goes as it closes.
+- **`open:`** is where it rests.
+- **`starting:open:`** is where it comes from.
+- **`scale-100`** stops it growing.
+
+## Turn it off
+
+### For everything
+
+To stop all movement for everyone, such as in a dense tool people use all day, end each animation as soon as it starts:
+
+```css title="overrides.css"
+*,
+*::before,
+*::after,
+*::backdrop {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+*::details-content {
+  transition-duration: 0.01ms !important;
+}
+```
+
+Spinner then stands still, so give it a visible label with `showLabel`. Keep the two rules apart, because a browser that doesn't know `::details-content` skips the whole rule it's in.
+
+### For one component
+
+Panels that open and close are CSS transitions. Turn them off together, or by one component's slot:
+
+```css title="overrides.css"
+/* Every popover, menu, select list, and tooltip */
+[popover] {
+  transition: none;
+}
+
+[data-slot="modal"],
+[data-slot="modal"]::backdrop {
+  transition: none;
+}
+```
+
+The others need something else:
+
+| Component                | To hold it still                                                                |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Accordion                | `transition: none` on `[data-slot="accordion-item"]::details-content`           |
+| Collapsible              | `transition: none` on `[data-slot="collapsible"]::details-content`              |
+| Card, Banner with `href` | `transform: none` on `[data-slot="card"]:hover` or `[data-slot="banner"]:hover` |
+| Toast, Overlay           | `animation-duration: 1ms` on `[data-slot="toast"]` or `[data-slot="overlay"]`   |
+| Skeleton                 | The prop `animated={false}`                                                     |
+
+Toast and Overlay leave the page when their animation ends, so shorten it and never remove it. Without one, an Overlay stays and covers the page.
+
+### For one use
+
+Pass `transition-none` to a Popover, Menu, or Tooltip:
+
+```tsx
+<Tooltip content="Copy the link" className="transition-none">
+  <Button>Copy</Button>
+</Tooltip>
+```
+
+A Modal, AlertDialog, or Drawer takes `transition-none backdrop:transition-none`, so the page behind it changes at once too.
+
+## What readers who ask for less motion get
+
+Some readers ask their device to reduce motion, often because movement makes them dizzy or ill. For them, Adire UI's stylesheet ends animations and transitions as soon as they start. Panels appear in place, a Spinner and a Skeleton hold still, and a Carousel that turns on its own waits for its Play button.
+
+It covers your own elements too, with these classes or with any CSS animation of yours.
+
+Two things still move: an Accordion or Collapsible slides open, and the page behind a dialog fades as it dims. To end those as well, add this:
+
+```css title="overrides.css"
+@media (prefers-reduced-motion: reduce) {
+  *::backdrop {
+    transition-duration: 0.01ms !important;
+  }
+
+  *::details-content {
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+The stylesheet can't stop movement that a script runs. [Check for reduced motion](/docs/guides/animation#check-for-reduced-motion) in code like that yourself.
+
+## Next steps
+
+- [Add your own animation](/docs/guides/animation), including things that leave and animation libraries.
+- [Motion](/docs/theme-parts/motion) lists the theme's durations and curves.
+- [Change one component or area](/docs/theming/overrides) covers the rest of what `overrides.css` can do.

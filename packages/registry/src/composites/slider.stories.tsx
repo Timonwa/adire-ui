@@ -49,7 +49,8 @@ const meta = {
     },
     onValueCommit: {
       control: false,
-      description: "Called with the value once the reader lets go",
+      description:
+        "Called with the value once the reader lets go of the thumb or a key",
     },
     orientation: {
       control: "inline-radio",
@@ -58,11 +59,11 @@ const meta = {
     },
     origin: {
       control: "number",
-      description: "The value the fill starts from",
+      description: "The value the fill starts from, `min` unless you set it",
     },
     marks: {
       control: false,
-      description: "Labeled points along the track",
+      description: "Points marked along the track, each with an optional label",
     },
     hideLabel: {
       control: "boolean",
@@ -71,7 +72,7 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The track height, thumb size and label text",
+      description: "The track's height, the thumb's size, and the text",
     },
     tone: {
       control: "select",
@@ -82,7 +83,7 @@ const meta = {
       control: "boolean",
       description: "Dims the slider and stops it from moving",
     },
-    name: { control: "text", description: "Submits the value under this name" },
+    name: { control: "text", description: "The name the value submits under" },
     formatValue: {
       control: false,
       description: "Formats the value shown beside the label and read aloud",
@@ -131,7 +132,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Each size sets the track, the handle and the label together. */
+/** Each size sets the track, the thumb, and the text together. */
 export const Sizes: Story = {
   args: { defaultValue: 60 },
   render: (args) => (
@@ -153,7 +154,7 @@ export const WithoutTheValue: Story = {
   args: { hideValue: true },
 };
 
-/** `formatValue` writes the value your way, such as a currency, a unit or a percentage. A screen reader hears the same text. */
+/** `formatValue` writes the value your way, such as a currency, a unit, or a percentage. A screen reader hears the same text. */
 export const FormattedValue: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>

@@ -14,38 +14,34 @@ import {
 } from "@/ui/composites/segmented-control";
 import { getNodeText } from "@/lib/utils/dom";
 
-/** The toggle's sizes: the size ladder, from `xs` to `3xl`. */
+/** A value of `size`: the toggle's height, padding, text, and icon size, from `xs` to `3xl`. */
 export type ThemeModeToggleSize = SegmentedControlSize;
-/** The corner steps the toggle takes. */
+/** A value of `radius`: the toggle's corners, from `none` to `full`. */
 export type ThemeModeToggleRadius = SegmentedControlRadius;
 
-/**
- * Two shapes for two places. `segmented` shows all three modes as a radio group, for a
- * settings page. `button` is one control that cycles through them, its icon showing the
- * mode in force, for a navbar where there is room for one thing.
- */
+/** The values of `variant`: every mode side by side, one button that moves to the next mode, or a button that opens a menu. */
 export const THEME_MODE_TOGGLE_VARIANTS = [
   "segmented",
   "button",
   "menu",
 ] as const;
-/** The toggle's shape: `segmented` (a radio group) or `button` (one button that cycles). */
+/** A value of `variant`: `segmented`, `button`, or `menu`. */
 export type ThemeModeToggleVariant =
   (typeof THEME_MODE_TOGGLE_VARIANTS)[number];
 
 export { THEME_MODES };
 
-/** ThemeModeToggle's words: each mode's name, and the sentences the `button` shape is named with. */
+/** ThemeModeToggle's words: each mode's name, and the sentences that name the `button` and `menu` variants. */
 export interface ThemeModeToggleLabels {
-  /** The light mode's visible name, which also names its option for screen readers. */
+  /** The name of light mode, shown and read by screen readers. */
   light: ReactNode;
-  /** The dark mode's visible name, which also names its option for screen readers. */
+  /** The name of dark mode, shown and read by screen readers. */
   dark: ReactNode;
-  /** The system mode's visible name, which also names its option for screen readers. */
+  /** The name of the option that follows the device, shown and read by screen readers. */
   system: ReactNode;
-  /** `button` only: the mode in force, given the group's `label` and the mode's name, such as "Theme: Dark". Also announced after a press. */
+  /** In the `button` and `menu` variants, says the chosen mode, from `label` and the mode's name, such as "Theme: Dark". The `button` variant announces it after a press too. */
   current: (label: string, mode: string) => string;
-  /** `button` only: the action a press takes, given the next mode's name, such as "Switch to Light". */
+  /** In the `button` variant, says what a press does, from the next mode's name, such as "Switch to Light". */
   switchTo: (mode: string) => string;
 }
 
@@ -108,55 +104,57 @@ export interface ThemeModeToggleBaseProps extends Omit<
   "children" | "onChange" | "defaultValue" | "color" | "dir"
 > {
   /**
-   * The modes on offer, in the order the button cycles through them. Defaults
-   * to all three; a product that wants no "follow the OS" passes `["light", "dark"]`.
-   * A stored mode that is not on offer is treated as before the first.
+   * The modes to offer, in order. Pass `["light", "dark"]` to leave out `system`. Someone
+   * who follows their device then sees the mode it shows as the chosen one.
    * @default ["light", "dark", "system"]
    */
   modes?: readonly ThemeMode[];
-  /** The shape: `segmented` shows every mode as a radio, `button` is one button that cycles through them, and `menu` is one button that opens a menu of the modes. */
+  /** `segmented` shows every mode side by side, `button` is one button that moves to the next mode, and `menu` is one button that opens a menu of the modes. */
   variant?: ThemeModeToggleVariant;
-  /** `button` only: the mode's name beside the icon. Off, the button is the icon alone. */
+  /** Shows the mode's name beside the icon in the `button` variant. */
   showModeLabel?: boolean;
-  /** Hides the mode names in the `segmented` variant and shows only their icons. Screen readers still hear each name. */
+  /** Shows only the icons in the `segmented` variant. Screen readers still read each mode's name. */
   hideOptionLabels?: boolean;
-  /** `button` only: shows the mode a press switches to, not the one in force, and names the button for that action ("Switch to Dark"), through `labels.switchTo`. */
+  /** In the `button` variant, shows the mode a press moves to in place of the chosen one, and names the button for it, such as "Switch to Dark". */
   showNextMode?: boolean;
-  /** Group name for assistive tech ("Theme"). */
+  /** What the toggle is for. It names the group, the button, or the menu for screen readers. */
   label?: string;
-  /** Shows the group's name ("Theme") as a visible legend; assistive tech hears it either way. */
+  /** Shows `label` above the options in the `segmented` variant. Screen readers read it either way. */
   showGroupLabel?: boolean;
   /**
-   * The toggle's words, to replace any of the English defaults, such as for translation.
+   * Your own words for the modes and the buttons' names, such as a translation. Any you leave out stay in English.
    * @default DEFAULT_THEME_MODE_TOGGLE_LABELS
    */
   labels?: Partial<ThemeModeToggleLabels>;
-  /** Radio group name, for a form that submits the choice. */
+  /** The name a form submits the choice under, in the `segmented` variant. */
   name?: string;
-  /** Sets the height, padding, text size and icon size together. */
+  /** Sets the height, padding, text, and icon size together. In the `menu` variant, it sets the button and not the menu. */
   size?: ThemeModeToggleSize;
-  /** Unset, it takes the default of the button or segmented control it renders. */
+  /**
+   * The corners of the button, or of the `segmented` variant's track.
+   * @default "md"
+   */
   radius?: ThemeModeToggleRadius;
-  /** `segmented` only: stretches the track to fill its container. */
+  /** Stretches the `segmented` variant to fill its container, and shares the width between the modes. */
   fullWidth?: boolean;
-  /** Disables the toggle, through the native `disabled` attribute. */
+  /** Fades the toggle and stops the reader from changing the mode. */
   disabled?: boolean;
-  /** Classes for the button, or the `fieldset` of the segmented variant, merged after the toggle's own. */
+  /** Classes for the `<fieldset>` of the `segmented` variant, the button of the `button` variant, or the panel of the `menu` variant. */
   className?: string;
-  /** Lands on the button, or the `fieldset` of the segmented variant. Your other attributes land there too. */
+  /** A ref to the button, or to the `<fieldset>` of the `segmented` variant. Other attributes go there too. */
   ref?: Ref<HTMLElement>;
 }
 
 /**
- * Pass `mode` and `onModeChange` together to control the mode yourself, or neither to use
- * `ThemeModeProvider`'s; the type refuses one without the other.
+ * ThemeModeToggle's props. Pass `mode` and `onModeChange` together to keep the choice yourself,
+ * or neither to use `ThemeModeProvider`'s.
  */
 export type ThemeModeToggleProps = ThemeModeToggleBaseProps &
   (
     | {
-        /** The stored choice, with `system` kept as `system` rather than the mode it resolves to. */
+        /** The reader's choice, when you keep it yourself. Pass `system` as it is, not the mode it shows. */
         mode: ThemeMode;
-        /** Called with the mode the reader picks. Save it and pass it back as `mode`. */
+        /** Called with the mode the reader chooses. Pass it back as `mode`. */
         onModeChange: (mode: ThemeMode) => void;
       }
     | { mode?: never; onModeChange?: never }
@@ -170,7 +168,7 @@ function getNextMode(mode: ThemeMode, modes: readonly ThemeMode[]): ThemeMode {
   return modes[(modes.indexOf(mode) + 1) % modes.length] ?? modes[0] ?? mode;
 }
 
-/** ThemeModeToggle's English words, which `labels` replaces one by one. */
+/** ThemeModeToggle's own words, in English, which `labels` replaces one by one. */
 export const DEFAULT_THEME_MODE_TOGGLE_LABELS: ThemeModeToggleLabels = {
   light: "Light",
   dark: "Dark",
@@ -180,11 +178,9 @@ export const DEFAULT_THEME_MODE_TOGGLE_LABELS: ThemeModeToggleLabels = {
 };
 
 /**
- * Light, dark or follow the system, as one radio group, so arrow keys move between
- * them and the choice is announced with its group. It owns no state: inside
- * `ThemeModeProvider` it reads and saves the provider's mode, and an app that keeps the
- * mode itself passes `mode` and `onModeChange` instead. Either way every toggle on a page
- * agrees with the script that ran before paint.
+ * A control for choosing light mode, dark mode, or the device's own. Inside
+ * `ThemeModeProvider`, it shows and changes the provider's mode, so every toggle on the page
+ * agrees. An app that keeps the choice itself passes `mode` and `onModeChange`.
  */
 export function ThemeModeToggle({
   mode: ownMode,
@@ -236,7 +232,7 @@ export function ThemeModeToggle({
           <IconButton
             ref={ref as Ref<HTMLButtonElement>}
             {...props}
-            /* The button that opens the menu of modes, showing the current one. */
+            /* The `<fieldset>` of the `segmented` variant, or the button of the other two. */
             data-slot="theme-mode-toggle"
             label={text.current(label, current)}
             variant="ghost"
@@ -279,7 +275,7 @@ export function ThemeModeToggle({
     const status = (
       <span
         role="status"
-        /* The hidden live region that says the new mode after a press. */
+        /* The hidden text in the `button` variant that tells screen readers the new mode after a press. */
         data-slot="theme-mode-toggle-status"
         className="sr-only"
       >
@@ -291,7 +287,7 @@ export function ThemeModeToggle({
         /* Sound: React only ever writes this button into the ref. */
         ref={ref as Ref<HTMLButtonElement>}
         {...props}
-        /* The button that cycles through the modes, with the mode's name beside its icon. */
+        /* The `button` variant's button, with the mode's name beside its icon. */
         data-slot="theme-mode-toggle"
         variant="ghost"
         tone="neutral"
@@ -304,7 +300,7 @@ export function ThemeModeToggle({
       >
         <span
           aria-hidden="true"
-          /* The mode's icon beside its name in the labeled button. */
+          /* The icon beside the mode's name, with `showModeLabel`. */
           data-slot="theme-mode-toggle-icon"
           className="inline-flex size-[1.15em] shrink-0 [&_svg]:size-full"
         >
@@ -316,7 +312,7 @@ export function ThemeModeToggle({
       <IconButton
         ref={ref as Ref<HTMLButtonElement>}
         {...props}
-        /* The icon-only button that cycles through the modes. */
+        /* The `button` variant's button, as its icon alone. */
         data-slot="theme-mode-toggle"
         label={name}
         variant="ghost"

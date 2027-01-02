@@ -1,128 +1,148 @@
 ---
 title: "keepFocusNearby"
-description: "A ref callback that moves focus to the neighboring control when a focused element is removed, so a keyboard user keeps their place."
+description: "Moves keyboard focus to the next control when the reader removes something, such as a row in a list, so they keep their place."
 ---
 
 ## Install
 
-`keepFocusNearby` ships in the `focus` item. Components the reader can remove install it for you, such as [Tag](/docs/base/tag), [Alert](/docs/composites/alert) and [Banner](/docs/composites/banner). To add it on its own, run:
+The function is in the `focus` item, which [Alert](/docs/composites/alert), [Banner](/docs/composites/banner), [Tag](/docs/base/tag), and other components install for you. Those three already use it. To add it on its own, run:
 
 ```bash
 npx adire-ui add focus
 ```
 
-It installs as `utils/focus.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names. It needs only React.
-
 ## Usage
 
-Import it from your `lib` folder:
+Import the function from your `lib/utils` folder:
 
 ```tsx
 import { keepFocusNearby } from "@/lib/utils/focus";
 ```
 
-Pass it as the `ref` of the element the reader can remove:
+Pass it as the `ref` of the element that can be removed, here around a [CloseButton](/docs/base/close-button):
 
 ```tsx
-<li ref={keepFocusNearby}>{/* the item and its remove button */}</li>
+<li ref={keepFocusNearby}>
+  Moon and stars
+  <CloseButton label="Remove Moon and stars" onClick={onRemove} />
+</li>
 ```
 
-It works through `ref`, which only runs in the browser. In an app with React Server Components, put `"use client"` at the top of the file that uses it.
+When that element leaves the page with focus inside it, focus moves to the next control on the page. When there's none after it, focus moves to the one before. In a `<dialog>`, it looks only inside the dialog.
+
+It does nothing when focus was somewhere else, or when your own code has already moved it.
+
+`keepFocusNearby` isn't a hook, so you can use it inside a loop.
 
 ## When to use it
 
-Use `keepFocusNearby` on anything the reader can remove while focus is inside it, such as a tag, a dismissible message or a row with a delete button. These do nearby jobs:
+Use `keepFocusNearby` on anything the reader removes with a button inside it, such as a row in a basket or a notice. Without it, focus is lost with the button, and a keyboard user starts again from the top of the page. These do nearby jobs:
 
-- **[useReturnFocus](/docs/utilities/use-return-focus)** gives focus back to the control that opened a popover or menu when it closes.
-- **[useFocusHeldWhileInert](/docs/utilities/use-focus-held-while-inert)** keeps focus off the page while content is inert, not removed.
+- **[useReturnFocus](/docs/utilities/use-return-focus)** is for a panel, which closes and sends focus back to the button that opened it.
+- **[useFocusHeldWhileInert](/docs/utilities/use-focus-held-while-inert)** is for content that stays on the page but can't be used for a moment.
 
 ## Examples
 
-### Move focus to a neighbor
+One example on this page also uses [Button](/docs/base/button) and [CloseButton](/docs/base/close-button), which you add with `npx adire-ui add button close-button`.
 
-Pass `keepFocusNearby` as the `ref` of an element the reader can remove while focus is inside it. When it leaves the page, focus moves to the next control after it, or the last one before it, instead of falling to the page. Remove a pattern here with the keyboard, and focus moves to the next **Remove** button:
+### Remove rows from a list
+
+Put the function on each row. Remove a cloth with the keyboard, and focus goes to the next cloth's button:
 
 ```tsx preview
 import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { CloseButton } from "@/ui/base/close-button";
 import { keepFocusNearby } from "@/lib/utils/focus";
 
-const PATTERNS = ["Moon and stars", "Stitched waves", "Folded squares"];
+const CLOTHS = ["Moon and stars", "Cassava leaf", "Combs"];
 
-export default function RemoveAPattern() {
-  const [patterns, setPatterns] = useState(PATTERNS);
+export default function Basket() {
+  const [cloths, setCloths] = useState(CLOTHS);
 
   return (
-    <ul role="list" className="grid gap-2">
-      {patterns.map((pattern) => (
-        <li
-          key={pattern}
-          ref={keepFocusNearby}
-          className="flex items-center justify-between gap-4 text-sm"
-        >
-          {pattern}
-          <button
-            type="button"
-            aria-label={`Remove ${pattern}`}
-            className="rounded-md px-2 py-1 text-accent-text underline"
-            onClick={() =>
-              setPatterns((current) =>
-                current.filter((item) => item !== pattern),
-              )
-            }
+    <div className="grid w-full max-w-sm justify-items-start gap-3">
+      <ul className="w-full">
+        {cloths.map((cloth) => (
+          <li
+            key={cloth}
+            ref={keepFocusNearby}
+            className="flex items-center justify-between border-b border-border py-2"
           >
-            Remove
-          </button>
-        </li>
-      ))}
-    </ul>
+            {cloth}
+            <CloseButton
+              label={`Remove ${cloth}`}
+              onClick={() => setCloths(cloths.filter((name) => name !== cloth))}
+            />
+          </li>
+        ))}
+      </ul>
+      <Button variant="outline" onClick={() => setCloths(CLOTHS)}>
+        Put them all back
+      </Button>
+    </div>
   );
 }
 ```
 
-Inside an open `<dialog>`, it looks for a neighbor there. It skips controls that are disabled, hidden, inert or out of the Tab order.
+After the last cloth, focus goes to the button under the list.
 
-### Keep focus nearby and take the caller's ref
+### Use it beside another ref
 
-`keepFocusNearby` is a ref callback, so it merges with the caller's `ref` through [useMergedRefs](/docs/utilities/refs) like any other. [Tag](/docs/base/tag) does this:
+An element takes one `ref`. To use this function and a ref of your own on the same element, join them with [useMergedRefs](/docs/utilities/use-merged-refs), which you add with `npx adire-ui add refs`:
 
 ```tsx
-const mergedRef = useMergedRefs(keepFocusNearby, ref);
+import { useRef } from "react";
+import { keepFocusNearby } from "@/lib/utils/focus";
+import { useMergedRefs } from "@/lib/utils/refs";
 
-return <span ref={mergedRef}>{children}</span>;
+const noticeRef = useRef<HTMLDivElement>(null);
+const mergedRef = useMergedRefs(keepFocusNearby, noticeRef);
+
+return <div ref={mergedRef}>{/* the notice */}</div>;
 ```
+
+### Choose the next place yourself
+
+When the next control isn't the right place, move focus in your own handler, and the function leaves it there. This sends focus to the basket's heading:
+
+```tsx
+onClick={() => {
+  headingRef.current?.focus();
+  removeCloth(cloth);
+}}
+```
+
+A heading takes focus only with `tabIndex={-1}`.
 
 ## Accessibility
 
-`keepFocusNearby` exists so a keyboard or screen reader user keeps their place when the thing they were on goes away (WCAG 2.4.3, Focus order). It handles these:
+`keepFocusNearby` handles these:
 
-- It acts only when focus was inside the element as it left the page, and only when focus then fell to the page. If your code moved focus somewhere, such as to a heading, it leaves focus there.
-- It picks the next control in reading order, or the last one before the element when nothing follows.
-- It stays inside an open `<dialog>`, so focus never lands behind a modal.
+- A keyboard user can remove several things one after another without finding their place again. That's what WCAG 2.4.3, Focus Order, asks for.
+- It skips controls that are disabled, hidden, or inert.
 
-Your part:
+The rest is yours:
 
-- Put it on the element that leaves the page, the one wrapping the remove control, not on the control itself.
-- Moving focus announces the neighbor, not what was removed. When the reader needs to hear it, such as "Pattern removed", announce it in a status message.
+- Name each remove button after its row, such as "Remove Combs". Screen readers say that name when focus moves to it, which tells the reader where they are.
+- If the change matters, such as a new total, say it in an element with `role="status"`.
 
 ## API reference
 
-`keepFocusNearby`, with its definition and doc comment, read from `lib/focus.ts`:
+This is the function:
 
 <ExportReference file="lib/focus.ts" names="keepFocusNearby" />
 
 ## Related
 
 <Cards>
-  <Card title="Tag" href="/docs/base/tag">
-    A removable label that keeps focus nearby when it's removed.
-  </Card>
-  <Card title="Alert" href="/docs/composites/alert">
-    A message that moves focus to a neighbor when the reader dismisses it.
-  </Card>
   <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
-    Gives focus back to an overlay's opener when the overlay closes.
+    Sends focus back to the button when a panel closes.
   </Card>
-  <Card title="Accessibility" href="/docs/guides/accessibility">
-    What every Adire UI component does for keyboard and screen reader users.
+  <Card title="useMergedRefs" href="/docs/utilities/use-merged-refs">
+    Joins two refs for one element.
+  </Card>
+  <Card title="Tag" href="/docs/base/tag">
+    A label the reader can remove, with this already built in.
   </Card>
 </Cards>

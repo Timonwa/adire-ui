@@ -40,13 +40,23 @@ const meta = {
     items: ITEMS,
   },
   argTypes: {
-    items: { control: false, description: "The bar's items, in order" },
-    label: { control: "text", description: "The landmark's accessible name" },
-    currentHref: { control: "text", description: "The current page's address" },
+    items: {
+      control: false,
+      description: "The bar's items, in order: links, and groups of links",
+    },
+    label: {
+      control: "text",
+      description: "The navigation landmark's name for screen readers",
+    },
+    currentHref: {
+      control: "text",
+      description: "The current page's address, whose link is marked",
+    },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The bar's and panels' size",
+      description:
+        "The bar's padding and text size, and the text size in the panels",
     },
   },
   parameters: { layout: "padded" },
@@ -59,7 +69,7 @@ type Story = StoryObj<typeof meta>;
 /** A site header: links of their own, and groups whose buttons show a panel of links. */
 export const Default: Story = {};
 
-/** Each size sets the bar and its panels together. */
+/** Each size sets the bar's padding and text, and the text in its panels. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1.25rem" }}>

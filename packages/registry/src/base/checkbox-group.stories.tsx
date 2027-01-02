@@ -24,48 +24,62 @@ const meta = {
   argTypes: {
     label: {
       control: "text",
-      description: "The question the checkboxes answer",
+      description:
+        "The question the checkboxes answer, rendered as the `<legend>`",
     },
-    options: { control: false, description: "The checkboxes, in order" },
+    options: {
+      control: false,
+      description:
+        "The checkboxes, in order, each with a `value`, a `label`, and an optional `description` and `disabled`",
+    },
     value: {
       control: false,
-      description: "The ticked values, to control the group",
+      description:
+        "The ticked values, to control the group. Pair it with `onValueChange`",
     },
-    defaultValue: { control: false, description: "The values ticked at first" },
+    defaultValue: {
+      control: false,
+      description: "The values ticked at first, when you don't pass `value`",
+    },
     onValueChange: {
       control: false,
-      description: "Called with the new list of ticked values",
+      description:
+        "Called with the new list of ticked values, in the options' order",
     },
     description: {
       control: "text",
-      description: "A description under the label",
+      description:
+        "A description under the label, read with it by screen readers",
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message above the options; marks the group invalid",
     },
     name: {
       control: "text",
-      description: "The name every checkbox submits under",
+      description: "The `name` every ticked box submits its value under",
     },
     selectAllLabel: {
       control: "text",
-      description: "Adds a box that ticks or clears every option",
+      description:
+        "Adds a box above the options that ticks or clears every one, with this text as its label",
     },
     tone: {
       control: "select",
       options: [...BRAND_TONES],
-      description: "The color of a ticked box",
+      description: "The color of a ticked box, for every box in the group",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The boxes and text size",
+      description: "The boxes and the text size together",
     },
     orientation: {
       control: "inline-radio",
       options: [...CHECKBOX_GROUP_ORIENTATIONS],
-      description: "A column, or a row that wraps",
+      description:
+        "Lays the checkboxes out in a column, or in a row that wraps",
     },
   },
   parameters: { layout: "padded" },

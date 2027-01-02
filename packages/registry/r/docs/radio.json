@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "RadioGroup",
-      "description": "A `<fieldset>` that holds a set of Radios, names them with its `<legend>` and gives them one `name`, tone and size.",
+      "description": "A `<fieldset>` that holds a set of Radios, names them with its `<legend>`, and gives them one `name`, tone, and size.",
       "props": [
         {
           "name": "label",
@@ -21,13 +21,13 @@
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description; marks the group invalid"
+          "description": "An error message above the radios; marks the group invalid"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "The `name` every radio in the group submits under. With no value, the group makes one,\nso the radios still act as one set."
+          "description": "The `name` every radio in the group submits under. Without one, the group makes one up,\nso the radios still act as one set."
         },
         {
           "name": "value",
@@ -117,7 +117,7 @@
     },
     {
       "name": "Radio",
-      "description": "A native radio for one option in a RadioGroup, which gives it its `name`, tone, size and, when controlled, whether it's selected.",
+      "description": "A native radio for one option in a RadioGroup, which gives it its `name`, tone, and size, and holds the choice.",
       "props": [
         {
           "name": "description",
@@ -174,7 +174,7 @@
           "name": "aria-label",
           "type": "string",
           "required": false,
-          "description": "The radio's accessible name when it has no visible label, such as a color swatch."
+          "description": "The radio's accessible name when it has no visible label, such as a step on a scale."
         },
         {
           "name": "id",
@@ -191,7 +191,7 @@
   "slots": [
     {
       "slot": "radio-group",
-      "part": "The fieldset that holds the radios."
+      "part": "The fieldset that holds the radios. It takes RadioGroup's `className`."
     },
     {
       "slot": "radio-group-label",
@@ -211,7 +211,7 @@
     },
     {
       "slot": "radio",
-      "part": "The radio, with its hit area. It takes `className`."
+      "part": "The radio with its label and description, or the radio alone. It takes Radio's `className`."
     },
     {
       "slot": "radio-label",

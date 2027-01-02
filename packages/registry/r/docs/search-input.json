@@ -31,7 +31,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The field's height, padding and text size, on the same steps as Input"
+          "description": "The field's height, padding, and text size, on the same steps as Input"
         },
         {
           "name": "variant",
@@ -41,6 +41,7 @@
             "soft"
           ],
           "required": false,
+          "default": "\"outline\"",
           "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
@@ -54,7 +55,7 @@
           "name": "onClear",
           "type": "() => void",
           "required": false,
-          "description": "Called after the field is cleared, by the clear button or by Escape"
+          "description": "Called after the reader clears the field, with the clear button or Escape"
         },
         {
           "name": "onSubmit",
@@ -91,7 +92,7 @@
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input, and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
@@ -120,7 +121,7 @@
   "slots": [
     {
       "slot": "search-input",
-      "part": "The search input itself, renamed from Input's slot; the label, icon, description and error keep Input's."
+      "part": "The input. The label, the icon, the clear button's box, and the lines under the field keep Input's slots."
     }
   ],
   "setup": "import { SearchInput } from \"@/ui/composites/search-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",
@@ -140,7 +141,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the height, the text and the icons together.",
+      "description": "Each size sets the height, the text, and the icons together.",
       "code": "<div style={{ display: \"grid\", gap: \"1rem\", width: \"20rem\" }}>\n  {SIZES.map((size) => (\n    <SearchInput key={size} size={size} label={size} />\n  ))}\n</div>"
     },
     {

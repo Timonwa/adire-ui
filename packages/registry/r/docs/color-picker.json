@@ -9,26 +9,26 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "What the color is for"
+          "description": "What the color is for, shown as the group's legend"
         },
         {
           "name": "value",
           "type": "string",
           "required": false,
-          "description": "The color, to control it"
+          "description": "The color as `#rrggbb`, when you keep it in state"
         },
         {
           "name": "defaultValue",
           "type": "string",
           "required": false,
           "default": "\"\"",
-          "description": "The color at first"
+          "description": "The color at first, when you don't pass `value`"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the new color as #rrggbb"
+          "description": "Called with the new color as `#rrggbb`"
         },
         {
           "name": "swatches",
@@ -79,13 +79,13 @@
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "How the field is painted: with a border, or as a soft tint"
+          "description": "How the two fields are painted: with a border, or as a soft tint"
         },
         {
           "name": "labels",
           "type": "Partial<ColorPickerLabels>",
           "required": false,
-          "description": "The words the fields read"
+          "description": "The accessible names of the fields and the swatches"
         },
         {
           "name": "disabled",
@@ -110,7 +110,7 @@
     },
     {
       "slot": "color-picker",
-      "part": "The fieldset holding the picker, the hex field and the swatches. It takes `className`."
+      "part": "The fieldset holding the picker, the hex field, and the swatches. It takes `className`."
     },
     {
       "slot": "color-picker-label",

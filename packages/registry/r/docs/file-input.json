@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "FileInput",
-      "description": "A field for choosing files, on the browser's own `<input type=\"file\">`, with Input's label, description and error. The browser writes its button and the chosen file's name, in the reader's language. For a drop area that checks and lists the files, use FileUpload.",
+      "description": "A field for choosing files, on the browser's own `<input type=\"file\">`, with Input's label, description, and error. The browser writes its button and the chosen file's name, in the reader's language. For a drop area that checks and lists the files, use FileUpload.",
       "props": [
         {
           "name": "accept",
           "type": "string",
           "required": false,
-          "description": "The kinds of file the picker offers"
+          "description": "The kinds of file the browser's picker offers, such as `image/*`. A reader can still choose another kind"
         },
         {
           "name": "multiple",
@@ -21,7 +21,7 @@
           "name": "onFilesChange",
           "type": "(files: File[]) => void",
           "required": false,
-          "description": "Called with the chosen files"
+          "description": "Called with the chosen files as an array, or an empty one when they're cleared"
         },
         {
           "name": "size",
@@ -37,7 +37,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The field's height and text"
+          "description": "The height, padding, and text size together, matching Input's height at the same step"
         },
         {
           "name": "variant",
@@ -47,13 +47,14 @@
             "soft"
           ],
           "required": false,
+          "default": "\"outline\"",
           "description": "How the field is painted: with a border, or as a soft tint"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "required": false,
-          "description": "Turns the field off"
+          "description": "Dims the field, takes it out of the Tab order, and leaves it out of the form"
         },
         {
           "name": "hint",
@@ -65,25 +66,25 @@
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A description under the field"
+          "description": "A description under the field, read with it by screen readers"
         },
         {
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description, which sets `aria-invalid` and the danger border"
         },
         {
           "name": "wrapperClassName",
           "type": "string",
           "required": false,
-          "description": "Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself."
+          "description": "Classes for the field's outer box, which holds the label, the input, and the lines under it. `className` styles the input itself."
         },
         {
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label above the field"
+          "description": "The visible label above the field. Leave it out and pass `aria-label` for a field with no visible label"
         },
         {
           "name": "aria-label",
@@ -106,7 +107,7 @@
   "slots": [
     {
       "slot": "file-input",
-      "part": "The `<input type=\"file\">` itself, renamed from Input's slot; the label, description and error keep Input's."
+      "part": "The `<input type=\"file\">` itself, renamed from Input's slot; the label, description, and error keep Input's slots."
     }
   ],
   "setup": "import { FileInput } from \"@/ui/base/file-input\";\nimport { FIELD_VARIANTS, SIZES } from \"@/lib/utils/scales\";",

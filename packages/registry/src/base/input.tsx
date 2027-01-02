@@ -32,14 +32,14 @@ const MESSAGE_SLOTS: FieldMessageSlots = {
   },
 };
 
-/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size, from `xs` to `3xl`. */
 export type InputSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type InputVariant = FieldVariant;
 
 /** The values of `loadingPlacement`: the side of the field the spinner shows on. */
 export const INPUT_LOADING_PLACEMENTS = ["end", "start"] as const;
-/** A value of `loadingPlacement`: `end`, in place of `end`, or `start`, in place of `start`. */
+/** A value of `loadingPlacement`: `end` or `start`. */
 export type InputLoadingPlacement = (typeof INPUT_LOADING_PLACEMENTS)[number];
 
 /** The props Input takes besides its name, plus every `<input>` attribute except `size`. */
@@ -53,31 +53,31 @@ export interface InputBaseProps extends Omit<
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /** An icon or a prefix such as `$`, inside the field at its start. A prefix's text is read with the field as part of its description. */
+  /** An icon or a short prefix, such as `$`, inside the field at its start. Screen readers read a prefix's text as part of the field's description. */
   start?: ReactNode;
-  /** An icon or a suffix such as `.com`, inside the field at its end. A suffix's text is read with the field, as `start`'s is. */
+  /** An icon or a short suffix, such as `kg`, inside the field at its end. Screen readers read a suffix's text as they read `start`'s. */
   end?: ReactNode;
-  /** A button inside the field at its end, such as an IconButton that clears it, in place of `end`. It can be pressed, and screen readers read it as a control of its own. Use `FIELD_BUTTON_SIZE_FOR` for its size, and set its own `loading` with the field's. */
+  /** A button inside the field at its end, such as an IconButton, in place of `end` and of the spinner there. Set the button's own `loading` along with the field's. `FIELD_BUTTON_SIZE_FOR` from `scales` gives the button size that fits each field size. */
   endAction?: ReactNode;
-  /** Shows how many characters the field holds, against `maxLength` when you set it, under the field at its end. */
+  /** Shows how many characters the field holds under it, at its end, with the most it takes when you set `maxLength`, such as `12/40`. */
   showCount?: boolean;
-  /** Sets the height, padding and text size together, matching Button's heights at the same step. */
+  /** Sets the height, padding, and text size together, matching Button's heights at the same step. */
   size?: InputSize;
   /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: InputVariant;
   /** Shows a spinner inside the field while something it depends on loads, such as a check of the value. The field stays usable and sets `aria-busy`. */
   loading?: boolean;
   /**
-   * The side of the field the spinner shows on, in place of the `start` or `end` content.
+   * The side of the field the spinner shows on, where it takes the place of `start` or `end`.
    * @default "end"
    */
   loadingPlacement?: InputLoadingPlacement;
-  /** Classes for the field's outer box, which holds the label, the input and the lines under it. `className` styles the input itself. */
+  /** Classes for the field's outer box, which holds the label, the input, and the lines under it. `className` styles the input itself. */
   wrapperClassName?: string;
 }
 
 /**
- * Input's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * Input's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type InputProps = InputBaseProps &
@@ -105,7 +105,7 @@ export type InputProps = InputBaseProps &
   );
 
 /**
- * A native `<input>` with its label, description, error and character count wired to it.
+ * A native `<input>` with its label, description, error, and character count wired to it.
  * The error look comes from `aria-invalid`, so a form library that sets only the attribute gets it too.
  */
 export function Input({
@@ -252,7 +252,7 @@ export function Input({
   /* A box that came and went with the error would remount the field and drop its focus. */
   return (
     <span
-      /* The field's outer box: its label, the input and the lines under it. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the input, and the lines under it. It takes `wrapperClassName`. */
       data-slot="input-field"
       className={cn(
         "block",

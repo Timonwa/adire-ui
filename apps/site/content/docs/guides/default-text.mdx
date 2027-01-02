@@ -1,134 +1,177 @@
 ---
 title: "Change default text"
-description: "Replace or translate the English words Adire UI's components show and announce, on one component or across your app."
+description: 'Replace or translate the English words Adire UI''s components bring, such as "Close" and "Next page", on one component or across your app.'
 ---
 
-Some words in your app come from Adire UI: "Next page" on a page button, "No rows to show" in an empty table, "Close" on a dialog's close button. They're in English until you replace them. Some are only heard, through a screen reader, so translate those too.
+You write most of the words in your app, but the components bring some of their own. Some are on screen, such as "No matches" in a [Combobox](/docs/composites/combobox). Others only a screen reader says, such as "Next page" on an arrow. All of them are in English, and you can replace every one with a prop.
+
+If your app is in another language, replace them all. A screen reader otherwise reads English words with the sounds of the page's language.
 
 ## Find the prop
 
-Look in the component's **Props** table for one of these:
+The words have one of two kinds of prop:
 
-- **A prop that ends in `Label`** holds one piece of text, such as `clearLabel` on SearchInput.
-- **`labels`** holds several, as an object. Pass only the ones you want to change.
+- **One word or sentence** has a prop that ends in `Label`, such as `closeLabel` on [Modal](/docs/composites/modal) and `clearLabel` on [SearchInput](/docs/composites/search-input).
+- **Several** are together in one object, `labels`, as on [DataTable](/docs/composites/data-table) and [Pagination](/docs/composites/pagination).
 
-Some of the text is a function, because it's built around a number or a name. That leaves the word order and the plural to you.
+The **Props** table on a component's page lists them, each with the English it replaces.
+
+These are some you're likely to meet:
+
+| Component                                                                                                 | Props                                      | The English                       |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------- |
+| [AlertDialog](/docs/composites/alert-dialog)                                                              | `confirmLabel`, `cancelLabel`, `busyLabel` | "Confirm", "Cancel", "Working…"   |
+| [Modal](/docs/composites/modal) and [Drawer](/docs/composites/drawer)                                     | `closeLabel`, `busyLabel`                  | "Close", "Working…"               |
+| [Alert](/docs/composites/alert), [Popover](/docs/composites/popover), and [Toast](/docs/composites/toast) | `closeLabel`                               | "Close"                           |
+| [Select](/docs/composites/select)                                                                         | `clearLabel`                               | "Clear selection"                 |
+| [PasswordInput](/docs/composites/password-input)                                                          | `toggleLabel`                              | "Show password"                   |
+| [Link](/docs/base/link)                                                                                   | `newTabLabel`                              | "(opens in new tab)"              |
+| [Tag](/docs/base/tag)                                                                                     | `removeLabel`                              | "Remove"                          |
+| [Breadcrumbs](/docs/composites/breadcrumbs) and [Pagination](/docs/composites/pagination)                 | `label`                                    | "Breadcrumb", "Pagination"        |
+| [EmptyState](/docs/composites/empty-state) and [ErrorState](/docs/composites/error-state)                 | `title`, `description`                     | "Nothing to show yet", and others |
+| [SkipLink](/docs/base/skip-link#change-the-text)                                                          | The text between its tags                  | "Skip to main content"            |
 
 ## Change the words on one component
 
-This dialog asks a specific question, so its buttons give specific answers:
+This example uses [NumberInput](/docs/composites/number-input), which you add with `npx adire-ui add number-input`. Pass only the words you want to change. In `labels`, the ones you leave out stay in English:
 
 ```tsx preview
-import { useState } from "react";
-import { Button } from "@/ui/base/button";
-import { AlertDialog } from "@/ui/composites/alert-dialog";
+import { NumberInput } from "@/ui/composites/number-input";
 
-export default function DeleteThePattern() {
-  const [open, setOpen] = useState(false);
-
+export default function Meters() {
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>Delete the pattern</Button>
-      <AlertDialog
-        open={open}
-        onOpenChange={setOpen}
-        title="Delete the Olokun pattern?"
-        description="Dyers can't order cloth in it anymore."
-        tone="danger"
-        confirmLabel="Delete pattern"
-        cancelLabel="Keep it"
-        onConfirm={() => setOpen(false)}
-      />
-    </>
-  );
-}
-```
-
-## Translate a component
-
-This one is in French. `previous` and `next` are what a screen reader calls the arrows, and `summary` is a function that gets the page and the number of pages:
-
-```tsx preview
-import { useState } from "react";
-import { Pagination } from "@/ui/composites/pagination";
-
-export default function PagesInFrench() {
-  const [page, setPage] = useState(3);
-
-  return (
-    <div lang="fr" className="w-full">
-      <Pagination
-        variant="summary"
-        label="Pages des motifs"
-        labels={{
-          previous: "Page précédente",
-          next: "Page suivante",
-          summary: (current, total) => `Page ${current} sur ${total}`,
-        }}
-        page={page}
-        pageCount={12}
-        onPageChange={setPage}
+    <div className="w-full max-w-60">
+      <NumberInput
+        label="Meters of cloth"
+        defaultValue={5}
+        labels={{ increment: "One meter more", decrement: "One meter less" }}
       />
     </div>
   );
 }
 ```
 
-Set `lang` as well, on `<html>` when the whole page is in that language. A screen reader uses it to pick the right voice.
-
-## Write numbers the way your readers do
-
-Components that show numbers, such as DataTable, Slider and Meter, write them the American way: "1,250". Pass `locale` to change it:
+Some labels are functions, because the words around a number or a name change their order from one language to the next. They receive the values and return the sentence:
 
 ```tsx
-<DataTable locale="fr-FR" {...tableProps} />
-```
-
-On Slider, RangeSlider and Meter, `formatValue` goes further and adds a currency or a unit. [`formatNumberWithLocale`](/docs/utilities/number) does the formatting:
-
-```tsx
-import { Slider } from "@/ui/composites/slider";
-import { formatNumberWithLocale } from "@/lib/utils/number";
-
-<Slider
-  label="Prix au mètre"
-  min={0}
-  max={5000}
-  defaultValue={1250}
-  formatValue={(value) =>
-    formatNumberWithLocale(value, {
-      locale: "fr-FR",
-      style: "currency",
-      currency: "XOF",
-    })
+<Breadcrumbs
+  items={crumbs}
+  maxItems={4}
+  expandLabel={(count) =>
+    count === 1 ? "Show 1 more page" : `Show ${count} more pages`
   }
-/>;
+/>
 ```
 
-[NumberInput](/docs/composites/number-input#read-another-locale) differs: without a `locale`, it uses the reader's own.
+To leave the English as it is but use it in your own text, import its constant. It's named after the component, such as `DEFAULT_PAGINATION_LABELS` from `pagination.tsx`.
+
+A server component can't pass a function to a component that runs in the browser. Where a label is a function, render that component from [a client file](/docs/guides/server-components).
 
 ## Change the words everywhere
 
-To avoid passing the same words each time, wrap the component once and use your wrapper instead:
+You don't have to repeat the words on every page. Which way is better depends on how many languages your app has.
 
-```tsx title="components/app-dialog.tsx"
-import {
-  AlertDialog,
-  type AlertDialogProps,
-} from "@/ui/composites/alert-dialog";
+### In an app with one language
 
-export function AppDialog(props: AlertDialogProps) {
+Edit the default in the component's file. In `pagination.tsx`, for example, the words are in one object:
+
+```tsx title="composites/pagination.tsx"
+export const DEFAULT_PAGINATION_LABELS: PaginationLabels = {
+  previous: "Page précédente",
+  next: "Page suivante",
+  previousText: "Précédente",
+  nextText: "Suivante",
+  first: "Première page",
+  last: "Dernière page",
+  page: (page, isCurrent) =>
+    isCurrent ? `Page ${page}` : `Aller à la page ${page}`,
+  summary: (page, pageCount) => `Page ${page} sur ${pageCount}`,
+};
+```
+
+A prop such as `closeLabel = "Close"` has its words in the list of props at the start of the component's function. [`update`](/docs/cli/update) keeps your edits, and [Change a component's code](/docs/guides/change-a-component) covers the rest.
+
+### In an app with several languages
+
+Write a component of your own that takes the words from your translations, and use it in place of Adire UI's. `useTranslations` stands for the hook your translation library gives you:
+
+```tsx title="src/components/app-pagination.tsx"
+"use client";
+
+import type { ComponentProps } from "react";
+import { Pagination } from "@/ui/composites/pagination";
+import { useTranslations } from "@/lib/translations";
+
+export function AppPagination(props: ComponentProps<typeof Pagination>) {
+  const t = useTranslations();
+
   return (
-    <AlertDialog confirmLabel="Confirmer" cancelLabel="Annuler" {...props} />
+    <Pagination
+      label={t("pagination.label")}
+      labels={{
+        previous: t("pagination.previousPage"),
+        next: t("pagination.nextPage"),
+        previousText: t("pagination.previous"),
+        nextText: t("pagination.next"),
+        first: t("pagination.firstPage"),
+        last: t("pagination.lastPage"),
+        page: (page) => t("pagination.page", { page }),
+        summary: (page, pageCount) =>
+          t("pagination.summary", { page, pageCount }),
+      }}
+      {...props}
+    />
   );
 }
 ```
 
-The words here can come from your translation library. `{...props}` comes last, so one dialog can still say something else.
+`{...props}` comes last, so one page can still pass a `label` that says what it holds.
 
-You can also change the defaults inside the component's file, since it's yours. An update then has your edits to merge.
+## Write numbers for your readers
+
+A translated sentence can still hold a number written the English way. Components that show numbers take a `locale`, such as `"fr-FR"` or `"ar-EG"`. Add these two with `npx adire-ui add progress-bar slider`:
+
+```tsx preview
+import { ProgressBar } from "@/ui/base/progress-bar";
+import { Slider } from "@/ui/composites/slider";
+
+export default function FrenchNumbers() {
+  return (
+    <div lang="fr" className="grid w-full max-w-sm gap-6">
+      <Slider
+        label="Prix maximum"
+        defaultValue={12500}
+        max={40000}
+        step={500}
+        locale="fr-FR"
+      />
+      <ProgressBar label="Teinture" value={45} showValue locale="fr-FR" />
+    </div>
+  );
+}
+```
+
+- **[ProgressBar](/docs/base/progress-bar), [ProgressCircle](/docs/base/progress-circle), [Slider](/docs/composites/slider), [RangeSlider](/docs/composites/range-slider), [Meter](/docs/composites/meter), [DataTable](/docs/composites/data-table), and [CardGrid](/docs/composites/card-grid)** use `en-US` until you set one.
+- **[NumberInput](/docs/composites/number-input#show-and-read-another-locale) and [FileUpload](/docs/composites/file-upload)** use the reader's device until you set one. Set it, so the number matches the words around it.
+
+To add a unit or a currency, Slider, RangeSlider, and Meter also take [`formatValue`](/docs/composites/slider#write-the-value-your-way). For numbers in your own text, call [`formatNumberWithLocale`](/docs/utilities/number).
+
+## Know which words the browser writes
+
+Some words come from the reader's browser, in the browser's language, and no prop changes them:
+
+- The message when a required field is empty. To write your own, check the form in your code and pass the message as [`error`](/docs/guides/validate-a-form).
+- The button and the file name in a [FileInput](/docs/base/file-input). [FileUpload](/docs/composites/file-upload) writes its own words, which you can change.
+- The calendar and the order of day, month, and year in a [DateInput](/docs/base/date-input).
+
+## Check the result
+
+1. Set `lang` on `<html>` to the page's language, so a screen reader uses the right voice.
+2. Search the page for English you didn't write. Open each menu and dialog, and search a list for something it doesn't have.
+3. Listen with a screen reader, or read the names in your browser's accessibility panel, to find the words that aren't on screen.
 
 ## Next steps
 
-- [Lay out your app right to left](/docs/guides/right-to-left): for Arabic, Hebrew and other languages read from the right.
-- [Accessibility](/docs/guides/accessibility): how names and announcements reach a screen reader.
+- [Right-to-left layouts](/docs/guides/right-to-left): lay out an app in Arabic, Hebrew, Persian, or Urdu.
+- [Change a component's code](/docs/guides/change-a-component): change a default and keep it through updates.
+- [Accessibility](/docs/guides/accessibility): write names a screen reader can say.

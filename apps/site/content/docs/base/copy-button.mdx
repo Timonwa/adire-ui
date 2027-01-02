@@ -1,16 +1,16 @@
 ---
 title: "CopyButton"
-description: "A button that copies text to the clipboard, shows a check while it's copied, and announces Copied to screen readers without moving focus."
+description: "Copies text to the clipboard, such as a link or an order number, then shows a check and tells screen readers it's copied."
 ---
 
 ```tsx preview
 import { CopyButton } from "@/ui/base/copy-button";
 
-export default function CopyCommand() {
+export default function CopyOrderNumber() {
   return (
     <p className="flex items-center gap-2">
-      <code>npx adire-ui add tag</code>
-      <CopyButton value="npx adire-ui add tag" />
+      Order AD-2047
+      <CopyButton value="AD-2047" labels={{ copy: "Copy the order number" }} />
     </p>
   );
 }
@@ -20,104 +20,154 @@ export default function CopyCommand() {
 
 <Install item="copy-button" />
 
-## Usage
-
-Import CopyButton from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { CopyButton } from "@/ui/base/copy-button";
 ```
 
-Pass the text to copy as `value`:
+## Usage
+
+Put the button beside the text, and pass what it copies as `value`:
 
 ```tsx
-<CopyButton value={order.number} />
+<CopyButton value="AD-2047" labels={{ copy: "Copy the order number" }} />
 ```
 
-CopyButton renders an [IconButton](/docs/base/icon-button) named "Copy". When it's pressed, it writes `value` to the clipboard, swaps its icon for a check and its name for "Copied", then goes back after two seconds. Beside it, an empty status region announces "Copied" to screen readers. It's a client component, since it uses state and the clipboard.
+These are the props most apps set:
+
+- `value` is the text it copies. It's the only required prop, and it doesn't have to match what's on screen.
+- `labels` holds the button's name before and after a copy, "Copy" and "Copied" by default. Pass only what you want to change.
+- `onCopy` runs after a copy, with the text.
+- `size` is `sm` by default, one step smaller than IconButton's.
+
+CopyButton is an [IconButton](/docs/base/icon-button), so it also takes `variant`, `tone`, `radius`, and `edge`, with the same defaults. Every other `<button>` attribute goes to the button, and so does `ref`. Calling `event.preventDefault()` in your own `onClick` stops the copy.
+
+Browsers allow copying only on a page served over HTTPS, or on `localhost`. Where the browser refuses, the button doesn't change and `onCopy` doesn't run.
+
+CopyButton has `"use client"` at the top of its file. A server component can render it, but can't pass it `onCopy`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use CopyButton beside text the reader will paste somewhere else, such as a command, an order number or a link to share. These do nearby jobs:
+Use CopyButton beside text people paste somewhere else, such as a link, a tracking number, or an account number. These do nearby jobs:
 
-- **[Code](/docs/base/code)** shows a short piece of code in a line of text, which CopyButton often sits beside.
-- **[ErrorState](/docs/composites/error-state)** has its own copy button for error details.
+- **[IconButton](/docs/base/icon-button)** is a square icon button for any other action.
+- **[Button](/docs/base/button)** has a visible label. CopyButton shows only an icon.
+- **[InputGroup](/docs/composites/input-group)** joins a button to a text field.
 
 ## Examples
 
-### Say what's copied
+### Say what it copies
 
-`labels` sets the button's name before and after a copy, merged over `DEFAULT_COPY_BUTTON_LABELS`. Say what's copied when a page has more than one copy button, and translate the words with the rest of your interface:
-
-```tsx preview
-import { CopyButton } from "@/ui/base/copy-button";
-
-export default function OrderNumber() {
-  return (
-    <p className="flex items-center gap-2">
-      Order 4821
-      <CopyButton
-        value="4821"
-        labels={{
-          copy: "Copy the order number",
-          copied: "Order number copied",
-        }}
-      />
-    </p>
-  );
-}
-```
-
-### Know when it's copied
-
-`onCopy` is called with the text after it's copied, such as to record that a share link was copied:
-
-```tsx
-<CopyButton
-  value={shareUrl}
-  onCopy={(url) => track("share_link_copied", { url })}
-/>
-```
-
-When the browser refuses the clipboard, such as on a page served without HTTPS, nothing changes and `onCopy` isn't called. Keep the text on screen, so the reader can still select and copy it.
-
-### Change how long it shows Copied
-
-`resetAfter` sets how long the button shows "Copied", in milliseconds. It defaults to `2000`:
-
-```tsx
-<CopyButton value="npx adire-ui add tag" resetAfter={4000} />
-```
-
-CopyButton takes IconButton's look props too, such as `variant`, `size` and `radius`.
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, a copy button at the end of a row sits at the left. Its icons don't mirror.
-
-This example's Arabic button says "Copy" and "Copied", with `lang="ar"` so screen readers pronounce them in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+When a page has several copy buttons, name each one in `labels.copy`, so screen readers can tell them apart. `labels.copied` is what they announce after the copy:
 
 ```tsx preview
 import { CopyButton } from "@/ui/base/copy-button";
 
-export default function RightToLeft() {
+const DETAILS = [
+  { name: "Account number", value: "0123456789" },
+  { name: "Payment reference", value: "AD-2047" },
+];
+
+export default function NamedButtons() {
   return (
-    <p dir="rtl" lang="ar" className="flex items-center gap-2">
-      <code>npx adire-ui add tag</code>
-      <CopyButton
-        value="npx adire-ui add tag"
-        labels={{ copy: "نسخ", copied: "تم النسخ" }}
-      />
-    </p>
+    <div className="grid gap-2">
+      {DETAILS.map(({ name, value }) => (
+        <p key={name} className="flex items-center justify-between gap-4">
+          {name}: {value}
+          <CopyButton
+            value={value}
+            labels={{ copy: `Copy: ${name}`, copied: `Copied: ${name}` }}
+          />
+        </p>
+      ))}
+    </div>
   );
 }
+```
 
-export function English() {
+### Run something after a copy
+
+`onCopy` receives the copied text once it's on the clipboard. Use it to record the copy or show what to do next:
+
+```tsx preview
+import { useState } from "react";
+import { CopyButton } from "@/ui/base/copy-button";
+
+export default function AfterACopy() {
+  const [hasCopied, setHasCopied] = useState(false);
+
   return (
-    <p className="flex items-center gap-2">
-      <code>npx adire-ui add tag</code>
-      <CopyButton value="npx adire-ui add tag" />
-    </p>
+    <div>
+      <p className="flex items-center gap-2">
+        Discount code: INDIGO10
+        <CopyButton
+          value="INDIGO10"
+          labels={{ copy: "Copy the discount code" }}
+          onCopy={() => setHasCopied(true)}
+        />
+      </p>
+      <p role="status">{hasCopied && "Paste it in at checkout."}</p>
+    </div>
+  );
+}
+```
+
+### Change how long the check shows
+
+After a copy, the check stays for two seconds. `resetAfter` changes that, in milliseconds:
+
+```tsx preview
+import { CopyButton } from "@/ui/base/copy-button";
+
+export default function LongerCheck() {
+  return (
+    <CopyButton
+      value="https://example.com/patterns/moonlight"
+      labels={{ copy: "Copy the link" }}
+      resetAfter={5000}
+    />
+  );
+}
+```
+
+### Change how it looks
+
+`variant`, `tone`, and `radius` work as they do on IconButton:
+
+```tsx preview
+import { CopyButton } from "@/ui/base/copy-button";
+
+export default function Looks() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <CopyButton value="AD-2047" />
+      <CopyButton value="AD-2047" variant="outline" />
+      <CopyButton value="AD-2047" variant="soft" tone="primary" radius="full" />
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the button and the icon together, from `xs` to `3xl`:
+
+```tsx preview
+import { CopyButton } from "@/ui/base/copy-button";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-end gap-4">
+      {SIZES.map((size) => (
+        <div key={size} className="grid justify-items-center gap-1.5">
+          <p>{size}</p>
+          <CopyButton value={size} variant="outline" size={size} />
+        </div>
+      ))}
+    </div>
   );
 }
 ```
@@ -126,37 +176,48 @@ export function English() {
 
 CopyButton handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It's a native `<button type="button">`, named by its label, so <kbd>Enter</kbd> and <kbd>Space</kbd> copy.
-- After a copy, its name changes to "Copied", and a status region announces "Copied" without moving focus.
-- The status region renders empty from the start, so screen readers hear the change.
-- The check icon isn't the only sign of the copy, since the name and the announcement say it in words.
+- It's a native `<button>`, so screen readers say it's a button and the browser provides the keys.
+- After a copy, a status message has screen readers announce `labels.copied`, and focus stays on the button.
+- The button's name changes to `labels.copied` for as long as the check shows.
 
 Your part:
 
-- Say what's copied in `labels` when a page has more than one copy button.
-- Keep the copied text on screen, so the reader can copy it by hand when the clipboard is refused.
+- Say what's copied in `labels`, above all when a page has more than one copy button.
+- Show the text on the page as well, so the reader can still select it if the browser refuses the copy.
+- Translate both `labels` with the rest of your app's text.
 
 ### Keyboard
 
-| Key                                | What it does    |
-| ---------------------------------- | --------------- |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | Copies `value`. |
+These keys come from the browser:
+
+| Key                                  | What it does                                          |
+| ------------------------------------ | ----------------------------------------------------- |
+| <kbd>Tab</kbd>                       | Moves focus to the button. A disabled one is skipped. |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Copies the text.                                      |
 
 ## Styling
 
-`className` adds your classes to the `<button>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash:
+`className` adds your classes to the button, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the icon takes your theme's main color:
 
 ```tsx
-<CopyButton className="text-muted" value="4821" />
+<CopyButton value="AD-2047" className="text-accent-text" />
 ```
 
-To change every copy button, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file.
+To change every copy button, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes them all round:
 
-CopyButton is your own file in `ui/base/copy-button.tsx`, so you can also edit it directly. Its colors come from IconButton's `ghost` variant, so [IconButton's tokens](/docs/base/icon-button#tokens) apply.
+```css title="overrides.css"
+[data-slot="copy-button"] {
+  border-radius: 9999px;
+}
+```
+
+CopyButton is your own file, `copy-button.tsx` in your `ui/base` folder, so you can also edit it there, such as to change its two icons. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
+
+`onClick`, `disabled`, and the other native attributes aren't in this table:
 
 <PropsTable item="copy-button" />
 
@@ -166,7 +227,16 @@ CopyButton is your own file in `ui/base/copy-button.tsx`, so you can also edit i
 
 ### Tokens
 
-CopyButton reads IconButton's tokens for the `ghost` variant and the `neutral` tone. [IconButton](/docs/base/icon-button#tokens) lists them.
+CopyButton reads these tokens from your [theme](/docs/theming/themes), all through IconButton. With another `variant` or `tone`, it reads the same colors as [Button](/docs/base/button#tokens). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token            | Used for                                                        |
+| ---------------- | --------------------------------------------------------------- |
+| `--muted`        | The icon                                                        |
+| `--text`         | The icon on hover                                               |
+| `--neutral-soft` | The fill on hover                                               |
+| `--border-focus` | The focus ring                                                  |
+| `--radius`       | The corners. It works only for the whole app, not on one button |
+| `--density`      | The size of the button and its icon                             |
 
 ### Types and exports
 
@@ -175,10 +245,16 @@ CopyButton reads IconButton's tokens for the `ghost` variant and the `neutral` t
 ## Related
 
 <Cards>
-  <Card title="Code" href="/docs/base/code">
-    A short piece of code inside a line of text.
-  </Card>
   <Card title="IconButton" href="/docs/base/icon-button">
-    A square button for one icon, which CopyButton is built on.
+    The square icon button CopyButton is built on.
+  </Card>
+  <Card title="Code" href="/docs/base/code">
+    A command or a name in code style, to put beside the button.
+  </Card>
+  <Card title="Toast" href="/docs/composites/toast">
+    A short message over the page, for the result of other actions.
+  </Card>
+  <Card title="Change the default text" href="/docs/guides/default-text">
+    Change or translate the words a component comes with.
   </Card>
 </Cards>

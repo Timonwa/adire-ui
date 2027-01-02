@@ -32,7 +32,7 @@ const MESSAGE_SLOTS: FieldMessageSlots = {
   },
 };
 
-/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size, from `xs` to `3xl`. */
 export type NativeSelectSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type NativeSelectVariant = FieldVariant;
@@ -43,7 +43,7 @@ export interface NativeSelectOption {
   value: string;
   /** The option's text. A native `<option>` shows text only. */
   label: string;
-  /** Keeps the option in the list but stops it being chosen. */
+  /** Stops the reader from choosing the option, which stays in the list. */
   disabled?: boolean;
 }
 
@@ -53,7 +53,7 @@ export interface NativeSelectOptionGroup {
   label: string;
   /** The options under the heading. */
   options: NativeSelectOption[];
-  /** Stops every option in the group being chosen. */
+  /** Stops the reader from choosing any option in the group. */
   disabled?: boolean;
 }
 
@@ -72,20 +72,20 @@ export interface NativeSelectBaseProps extends Omit<
   placeholder?: string;
   /** Shows a spinner in place of the chevron while the options load. The field stays focusable and sets `aria-busy`, but doesn't open or change. */
   loading?: boolean;
-  /** Sets the height, padding and text size together, matching Input's and Button's heights at the same step. */
+  /** Sets the height, padding, and text size together. Each step is as tall as an Input's and a Button's. */
   size?: NativeSelectSize;
   /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: NativeSelectVariant;
-  /** The options as data, in place of `<option>` children. Put an option group in the array to list its options under a heading. */
+  /** The options as data, in place of `<option>` children. An entry with `options` of its own is a group, listed under its `label`. */
   options?: (NativeSelectOption | NativeSelectOptionGroup)[];
-  /** An icon inside the field at its start, such as a flag. Add `aria-hidden` to it; the chosen option names the field's value. */
+  /** An icon inside the field at its start, such as a map pin. Screen readers skip it, so the label and the options have to say what it shows. */
   start?: ReactNode;
-  /** Classes for the field's outer box, which holds the label, the select and the lines under it. `className` styles the select itself. */
+  /** Classes for the field's outer box, which holds the label, the select, and the lines under it. `className` styles the select itself. */
   wrapperClassName?: string;
 }
 
 /**
- * NativeSelect's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * NativeSelect's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type NativeSelectProps = NativeSelectBaseProps &
@@ -113,8 +113,8 @@ export type NativeSelectProps = NativeSelectBaseProps &
   );
 
 /**
- * The browser's own `<select>`, with its label, description and error wired to it and a
- * chevron of its own. Pass the options as `options`, or `<option>` elements as `children`; the open list is the
+ * The browser's own `<select>`, with its label, description, and error wired to it and a
+ * chevron at its end. Pass the options as `options`, or `<option>` elements as `children`; the open list is the
  * platform's, which on a phone is its own picker. For a list drawn in your theme, use Select.
  */
 export function NativeSelect({
@@ -314,7 +314,7 @@ export function NativeSelect({
     /* Dimmed only when disabled: a loading field is still in use, and its label keeps
        full contrast (1.4.3). */
     <span
-      /* The field's outer box: its label, the select and the lines under it. It takes `wrapperClassName`. */
+      /* The field's outer box: its label, the select, and the lines under it. It takes `wrapperClassName`. */
       data-slot="native-select-field"
       className={cn(
         "block",

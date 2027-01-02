@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Label",
-      "description": "A caption for a control you lay out yourself, with an optional required marker and hint. Input, Select and the other fields take a `label` and a `hint` and show them with this. Set `htmlFor` to the control's `id`.",
+      "description": "A `<label>` for a control you lay out yourself, with an optional required marker and hint. Input, Select, and the other fields take a `label` and a `hint` of their own and show them with this. Set `htmlFor` to the control's `id`.",
       "props": [
         {
           "name": "size",
@@ -19,32 +19,32 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The caption's text size; match it to the control's size"
+          "description": "The label's text size; match it to the `size` of the control"
         },
         {
           "name": "required",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Adds an asterisk screen readers skip; set required on the control too"
+          "description": "Adds an asterisk, which screen readers skip; set `required` on the control too"
         },
         {
           "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A short note at the end of the row, outside the label, such as Optional"
+          "description": "A short note at the end of the row, outside the label, such as `Optional`"
         },
         {
           "name": "hintId",
           "type": "string",
           "required": false,
-          "description": "The hint's id, for the control's aria-describedby"
+          "description": "The hint's `id`, which you also pass to the control's `aria-describedby`"
         },
         {
           "name": "htmlFor",
           "type": "string",
           "required": false,
-          "description": "The id of the control the caption names"
+          "description": "The `id` of the control the label names"
         },
         {
           "name": "className",
@@ -56,7 +56,7 @@
           "name": "children",
           "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<AwaitedReactNode>",
           "required": false,
-          "description": "The caption text"
+          "description": "The label's text"
         }
       ],
       "passesThrough": [
@@ -67,15 +67,15 @@
   "slots": [
     {
       "slot": "label-row",
-      "part": "The row holding the caption and the hint."
+      "part": "The row holding the label and the hint."
     },
     {
       "slot": "label",
-      "part": "The caption, tied to its control by `htmlFor`. It takes `className`."
+      "part": "The label itself, tied to its control by `htmlFor`. It takes `className`."
     },
     {
       "slot": "label-hint",
-      "part": "The note at the end of the row, outside the caption."
+      "part": "The note at the end of the row, outside the `<label>`."
     }
   ],
   "setup": "import { Input } from \"@/ui/base/input\";\nimport { Label } from \"@/ui/base/label\";\nimport { SIZES } from \"@/lib/utils/scales\";",
@@ -107,7 +107,7 @@
     {
       "name": "CustomClasses",
       "kind": "example",
-      "description": "`className` styles the label's own words, not the line around the label and its hint, here with small, spaced capitals in a gradient.",
+      "description": "`className` styles the label itself, not the row around the label and its hint, here with small, spaced capitals in a gradient.",
       "code": "<Label\n  htmlFor=\"demo-field\"\n  className=\"w-fit text-xs font-bold tracking-widest uppercase text-gradient bg-linear-to-r from-violet-700 to-fuchsia-700 dark:from-violet-300 dark:to-fuchsia-300\"\n>\n  Cloth name\n</Label>"
     }
   ]

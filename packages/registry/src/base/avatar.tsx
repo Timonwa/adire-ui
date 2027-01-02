@@ -28,9 +28,9 @@ import { Link } from "@/ui/base/link";
 export type AvatarSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type AvatarRadius = Radius;
-/** A value of `variant`: how the tone is painted behind the initials, as a fill, a tint or an outline. */
+/** A value of `variant`: how the tone is painted behind the initials, as a fill, a tint, or an outline. */
 export type AvatarVariant = PassiveVariant;
-/** The values of `tone`: `auto`, which makes a color from the name, then `primary`, `secondary` and `neutral`. */
+/** The values of `tone`: `auto`, which makes a color from the name, then `primary`, `secondary`, and `neutral`. */
 export const AVATAR_TONES = ["auto", ...BRAND_TONES] as const;
 /** A value of `tone`: the color behind the initials, or `auto` to make one from the name. */
 export type AvatarTone = (typeof AVATAR_TONES)[number];
@@ -149,25 +149,29 @@ export function getAvatarColorFromName(name: string): string {
 
 /** The props an Avatar takes whether it renders a `<span>` or, with `href`, a link. */
 export interface AvatarCommonProps {
-  /** The photo's URL. It shows in place of the initials unless it fails to load. */
+  /** The photo's URL. Without one, or when it fails to load, the initials show. */
   src?: string | null;
-  /** The person's name. It gives the initials, the color when `tone` is `auto`, and the default `alt`. */
+  /** The person's name. It gives the initials, the color when `tone` is `auto`, and the accessible name. */
   name?: string;
-  /** The photo's alt text and the avatar's accessible name, defaulting to `name`. Set `""` to hide a decorative avatar from screen readers. */
+  /**
+   * The photo's alt text and the avatar's accessible name. Set `""` to hide an avatar from
+   * screen readers when the person's name is beside it. One with `href` keeps its name.
+   * @default The person's `name`
+   */
   alt?: string;
   /** The accessible name when there's neither `name` nor `alt`, such as for the silhouette. */
   fallbackLabel?: string;
   /** Sets the diameter and the initials' text size together. */
   size?: AvatarSize;
-  /** The corners. Defaults to `full`, a circle. */
+  /** The corners. `full` makes a circle. */
   radius?: AvatarRadius;
   /** The color behind the initials. `auto` makes one from `name`, so a person keeps the same color everywhere. */
   tone?: AvatarTone;
-  /** How the tone is painted. The default tint reads as identity rather than an action. */
+  /** How the tone is painted behind the initials: as a fill, a tint, or an outline. */
   variant?: AvatarVariant;
   /** What shows when there's no photo or it fails, such as an icon, in place of the initials or the silhouette. */
   fallback?: ReactNode;
-  /** Called when the photo finishes loading or fails, such as to log broken photo links. */
+  /** Called with `loaded` or `error` when the photo finishes loading or fails, such as to log broken photo links. */
   onLoadingStatusChange?: (status: ImageLoadingStatus) => void;
   /**
    * The image component for this avatar's photo, in place of the one an `ImageProvider` sets.
@@ -275,7 +279,7 @@ export function Avatar(props: AvatarProps) {
     > & { href: string; linkAs?: ElementType };
     return (
       <Link
-        /* The box holding the photo, the initials or the silhouette. */
+        /* The box holding the photo, the initials, or the silhouette. */
         data-slot="avatar"
         href={href}
         as={linkAs}
@@ -291,7 +295,7 @@ export function Avatar(props: AvatarProps) {
   }
   return (
     <span
-      /* The box holding the photo, the initials or the silhouette. */
+      /* The box holding the photo, the initials, or the silhouette. */
       data-slot="avatar"
       className={classes}
       style={style}

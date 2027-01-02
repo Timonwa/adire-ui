@@ -70,7 +70,8 @@ const meta = {
     },
     filters: {
       control: false,
-      description: "The filters the panel shows, in order",
+      description:
+        "The filters the panel shows, in order, each with its value and its own handler",
     },
     sort: {
       control: false,
@@ -88,7 +89,8 @@ const meta = {
     },
     busy: {
       control: "boolean",
-      description: "Makes the panel's controls inert while the list fetches",
+      description:
+        "Stops the panel's controls from being used while the list fetches",
     },
     triggerVariant: {
       control: "inline-radio",
@@ -96,7 +98,11 @@ const meta = {
       description:
         "A filter icon with a tooltip, or a button showing the label",
     },
-    label: { control: "text", description: "Names the trigger and the panel" },
+    label: {
+      control: "text",
+      description:
+        "Names the trigger and the panel; `Filter and sort` with `sort`, otherwise `Filter`",
+    },
     labels: {
       control: "object",
       description:
@@ -228,7 +234,7 @@ export const WithYourOwnWords: Story = {
   },
 };
 
-/** `dirty` puts a dot on the button, says so in its name and turns Clear on. */
+/** `dirty` puts a dot on the button, says so in its name, and turns Clear on. */
 export const Filtered: Story = {
   args: { ...WithSort.args, dirty: true },
 };
@@ -296,7 +302,7 @@ export const NamesTheTextButtonByItsWords: Story = {
   },
 };
 
-/** `label` and `labels` rename the button, the panel and the controls inside it. */
+/** `label` and `labels` rename the button, the panel, and the controls inside it. */
 export const NamesEverythingInYourOwnWords: Story = {
   ...WithYourOwnWords,
   tags: ["behavior", "!autodocs"],

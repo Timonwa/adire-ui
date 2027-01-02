@@ -57,7 +57,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "Sets the track, thumb and option label sizes together."
+          "description": "Sets the track, thumb, and option label sizes together."
         },
         {
           "name": "disabled",
@@ -90,7 +90,7 @@
     },
     {
       "slot": "choice-switch",
-      "part": "The radio group holding both options and the track."
+      "part": "The radio group that holds both options and the track. It takes `className`."
     },
     {
       "slot": "choice-switch-track",
@@ -112,7 +112,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the track and the words together.",
+      "description": "Each size sets the track and the text together.",
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\", justifyItems: \"start\" }}>\n  {SIZES.map((size) => (\n    <div\n      key={size}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{size}</p>\n      <ChoiceSwitch options={BILLING} size={size} label={`View, ${size}`} />\n    </div>\n  ))}\n</div>"
     },
     {

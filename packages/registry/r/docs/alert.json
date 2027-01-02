@@ -28,7 +28,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How strongly the alert is painted: a fill, a tint or a border"
+          "description": "How strongly the alert is painted: a fill, a tint, a border, or a tint with a border"
         },
         {
           "name": "tone",
@@ -60,7 +60,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, gaps, text and icon size together"
+          "description": "The padding, gaps, text, and icon size together"
         },
         {
           "name": "radius",
@@ -90,7 +90,7 @@
           ],
           "required": false,
           "default": "\"assertive\" for a danger alert with `reveal`, \"off\" otherwise",
-          "description": "How a screen reader announces the alert when it appears; danger alerts default to assertive"
+          "description": "How a screen reader announces the alert when it appears; a danger alert with reveal is assertive by default, and any other is off"
         },
         {
           "name": "reveal",
@@ -102,7 +102,7 @@
           "name": "icon",
           "type": "ReactNode | false",
           "required": false,
-          "default": "A matching icon for the success, warning, danger and info tones; none for the others",
+          "default": "A matching icon for the success, warning, danger, and info tones; none for the others",
           "description": "The icon before the message, or `false` for none. It's hidden from screen readers."
         },
         {
@@ -147,7 +147,7 @@
     },
     {
       "slot": "alert",
-      "part": "The alert's box, holding the icon, body and close button in a row."
+      "part": "The alert's box, holding the icon, body, and close button in a row."
     },
     {
       "slot": "alert-icon",
@@ -155,7 +155,7 @@
     },
     {
       "slot": "alert-body",
-      "part": "The column holding the title, message and actions."
+      "part": "The column holding the title, message, and actions."
     },
     {
       "slot": "alert-actions",
@@ -185,7 +185,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the padding, the icon and the text together. Match what the alert sits in.",
+      "description": "Each size sets the padding, the icon, and the text together. Match what the alert sits in.",
       "code": "<div style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  {SIZES.map((size) => (\n    <Alert key={size} size={size} title={size}>\n      Your changes were saved.\n    </Alert>\n  ))}\n</div>"
     },
     {

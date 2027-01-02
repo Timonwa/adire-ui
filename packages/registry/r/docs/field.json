@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Field",
-      "description": "Ties a label, a description and an error to one control that has no props for them, such as a control from another package or one you built. Input, Select and Textarea take `label`, `description` and `error` themselves, so they don't need it.",
+      "description": "Ties a label, a hint, a description, and an error to one control that has no props for them, such as a control from another package or one you built. Input, Select, and Textarea take these props themselves, so they don't need it.",
       "props": [
         {
           "name": "ref",
@@ -15,7 +15,7 @@
           "name": "label",
           "type": "ReactNode",
           "required": false,
-          "description": "The visible label above the control, tied to it through `htmlFor`"
+          "description": "The visible label above the control or beside it, tied to it with `htmlFor`"
         },
         {
           "name": "description",
@@ -41,13 +41,13 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Turns the control off and dims the label"
+          "description": "Fades the label and sets `disabled` on the control"
         },
         {
           "name": "hint",
           "type": "ReactNode",
           "required": false,
-          "description": "A short note at the end of the label's row, such as Optional"
+          "description": "A short note at the end of the label's row, such as Optional, read with the control"
         },
         {
           "name": "orientation",
@@ -80,7 +80,7 @@
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "description": "Exactly one control element, which Field gives its id and ARIA attributes"
+          "description": "One control, which passes the `id`, `disabled`, and `aria-*` props Field gives it to the element that takes focus"
         }
       ],
       "passesThrough": [
@@ -99,7 +99,7 @@
     },
     {
       "slot": "field",
-      "part": "The wrapper around the label, the control and the lines under it."
+      "part": "The box around the label, the control, and the lines under it. It takes `className`, and has `data-invalid` with an error and `data-disabled` while off."
     }
   ],
   "setup": "import { useState } from \"react\";\nimport { Select, type SelectSize } from \"@/ui/composites/select\";\nimport { Field } from \"@/ui/composites/field\";\nimport { SIZES } from \"@/lib/utils/scales\";\n\nconst ROWS = [\n  { value: \"10\", label: \"10\" },\n  { value: \"25\", label: \"25\" },\n  { value: \"50\", label: \"50\" },\n];\n\nfunction RowsSelect(props: {\n  id?: string;\n  size?: SelectSize;\n  disabled?: boolean;\n  \"aria-describedby\"?: string;\n}) {\n  const [value, setValue] = useState(\"25\");\n  return (\n    <Select\n      {...props}\n      aria-label=\"Rows per page\"\n      options={ROWS}\n      value={value}\n      onValueChange={setValue}\n    />\n  );\n}",
@@ -143,7 +143,7 @@
     {
       "name": "WithError",
       "kind": "example",
-      "description": "The message is announced, and both description and error reach the control together.",
+      "description": "An error marks the control invalid, and screen readers read the message with the control.",
       "code": "<Field label=\"Rows per page\" error=\"Choose a page size.\">\n  <RowsSelect />\n</Field>"
     },
     {

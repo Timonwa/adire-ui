@@ -1,34 +1,39 @@
 ---
 title: "Tree"
-description: "A tree of items that open and close, such as folders of files, with one Tab stop and the arrow keys to move, open and close."
+description: "Items inside other items, such as files in folders, that open and close, with one Tab stop and arrow keys to move through them."
 ---
 
 ```tsx preview
+import { FileText, Folder } from "lucide-react";
 import { Tree } from "@/ui/composites/tree";
 
-export default function Files() {
+export default function PatternFiles() {
   return (
-    <div className="max-w-xs">
-      <Tree
-        label="Pattern files"
-        items={[
-          {
-            id: "patterns",
-            label: "Patterns",
-            children: [
-              { id: "eleko", label: "Eleko" },
-              { id: "oniko", label: "Oniko" },
-            ],
-          },
-          {
-            id: "dyes",
-            label: "Dyes",
-            children: [{ id: "indigo", label: "Indigo" }],
-          },
-          { id: "notes", label: "Notes" },
-        ]}
-      />
-    </div>
+    <Tree
+      className="w-full max-w-xs"
+      label="Pattern files"
+      defaultExpanded={["painted"]}
+      items={[
+        {
+          id: "painted",
+          label: "Painted",
+          icon: <Folder aria-hidden />,
+          children: [
+            { id: "eleko", label: "Eleko", icon: <FileText aria-hidden /> },
+            { id: "olokun", label: "Olokun", icon: <FileText aria-hidden /> },
+          ],
+        },
+        {
+          id: "tied",
+          label: "Tied",
+          icon: <Folder aria-hidden />,
+          children: [
+            { id: "oniko", label: "Oniko", icon: <FileText aria-hidden /> },
+          ],
+        },
+        { id: "notes", label: "Notes", icon: <FileText aria-hidden /> },
+      ]}
+    />
   );
 }
 ```
@@ -37,72 +42,153 @@ export default function Files() {
 
 <Install item="tree" />
 
-## Usage
-
-Import Tree from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Tree } from "@/ui/composites/tree";
 ```
 
-Pass a `label` and the `items`, each with an `id`, a `label` and, for a branch, its `children`:
+## Usage
+
+Pass the top level as `items`, and put each item's own items in `children`:
 
 ```tsx
-<Tree label="Pattern files" items={files} />
+<Tree
+  label="Pattern files"
+  defaultExpanded={["painted"]}
+  items={[
+    {
+      id: "painted",
+      label: "Painted",
+      children: [
+        { id: "eleko", label: "Eleko" },
+        { id: "olokun", label: "Olokun" },
+      ],
+    },
+    { id: "notes", label: "Notes" },
+  ]}
+/>
 ```
 
-The tree is one Tab stop. Up and Down move through the items you can see, Right opens a branch and then moves into it, and Left closes a branch or moves up to its parent. <kbd>Enter</kbd>, <kbd>Space</kbd> or a click selects an item, and a click on a branch opens or closes it too. `onSelectedChange` reports the selected item's `id`. To keep the open items or the selection in your own state, pass `expanded` with `onExpandedChange`, or `selected` with `onSelectedChange`.
+These are the props most apps set:
+
+- `items` are the items, in order. Each has an `id` and a `label`, and can have an `icon` and `children`, to any depth. An item with `children` opens and closes.
+- `label` names the tree for screen readers, and isn't shown. It and `items` are required.
+- `defaultExpanded` lists the ids of the items that are open at first. Without it, the tree starts closed.
+- `onSelectedChange` is called with an item's `id` when the reader selects it. See [Act on the selected item](#act-on-the-selected-item).
+
+Give every item in the whole tree a different `id`, with no spaces in it. A space stops screen readers from finding the item's name, so turn a file name or a path into an id without them.
+
+One item is selected at a time. A click on an item with `children` opens or closes it, and selects it too.
+
+Every other `<ul>` attribute goes to the tree, and so do `className` and `ref`.
+
+Tree has `"use client"` at the top of its file. A server component can render it, but can't pass it a function such as `onSelectedChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Tree for items nested more than one level deep, such as folders of pattern files or a catalog's categories. These do nearby jobs:
+Use Tree when items sit inside each other at several levels and the reader opens, closes, and selects them, such as files or categories in an app. These do nearby jobs:
 
-- **[Accordion](/docs/composites/accordion)** shows and hides sections of content, one level deep.
-- **[NavigationMenu](/docs/composites/navigation-menu)** links between a site's pages from its header.
-- **[Listbox](/docs/composites/listbox)** chooses from a flat list.
+- **[Accordion](/docs/composites/accordion)** shows and hides sections of text, one level deep.
+- **[Listbox](/docs/composites/listbox)** chooses from a flat list, one option or several, in a form.
+- **[TabsNav](/docs/composites/tabs-nav)** links to a few pages, in a row or a column.
+- **[List](/docs/base/list)** shows items inside items as plain text, always open.
+
+Tree's items aren't links. For a site's pages, use links in a list, which readers can open in a new tab.
 
 ## Examples
 
-### Open and select from the start
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`. The icons are from `lucide-react`.
 
-`defaultExpanded` opens items at first, and `defaultSelected` selects one. An item's `icon` shows before its label, and `disabled` keeps it in the tree but stops it being selected:
+### Act on the selected item
+
+Keep the selected item's `id` in state to show what's in it. Pass the state as `selected`, and update it in `onSelectedChange`:
 
 ```tsx preview
+import { useState } from "react";
 import { Tree } from "@/ui/composites/tree";
 
-function Folder() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-[1em]"
-    >
-      <path d="M3 6h7l2 2h9v11H3z" />
-    </svg>
-  );
-}
+const NOTES: Record<string, string> = {
+  dyes: "Two dyes in stock.",
+  indigo: "Three jars left.",
+  "kola-nut": "One bag left.",
+  raffia: "Plenty.",
+};
 
-export default function Selected() {
+export default function ActOnTheSelectedItem() {
+  const [selected, setSelected] = useState("indigo");
+
   return (
-    <div className="max-w-xs">
+    <div className="grid w-full max-w-xs gap-4">
       <Tree
-        label="Pattern files"
-        defaultExpanded={["patterns"]}
-        defaultSelected="oniko"
+        label="Stock"
+        defaultExpanded={["dyes"]}
+        selected={selected}
+        onSelectedChange={setSelected}
         items={[
           {
-            id: "patterns",
-            label: "Patterns",
-            icon: <Folder />,
+            id: "dyes",
+            label: "Dyes",
             children: [
-              { id: "eleko", label: "Eleko" },
-              { id: "oniko", label: "Oniko" },
+              { id: "indigo", label: "Indigo" },
+              { id: "kola-nut", label: "Kola nut" },
             ],
           },
-          { id: "archive", label: "Archive", icon: <Folder />, disabled: true },
+          { id: "raffia", label: "Raffia" },
+        ]}
+      />
+      <p role="status">{NOTES[selected]}</p>
+    </div>
+  );
+}
+```
+
+If nothing else needs the value, use `defaultSelected` to select an item at first, and Tree keeps track of the rest. Selecting an item doesn't open the items around it, so list those in `defaultExpanded`.
+
+### Open and close from your own code
+
+`expanded` holds the ids of every open item, and `onExpandedChange` is called with the new list when the reader opens or closes one. Keep the list in state to open or close everything at once, or to save it for the next visit:
+
+```tsx preview
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+import { Tree } from "@/ui/composites/tree";
+
+export default function OpenAndClose() {
+  const [expanded, setExpanded] = useState<string[]>([]);
+
+  return (
+    <div className="grid w-full max-w-xs gap-3">
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setExpanded(["abeokuta", "ibadan"])}
+        >
+          Open all
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setExpanded([])}>
+          Close all
+        </Button>
+      </div>
+      <Tree
+        label="Markets"
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        items={[
+          {
+            id: "abeokuta",
+            label: "Abeokuta",
+            children: [{ id: "itoku", label: "Itoku" }],
+          },
+          {
+            id: "ibadan",
+            label: "Ibadan",
+            children: [
+              { id: "oje", label: "Oje" },
+              { id: "bodija", label: "Bodija" },
+            ],
+          },
         ]}
       />
     </div>
@@ -110,27 +196,82 @@ export default function Selected() {
 }
 ```
 
+### Turn an item off
+
+`disabled` on an item grays it out and stops the reader selecting it. The arrow keys still reach it, and it still opens if it has `children`:
+
+```tsx preview
+import { Tree } from "@/ui/composites/tree";
+
+export default function DisabledItem() {
+  return (
+    <Tree
+      className="w-full max-w-xs"
+      label="Pattern books"
+      items={[
+        { id: "book-1", label: "Moon and stars" },
+        { id: "book-2", label: "Birds and leaves" },
+        { id: "book-3", label: "Lost pages", disabled: true },
+      ]}
+    />
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding of the rows and their text, from `xs` to `3xl`, and the icons and arrows follow the text. The default is `md`:
+
+```tsx preview
+import { Tree } from "@/ui/composites/tree";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      {SIZES.map((size) => (
+        <Tree
+          key={size}
+          size={size}
+          label={`Dyes, ${size}`}
+          defaultExpanded={["dyes"]}
+          items={[
+            {
+              id: "dyes",
+              label: `Dyes, ${size}`,
+              children: [{ id: "indigo", label: "Indigo" }],
+            },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, the items indent from the right, the arrows point left, and the left arrow opens a branch while the right arrow closes it.
-
-This example's Arabic text names the folders, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left layout, the items are indented from the right and the arrows point left. The left arrow key opens an item, and the right one closes it. The items here are "Dyes", with "Indigo" and "Kola nut", and "Notes":
 
 ```tsx preview
 import { Tree } from "@/ui/composites/tree";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar" className="max-w-xs">
+    <div dir="rtl" lang="ar" className="w-full max-w-xs">
       <Tree
         label="ملفات النقوش"
-        defaultExpanded={["patterns"]}
         items={[
           {
-            id: "patterns",
-            label: "النقوش",
-            children: [{ id: "eleko", label: "إليكو" }],
+            id: "dyes",
+            label: "الأصباغ",
+            children: [
+              { id: "indigo", label: "النيلة" },
+              { id: "kola-nut", label: "جوز الكولا" },
+            ],
           },
+          { id: "notes", label: "ملاحظات" },
         ]}
       />
     </div>
@@ -139,16 +280,19 @@ export default function RightToLeft() {
 
 export function English() {
   return (
-    <div className="max-w-xs">
+    <div className="w-full max-w-xs">
       <Tree
         label="Pattern files"
-        defaultExpanded={["patterns"]}
         items={[
           {
-            id: "patterns",
-            label: "Patterns",
-            children: [{ id: "eleko", label: "Eleko" }],
+            id: "dyes",
+            label: "Dyes",
+            children: [
+              { id: "indigo", label: "Indigo" },
+              { id: "kola-nut", label: "Kola nut" },
+            ],
           },
+          { id: "notes", label: "Notes" },
         ]}
       />
     </div>
@@ -160,42 +304,48 @@ export function English() {
 
 Tree handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the ARIA tree view pattern: a `tree` named by `label`, with `treeitem`s and a `group` for each open branch's items, so a screen reader reads each item's level and place.
-- Each item is named by its own label alone, not by the items under it, and a branch reports `aria-expanded`.
-- The tree is one Tab stop, on the item focused last or else the selected one. The arrow keys, <kbd>Home</kbd>, <kbd>End</kbd> and typing move between items.
-- The selected item sets `aria-selected` and shows a tint and a heavier weight, and the focused item a ring in your theme's focus color.
+- It follows the [ARIA tree view pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/). Screen readers say the tree's `label`, each item's own label, whether it's open, and whether it's selected.
+- The whole tree is one <kbd>Tab</kbd> stop: the item that last had focus, or else the selected one, or the first.
+- The selected item has heavier text as well as a tint, so color isn't the only sign.
 
 Your part:
 
 - Write a `label` that says what the tree holds, such as "Pattern files".
-- Keep labels short and distinct, since typing a letter jumps to the next label that starts with it.
+- Use only text or inline elements in an item's `label`. A link or a button inside it is out of reach of the tree's keys.
+- Keep labels short, because one that's wider than the tree is cut off with "…".
+- Add `aria-hidden` to each `icon`.
 
 ### Keyboard
 
-| Key                                        | What it does                                                    |
-| ------------------------------------------ | --------------------------------------------------------------- |
-| <kbd>Tab</kbd>                             | Moves into the tree, then out of it.                            |
-| <kbd>Down arrow</kbd>, <kbd>Up arrow</kbd> | Moves to the next or previous item you can see.                 |
-| <kbd>Right arrow</kbd>                     | Opens a closed branch, or moves to an open branch's first item. |
-| <kbd>Left arrow</kbd>                      | Closes an open branch, or moves to an item's parent.            |
-| <kbd>Home</kbd>, <kbd>End</kbd>            | Moves to the first or last item you can see.                    |
-| <kbd>Enter</kbd>, <kbd>Space</kbd>         | Selects the focused item.                                       |
-| A letter                                   | Moves to the next item that starts with it.                     |
+These keys work while an item has focus:
 
-In a right-to-left layout, the left and right arrows swap, so they follow the reading order.
+| Key                                | What it does                                                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                     | Moves into the tree, then out of it.                                                                                    |
+| Down and up arrow keys             | Move to the next or previous item that shows.                                                                           |
+| Right arrow key                    | Opens a closed item. On an open one, moves to the first item in it. In a right-to-left layout, it's the left arrow key. |
+| Left arrow key                     | Closes an open item. On any other, moves to the item it's in. In a right-to-left layout, it's the right arrow key.      |
+| <kbd>Home</kbd>, <kbd>End</kbd>    | Move to the first or last item that shows.                                                                              |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Select the item, without opening or closing it.                                                                         |
+| A letter                           | Moves to the next item whose label starts with it.                                                                      |
 
 ## Styling
 
-`className` adds your classes to the tree, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every tree, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to draw a guide line along each open branch:
+`className` adds your classes to the tree, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This lets a long tree scroll in a fixed height:
 
-```css
+```tsx
+<Tree className="max-h-80 overflow-y-auto" label="Files" items={items} />
+```
+
+To change every tree, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule draws a line along the items in an open item:
+
+```css title="overrides.css"
 [data-slot="tree-group"] {
   border-inline-start: 1px solid var(--border);
-  margin-inline-start: 0.6rem;
 }
 ```
 
-Tree is your own file in `ui/composites/tree.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Tree is your own file, `tree.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -209,15 +359,25 @@ Tree is your own file in `ui/composites/tree.tsx`, so you can also edit it direc
 
 ### Tokens
 
-Tree reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Tree reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                            | Used for                                           |
-| -------------------------------- | -------------------------------------------------- |
-| `--text`, `--subtle`             | An item's label, and the arrows and disabled items |
-| `--neutral-soft`                 | A row's hover fill                                 |
-| `--accent-soft`, `--accent-text` | The selected item's fill and text                  |
-| `--border-focus`                 | The focused item's ring                            |
-| `--type-root`, `--type-ratio`    | The text size at each `size`                       |
+| Token                                  | Used for                                                       |
+| -------------------------------------- | -------------------------------------------------------------- |
+| `--text`                               | An item's label and icon                                       |
+| `--subtle`                             | The arrows, and a disabled item                                |
+| `--neutral-soft`                       | The fill of a row on hover                                     |
+| `--accent-soft`, `--accent-soft-hover` | The fill of the selected row, and the same row on hover        |
+| `--accent-text`                        | The selected item's label and icon                             |
+| `--border-focus`                       | The focus ring                                                 |
+| `--radius`                             | The corners of a row, at the `md` step                         |
+| `--density`                            | The padding of the rows, and the gap after an arrow or an icon |
+| `--type-root`, `--type-ratio`          | The text size at each `size`                                   |
+| `--font-weight-medium`                 | The weight of the selected item                                |
+| `--duration-fast`                      | How long an arrow takes to turn                                |
+
+The indent isn't a token. Each level adds 1.25rem, which you can change in the file.
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the tree itself. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -226,10 +386,13 @@ Tree reads these tokens from your [theme](/docs/theming/themes). The [Token refe
 ## Related
 
 <Cards>
-  <Card title="Accordion" href="/docs/composites/accordion">
-    Sections that show and hide, one level deep.
-  </Card>
   <Card title="Listbox" href="/docs/composites/listbox">
-    A flat list to choose from.
+    A flat list of options, for one choice or several.
+  </Card>
+  <Card title="Accordion" href="/docs/composites/accordion">
+    Sections of text that open and close.
+  </Card>
+  <Card title="Splitter" href="/docs/composites/splitter">
+    Two panels with a separator the reader drags, such as a tree and a file.
   </Card>
 </Cards>

@@ -14,7 +14,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "Whether the code sits in a tinted box or shows in the monospace font alone"
+          "description": "Whether the code sits in a box: `soft` draws a tinted box with a border, and `plain` shows the monospace font alone"
         },
         {
           "name": "children",

@@ -1,135 +1,142 @@
 ---
-title: "Install and update components"
-description: "Add components, change your copies, bring in Adire UI's updates without losing your edits, and remove what you don't use."
+title: "Add, update, and remove components"
+sidebarTitle: "Add and update"
+description: "Add Adire UI components, see what you changed, bring in new versions without losing your edits, and remove the ones you don't use."
 ---
 
-Every component you add is a file in your app, yours to edit. [adire-ui.json](/docs/cli/adire-ui-json) records what Adire UI wrote, so the CLI can tell your edits from its own files and keep them.
+Each component you add is a file in your app, so you can change it. Adire UI records what it wrote in `adire-ui.json`, and uses that record to keep your changes when you update.
 
-Each command that changes files lists the changes and asks before it writes. Add `--dry-run` to [see the list and stop](/docs/cli#see-the-changes-first).
+Run every command on this page in your app's folder, the one that holds `adire-ui.json`. In a monorepo, run it in an app, in the shared package, or in the workspace's root.
+
+## Before you change files
+
+Commit your work first. `add`, `update`, and `remove` change files in your app, and with a clean commit you can review every change, or undo it, in Git.
+
+Each command lists what it will do and asks before it does it. To see the list and stop there, add `--dry-run`:
+
+```bash
+npx adire-ui update --dry-run
+```
 
 ## Add components
 
-Name the components you want, as each one's page writes them:
+Name the components you want, with a space between them:
 
 ```bash
-npx adire-ui add alert-dialog alert
+npx adire-ui add modal select data-table
 ```
 
-[`add`](/docs/cli/add) installs them with the components, helpers and npm packages they need. To choose from a list, run it with no names. To install every component, use `--all`:
+Each one comes with the files and npm packages it needs. To pick from a list instead, run `add` with no names. Move with the up and down arrow keys, press <kbd>Space</kbd> to pick, and press <kbd>Enter</kbd> when you're done:
 
 ```bash
-npx adire-ui add --all
+npx adire-ui add
 ```
 
-`add` never changes a file you already have. When a file of your own is where a component would go, `add` keeps yours, says the component wasn't installed and gives the command that replaces it.
+`add` never replaces a file. If you already have one where a component would go, yours stays, and the command says so.
 
-## See what you changed
+## See what you have
 
-[`list`](/docs/cli/list) shows everything you've installed, and whether each item is up to date, has a newer version or differs from Adire UI's:
+List every component in your app:
 
 ```bash
 npx adire-ui list
 ```
 
-To see an item's differences line by line, use [`diff`](/docs/cli/diff):
+Each line says whether the component is up to date, has a newer version, or has your changes.
+
+To see the changes in one component, line by line, name it:
 
 ```bash
 npx adire-ui diff button
 ```
 
-After you change Button's default `radius` to `"full"`, the lines that differ are:
+Lines that start with `-` are yours, and lines that start with `+` are Adire UI's. With no name, `diff` compares every component.
 
-```text
--    radius = "full",
-+    radius = "md",
+## Update your components
+
+Update everything you've added:
+
+```bash
+npx adire-ui update
 ```
 
-Lines with `-` are yours and lines with `+` are Adire UI's. [Read the output](/docs/cli/diff#read-the-output) explains the rest.
+Or name the ones to update:
 
-## Update components
+```bash
+npx adire-ui update button modal
+```
 
-[`update`](/docs/cli/update) brings what you've installed to Adire UI's newest release. Name items to update only those and the items they need:
+What happens to a file depends on whether you've changed it:
 
-1. In your app's folder, run `update`:
+| Your file                                                     | What `update` does                                  |
+| ------------------------------------------------------------- | --------------------------------------------------- |
+| You haven't changed it                                        | Replaces it with the new version                    |
+| You've changed it, and the new version changes other lines    | Merges the two and keeps your changes               |
+| You've changed it, and the new version changes the same lines | Writes both versions in the file, for you to choose |
+| The component no longer uses it, and nothing imports it       | Deletes it, unless you've changed it                |
 
-   ```bash
-   npx adire-ui update
-   ```
+Afterward, review the changes in Git and run your app.
 
-2. Check the list. Files you haven't edited are under `Change`, and files you have are under `Merge Adire UI's changes into your edits`:
+### Choose between two versions
 
-   ```text
-   Change:
-     src/ui/base/spinner.tsx
-     adire-ui.json
-   Merge Adire UI's changes into your edits:
-     src/ui/base/button.tsx (1 conflict to resolve between the <<<<<<< and >>>>>>> markers)
-   ```
+When you and Adire UI changed the same lines, `update` names the file and marks the place. This one is from `button.tsx`:
 
-3. Answer `y` at `Make these changes?`.
+```text
+<<<<<<< yours
+    radius = "full",
+=======
+    radius = "lg",
+>>>>>>> Adire UI <version>
+```
 
-4. If the list showed a conflict, open that file. You and Adire UI changed the same lines, so it holds both:
+Your app doesn't build until you choose:
 
-   ```text
-   <<<<<<< yours
-       radius = "full",
-   =======
-       radius = "lg",
-   >>>>>>> Adire UI <version>
-   ```
+1. Open the file and find each `<<<<<<<` line.
+2. Keep the code you want: yours comes before the `=======` line, and Adire UI's comes after it. You can also combine the two.
+3. Delete the three marker lines.
 
-   Keep the lines you want and delete the rest, markers included. Editors that resolve Git conflicts, such as VS Code, read these markers too.
+To check that none are left, run `npx adire-ui doctor`.
 
-If `update` can't read the version you installed, it can't merge, so it keeps your file and says so. That happens with items installed from a local folder.
+### Drop your changes
 
-### Drop your edits
+To put back Adire UI's version of a component, name it and add `--overwrite`.
 
-To go back to Adire UI's version of a component, name it with `--overwrite`:
+<Callout type="warning" title="This deletes your changes">
+  `--overwrite` replaces the component's files, your changes included. Always
+  name a component: without a name, it replaces every file of Adire UI's that
+  you've changed, its stylesheets included.
+</Callout>
 
 ```bash
 npx adire-ui update button --overwrite
 ```
 
-Only the items you name lose their edits.
-
-<Callout type="warning" title="Name the item">
-  With no names, `--overwrite` replaces every file you've edited, your theme
-  included.
-</Callout>
-
 ## Remove components
 
-[`remove`](/docs/cli/remove) deletes a component's files:
+Name the components you no longer use:
 
 ```bash
-npx adire-ui remove badge
+npx adire-ui remove accordion
 ```
 
-First it lists the files, and any of yours that still import them. Take those imports out, or your app won't build. If you've edited a file, `remove` marks it `(edited by you)` and asks `Delete them anyway?`, with no as the default.
+It deletes their files and takes them out of `adire-ui.json`. Three things can be left for you to do:
 
-In a script, `--yes` skips the question. It then stops without deleting anything when a file has your edits, unless you add `--delete-edited`:
+- **Your own imports.** If a page still imports the component, `remove` names the page. Delete the import there.
+- **A component that another one uses.** `remove` stops and names the other one. Remove that first, or name both.
+- **Files and packages it came with.** Helpers and npm packages stay, because other components may use them.
 
-```bash
-npx adire-ui remove badge --yes --delete-edited
-```
+If you've changed a file, the list marks it `edited by you`. `remove` then keeps everything unless you answer `y`.
 
-Some things stay:
+## Fix a problem
 
-- **A component another one uses.** `remove button` stops while AlertDialog is installed. Name both to remove them together.
-- **What the component needed.** Helpers and npm packages installed with it aren't removed.
-- **Adire UI's setup,** such as the stylesheets and your themes.
-
-## Check and export your theme
-
-Your theme is a file you own too. After you edit its colors, `theme check` finds missing variables and color pairs below WCAG AA contrast:
-
-```bash
-npx adire-ui theme check
-```
-
-[Check your themes](/docs/cli/theme#check-your-themes) covers fixing what it finds. To use the same colors and sizes in Figma, [write them as Figma variables](/docs/cli/theme#write-figma-variables).
+- **`Adire UI isn't set up here yet`** You're not in your app's folder. Go to the folder that holds `adire-ui.json` and run the command again.
+- **`There's no item called`** The name has a typo, or the component has another name. Use the name the message suggests, or run `npx adire-ui add` to pick from the list.
+- **`Kept your own`** You have a file of your own where the component would go. Rename yours and run `add` again, or run the command in the message to replace it.
+- **`the version they came from can't be read to merge`** `update` can't get the version you started from, so it keeps your changed files as they are. Run `npx adire-ui diff`, then copy the changes you want by hand.
+- **`failed; run`** The files are in place, but the npm packages aren't. Run the install command in the message.
 
 ## Next steps
 
-- [CLI](/docs/cli) lists every command, and how to run them in scripts and CI.
-- [Themes](/docs/theming/themes) shows Adire UI's themes and how to switch.
+- Look up every option of [`add`](/docs/cli/add), [`update`](/docs/cli/update), and [`remove`](/docs/cli/remove).
+- [Change a component with CSS of your own](/docs/theming/overrides), which needs no change to its file.
+- [Check your setup with `doctor`](/docs/cli/doctor) after an update or when something looks wrong.

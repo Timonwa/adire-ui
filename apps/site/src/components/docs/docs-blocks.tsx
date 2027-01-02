@@ -19,6 +19,7 @@ import { ComponentInstall } from "@/components/docs/ComponentInstall";
 import { ComponentProps } from "@/components/docs/ComponentProps";
 import { ComponentSlots } from "@/components/docs/ComponentSlots";
 import { ThemeList } from "@/components/docs/ThemeList";
+import { ThemeValues } from "@/components/docs/ThemeValues";
 
 interface ItemBlockProps {
   /** The registry item, as `npx adire-ui add` takes it: "button" or "@adire-ui-firebase/data-table". */
@@ -79,6 +80,7 @@ export const DOCS_BLOCKS: MDXComponents = {
   GuideGrid,
   PageGrid,
   ThemeList,
+  ThemeValues,
   /* A component's blocks name its registry item, as `npx adire-ui add` takes it, like Fumadocs'
      <AutoTypeTable path name />; an unknown item throws, so the build fails on it. */
   Install: ({ item }: ItemBlockProps) => {
@@ -91,14 +93,20 @@ export const DOCS_BLOCKS: MDXComponents = {
       />
     );
   },
-  PropsTable: ({ item }: ItemBlockProps) => {
+  PropsTable: ({
+    item,
+    component,
+  }: ItemBlockProps & {
+    /** Another component the item's file exports, such as "CardHeader"; the item's main one without it. */
+    component?: string;
+  }) => {
     const entry = resolveBlockItem(item);
     return (
       <ComponentProps
-        title={entry.title}
-        props={getProps(entry)}
-        elements={getRootElements(entry)}
-        takesOtherProps={takesOtherProps(entry)}
+        title={component ?? entry.title}
+        props={getProps(entry, component)}
+        elements={getRootElements(entry, component)}
+        takesOtherProps={takesOtherProps(entry, component)}
       />
     );
   },

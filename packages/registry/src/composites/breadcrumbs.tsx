@@ -14,11 +14,11 @@ import {
   ICON_SIZE_CLASSES,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the text, icons, separators and spacing together, from `xs` to `3xl`. */
+/** A value of `size`: the text, icons, separators, and spacing together, from `xs` to `3xl`. */
 export type BreadcrumbsSize = Size;
 /** The values of `overflow`: what a trail too wide for its container does. */
 export const BREADCRUMBS_OVERFLOWS = ["wrap", "scroll"] as const;
-/** A value of `overflow`: `wrap` breaks a long trail onto more lines, `scroll` keeps it on one line that scrolls sideways. */
+/** A value of `overflow`: `wrap` breaks a long trail onto more lines, and `scroll` keeps it on one line that scrolls sideways. */
 export type BreadcrumbsOverflow = (typeof BREADCRUMBS_OVERFLOWS)[number];
 
 /* The padding keeps the first and last crumbs clear of the fade when the trail is at rest. */
@@ -95,35 +95,35 @@ const LABEL_WRAP = "min-w-0 wrap-anywhere";
 
 /** One level of the trail, as an entry in `items`. */
 export interface BreadcrumbEntry {
-  /** The text for this level. */
+  /** The entry's text, usually the title of its page. */
   label: ReactNode;
-  /** The address this level links to. The last entry is always text, so leave it off there; an entry without it shows as text. */
+  /** The address the entry links to. An entry without one shows as text, and the last entry is always text. */
   href?: string;
-  /** An icon before the label, such as a house on the first entry. Breadcrumbs sizes it to match `size`; add `aria-hidden` to it. */
+  /** An icon before the label, such as a house on the first entry, sized to match `size`. Add `aria-hidden` to it, because the label names the entry. */
   icon?: ReactNode;
 }
 
-/** Breadcrumbs' props, plus every `<nav>` attribute except `children`. */
+/** Breadcrumbs' props, plus every other `<nav>` attribute, which goes to the navigation landmark. */
 export interface BreadcrumbsProps extends Omit<
   ComponentProps<"nav">,
   "children"
 > {
   /** The trail, from the top level down to the current page, which is the last entry. */
   items: BreadcrumbEntry[];
-  /** Sets the text, icons, separators and spacing together. */
+  /** Sets the text, icons, separators, and spacing together. */
   size?: BreadcrumbsSize;
   /** Replaces the chevron between entries, such as `"/"`. It isn't flipped in right-to-left, so pass one that points no way, or flip it yourself. */
   separator?: ReactNode;
-  /** The navigation landmark's accessible name. */
+  /** The navigation landmark's name for screen readers. It isn't shown, so translate it with the rest of your app. */
   label?: string;
   /**
    * Replaces the router link for every link in the trail, such as `"a"` so the browser handles the addresses.
    * @default LinkProvider's link, or "a"
    */
   linkAs?: ElementType;
-  /** What a trail too wide for its container does: wrap onto more lines, or scroll sideways on one line. */
+  /** What a trail too wide for its container does: wrap onto more lines, or scroll sideways on one line, open at the current page. */
   overflow?: BreadcrumbsOverflow;
-  /** Hides the middle entries behind a "…" button once the trail has more entries than this. Unset, the trail never collapses. */
+  /** Hides the middle entries behind a "…" button once the trail has more entries than this. Without it, the trail never collapses. It never hides only one entry, since the button takes as much space. */
   maxItems?: number;
   /** How many entries a collapsed trail keeps before the "…" button. */
   keepStart?: number;
@@ -148,7 +148,7 @@ const defaultExpandLabel = (count: number) => `Show ${count} hidden levels`;
 /**
  * The trail of pages from the top of your app down to the current one: a `<nav>` landmark
  * around an ordered list, with the current page as text marked `aria-current="page"`. A long
- * trail wraps, scrolls or collapses behind a "…" button rather than running off the screen.
+ * trail wraps, scrolls, or collapses behind a "…" button rather than running off the screen.
  */
 export function Breadcrumbs({
   items,

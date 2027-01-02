@@ -30,12 +30,10 @@ export const BADGE_VARIANTS = [
 export type BadgeVariant = (typeof BADGE_VARIANTS)[number];
 /** A value of `tone`: the color family, such as `neutral` or `success`. */
 export type BadgeTone = Tone;
-/** A value of `size`: the padding, text size and icon size together, from `xs` to `3xl`. */
+/** A value of `size`: the padding, text size, and icon size together, from `xs` to `3xl`. */
 export type BadgeSize = Size;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type BadgeRadius = Radius;
-
-/* Text only: the tone's text color, as on a soft badge, with no fill or border. */
 
 const VARIANT_CLASSES: Record<BadgeVariant, Record<BadgeTone, string>> = {
   ...LABEL_TONE_CLASSES,
@@ -71,9 +69,9 @@ export interface BadgeCommonProps {
   variant?: BadgeVariant;
   /** The color family. A status tone such as `success` or `danger` needs words that say the status too. */
   tone?: BadgeTone;
-  /** Sets the padding, text size and icon size together. */
+  /** Sets the padding, text size, and icon size together. */
   size?: BadgeSize;
-  /** The corners. Defaults to `full`, a pill. */
+  /** The corners. `full` makes a pill. */
   radius?: BadgeRadius;
   /** Shows a dot in the tone's color before the text. Screen readers skip it. */
   dot?: boolean;
@@ -100,7 +98,7 @@ export type BadgeProps =
       });
 
 /**
- * A short label for a status, a category or a count. It can't be pressed; with `href` it's a
+ * A short label for a status, a category, or a count. It can't be pressed; with `href` it's a
  * link to a page, such as a category's. For one that toggles, use Chip.
  */
 export function Badge(props: BadgeProps) {

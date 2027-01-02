@@ -19,7 +19,7 @@ const JOINED: Record<ButtonGroupOrientation, string> = {
 
 /** ButtonGroup's props, plus a `<div>`'s attributes. */
 export interface ButtonGroupProps extends ComponentProps<"div"> {
-  /** Names the group for screen readers, such as "Text alignment". It isn't shown. */
+  /** Names the group for screen readers, such as "Pattern view". It isn't shown. */
   label?: string;
   /** Sets the buttons apart in place of joining them into one shape. Use it for `ghost` and `link` buttons, which have no edge to share, and for a group that may wrap. */
   spaced?: boolean;

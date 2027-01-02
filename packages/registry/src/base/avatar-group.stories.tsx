@@ -47,7 +47,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "Each face's diameter, the count's size and the overlap together",
+        "Each face's diameter, the count's size, and the overlap together",
     },
     radius: {
       control: "select",
@@ -58,7 +58,7 @@ const meta = {
     tone: {
       control: "select",
       options: [...AVATAR_TONES],
-      description: "The color behind initials. `auto` picks one from each name",
+      description: "The color behind initials. `auto` makes one from each name",
     },
     total: {
       control: "number",
@@ -105,7 +105,7 @@ export const Tones: Story = {
   ),
 };
 
-/** Each size sets the faces, the count and the overlap together. */
+/** Each size sets the faces, the count, and the overlap together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem" }}>

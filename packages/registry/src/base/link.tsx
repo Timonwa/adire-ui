@@ -9,7 +9,7 @@ import {
   type LinkVariant,
 } from "@/lib/utils/scales";
 
-/** A value of `variant`: `plain` adds no classes, `underline` colors and underlines the link. */
+/** A value of `variant`: `plain` adds no classes, and `underline` colors and underlines the link. */
 export type { LinkVariant };
 
 /* Every internal link in the library routes through this, so one router set at the root reaches all of them. */
@@ -24,7 +24,7 @@ export interface LinkProviderProps {
 }
 
 /**
- * Sets the router link every Link inside it renders, including the ones in Button, Card and
+ * Sets the router link every Link inside it renders, including the ones in Button, Card, and
  * Breadcrumbs. Wrap your app in it once, at the root; in an app your server renders, put it in a
  * client file your root layout imports. Without it, links are plain `<a>` elements.
  */
@@ -52,7 +52,7 @@ export interface LinkProps extends ComponentProps<"a"> {
   as?: ElementType;
   /**
    * Opens the address on another site in a new tab, with `rel="noopener noreferrer"`, an
-   * arrow after the text and a note for screen readers. It renders a plain `<a>`, never your router's link.
+   * arrow after the text, and a note for screen readers. It renders a plain `<a>`, never your router's link.
    * Pass your own `target` or `rel` to replace either one.
    */
   external?: boolean;

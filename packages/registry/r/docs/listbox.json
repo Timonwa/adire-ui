@@ -3,13 +3,13 @@
   "components": [
     {
       "name": "Listbox",
-      "description": "A list of options shown in place, where the reader chooses one or several, such as the markets a cloth ships to. It's the ARIA listbox pattern: one Tab stop, the arrows and typing move through the options, and Space or Enter chooses. The chosen values submit with a form through hidden inputs.",
+      "description": "A list of options shown in place, where the reader chooses one or several, such as the markets a cloth ships to. It follows the ARIA listbox pattern: one Tab stop, the arrows and typing move through the options, and Space or Enter chooses. The chosen values submit with a form through hidden inputs.",
       "props": [
         {
           "name": "options",
           "type": "readonly (SelectOption | SelectOptionGroup)[]",
           "required": true,
-          "description": "The options, in order"
+          "description": "The options, in order, with option groups listed under their headings"
         },
         {
           "name": "description",
@@ -21,7 +21,7 @@
           "name": "error",
           "type": "ReactNode",
           "required": false,
-          "description": "An error message under the description"
+          "description": "An error message under the description; sets `aria-invalid` and the danger border"
         },
         {
           "name": "name",
@@ -34,7 +34,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Turns the list off"
+          "description": "Takes the list out of the Tab order and its values out of the form"
         },
         {
           "name": "size",
@@ -61,7 +61,7 @@
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "How the field is painted: with a border, or as a soft tint"
+          "description": "How the list is painted: with a border, or as a soft tint"
         },
         {
           "name": "maxHeight",
@@ -86,13 +86,13 @@
           "name": "defaultValue",
           "type": "string",
           "required": false,
-          "description": "The value or values chosen at first"
+          "description": "The value or values chosen at first without `value`, and what a form reset returns to"
         },
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with the chosen value, or the list of them"
+          "description": "Called with the chosen value, or with the list of them when `multiple` is on"
         },
         {
           "name": "label",

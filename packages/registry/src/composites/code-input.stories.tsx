@@ -17,48 +17,53 @@ const meta = {
       control: "boolean",
       description: "Hides the label but keeps it as the group's name",
     },
-    length: { control: "number", description: "How many boxes" },
+    length: {
+      control: "number",
+      description: "How many boxes there are, one for each character",
+    },
     type: {
       control: "inline-radio",
       options: [...CODE_INPUT_TYPES],
-      description: "Which characters the boxes take",
+      description:
+        "Which characters the boxes take: digits, or letters and digits",
     },
     value: { control: false, description: "The code, to control the boxes" },
     defaultValue: { control: "text", description: "The code shown at first" },
     onValueChange: {
       control: false,
-      description: "Called with the code so far",
+      description: "Called with the code so far each time it changes",
     },
     onComplete: {
       control: false,
-      description: "Called with the whole code when the last box fills",
+      description: "Called with the whole code when every box is filled",
     },
     name: { control: "text", description: "The name the code submits under" },
     mask: { control: "boolean", description: "Shows each character as a dot" },
     description: {
       control: "text",
-      description: "A description under the boxes",
+      description: "A description under the boxes, read on entering the group",
     },
     error: {
       control: "text",
-      description: "An error message under the description",
+      description:
+        "An error message under the description; marks every box invalid",
     },
     variant: {
       control: "inline-radio",
       options: [...FIELD_VARIANTS],
-      description: "How the field is painted: with a border, or as a soft tint",
+      description: "How each box is painted: with a border, or as a soft tint",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "Each box's size and text",
+      description: "Each box's size and text, and the label's",
     },
     disabled: { control: "boolean", description: "Turns off every box" },
     autoFocus: {
       control: "boolean",
       description: "Focuses the first box on first render",
     },
-    labels: { control: false, description: "The boxes' names" },
+    labels: { control: false, description: "The boxes' accessible names" },
   },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof CodeInput>;

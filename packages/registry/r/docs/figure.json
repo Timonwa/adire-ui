@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Figure",
-      "description": "A picture, quotation or code sample with a caption under it, on a native `<figure>` and `<figcaption>`, so the two stay together for screen readers.",
+      "description": "A picture, quotation, or code sample with a caption under it, on a native `<figure>` and `<figcaption>`, so the two stay together for screen readers.",
       "props": [
         {
           "name": "children",

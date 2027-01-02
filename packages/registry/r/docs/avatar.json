@@ -9,19 +9,20 @@
           "name": "src",
           "type": "string | null",
           "required": false,
-          "description": "The photo's URL, shown in place of the initials unless it fails to load"
+          "description": "The photo's URL; without one, or when it fails to load, the initials show"
         },
         {
           "name": "name",
           "type": "string",
           "required": false,
-          "description": "The person's name, which gives the initials, the `auto` color and the default `alt`"
+          "description": "The person's name, which gives the initials, the `auto` color, and the accessible name"
         },
         {
           "name": "alt",
           "type": "string",
           "required": false,
-          "description": "The photo's alt text and the accessible name, defaulting to `name`; `\"\"` hides the avatar from screen readers"
+          "default": "The person's `name`",
+          "description": "The photo's alt text and the accessible name, defaulting to `name`; `\"\"` hides the avatar from screen readers, unless it has `href`"
         },
         {
           "name": "fallbackLabel",
@@ -87,7 +88,7 @@
           ],
           "required": false,
           "default": "\"soft\"",
-          "description": "How the tone is painted: a fill, a tint or an outline; the tint reads as identity rather than an action"
+          "description": "How the tone is painted behind the initials: as a fill, a tint, or an outline"
         },
         {
           "name": "fallback",
@@ -154,7 +155,7 @@
     },
     {
       "slot": "avatar",
-      "part": "The box holding the photo, the initials or the silhouette."
+      "part": "The box holding the photo, the initials, or the silhouette."
     }
   ],
   "setup": "import { AVATAR_TONES, Avatar } from \"@/ui/base/avatar\";\nimport { PASSIVE_VARIANTS, RADIUS_STEPS, SIZES } from \"@/lib/utils/scales\";\n\nconst PORTRAIT =\n  \"data:image/svg+xml;utf8,\" +\n  encodeURIComponent(\n    `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"128\" height=\"128\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#c9b3d1\"/><stop offset=\"1\" stop-color=\"#7c5b83\"/></linearGradient></defs><rect width=\"128\" height=\"128\" fill=\"url(#b)\"/><circle cx=\"64\" cy=\"48\" r=\"22\" fill=\"#f7f3f8\"/><path d=\"M22 128c0-25 19-42 42-42s42 17 42 42z\" fill=\"#f7f3f8\"/></svg>`,\n  );",
@@ -168,7 +169,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: a fill, a tint or an outline.",
+      "description": "Each look: a fill, a tint, or an outline.",
       "code": "<div style={{ display: \"flex\", gap: \"0.75rem\", flexWrap: \"wrap\" }}>\n  {PASSIVE_VARIANTS.map((variant) => (\n    <div\n      key={variant}\n      style={{ display: \"grid\", gap: \"0.375rem\", justifyItems: \"center\" }}\n    >\n      <p className=\"text-sm text-muted\">{variant}</p>\n      <Avatar name=\"Adeola Lawal\" variant={variant} />\n    </div>\n  ))}\n</div>"
     },
     {

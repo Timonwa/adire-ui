@@ -32,52 +32,52 @@ export const MODAL_RADII = PANEL_RADII;
 export type ModalWidth = PanelWidth;
 /** A value of `radius`: the panel's corners. */
 export type ModalRadius = PanelRadius;
-/** A value of `size`: the padding and the close button's size, from `xs` to `3xl`. */
+/** A value of `size`: the padding and the close button's size together, from `xs` to `3xl`. */
 export type ModalSize = Size;
 /** A value of `headingLevel`: the level of the title's heading. */
 export type ModalHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-/** How the reader closed the modal: `"close-button"`, `"backdrop"` or `"escape"`. */
+/** How the reader closed the modal: `"close-button"`, `"backdrop"`, or `"escape"`. Modal never sends the other two, which AlertDialog and Drawer use. */
 export type ModalCloseReason = PanelCloseReason;
 
 /** Modal's props apart from its name, plus the panel props it shares with AlertDialog and Drawer. */
 export interface ModalBaseProps extends PanelAxes {
   /** Whether the modal is open. Set it from your own state. */
   open: boolean;
-  /** Called with `false` and how the reader closed the modal: the close button, a backdrop click or Escape. Pass your state's setter. */
+  /** Called with `false` and how the reader closed the modal: the close button, a backdrop click, or Escape. Pass your state's setter. */
   onOpenChange: (open: boolean, reason?: ModalCloseReason) => void;
   /**
-   * The level of the title's heading, with `title`.
+   * The level of the title's heading. Match it to your page's outline.
    * @default 2
    */
   headingLevel?: ModalHeadingLevel;
   /**
-   * Fills the whole window, with no corners or border, such as for a long form on a phone.
+   * Fills the whole window, with no border and square corners, such as for a long form. `width` and `radius` then do nothing.
    * @default false
    */
   fullScreen?: boolean;
   /** Set to `false` to drop the padding, for content that meets the panel's edges, such as a photo or a map. */
   padded?: boolean;
-  /** Announced to screen readers while `busy`, and shown as the title of the layer over the dimmed content. */
+  /** What screen readers announce while `busy`, and the tooltip over the dimmed content. */
   busyLabel?: string;
   /**
-   * Content pinned above the body, which scrolls on its own under it. It goes under the
-   * `title` at full width, or beside the close button when there's no `title`.
+   * Content that stays above the body while the body scrolls. It goes under the `title` at
+   * full width, or beside the close button when there's no `title`.
    */
   header?: ReactNode;
-  /** A row pinned below the body, for the actions. It's dimmed and blocked while `busy`. */
+  /** Content that stays below the body while the body scrolls, for the actions. It's dimmed and blocked while `busy`. */
   footer?: ReactNode;
   /**
    * A key for the body. Change it to clear the body's state and scroll it back to the top,
    * for a modal that steps through records without closing.
    */
   bodyKey?: Key;
-  /** The modal's content. */
+  /** The modal's content, in the body that scrolls. */
   children: ReactNode;
 }
 
 /**
- * Modal's props: the base props, and `label` or `labelledBy`. The type refuses a Modal with
- * neither, so screen readers never announce a bare "dialog".
+ * Modal's props: the base props, and `title`, `label`, or `labelledBy`. The type refuses a Modal without
+ * any of them, so screen readers never announce a dialog with no name.
  */
 export type ModalProps = ModalBaseProps &
   (
@@ -108,12 +108,12 @@ export type ModalProps = ModalBaseProps &
   );
 
 /**
- * A modal panel that holds your own content, such as a form, an editor or a photo. It's
- * the panel AlertDialog is built on, without AlertDialog's title and buttons.
+ * A panel over the page that holds your own content, such as a form, an editor, or a photo.
+ * For a question with a confirm button, use AlertDialog.
  *
- * It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims
- * and blocks the page behind and closes it on Escape. Focus starts on the control marked
- * `data-initial-focus`, or else on the first control inside.
+ * It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside,
+ * blocks the page behind, and closes it on Escape. Focus starts on the control marked
+ * `data-initial-focus`, or else on the first control inside, usually the close button.
  */
 export function Modal({
   padded = true,
@@ -182,7 +182,7 @@ export function Modal({
           <>
             {(hasHeader || close) && (
               <div
-                /* The region pinned above the body: the title and the close button in one row, with `header` under them, or beside the button without a title. */
+                /* The area above the body, with the title, the close button, and `header`. */
                 data-slot="modal-header"
                 className={cn(
                   "shrink-0 wrap-break-word",
@@ -205,7 +205,7 @@ export function Modal({
 						    in it, and named after the modal so it is not announced bare. */}
             <div
               key={bodyKey}
-              /* The body that scrolls between the header and the footer. */
+              /* The body, which scrolls and holds `children`. */
               data-slot="modal-body"
               role="region"
               aria-labelledby={panel.labelledBy}
@@ -219,7 +219,7 @@ export function Modal({
               )}
             >
               <BusyWrap
-                /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+                /* The box inside the body that dims and shows a spinner while `busy`. */
                 data-slot="modal-busy"
                 busy={panel.busy}
                 busyLabel={busyLabel}
@@ -230,7 +230,7 @@ export function Modal({
             {footer !== undefined && (
               <div
                 ref={footerRef}
-                /* The row pinned below the body, with `footer`. */
+                /* The area below the body, with `footer`. */
                 data-slot="modal-footer"
                 className={cn("shrink-0 border-t border-border", pad)}
               >
@@ -267,7 +267,7 @@ export function Modal({
       padding={padded ? undefined : "p-0"}
     >
       <BusyWrap
-        /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+        /* The box inside the body that dims and shows a spinner while `busy`. */
         data-slot="modal-busy"
         busy={panel.busy}
         busyLabel={busyLabel}

@@ -1,54 +1,56 @@
 ---
 title: "cn"
-description: "Joins class names and drops the earlier of two clashing Tailwind CSS classes, so a `className` passed in last wins, as in Adire UI's components."
+description: "Joins class names into one string and settles clashes between Tailwind CSS classes, so the last one wins. Use it for any `className` with more than one source."
 ---
 
 ## Install
 
-cn is the `cn` item. Almost every component installs it for you, because each one merges its `className` through it. To add it on its own, run:
+Almost every component installs `cn` for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add cn
 ```
 
-It installs as `utils/cn.ts` in your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names, and adds the `clsx` and `tailwind-merge` packages to your app.
+It also installs two small packages, `clsx` and `tailwind-merge`.
 
 ## Usage
 
-Import cn from your `lib` folder:
+Import it from your `lib/utils` folder:
 
 ```tsx
 import { cn } from "@/lib/utils/cn";
 ```
 
-Pass it the classes in order, and it returns one string. Where two Tailwind CSS classes set the same thing, the later one stays:
+Pass the classes in order. Where two of them set the same thing, the later one stays:
 
 ```tsx
 cn("rounded-md px-4 py-2", "px-8"); // "rounded-md py-2 px-8"
 ```
 
+Without `cn`, both `px-4` and `px-8` would be on the element. The order of your stylesheet would pick the winner, not the order you wrote them in.
+
+`cn` is a plain function, so it works anywhere, server components included.
+
 ## When to use it
 
-Use cn wherever you build a `className` from more than one source, such as a base set of classes, a condition and a caller's `className`. For the class names themselves, use one of these:
+Use `cn` when a `className` comes from more than one place, such as a base set, a condition, and the classes a caller passes. A fixed string doesn't need it. These give you classes to put in it:
 
-- **[scales](/docs/utilities/scales)** maps Adire UI's prop words, such as `md` or `danger`, to their classes. Use it in a component of your own that takes the same props.
-- **[getButtonClasses](/docs/base/button#style-another-element-as-a-button)** returns Button's classes for an element that can't be a Button.
+- **[scales](/docs/utilities/scales)** has the classes behind words such as `md` and `danger`, which Adire UI's components share.
+- **[getButtonClasses](/docs/utilities/get-button-classes)** returns Button's classes, and merges your own through `cn` itself.
 
 ## Examples
 
-### Add a class when a condition holds
+### Add a class on a condition
 
-cn skips `false`, `null`, `undefined` and empty strings, so `condition && "class"` adds the class only when the condition is true:
+`cn` skips `false`, `null`, `undefined`, and empty strings, so a condition can sit in the list:
 
 ```tsx
-<li className={cn("rounded-md px-3 py-1", isSelected && "bg-accent-soft")}>
+<li className={cn("rounded-md px-3 py-1", isChosen && "bg-accent-soft")}>
   {pattern.name}
 </li>
 ```
 
-### Switch several classes with an object
-
-An object adds each key whose value is true. Use it when several classes each follow their own condition:
+For several conditions, pass an object. Each key is added when its value is true:
 
 ```tsx
 <li
@@ -61,52 +63,51 @@ An object adds each key whose value is true. Use it when several classes each fo
 </li>
 ```
 
-### Let your caller's classes win
+### Let a caller change your component
 
-Pass the caller's `className` last, as every Adire UI component does. A class in it then replaces the matching default, and every other default stays:
+Put the caller's `className` last. Their classes then replace the ones they clash with, and the rest of yours stay. Here the second tag is round, and keeps its padding and its fill:
 
-```tsx title="components/price-tag.tsx"
+```tsx preview
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
-export function PriceTag({ className, ...props }: ComponentProps<"span">) {
+function PriceTag({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
-      className={cn(
-        "rounded-md bg-neutral-soft px-2 py-0.5 text-sm",
-        className,
-      )}
+      className={cn("rounded-md bg-neutral-soft px-3 py-1", className)}
       {...props}
     />
   );
 }
-```
 
-With this file, `<PriceTag className="px-4">` renders with `px-4` in place of `px-2`.
-
-### Merge classes from a scale
-
-cn takes any string, so a class from [scales](/docs/utilities/scales) merges the same way as one you write. Here a `radius` prop picks the corners, and the caller's `className` can still replace them:
-
-```tsx
-<div
-  className={cn("border border-border p-4", RADIUS_CLASSES[radius], className)}
-/>
+export default function PriceTags() {
+  return (
+    <div className="flex gap-3">
+      <PriceTag>₦12,000</PriceTag>
+      <PriceTag className="rounded-full">₦18,000</PriceTag>
+    </div>
+  );
+}
 ```
 
 ### Add your theme's own keys
 
-cn knows Adire UI's theme keys: the `text-control` field size, the `shadow-1` to `shadow-4` depths and the named shadows, the easings, the animations and the `duration-fast`, `duration-base` and `duration-slow` speeds. So `cn("text-control", "text-danger-text")` keeps both classes, one a size and one a color. When your theme adds a key of its own, such as a `--shadow-lift` shadow, add it to the list in your `lib/utils/cn.ts`, or cn reads `shadow-lift` as a shadow color:
+`cn` knows Tailwind CSS's own classes and the ones Adire UI's themes add, such as `text-control`, `shadow-3`, and `duration-fast`. It can't know a size or a shadow you add yourself. With a `--shadow-lift` of your own in `@theme`, `cn("shadow-3", "shadow-lift")` keeps both classes, because it takes `shadow-lift` for a shadow's color.
 
-```ts title="lib/utils/cn.ts"
-shadow: ["1", "2", "3", "4", "glass", "hover", "cta", "cta-hover", "focus-danger", "lift"],
+Add the name to the list for its kind in your `cn.ts`:
+
+```ts title="lib/utils/cn.ts" {3}
+shadow: [
+  // The names already there
+  "lift",
+],
 ```
 
-cn also keeps an earlier `leading-*` class after a font size, as Tailwind CSS v4 does, so `cn("leading-tight", "text-lg")` keeps both. Classes made with `@utility`, such as `skeleton` and `card-surface`, pass through untouched: cn never drops them, and they never replace another class.
+The lists are `text` for text sizes, `shadow`, `ease`, `animate`, and, near the end, `duration`. A new color needs no entry.
+
+A class you make with `@utility` always stays, and never replaces another, unless you add it too.
 
 ## API reference
-
-The definition and doc comment of cn, read from `lib/cn.ts`:
 
 <ExportReference file="lib/cn.ts" names="cn" />
 
@@ -114,20 +115,12 @@ The definition and doc comment of cn, read from `lib/cn.ts`:
 
 <Cards>
   <Card title="scales" href="/docs/utilities/scales">
-    The size, radius, tone and gap words Adire UI's components share, mapped to
-    their classes.
+    The classes behind every size, corner, and tone.
   </Card>
-  <Card title="Style a component's parts" href="/docs/guides/style-parts">
-    Change a component's parts through their slots, for every use at once.
-  </Card>
-  <Card
-    title="Button"
-    href="/docs/base/button#style-another-element-as-a-button"
-  >
-    `getButtonClasses` returns Button's classes, merged through cn, for another
-    element.
+  <Card title="getButtonClasses" href="/docs/utilities/get-button-classes">
+    Button's look on an element that can't be a Button.
   </Card>
   <Card title="Customize with overrides.css" href="/docs/theming/overrides">
-    The stylesheet for your own changes to Adire UI's components.
+    Change every copy of a component from one stylesheet.
   </Card>
 </Cards>

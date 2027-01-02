@@ -55,7 +55,7 @@ const MESSAGE_SLOTS: FieldMessageSlots = {
   },
 };
 
-/** A value of `size`: the field's height, padding and text size together, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size together, from `xs` to `3xl`. */
 export type SelectSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type SelectVariant = FieldVariant;
@@ -82,7 +82,7 @@ const OPTION_SLOTS: ListOptionSlots = {
 
 export type { SelectOption, SelectOptionGroup };
 
-/** The props Select takes besides its name, plus every `<button>` attribute except `value`, `defaultValue`, `onChange` and `children`. */
+/** The props Select takes besides its name, plus every `<button>` attribute except `value`, `defaultValue`, `onChange`, and `children`. */
 export interface SelectBaseProps extends Omit<
   ComponentProps<"button">,
   "value" | "defaultValue" | "onChange" | "children" | "aria-label"
@@ -93,7 +93,7 @@ export interface SelectBaseProps extends Omit<
   value?: string;
   /** The value chosen at first when you don't pass `value`, and what a form reset returns to. */
   defaultValue?: string;
-  /** Called with an option's `value` when the reader chooses a different one, with `""` when the field is cleared, and with `defaultValue` when a form reset returns to it, whether or not you pass `value`. */
+  /** Called with an option's `value` when the reader chooses a different one, with `""` when they clear the field, and with the value the field started at when a form reset returns to it. */
   onValueChange?: (value: string) => void;
   /** Whether the list is open, to control it. Pair it with `onOpenChange`. */
   open?: boolean;
@@ -131,7 +131,7 @@ export interface SelectBaseProps extends Omit<
   required?: boolean;
   /** Shows that the options are still arriving: the chevron becomes a spinner, and the field stays focusable but won't open. */
   loading?: boolean;
-  /** Sets the field's height, padding and text size together, on the same steps as Input and NativeSelect. */
+  /** Sets the field's height, padding, and text size together, and the options' padding and text, on the same steps as Input and NativeSelect. */
   size?: SelectSize;
   /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
   variant?: SelectVariant;
@@ -144,7 +144,7 @@ export interface SelectBaseProps extends Omit<
 }
 
 /**
- * Select's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * Select's props. Pass a visible `label`, an `aria-label`, or an `id` your own Label points at: the type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type SelectProps = SelectBaseProps &
@@ -190,16 +190,13 @@ const CHEVRON = (
 );
 
 /**
- * Choose one value from a list drawn from the theme, as a form field: label,
- * description, error, `required` and the field height ladder, like NativeSelect,
- * with a list that looks the same on every system.
+ * A form field that opens a list to choose one option from, drawn in your theme, so it
+ * looks the same on every device. It takes a label, a description, and an error, as Input
+ * does, and a hidden native select carries `name`, `required`, autofill, and form reset, so
+ * it works in any form.
  *
- * The ARIA select-only combobox pattern: the field keeps focus and points at the
- * active option through `aria-activedescendant`. Down, Up, Enter, Space, Home and End
- * open the list on the chosen option; typing opens it on the first match. Inside, the
- * arrows move, Page Up and Page Down jump ten, Home and End jump to the ends, Enter,
- * Space and Alt+Up choose, Escape closes, and Tab chooses and moves on. A hidden native select carries `name`, `required`, autofill and form
- * reset, so it works in any form.
+ * It follows the ARIA select-only combobox pattern: focus stays on the field, which points at
+ * the active option through `aria-activedescendant`. Use NativeSelect for the browser's own list.
  */
 export function Select({
   options,

@@ -10,7 +10,7 @@ import {
   type Size,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the field's height, padding and text size, from `xs` to `3xl`. */
+/** A value of `size`: the field's height, padding, and text size, from `xs` to `3xl`. */
 export type PasswordInputSize = Size;
 /** A value of `variant`: `outline`, a border, or `soft`, a tint with no border. */
 export type PasswordInputVariant = FieldVariant;
@@ -56,35 +56,33 @@ export interface PasswordInputBaseProps extends Omit<
   description?: ReactNode;
   /** An error message under the description. It sets `aria-invalid` on the input and turns the border to the danger color. Pass `true` to mark it invalid with no message. */
   error?: ReactNode;
-  /** Sets the field's height, padding and text size, and the toggle's size with them. */
+  /** Sets the field's height, padding, and text size, and the toggle's size with them. */
   size?: PasswordInputSize;
-  /** How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot. */
+  /**
+   * How the field is painted: `outline` draws its border, and `soft` fills it with a tint and no border, which makes an empty field harder to spot.
+   * @default "outline"
+   */
   variant?: PasswordInputVariant;
   /**
    * Marks the password as being checked: the input sets `aria-busy`, and the toggle shows
    * a spinner and ignores presses while staying focusable.
-   * @default false
    */
   loading?: boolean;
   /**
    * The reveal toggle's accessible name. It stays the same when pressed, because the
    * toggle reports its state through `aria-pressed`.
-   * @default "Show password"
    */
   toggleLabel?: string;
   /** Whether the password shows as text. Set it with `onVisibleChange` to control it, such as to hide it again after a sign-in fails. */
   visible?: boolean;
-  /**
-   * Whether the password starts out shown, when you don't control `visible`.
-   * @default false
-   */
+  /** Whether the password starts out shown, when you don't pass `visible`. */
   defaultVisible?: boolean;
-  /** Called with whether the password shows after the toggle is pressed. */
+  /** Called when the reader presses the toggle, with `true` to show the password and `false` to hide it. */
   onVisibleChange?: (visible: boolean) => void;
 }
 
 /**
- * PasswordInput's props. Pass a visible `label`, an `aria-label` or an `id` your own Label points at: the type
+ * PasswordInput's props. Pass a visible `label`, an `aria-label`, or an `id` that your own Label points at. The type
  * refuses a field with none of them, so every field has an accessible name.
  */
 export type PasswordInputProps = PasswordInputBaseProps &
@@ -133,7 +131,7 @@ export function PasswordInput({
 
   return (
     <Input
-      /* The password input itself, renamed from Input's slot; the label, description and error keep Input's. */
+      /* The input. The label, the toggle's box, and the lines under the field keep Input's slots. */
       data-slot="password-input"
       {...props}
       type={isRevealed ? "text" : "password"}

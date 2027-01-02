@@ -31,17 +31,17 @@ export type ThemeModeUpdate = ThemeMode | ((current: ThemeMode) => ThemeMode);
 
 /** What `useThemeMode` returns: the reader's choice, the mode on screen, and a way to change it. */
 export interface ThemeModeContextValue {
-  /** The reader's choice: light, dark, or follow the OS. */
+  /** The reader's choice: `light`, `dark`, or `system` to follow their device. */
   mode: ThemeMode;
   /** The mode on screen now, with `system` resolved to `light` or `dark`, or `forcedMode` when it's set. */
   resolvedMode: ResolvedThemeMode;
-  /** The operating system's setting, `light` or `dark`, whatever the reader chose. */
+  /** The device's own setting, `light` or `dark`, whatever the reader chose. */
   systemMode: ResolvedThemeMode;
-  /** Applies a new choice to the page, saves it (unless the provider has `mode`) and calls `onModeChange`. Takes a mode, or a function of the current choice. */
+  /** Changes the choice: shows it, saves it, and calls `onModeChange`. When the provider has `mode`, it only calls `onModeChange`. Takes a mode, or a function of the current choice. */
   setMode: (next: ThemeModeUpdate) => void;
-  /** Switches to the opposite of the mode on screen: `light` to `dark`, or `dark` to `light`. From `system`, it picks the opposite of what the OS shows. */
+  /** Chooses the opposite of the mode on screen, `light` or `dark`. It never chooses `system`. */
   toggleMode: () => void;
-  /** Forgets the saved choice and goes back to `defaultMode`, and calls `onModeChange` with it. */
+  /** Forgets the saved choice, goes back to `defaultMode`, and calls `onModeChange` with it. */
   resetMode: () => void;
 }
 
@@ -72,30 +72,30 @@ function subscribeToSystem(onChange: () => void) {
 export interface ThemeModeProviderProps {
   /** The part of your app that reads or changes the mode, usually the whole app. */
   children: ReactNode;
-  /** Used when nothing is stored yet. Must match the `<ThemeModeScript>` in `<head>`. */
+  /** The mode used until the reader chooses one. Match it on `ThemeModeScript`. */
   defaultMode?: ThemeMode;
   /**
-   * The `localStorage` key the choice is saved under. Defaults to the same one `ThemeModeScript` reads.
+   * The key the choice is saved under. Match it on `ThemeModeScript`.
    * @default "adire-ui-mode"
    */
   storageKey?: string;
   /**
-   * The choice, for an app that stores it itself (a cookie, the reader's account).
-   * Given, nothing is read from or written to localStorage; save it in `onModeChange`.
+   * The reader's choice, when your app keeps it, such as in a cookie. The provider then
+   * saves nothing itself, so save each new choice in `onModeChange`.
    */
   mode?: ThemeMode;
-  /** Called with every new choice, stored or not. */
+  /** Called with each new choice, whether or not the provider saves it. */
   onModeChange?: (mode: ThemeMode) => void;
   /**
-   * Where the choice is saved, such as `sessionStorage` or an adapter over a cookie.
-   * `ThemeModeScript` reads only `localStorage`, so with any other storage, pass the
-   * choice to the script's `mode` from the server.
+   * Where the choice is saved, in place of `localStorage`. Define the object outside your
+   * component. `ThemeModeScript` reads only `localStorage`, so it can't see a choice saved
+   * anywhere else.
    * @default localStorage
    */
   storage?: ThemeModeStorage;
-  /** Shows this mode whatever the reader chose, such as on a page that's always dark. The saved choice stays as it is, and returns once `forcedMode` is removed. */
+  /** Shows this mode whatever the reader chose, such as while a page that's always dark is open. Their choice stays saved, and shows again once `forcedMode` is removed. Set it on your app's one provider, not on a second one inside it. */
   forcedMode?: ThemeMode;
-  /** Turns off every CSS transition for the moment the mode changes, so all colors switch at once in place of fading at different speeds. */
+  /** Turns CSS transitions off for the moment the mode changes, so every color switches at once. */
   suppressTransitions?: boolean;
 }
 
@@ -110,14 +110,12 @@ function applyWithoutTransitions(apply: () => void) {
 }
 
 /**
- * Owns the `data-mode` attribute the stylesheets read, so an app does not have
- * to. `ThemeModeScript` has already painted the right mode before hydration; this
- * keeps it current and gives a toggle something to call.
- *
- * The stored choice and the OS preference are both external stores, so each is
- * read through `useSyncExternalStore` and the resolved mode is derived: there
- * is no state to fall out of sync. Pass `mode` to keep the choice yourself.
+ * Keeps the page's mode current after it loads: it shows and saves a new choice, follows the
+ * device while the choice is `system`, and hears a choice made in another tab. Render one
+ * around your app, and read it with `useThemeMode`.
  */
+/* The stored choice and the OS preference are external stores, read through
+   useSyncExternalStore, so there's no state to fall out of sync. */
 export function ThemeModeProvider({
   children,
   defaultMode = "system",
@@ -206,12 +204,12 @@ export function ThemeModeProvider({
   return <ThemeModeContext value={value}>{children}</ThemeModeContext>;
 }
 
-/** The provider's value, or null outside one: for a part that also works without it. */
+/** Returns what `useThemeMode` does, or `null` outside a `ThemeModeProvider`, for a component that also works without one. */
 export function useOptionalThemeMode(): ThemeModeContextValue | null {
   return use(ThemeModeContext);
 }
 
-/** The provider's mode, the mode on screen and `setMode`. Throws outside a `ThemeModeProvider`. */
+/** Returns the reader's choice, the mode on screen, and the functions that change it. Throws outside a `ThemeModeProvider`. */
 export function useThemeMode(): ThemeModeContextValue {
   const context = useOptionalThemeMode();
   if (!context) {

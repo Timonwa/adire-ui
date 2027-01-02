@@ -21,7 +21,7 @@
           "name": "items",
           "type": "readonly (CommandMenuItem | CommandMenuGroup)[]",
           "required": true,
-          "description": "The commands, in order"
+          "description": "The commands, in order, with groups listed under their headings"
         },
         {
           "name": "onSelect",
@@ -53,7 +53,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows that results are arriving"
+          "description": "Results still arriving: a spinner beside the search, and a message while there are no commands"
         },
         {
           "name": "empty",
@@ -66,7 +66,7 @@
           "name": "shortcut",
           "type": "string",
           "required": false,
-          "description": "The key that opens the menu with Cmd or Ctrl"
+          "description": "The key that opens the menu, and closes it again, with Cmd or Ctrl"
         },
         {
           "name": "label",
@@ -80,13 +80,13 @@
           "type": "string",
           "required": false,
           "default": "\"Type a command or search…\"",
-          "description": "The text in the empty search field"
+          "description": "The text in the search field while it's empty"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "The row under the commands: the keys by default, your own content, or `null` for none"
+          "description": "The row under the commands: the keys to use by default, your own content, or `null` for none"
         },
         {
           "name": "size",
@@ -140,7 +140,7 @@
     {
       "name": "matchCommand",
       "signature": "matchCommand(item, text)",
-      "description": "The default filter: every typed word is in the command's text or keywords, in any order, ignoring case."
+      "description": "The default filter: every typed word is in the command's text or keywords, in any order, ignoring case. Call it in a `filter` of your own to match more than those."
     }
   ],
   "slots": [

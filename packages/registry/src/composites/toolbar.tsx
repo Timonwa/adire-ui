@@ -11,7 +11,7 @@ import { GAP_CLASSES, type Gap } from "@/lib/utils/scales";
 export const TOOLBAR_ORIENTATIONS = ["horizontal", "vertical"] as const;
 /** A value of `orientation`: `horizontal` for a row, `vertical` for a column. It also sets which arrow keys move focus. */
 export type ToolbarOrientation = (typeof TOOLBAR_ORIENTATIONS)[number];
-/** A value of `gap`: the space between the controls. */
+/** A value of `gap`: the space between the controls, from `none` to `3xl`. */
 export type ToolbarGap = Gap;
 
 /* The controls the toolbar moves between. Disabled buttons are skipped, as they can't take focus. */
@@ -38,22 +38,19 @@ export interface ToolbarProps extends ComponentProps<"div"> {
   /** The toolbar's accessible name, such as "Text formatting". */
   label: string;
   /**
-   * Lays the controls out in a row or a column. The arrow keys follow it.
-   * @default "horizontal"
+   * Lays the controls out in a row or a column. The left and right arrow keys move along a
+   * row, and up and down along a column.
    */
   orientation?: ToolbarOrientation;
-  /**
-   * The space between the controls.
-   * @default "xs"
-   */
+  /** The space between the controls. */
   gap?: ToolbarGap;
 }
 
 /**
- * A named row of controls, such as the formatting buttons over an editor. It's the ARIA
- * toolbar pattern: the whole row is one Tab stop, the arrow keys move between its
+ * A named row of controls, such as the formatting buttons over an editor. It follows the
+ * ARIA toolbar pattern: the whole row is one Tab stop, the arrow keys move between its
  * controls, and Tab returns to the one used last. It takes buttons, toggle buttons with
- * `pressed`, links and Selects; a text field inside keeps its own arrow keys.
+ * `pressed`, and links.
  */
 export function Toolbar({
   label,
@@ -148,7 +145,7 @@ export function Toolbar({
 /** ToolbarSeparator's props, plus every `<div>` attribute. */
 export type ToolbarSeparatorProps = ComponentProps<"div">;
 
-/** A rule between groups of controls in a toolbar, across its direction. */
+/** A line between groups of controls in a Toolbar: upright in a row, and flat in a column. */
 export function ToolbarSeparator({
   className,
   ...props
@@ -161,7 +158,7 @@ export function ToolbarSeparator({
       {...props}
       role="separator"
       aria-orientation={across}
-      /* The rule between groups of controls. */
+      /* The line between groups of controls. */
       data-slot="toolbar-separator"
       className={cn(
         "shrink-0 bg-border",

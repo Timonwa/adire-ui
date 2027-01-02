@@ -37,16 +37,16 @@ export interface Photo {
   src: string;
   /** Describes the picture. Pass `""` only for a picture that carries no meaning. */
   alt: string;
-  /** The image's natural width in pixels. The rows are worked out from each photo's proportions. */
+  /** The image's natural width in pixels. The layout is worked out from each photo's proportions. */
   width: number;
-  /** The image's natural height in pixels. The rows are worked out from each photo's proportions. */
+  /** The image's natural height in pixels. */
   height: number;
   /**
    * Text over the bottom of the photo. On a photo that opens, it shows on hover and focus;
    * on any other photo, it always shows, since nothing there takes focus.
    */
   caption?: ReactNode;
-  /** Larger copies of the image, each with its size, for the browser to choose from. */
+  /** Copies of the image in other sizes, each with its width and height, for the browser to choose from. */
   srcSet?: { src: string; width: number; height: number }[];
   /**
    * Dims the photo and stops it opening. `renderOverlay` still shows, so use it to say why,
@@ -60,7 +60,7 @@ export interface Photo {
   overlayVisible?: boolean;
 }
 
-/** The values `layout` takes: rows that fill the width, columns of equal width, or a masonry wall. */
+/** The values `layout` takes: rows of one height, columns that end level, or masonry columns of one width. */
 export const PHOTO_GRID_LAYOUTS = ["rows", "columns", "masonry"] as const;
 /** A value of `layout`: how the photos are laid out. */
 export type PhotoGridLayout = (typeof PHOTO_GRID_LAYOUTS)[number];
@@ -69,7 +69,7 @@ export type PhotoGridLayout = (typeof PHOTO_GRID_LAYOUTS)[number];
 export interface PhotoGridLabels {
   /** Names a photo's button when the photo has no `alt` text. `position` counts from 1. */
   openPhoto: (position: number, total: number) => string;
-  /** Announced while `loading`, since the skeleton itself is hidden from screen readers. */
+  /** Read aloud while `loading`, because screen readers skip the skeleton. */
   loading: string;
   /** The empty state's title, when `photos` is empty and you pass no `empty`. */
   emptyTitle: string;
@@ -121,21 +121,21 @@ export interface PhotoGridProps
   /** The gallery's accessible name. Say what the pictures are, such as "Indigo cloth for sale". */
   label: string;
   /**
-   * The height in pixels each row aims for. Each row's real height differs a little, so
-   * the row fills the width without cropping a photo.
+   * The height in pixels each row aims for, with `layout="rows"`. Each row's real height
+   * differs a little, so the row fills the width without cropping a photo.
    */
   rowHeight?: number;
   /** The space between photos. */
   gap?: PhotoGridGap;
   /**
-   * How the photos are laid out: `rows` that fill the width at `rowHeight`, `columns` of
-   * equal width filled in order, or `masonry`, columns filled shortest first.
-   * @default "rows"
+   * How the photos are laid out: `rows` that fill the width near `rowHeight`, `columns`
+   * filled in order, with widths that make them end level, or `masonry`, columns of one
+   * width where each photo goes in the shortest.
    */
   layout?: PhotoGridLayout;
   /**
    * How many columns `columns` and `masonry` use.
-   * @default 2, 3 or 4, by the grid's width
+   * @default 2 under 600 pixels, 3 under 900, then 4, by the grid's own width
    */
   columns?: number;
   /** The corners of each photo. */
@@ -144,11 +144,11 @@ export interface PhotoGridProps
   onPhotoClick?: (index: number) => void;
   /**
    * Renders your own controls over each photo, over a dark gradient, on hover and focus.
-   * The layer ignores the pointer, so give each control `pointer-events-auto` and a target
-   * of at least 24 by 24 pixels.
+   * On a touch screen they always show. The layer ignores the pointer, so give each control
+   * `pointer-events-auto` and a target of at least 24 by 24 pixels.
    */
   renderOverlay?: (photo: Photo, index: number) => ReactNode;
-  /** Shows a skeleton in the same rows in place of the photos, for a first load. */
+  /** Shows rows of placeholders instead of the photos, for a first load. They're rows with every `layout`. */
   loading?: boolean;
   /**
    * Replaces the empty state shown when `photos` is empty.
@@ -158,11 +158,12 @@ export interface PhotoGridProps
   /**
    * The container widths, in pixels, to lay the rows out at for the server render. Until
    * the browser measures the real width, a media query shows the matching layout, so the
-   * photos don't move when the page hydrates. Defaults to 360, 600, 900 and 1200.
+   * photos don't move when the page hydrates.
+   * @default [360, 600, 900, 1200]
    */
   breakpoints?: readonly number[];
   /**
-   * The grid's words, to replace any of its English defaults.
+   * The grid's words, to replace any of the English ones.
    * @default English labels
    */
   labels?: Partial<PhotoGridLabels>;
@@ -182,12 +183,10 @@ function overlayReveal(photo: Photo): string {
 }
 
 /**
- * Shows photos in rows that fill the width, each photo at its own proportions, so none
- * is cropped. The rows come from `react-photo-album`. It reports which photo was pressed;
- * pair it with Lightbox to view one over the whole screen.
- *
- * Its parent needs a width of its own. The rows are laid out from the measured width, so
- * inside a parent sized by its content, such as an `inline-block`, it renders nothing.
+ * Shows photos in rows or columns, each at its own proportions, so none is cropped. It's
+ * built on `react-photo-album`. `onPhotoClick` says which photo was pressed, such as to open
+ * it in a Lightbox. Its parent needs a width of its own: inside one sized by its content,
+ * such as an `inline-block`, the grid shows nothing until the photos have loaded.
  */
 export function PhotoGrid({
   photos,
@@ -217,7 +216,7 @@ export function PhotoGrid({
   if (loading) {
     return (
       <section
-        /* The gallery region, holding the skeleton while `loading`. */
+        /* The gallery region, named by `label`. It takes `className`. */
         data-slot="photo-grid"
         aria-label={label}
         aria-busy="true"
@@ -283,7 +282,7 @@ export function PhotoGrid({
         const isOpenable = Boolean(onPhotoClick) && !photo.disabled;
         return (
           <figure
-            /* One photo's box, holding the image, its caption and its overlay. */
+            /* One photo's box, holding the image, its caption, and its overlay. */
             data-slot="photo-grid-item"
             className={cn(
               "group relative m-0 size-full overflow-hidden",
@@ -371,7 +370,7 @@ export function PhotoGrid({
 	   what makes an album jump on every filter. */
   return (
     <BusyWrap
-      /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+      /* The box around the grid and the spinner that `busy` shows. Focus waits here while busy. */
       data-slot="photo-grid-busy"
       busy={busy}
       busyLabel={busyLabel}
@@ -429,8 +428,8 @@ export interface PhotoGridSkeletonProps {
 }
 
 /**
- * Placeholder rows in PhotoGrid's layout while the photos load, which PhotoGrid shows
- * with `loading`. Screen readers skip it, so announce the loading elsewhere on the page.
+ * The rows of placeholders PhotoGrid shows with `loading`, for a page that waits before it
+ * can render the grid. Screen readers skip it, so announce the wait yourself.
  */
 export function PhotoGridSkeleton({
   rowHeight = 200,

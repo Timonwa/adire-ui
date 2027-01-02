@@ -36,7 +36,7 @@ const meta = {
     },
     value: {
       control: "number",
-      description: "How much is used, in the same unit as limit",
+      description: "How much is used, in the same unit as `limit`",
     },
     limit: { control: "number", description: "The most that can be used" },
     label: {
@@ -50,7 +50,7 @@ const meta = {
     thresholds: {
       control: false,
       description:
-        "The fractions of the limit at which the bar goes from green to amber, then red; left out, it keeps its tone",
+        "The fractions of the limit at which the bar goes from green to amber, then to red. Without them, it keeps its tone",
     },
     tone: {
       control: "inline-radio",
@@ -60,7 +60,8 @@ const meta = {
     },
     thresholdTones: {
       control: false,
-      description: "Your own tones past each threshold, for amber and red",
+      description:
+        "Your own tones past each threshold, in place of amber and red",
     },
     size: {
       control: "select",
@@ -69,7 +70,7 @@ const meta = {
     },
     summary: {
       control: false,
-      description: "Replaces the line beside the label",
+      description: "Replaces the amounts beside the label",
     },
     amountLabel: {
       control: false,
@@ -243,7 +244,7 @@ export const WithThresholds: Story = {
   ),
 };
 
-/** `tone` and `thresholdTones` replace the green, amber and red, here for a meter where filling up is good news. */
+/** `tone` and `thresholdTones` replace the green, amber, and red, here for a meter where filling up is good news. */
 export const WithThresholdTones: Story = {
   ...WithThresholds,
   args: {

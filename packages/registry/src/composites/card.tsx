@@ -58,9 +58,9 @@ const SIZES: Record<CardSize, string> = {
 
 /** The props that set a card's look, whether it renders a link or another element. */
 export interface CardAxes {
-  /** How the card is painted: `outline` draws a border around your theme's card surface, and `raised` adds a shadow to it. */
+  /** How the card is painted: `outline` has a border, and `raised` adds a shadow. */
   variant?: CardVariant;
-  /** Sets the padding, which `CardImage` and a divided `CardFooter` reach past to the card's edge. */
+  /** Sets the padding and the gap between the parts. `CardImage` and a divided `CardFooter` reach past the padding to the card's edge. */
   size?: CardSize;
   /** The corners. Content that reaches the edge, such as a `CardImage`, is clipped to them. */
   radius?: CardRadius;
@@ -70,10 +70,7 @@ export interface CardAxes {
 
 /** The props every Card takes, whether it renders a link or another element. */
 export interface CardOwnProps extends CardAxes {
-  /**
-   * Whether the card's parts stack or sit side by side, with a `CardImage` at the start.
-   * @default "vertical"
-   */
+  /** Whether the card's parts stack or sit side by side, with a `CardImage` at the start. */
   orientation?: CardOrientation;
   /** The card's content, such as a `CardHeader` and a `CardBody`. */
   children?: ReactNode;
@@ -90,7 +87,7 @@ export type CardProps = CardOwnProps &
          */
         href: string;
         /**
-         * Replaces the router link for this one card, such as `"a"` so the browser handles the address.
+         * Replaces your router's link for this one card, such as `"a"` so the browser handles the address.
          * @default LinkProvider's link, or "a"
          */
         linkAs?: ElementType;
@@ -105,7 +102,7 @@ export type CardProps = CardOwnProps &
 
 /**
  * A surface that groups content about one subject. With `href` the whole card is one
- * link, so its title, image and text are one Tab stop instead of three.
+ * link, so its title, image, and text are one Tab stop.
  */
 export function Card({
   variant = "outline",
@@ -137,7 +134,7 @@ export function Card({
     const { href, linkAs, ...anchorProps } = rest;
     return (
       <Link
-        /* The card, or the link when it has `href`. */
+        /* The card, which is a link when it has `href`. It takes `className`. */
         data-slot="card"
         data-variant={variant}
         data-orientation={orientation}
@@ -160,7 +157,7 @@ export function Card({
   const { as: Element = "div", ...elementProps } = rest;
   return (
     <Element
-      /* The card, or the link when it has `href`. */
+      /* The card, which is a link when it has `href`. It takes `className`. */
       data-slot="card"
       data-variant={variant}
       data-orientation={orientation}
@@ -179,7 +176,7 @@ export interface CardSectionProps extends ComponentProps<"div"> {
 }
 
 /**
- * Media at the top of a card, such as an `Image`, or at its start in a horizontal card. It
+ * A picture or other media at the top of a card, or at its start in a horizontal card. It
  * reaches past the card's padding to its edges, and the card clips it to its corners.
  */
 export function CardImage({ className, children, ...props }: CardSectionProps) {
@@ -206,7 +203,7 @@ export interface CardHeaderProps extends CardSectionProps {
   action?: ReactNode;
 }
 
-/** The top row of a card: the title and description, with `action` at the end. */
+/** The row that holds the title and the description, with `action` at its end. */
 export function CardHeader({
   action,
   className,
@@ -215,7 +212,7 @@ export function CardHeader({
 }: CardHeaderProps) {
   return (
     <div
-      /* The row holding the title, the description and the action. */
+      /* The row holding the title, the description, and the action. */
       data-slot="card-header"
       className={cn("flex items-start justify-between gap-3", className)}
       {...props}
@@ -234,7 +231,7 @@ export function CardHeader({
   );
 }
 
-/** A value of `headingLevel`: the level of a card's title heading. It starts at 2, since the page title is the `<h1>`. */
+/** A value of `headingLevel`: the level of the title's heading. It starts at 2, because the page's title is the `<h1>`. */
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /** CardTitle's props, plus a heading's attributes. */
@@ -273,7 +270,7 @@ export interface CardDescriptionProps extends ComponentProps<"p"> {
   children?: ReactNode;
 }
 
-/** Text under the title, as a `<p>` in your theme's muted text color, or the card's own on a `solid` card. */
+/** Text under the title, as a `<p>` in your theme's muted text color. */
 export function CardDescription({
   className,
   children,
@@ -307,11 +304,11 @@ export function CardBody({ className, children, ...props }: CardSectionProps) {
 
 /** CardFooter's props, plus a `<div>`'s attributes. */
 export interface CardFooterProps extends CardSectionProps {
-  /** Draws a rule above the footer across the card's full width, past its padding. */
+  /** Draws a line above the footer, across the card's full width. */
   divided?: boolean;
 }
 
-/** A row at the bottom of a card for actions or details, which wraps onto more lines when it runs out of room. */
+/** A row at the bottom of a card for actions or details. It wraps onto more lines when it runs out of room. */
 export function CardFooter({
   divided = false,
   className,

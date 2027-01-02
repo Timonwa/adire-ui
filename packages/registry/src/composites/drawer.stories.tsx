@@ -152,7 +152,7 @@ const meta = {
     onOpenChange: {
       control: false,
       description:
-        "Called when the reader closes the drawer with the close button, a backdrop click or Escape",
+        "Called when the reader closes the drawer with the close button, a backdrop click, Escape, or a swipe down on a bottom drawer",
     },
     children: {
       control: false,
@@ -160,12 +160,12 @@ const meta = {
     },
     footer: {
       control: false,
-      description: "A row pinned below the body, for the drawer's actions",
+      description: "A row below the body that stays in view, for the actions",
     },
     padded: {
       control: "boolean",
       description:
-        "False drops the body's padding, for content pinned to the top",
+        "`false` drops the body's padding, for content that meets the header",
     },
     title: {
       control: "text",
@@ -173,30 +173,30 @@ const meta = {
     },
     description: {
       control: "text",
-      description: "A line under the title, read after it",
+      description: "A line under the title, which screen readers read after it",
     },
     edge: {
       control: "inline-radio",
       options: ["start", "end", "top", "bottom"],
       description:
-        "The side it comes in from; start and end follow the reading direction",
+        "The side it comes in from. `start` and `end` follow the reading direction",
     },
     depth: {
       control: "select",
       options: [...DRAWER_DEPTHS],
       description:
-        "How far it comes in: a width from the sides, a height from the top or bottom",
+        "How far it can come in: a width from the sides, or a height from the top or bottom",
     },
     size: {
       control: "select",
       options: [...SIZES],
       description:
-        "The padding, title and close button together, but not the drawer's width",
+        "The padding, title, description, and close button together, but not the drawer's width",
     },
     dismissible: {
       control: "boolean",
       description:
-        "False removes the close button and the backdrop click, and Escape does nothing",
+        "`false` removes the close button, and a backdrop click and Escape do nothing",
     },
     busy: {
       control: "boolean",
@@ -205,16 +205,17 @@ const meta = {
     },
     busyLabel: {
       control: "text",
-      description: "Announced while busy",
+      description: "What screen readers announce while `busy`",
     },
     hideClose: {
       control: "boolean",
       description:
-        "Removes the close button; the backdrop click and Escape still close",
+        "Removes the close button. A backdrop click and Escape still close the drawer",
     },
     closeOnBackdrop: {
       control: "boolean",
-      description: "False stops a click on the backdrop closing the drawer",
+      description:
+        "`false` stops a click on the backdrop from closing the drawer",
     },
     closeLabel: {
       control: "text",
@@ -223,13 +224,13 @@ const meta = {
     radius: {
       control: "select",
       options: [...DRAWER_RADII],
-      description: "The corners that face the page",
+      description: "The corners away from the screen's edge",
     },
     headingLevel: {
       control: "select",
       options: [1, 2, 3, 4, 5, 6],
       description:
-        "The level of the title's heading. Match it to your page outline",
+        "The level of the title's heading. Match it to your page's outline",
     },
     initialFocus: {
       control: false,
@@ -266,7 +267,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /**
- * Each size sets the padding, the heading and the close button together. `depth` sets
+ * Each size sets the padding, the heading, and the close button together. `depth` sets
  * how far the drawer comes in.
  */
 export const Sizes: Story = {

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "AlertDialog",
-      "description": "A question the reader answers before going on: a title, its consequence, and a cancel and a confirm button. For a modal panel with your own content, use Modal. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, dims and blocks the page behind and closes it on Escape. Focus starts on the cancel button, so Enter dismisses rather than confirms; mark another control `data-initial-focus` to start there. `dismissible={false}` leaves the two buttons as the only way out.",
+      "description": "A question the reader answers before going on: a title, its consequence, and a cancel and a confirm button. For a modal panel with your own content, use Modal. It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside, blocks the page behind, and closes it on Escape. Focus starts on the cancel button, so pressing Enter right away never confirms. `dismissible={false}` leaves the two buttons as the only way out.",
       "props": [
         {
           "name": "open",
@@ -15,7 +15,7 @@
           "name": "onOpenChange",
           "type": "(open: boolean, reason?: AlertDialogCloseReason) => void",
           "required": true,
-          "description": "Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape"
+          "description": "Called when the reader closes the dialog with the cancel button, the close button, a backdrop click, or Escape"
         },
         {
           "name": "title",
@@ -28,13 +28,13 @@
           "type": "AlertDialogHeadingLevel",
           "required": false,
           "default": "2",
-          "description": "The level of the title's heading. Match it to your page outline"
+          "description": "The level of the title's heading. Match it to your page's outline"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "What confirming does, read after the title"
+          "description": "What confirming does, which screen readers read after the title"
         },
         {
           "name": "children",
@@ -60,21 +60,21 @@
           "name": "onConfirm",
           "type": "() => void",
           "required": false,
-          "description": "Called when the confirm button is pressed; without it, only the cancel button shows"
+          "description": "Called when the confirm button is pressed. Without it, only the cancel button shows"
         },
         {
           "name": "confirmDisabled",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Disables the confirm button until something inside is done; cancel stays active"
+          "description": "Disables the confirm button until something inside is done. The cancel button keeps working"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
           "default": "\"Working…\"",
-          "description": "Announced while busy, when the dialog has children"
+          "description": "What screen readers announce while `busy`"
         },
         {
           "name": "tone",
@@ -106,7 +106,7 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The panel's maximum width, apart from the text size"
+          "description": "The panel's maximum width, which `size` doesn't change"
         },
         {
           "name": "radius",
@@ -139,14 +139,14 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, text, buttons and icon together, but not the width"
+          "description": "The padding, text, buttons, and icon together, but not the width"
         },
         {
           "name": "dismissible",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False removes the close button and the backdrop click, and Escape does nothing"
+          "description": "`false` removes the close button, and a backdrop click and Escape do nothing"
         },
         {
           "name": "busy",
@@ -160,7 +160,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Removes the close button; the backdrop click and Escape still close"
+          "description": "Removes the close button. A backdrop click and Escape still close the dialog"
         },
         {
           "name": "closeLabel",
@@ -174,7 +174,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False stops a click on the backdrop closing the dialog"
+          "description": "`false` stops a click on the backdrop from closing the dialog"
         },
         {
           "name": "initialFocus",
@@ -215,11 +215,11 @@
     },
     {
       "slot": "alert-dialog-header",
-      "part": "The row with the icon, the title and the close button."
+      "part": "The row with the icon, the title, and the close button."
     },
     {
       "slot": "alert-dialog-icon",
-      "part": "The tone's icon, shown for `success`, `warning`, `danger` and `info`."
+      "part": "The tone's icon, shown for `success`, `warning`, `danger`, and `info`."
     },
     {
       "slot": "alert-dialog-title",

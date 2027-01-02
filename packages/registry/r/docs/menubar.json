@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "Menubar",
-      "description": "A row of menus, as at the top of an editor: File, Edit, View. It's the ARIA menubar pattern: one Tab stop, the left and right arrows move along the bar, Down, Enter or Space opens a menu, and with one open, the arrows and the pointer move to the next.",
+      "description": "A row of menus, as at the top of an editor: File, Edit, View. It's the ARIA menubar pattern: one Tab stop, the left and right arrows move along the bar, Down, Enter, or Space opens a menu, and with one open, the arrows and the pointer move to the next.",
       "props": [
         {
           "name": "menus",
           "type": "readonly MenubarMenu[]",
           "required": true,
-          "description": "The menus, in order along the bar"
+          "description": "The menus, in order along the bar, each with a name and its items"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The bar's accessible name"
+          "description": "The bar's name for screen readers"
         },
         {
           "name": "onSelect",
           "type": "(item: MenuItem) => void",
           "required": false,
-          "description": "Called with the item chosen in any menu"
+          "description": "Called with the item the reader chose in any menu"
         },
         {
           "name": "size",
@@ -37,7 +37,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The bar's and menus' size"
+          "description": "The padding and the text size of the bar and its menus"
         },
         {
           "name": "radius",
@@ -54,7 +54,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The bar's and menus' corners"
+          "description": "The corners of the bar and its menus"
         }
       ],
       "passesThrough": [
@@ -73,7 +73,7 @@
     },
     {
       "slot": "menu-item",
-      "part": "One item, a button or a link."
+      "part": "One item: a button, or a link when it has `href`."
     },
     {
       "slot": "menu-item-label",
@@ -85,23 +85,23 @@
     },
     {
       "slot": "menu-item-shortcut",
-      "part": "The shortcut at the item's end, drawn as keys."
+      "part": "The shortcut at the item's end, drawn as a key."
     },
     {
       "slot": "menu-item-submenu-icon",
-      "part": "The arrow at the end of an item that opens a submenu."
+      "part": "The arrow at the end of an item that opens a submenu. It flips in right-to-left."
     },
     {
       "slot": "menu-item-indicator",
-      "part": "The space at the end for a checkbox or radio item's tick, kept on every item so shortcuts line up."
+      "part": "The space at the end for a checkbox or radio item's tick. In a menu that has one, every item keeps the space, so shortcuts line up."
     },
     {
       "slot": "menu",
-      "part": "The menu panel, in the top layer. A submenu's panel takes the same slot."
+      "part": "The panel that holds the items. A submenu's panel has the same slot."
     },
     {
       "slot": "menu-separator",
-      "part": "The rule above an item with `separatorBefore`."
+      "part": "The line above an item with `separatorBefore`."
     },
     {
       "slot": "menu-group",

@@ -1,0 +1,285 @@
+---
+title: "Load a table from your server"
+description: "Fetch a table one page at a time, with search, filters, and sorting done by your server, and show loading, updates, and failed requests."
+---
+
+With many records, send the reader one page at a time and let your server search, filter, and sort. This guide connects [DataTable](/docs/composites/data-table) to an API, then covers loading, failed requests, and APIs that page in other ways.
+
+It uses `fetch` and React state, and starts where [Show records in a table](/docs/guides/tables) ends. Read that first if you haven't described your columns.
+
+## Know what your API needs
+
+For each request, your API takes what the reader asked for and returns two things:
+
+- **`rows`** is one page of records, already searched, filtered, and sorted.
+- **`totalCount`** is how many records match on every page.
+
+Sorting has to happen on the server too. The browser holds one page, so sorting there would order five rows and leave the rest where they were. If your API can't count its records, see [Fit an API that pages another way](#fit-an-api-that-pages-another-way).
+
+## Fetch the page on screen
+
+[useListControls](/docs/utilities/use-list-controls) keeps the search, the filters, the sort, and the page in `list.params`. Fetch when they change, and pass what comes back to the table. Change the sort or the page here to see it update. `columns` and `Pattern` are from [Show records in a table](/docs/guides/tables#show-the-rows), and `queryPatterns` stands in for your server. To try it before your API is ready, move `findPatterns` from that guide into `patterns.tsx`, and export it as `queryPatterns`:
+
+```tsx preview
+import { useEffect, useState } from "react";
+import { DataTable } from "@/ui/composites/data-table";
+import {
+  useListControls,
+  type PagedListParams,
+} from "@/ui/composites/list-controls";
+import { columns, queryPatterns, type Pattern } from "./patterns";
+
+const MARKETS = [
+  { value: "Abeokuta", label: "Abeokuta" },
+  { value: "Ibadan", label: "Ibadan" },
+  { value: "Lagos", label: "Lagos" },
+];
+
+const SORTS = [
+  { value: "name", label: "Name" },
+  { value: "price", label: "Price" },
+];
+
+type PatternsPage = { rows: Pattern[]; totalCount: number };
+
+async function fetchPatterns(
+  params: PagedListParams,
+  signal: AbortSignal,
+): Promise<PatternsPage> {
+  // Stands in for a request to your API.
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  signal.throwIfAborted();
+  return queryPatterns(params);
+}
+
+export default function PatternsFromServer() {
+  const [result, setResult] = useState<PatternsPage & { query: string }>();
+  const list = useListControls({
+    search: { label: "Search patterns", placeholder: "Search by name" },
+    filters: [
+      { key: "market", label: "Market", options: MARKETS, multiple: true },
+    ],
+    sortOptions: SORTS,
+    defaultSortBy: "name",
+    pageSize: 5,
+  });
+  // `params` is a new object on every render, so the effect compares this text.
+  const query = JSON.stringify(list.params);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchPatterns(JSON.parse(query), controller.signal)
+      .then((page) => setResult({ ...page, query }))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error(error);
+      });
+    return () => controller.abort();
+  }, [query]);
+
+  return (
+    <DataTable
+      list={list}
+      caption="Patterns from your server"
+      columns={columns}
+      rows={result?.rows ?? []}
+      totalCount={result?.totalCount}
+      rowKey={(pattern) => pattern.id}
+      loading={result ? false : "skeleton"}
+      busy={result !== undefined && result.query !== query}
+    />
+  );
+}
+```
+
+Three parts do the work:
+
+- **The effect** runs when `query` changes. Its cleanup calls `abort`, so an older, slower answer can't replace a newer one.
+- **`loading`** is for the first fetch, when there are no rows. The table shows gray bars in the shape of your columns.
+- **`busy`** is for every fetch after that. The old rows stay, dimmed, until the new ones arrive, so the page doesn't jump.
+
+`result` keeps the `query` it answers. When that differs from the one on screen, a newer request is running, so there's no second piece of state to keep in step.
+
+The reader can go on typing in the search box during both. The search waits for a pause, so each letter doesn't send a request.
+
+## Send the request to your API
+
+Replace the stand-in with a real request. This one writes `params` as a query string:
+
+```tsx
+import {
+  getFilterValues,
+  type PagedListParams,
+} from "@/ui/composites/list-controls";
+
+async function fetchPatterns(
+  params: PagedListParams,
+  signal: AbortSignal,
+): Promise<PatternsPage> {
+  const query = new URLSearchParams({
+    page: String(params.page),
+    pageSize: String(params.pageSize),
+    sortBy: params.sortBy,
+    sortOrder: params.sortOrder,
+    search: params.search,
+  });
+  for (const market of getFilterValues(params.filters, "market"))
+    query.append("market", market);
+
+  const response = await fetch(`/api/patterns?${query}`, { signal });
+  if (!response.ok) throw new Error(`Patterns: ${response.status}`);
+  return response.json();
+}
+```
+
+`getFilterValues` turns a filter with `multiple` into an array, and `append` adds each value under the same name. Check `response.ok`, because `fetch` doesn't throw when a server answers with an error.
+
+## Read the request on your server
+
+Anyone can write their own query string, so your server checks each value before it uses it. This function reads the request with `URLSearchParams`, which Node.js and every framework built on web requests has:
+
+```ts
+const SORTS = ["name", "price"];
+
+export function readListQuery(url: string) {
+  const query = new URL(url).searchParams;
+  const sortBy = query.get("sortBy") ?? "";
+  const page = Math.trunc(Number(query.get("page"))) || 1;
+  const pageSize = Math.trunc(Number(query.get("pageSize"))) || 10;
+
+  return {
+    page: Math.max(page, 1),
+    pageSize: Math.min(Math.max(pageSize, 1), 50),
+    sortBy: SORTS.includes(sortBy) ? sortBy : "name",
+    sortOrder: query.get("sortOrder") === "desc" ? "desc" : "asc",
+    search: (query.get("search") ?? "").slice(0, 100),
+    markets: query.getAll("market"),
+  };
+}
+```
+
+Call it with the full address of the request, which is `request.url` in most frameworks. In Express and Node.js's own server, `request.url` starts at the path, so pass `` `http://localhost${request.url}` `` there.
+
+- It allows only the sorts you offer, so a request can't sort by a column you keep private.
+- It caps the page size, so one request can't ask for every record.
+- `getAll` returns every value sent under `market`.
+
+Pass the values to your database as parameters, never joined into the text of a query. Then return the page as `{ rows, totalCount }`.
+
+## Handle a failed request
+
+Add the components that tell the reader what happened:
+
+```bash
+npx adire-ui add error-state alert button
+```
+
+Then record which query failed, so a new search hides the old error by itself. `attempt` is a number the retry button raises, which runs the effect again:
+
+```tsx
+const [attempt, setAttempt] = useState(0);
+const [failure, setFailure] = useState<{ query: string; attempt: number }>();
+const hasFailed = failure?.query === query;
+const isRetrying = hasFailed && failure.attempt !== attempt;
+
+useEffect(() => {
+  const controller = new AbortController();
+  fetchPatterns(JSON.parse(query), controller.signal)
+    .then((page) => {
+      setResult({ ...page, query });
+      setFailure(undefined);
+    })
+    .catch(() => {
+      if (!controller.signal.aborted) setFailure({ query, attempt });
+    });
+  return () => controller.abort();
+}, [query, attempt]);
+
+function retry() {
+  setAttempt((count) => count + 1);
+}
+```
+
+What to show depends on whether the reader has rows to look at. With none, replace the table with an [ErrorState](/docs/composites/error-state). With some, keep them and put an [Alert](/docs/composites/alert) before the table:
+
+```tsx
+if (hasFailed && !result)
+  return (
+    <ErrorState
+      title="The patterns didn't load"
+      description="Check your connection, then try again."
+      onRetry={retry}
+      retrying={isRetrying}
+    />
+  );
+
+return (
+  <div className="grid grid-cols-1 gap-4">
+    {hasFailed && (
+      <Alert
+        tone="danger"
+        live="polite"
+        title="These patterns are out of date"
+        actions={
+          <Button
+            size="sm"
+            variant="outline"
+            loading={isRetrying}
+            onClick={retry}
+          >
+            Try again
+          </Button>
+        }
+      >
+        The last search didn't go through.
+      </Alert>
+    )}
+    <DataTable
+      list={list}
+      caption="Patterns from your server"
+      columns={columns}
+      rows={result?.rows ?? []}
+      totalCount={result?.totalCount}
+      rowKey={(pattern) => pattern.id}
+      loading={result ? false : "skeleton"}
+      busy={result !== undefined && result.query !== query && !hasFailed}
+    />
+  </div>
+);
+```
+
+`busy` is off after a failure, so the reader can use the rows they have.
+
+Both messages stay while the retry runs, so the button keeps focus. They leave when the rows arrive, and the button goes with them. [Let the reader try again](/docs/composites/error-state#let-the-reader-try-again) shows how to move focus to what replaces it.
+
+## Fit an API that pages another way
+
+Not every API counts its records or takes a page size:
+
+- **It doesn't return a total.** Ask it for one row more than you show. If that row comes back, there's another page: leave the row out, and pass `hasNextPage` to both `useListControls` and DataTable in place of `totalCount`. The reader can move forward and back, but sees no page count.
+- **It always returns the same number of rows.** Pass that number to `useListControls` as `apiPageSize`, so the pages are counted right.
+- **It returns a cursor in place of page numbers.** DataTable's `list` takes page numbers only. [useListControls pages by cursor](/docs/utilities/use-list-controls#page-an-api-that-returns-a-cursor) for a list you draw yourself, such as one made with [Table](/docs/base/table).
+
+## Keep a selection across pages
+
+A selection is a list of ids, so it can hold rows from pages the browser no longer has. That changes two things:
+
+- **The action works from ids.** Send `selectedIds` to your server. The rows themselves may not be in `rows` any more.
+- **The count needs your total.** DataTable counts the rows it was given, which is one page. Write the line yourself:
+
+```tsx
+labels={{
+  selectionStatus: (count) => `${count} of ${result?.totalCount ?? 0} selected`,
+}}
+```
+
+To keep the selection to what the reader can see, clear it when `query` changes.
+
+## Use a data library
+
+A library such as TanStack Query replaces the effect, the abort, and the retry, and keeps pages the reader has already seen. Give it `list.params` as part of the query's key. [TanStack Query](/docs/integrations/tanstack-query) covers it with Adire UI.
+
+## Next steps
+
+- [Keep the state in the URL](/docs/utilities/use-list-controls#keep-the-state-in-the-url): let the reader share a search, or go back to it.
+- [DataTable](/docs/composites/data-table#show-loading-and-busy-states): see its loading and busy states side by side.
+- [Show records in a table](/docs/guides/tables#let-the-reader-act-on-rows): add links, buttons, and checkboxes to the rows.

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Splitter",
-      "description": "Two panels with a separator between them the reader drags or moves with the arrow keys, such as a list beside the pattern it opens. It's the ARIA window splitter pattern: the separator is focusable and reports the first panel's share as its value.",
+      "description": "Two panels with a separator between them the reader drags or moves with the arrow keys, such as a list beside the pattern it opens. It follows the ARIA window splitter pattern, so screen readers say the first panel's share as the separator's value.",
       "props": [
         {
           "name": "children",
@@ -32,41 +32,41 @@
           "name": "size",
           "type": "number",
           "required": false,
-          "description": "The first panel's share, to control it"
+          "description": "The first panel's share, as a percentage, to control it"
         },
         {
           "name": "defaultSize",
           "type": "number",
           "required": false,
           "default": "50",
-          "description": "The first panel's share at first"
+          "description": "The first panel's share at first, as a percentage"
         },
         {
           "name": "onSizeChange",
           "type": "(size: number) => void",
           "required": false,
-          "description": "Called with the first panel's new share"
+          "description": "Called with the first panel's new share, all through a drag"
         },
         {
           "name": "min",
           "type": "number",
           "required": false,
           "default": "10",
-          "description": "The smallest share of the first panel"
+          "description": "The smallest share the first panel can take"
         },
         {
           "name": "max",
           "type": "number",
           "required": false,
           "default": "90",
-          "description": "The largest share of the first panel"
+          "description": "The largest share the first panel can take"
         },
         {
           "name": "step",
           "type": "number",
           "required": false,
           "default": "5",
-          "description": "How much an arrow key moves the separator"
+          "description": "How much an arrow key moves the separator, in percentage points"
         }
       ],
       "passesThrough": [

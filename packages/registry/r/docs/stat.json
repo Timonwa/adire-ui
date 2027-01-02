@@ -3,25 +3,25 @@
   "components": [
     {
       "name": "Stat",
-      "description": "One figure on a dashboard, such as sales this month, with its label and how much it moved. The direction is written as a word as well as an arrow and a color, so it never rests on color alone. It renders on the server.",
+      "description": "One figure on a dashboard, such as sales this month, with its label and how much it moved. An arrow, a color, and a word for screen readers all give the direction, so it never rests on color alone.",
       "props": [
         {
           "name": "label",
           "type": "ReactNode",
           "required": true,
-          "description": "What the figure counts"
+          "description": "What the figure counts, such as Cloths sold"
         },
         {
           "name": "value",
           "type": "ReactNode",
           "required": true,
-          "description": "The figure, formatted"
+          "description": "The figure, formatted as you want it read"
         },
         {
           "name": "change",
           "type": "ReactNode",
           "required": false,
-          "description": "How much the figure moved"
+          "description": "How much the figure moved, paired with `trend`"
         },
         {
           "name": "trend",
@@ -32,27 +32,27 @@
             "flat"
           ],
           "required": false,
-          "default": "\"flat\" when `change` is set",
-          "description": "Which way the figure moved"
+          "default": "\"flat\"",
+          "description": "Which way the figure moved, which sets the arrow, the color, and the word read before the change"
         },
         {
           "name": "inverted",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Colors a fall as good, for a figure that should go down"
+          "description": "Colors a fall as good and a rise as bad, for a figure that should go down"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line after the change"
+          "description": "A line after the change, such as since last month"
         },
         {
           "name": "icon",
           "type": "ReactNode",
           "required": false,
-          "description": "An icon beside the label"
+          "description": "An icon before the label"
         },
         {
           "name": "variant",
@@ -103,7 +103,7 @@
           "name": "labels",
           "type": "Partial<StatLabels>",
           "required": false,
-          "description": "The words read before the change"
+          "description": "The words screen readers say before the change, for translation"
         }
       ],
       "passesThrough": [
@@ -114,7 +114,7 @@
   "slots": [
     {
       "slot": "stat",
-      "part": "The figure with its label and change. It takes `className`."
+      "part": "The list holding the label, the figure, and the change. It takes `className`."
     },
     {
       "slot": "stat-label",
@@ -164,13 +164,13 @@
     {
       "name": "WithAChange",
       "kind": "example",
-      "description": "How it changed, which way and over what time.",
+      "description": "How much it changed, which way, and over what time.",
       "code": "<Stat\n  label=\"Cloths sold\"\n  value=\"1,284\"\n  change=\"12%\"\n  trend=\"up\"\n  description=\"since last month\"\n/>"
     },
     {
       "name": "Trends",
       "kind": "example",
-      "description": "A rise, a fall and no change, side by side.",
+      "description": "A rise, a fall, and no change, side by side.",
       "code": "<div style={{ display: \"flex\", gap: \"2.5rem\", flexWrap: \"wrap\" }}>\n  <Stat label=\"Cloths sold\" value=\"1,284\" change=\"12%\" trend=\"up\" />\n  <Stat label=\"Orders\" value=\"312\" change=\"4%\" trend=\"down\" />\n  <Stat label=\"Dyers\" value=\"18\" change=\"0\" trend=\"flat\" />\n</div>"
     },
     {

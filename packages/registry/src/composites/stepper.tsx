@@ -12,17 +12,17 @@ import {
   TEXT_SUPPORTING_CLASSES,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the markers, text and spacing together, from `xs` to `3xl`. */
+/** A value of `size`: the markers, text, and spacing together, from `xs` to `3xl`. */
 export type StepperSize = Size;
 /** The values of `orientation`: whether the steps sit in a row or a column. */
 export const STEPPER_ORIENTATIONS = ["horizontal", "vertical"] as const;
-/** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, `vertical` stacks them at every width. */
+/** A value of `orientation`: `horizontal` lays the steps in a row once the stepper is wide enough, and `vertical` stacks them at every width. */
 export type StepperOrientation = (typeof STEPPER_ORIENTATIONS)[number];
-/** A value of `tone`: the color of the progress through the steps, `primary`, `secondary` or `neutral`. */
+/** A value of `tone`: the color of the progress through the steps, `primary`, `secondary`, or `neutral`. */
 export type StepperTone = BrandTone;
 /** The values of a step's `status`: what to say about a step beyond where it sits in the flow. */
 export const STEPPER_STEP_STATUSES = ["error", "optional"] as const;
-/** A value of a step's `status`: `error` for a step that needs fixing, `optional` for one the reader may skip. */
+/** A value of a step's `status`: `error` for a step that needs fixing, or `optional` for one the reader may skip. */
 export type StepperStepStatus = (typeof STEPPER_STEP_STATUSES)[number];
 
 /* Progress in the tone: a finished marker's fill, the current marker's ring and text, and the rules. */
@@ -202,59 +202,59 @@ const CHECK = (
 
 /** One step of the flow, as an entry in `steps`. */
 export interface StepperStep {
-  /** The step's unique id, used as its React key and passed to `href`. */
+  /** The step's unique id, used as its React key. Your `href` function receives it with the step, to build an address from. */
   id: string;
   /** The step's name, shown beside or under its marker. */
   label: ReactNode;
   /** A line under the label saying what the step asks for. */
   description?: ReactNode;
-  /** Marks the step `error`, such as when it has a field to fix, or `optional`. */
+  /** Marks the step `error`, such as when it has a field to fix, or `optional`, when the reader may skip it. */
   status?: StepperStepStatus;
-  /** Keeps a finished step from being picked again, such as a payment already taken. */
+  /** Keeps the reader from going to this step when the others are links or buttons, such as a payment already taken. Its marker fades. */
   disabled?: boolean;
 }
 
-/** The props Stepper takes in every mode, plus every HTML attribute except `children` and `onChange`. */
+/** The props Stepper takes whether its steps are text, links, or buttons, plus every other HTML attribute, which goes to the box around the list. */
 export interface StepperBaseProps extends Omit<
   HTMLAttributes<HTMLElement>,
   "children" | "onChange"
 > {
-  /** Lands on the `<nav>`, or on the `<div>` when the steps aren't links or buttons. */
+  /** The box around the list: a `<nav>` when steps are links or buttons, or a `<div>` when they're text. */
   ref?: Ref<HTMLElement>;
   /** The steps, in order. */
   steps: StepperStep[];
   /** The index of the step in progress, counting from zero. Pass `steps.length` when every step is done. */
   current: number;
   /**
-   * `horizontal` lays the steps in a row while the stepper is wide enough and stacks them
-   * when it's narrower; `vertical` stacks them at every width.
+   * `horizontal` lays the steps in a row while the stepper has 28rem or more, and stacks them
+   * in less. `vertical` stacks them at every width.
    */
   orientation?: StepperOrientation;
-  /** Sets the markers, text and spacing together. */
+  /** Sets the markers, text, and spacing together. */
   size?: StepperSize;
-  /** The list's accessible name, or the navigation landmark's when the steps are links or buttons. */
+  /** The name screen readers use for the list, or for the navigation landmark when steps are links or buttons. It isn't shown. */
   label?: string;
   /**
-   * The words for finished, failed and optional steps, to replace any of the English defaults.
+   * The words for finished, failed, and optional steps, to replace any of the English defaults.
    * @default DEFAULT_STEPPER_LABELS
    */
   labels?: Partial<StepperLabels>;
   /**
-   * The color of finished steps, the current step and the rules between them. For a color
-   * of your own, set `--accent`, `--on-accent` and `--accent-text` in `className`.
+   * The color of finished steps, the current step, and the rules between them. For a color
+   * of your own, set `--accent`, `--on-accent`, and `--accent-text` in `className`.
    * @default "primary"
    */
   tone?: StepperTone;
   /**
-   * Makes the steps not yet reached links or buttons too, with `href` or `onStepChange`.
-   * Off by default, since a flow usually checks each step before the next.
+   * Makes the current step and the ones after it links or buttons too, with `href` or
+   * `onStepChange`. Off by default, since a flow usually checks each step before the next.
    */
   allowAhead?: boolean;
 }
 
 /**
  * Stepper's props. Pass `onStepChange` for buttons, `href` for links, or neither for a
- * read-only list; the type refuses both.
+ * read-only list. The type refuses both together.
  */
 export type StepperProps =
   | (StepperBaseProps & {
@@ -275,7 +275,7 @@ export type StepperProps =
     });
 
 /**
- * Shows progress through a flow as an ordered list of finished, current and upcoming steps,
+ * Shows progress through a flow as an ordered list of finished, current, and upcoming steps,
  * with the current one marked `aria-current="step"` and each finished one named in words.
  * Read-only by default. Pass `onStepChange` or `href` to let the reader go back to a finished
  * step, and it becomes a `<nav>` landmark.
@@ -392,7 +392,11 @@ export function Stepper({
                 )}
               >
                 {step.status === "optional" && (
-                  <span data-slot="stepper-optional" className="block italic">
+                  <span
+                    /* The word for an optional step, over its description. */
+                    data-slot="stepper-optional"
+                    className="block italic"
+                  >
                     {labels.optional}
                   </span>
                 )}

@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Card",
-      "description": "A surface that groups content about one subject. With `href` the whole card is one link, so its title, image and text are one Tab stop instead of three.",
+      "description": "A surface that groups content about one subject. With `href` the whole card is one link, so its title, image, and text are one Tab stop.",
       "props": [
         {
           "name": "orientation",
@@ -31,7 +31,7 @@
           ],
           "required": false,
           "default": "\"outline\"",
-          "description": "How the card is painted: `outline` has a border, and `raised` a border and a shadow"
+          "description": "How the card is painted: `outline` has a border, and `raised` adds a shadow"
         },
         {
           "name": "size",
@@ -47,7 +47,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, which `CardImage` and a divided `CardFooter` reach past"
+          "description": "The padding and the gap between the parts, from `xs` to `3xl`"
         },
         {
           "name": "radius",
@@ -78,7 +78,7 @@
           ],
           "required": false,
           "default": "\"none\"",
-          "description": "Adds a shadow from your theme's ramp, from `1` to `4`"
+          "description": "Adds a shadow from your theme, from `1` to `4`, in place of the `raised` card's own"
         },
         {
           "name": "href",
@@ -91,7 +91,7 @@
           "type": "ElementType",
           "required": false,
           "default": "LinkProvider's link, or \"a\"",
-          "description": "Replaces the router link for this one card, such as `\"a\"` so the browser handles the address"
+          "description": "Replaces your router's link for this one card, such as `a` so the browser handles the address"
         },
         {
           "name": "as",
@@ -113,7 +113,7 @@
     },
     {
       "name": "CardImage",
-      "description": "Media at the top of a card, such as an `Image`, or at its start in a horizontal card. It reaches past the card's padding to its edges, and the card clips it to its corners.",
+      "description": "A picture or other media at the top of a card, or at its start in a horizontal card. It reaches past the card's padding to its edges, and the card clips it to its corners.",
       "props": [
         {
           "name": "children",
@@ -128,7 +128,7 @@
     },
     {
       "name": "CardHeader",
-      "description": "The top row of a card: the title and description, with `action` at the end.",
+      "description": "The row that holds the title and the description, with `action` at its end.",
       "props": [
         {
           "name": "action",
@@ -171,7 +171,7 @@
     },
     {
       "name": "CardDescription",
-      "description": "Text under the title, as a `<p>` in your theme's muted text color, or the card's own on a `solid` card.",
+      "description": "Text under the title, as a `<p>` in your theme's muted text color.",
       "props": [
         {
           "name": "children",
@@ -201,14 +201,14 @@
     },
     {
       "name": "CardFooter",
-      "description": "A row at the bottom of a card for actions or details, which wraps onto more lines when it runs out of room.",
+      "description": "A row at the bottom of a card for actions or details. It wraps onto more lines when it runs out of room.",
       "props": [
         {
           "name": "divided",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Draws a rule above the footer across the card's full width, past its padding."
+          "description": "Draws a line above the footer, across the card's full width."
         },
         {
           "name": "children",
@@ -225,7 +225,7 @@
   "slots": [
     {
       "slot": "card",
-      "part": "The card, or the link when it has `href`."
+      "part": "The card, which is a link when it has `href`. It takes `className`."
     },
     {
       "slot": "card-image",
@@ -233,7 +233,7 @@
     },
     {
       "slot": "card-header",
-      "part": "The row holding the title, the description and the action."
+      "part": "The row holding the title, the description, and the action."
     },
     {
       "slot": "card-header-action",
@@ -267,7 +267,7 @@
     {
       "name": "Variants",
       "kind": "example",
-      "description": "Each look: a border, or a border and a shadow. Both have a solid fill, so a colored page never shows through.",
+      "description": "Each look: a border, or a border and a shadow. Both are filled, so a colored page never shows through.",
       "code": "function Example() {\n  const args: ComponentProps<typeof Card> = {};\n  return (\n    <div className=\"grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] items-start gap-6\">\n      {CARD_VARIANTS.map((variant) => (\n        <div key={variant} className=\"grid gap-2\">\n          <p className=\"text-sm text-muted\">{variant}</p>\n          <Card {...axes(args)} variant={variant}>\n            <WorkshopParts />\n          </Card>\n        </div>\n      ))}\n    </div>\n  );\n}"
     },
     {

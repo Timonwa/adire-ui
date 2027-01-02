@@ -1,8 +1,303 @@
 ---
 title: "ColorInput"
-description: "Coming soon."
+description: "A small square that opens the browser's own color picker, with a label, a description, and an error."
 ---
+
+```tsx preview
+import { ColorInput } from "@/ui/base/color-input";
+
+export default function ClothColor() {
+  return (
+    <ColorInput
+      label="Cloth color"
+      name="cloth-color"
+      description="Buyers see it beside the cloth's name."
+      defaultValue="#1f2a6b"
+    />
+  );
+}
+```
 
 ## Install
 
 <Install item="color-input" />
+
+Import it from your `ui` folder:
+
+```tsx
+import { ColorInput } from "@/ui/base/color-input";
+```
+
+## Usage
+
+Give the field a `label`, and the color to start on as `defaultValue`:
+
+```tsx
+<ColorInput
+  label="Cloth color"
+  name="cloth-color"
+  description="Buyers see it beside the cloth's name."
+  defaultValue="#1f2a6b"
+/>
+```
+
+These are the props most apps set:
+
+- `label` is the text above the square, and the field's name for screen readers. To leave it out, pass an `aria-label`, or an `id` that a [Label](/docs/base/label) of your own points at. The type refuses a field with none of the three.
+- `defaultValue` is the color at first, as `#` and six digits. The browser keeps track of it from there. To hold the color in your own state, use `value` and `onValueChange`, as in [Show the code beside it](#show-the-code-beside-it).
+- `name` is the key a form submits the color under, such as `#1f2a6b`.
+- `description` is a line under the square that says what the color is for.
+
+The browser has no empty color. Without a `defaultValue` the field starts on black and submits `#000000`, even if the reader never opens it, so `required` has nothing to check.
+
+ColorInput is built on [Input](/docs/base/input) and also takes its `hint` and `wrapperClassName`. Every other `<input>` attribute goes to the input, and so do `ref` and `className`.
+
+A server component can render ColorInput, but can't pass it a handler such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
+
+## When to use it
+
+Use ColorInput when the reader can choose any color and doesn't need to type its code. These do nearby jobs:
+
+- **[ColorPicker](/docs/composites/color-picker)** adds a field to type a hex code into, and can show a row of ready-made colors.
+- **[SwatchPicker](/docs/base/swatch-picker)** chooses one of a fixed set of colors, and can be left empty.
+
+## Examples
+
+### Show the code beside it
+
+Keep the color in state with `value` and `onValueChange` to show it in words or use it on the page. `onValueChange` gets lowercase `#rrggbb`, and runs again each time the reader moves to another color in the picker:
+
+```tsx preview
+import { useState } from "react";
+import { ColorInput } from "@/ui/base/color-input";
+
+export default function ShowTheCode() {
+  const [color, setColor] = useState("#1f2a6b");
+
+  return (
+    <div className="flex items-end gap-3">
+      <ColorInput label="Dye" value={color} onValueChange={setColor} />
+      <code className="pb-2">{color}</code>
+    </div>
+  );
+}
+```
+
+Resetting the form doesn't change your state. To put the first color back as well, set the state in the form's `onReset`.
+
+### Show an error
+
+`error` shows a message under the description, marks the field as invalid, and turns its border to the danger color:
+
+```tsx preview
+import { ColorInput } from "@/ui/base/color-input";
+
+export default function WithError() {
+  return (
+    <ColorInput
+      label="Text color"
+      defaultValue="#c9cbe0"
+      error="Too pale to read on white. Choose a darker color."
+    />
+  );
+}
+```
+
+### Leave out the visible label
+
+Where the page already says what the color is for, such as in a row of a table, name the field with `aria-label` instead:
+
+```tsx preview
+import { ColorInput } from "@/ui/base/color-input";
+
+export default function WithoutVisibleLabel() {
+  return (
+    <div className="flex items-center gap-3">
+      <span aria-hidden="true">Border</span>
+      <ColorInput aria-label="Border color" defaultValue="#8a4b1c" />
+    </div>
+  );
+}
+```
+
+### Turn the field off
+
+`disabled` fades the square and stops it from opening. <kbd>Tab</kbd> skips it, and the form leaves it out:
+
+```tsx preview
+import { ColorInput } from "@/ui/base/color-input";
+
+export default function Disabled() {
+  return (
+    <ColorInput
+      label="Cloth color"
+      description="This cloth is already dyed."
+      defaultValue="#1f2a6b"
+      disabled
+    />
+  );
+}
+```
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border around the square. `soft` puts the color on a tint, with the border around the color itself, so a pale color still shows:
+
+```tsx preview
+import { ColorInput } from "@/ui/base/color-input";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="flex gap-8">
+      {VARIANTS.map((variant) => (
+        <ColorInput
+          key={variant}
+          variant={variant}
+          label={variant}
+          defaultValue="#e8e9f5"
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the square and the text around it, from `xs` to `3xl`. The default is `md`. Each step is as tall as an [Input](/docs/base/input) at the same step, so the two line up in a row:
+
+```tsx preview
+import { ColorInput } from "@/ui/base/color-input";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="flex flex-wrap items-end gap-4">
+      {SIZES.map((size) => (
+        <ColorInput
+          key={size}
+          size={size}
+          label={size}
+          defaultValue="#1f2a6b"
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+ColorInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The label is tied to a native `<input type="color">`, so it names the field. The browser provides the keys, the picker, and what screen readers say for the color.
+- Screen readers read the hint, the description, and the error as the field's description, along with any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
+
+Your part:
+
+- Show the chosen color in words or as a code too, for readers who can't tell it from others.
+- If the color goes behind or on text, check that the two are far enough apart to read. ColorInput accepts any color.
+- After a failed submit, move focus to the first field with an error. A message that appears isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
+
+### Keyboard
+
+These keys come from the browser, and the ones inside its picker differ between browsers:
+
+| Key               | What it does                                     |
+| ----------------- | ------------------------------------------------ |
+| <kbd>Tab</kbd>    | Moves focus to the square. Skips a disabled one. |
+| <kbd>Space</kbd>  | Opens the browser's color picker.                |
+| <kbd>Escape</kbd> | Closes the picker.                               |
+
+## Styling
+
+`className` adds your classes to the square, and `wrapperClassName` to the box around the whole field. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This makes it a wide bar:
+
+```tsx
+<ColorInput
+  label="Cloth color"
+  className="w-full"
+  wrapperClassName="max-w-sm"
+/>
+```
+
+The browser draws the color inside the square, as a part that `className` reaches only through a browser-specific selector. To change every color field, select its slot in your `overrides.css`. [Slots](#slots) has the name, and [Customize with overrides.css](/docs/theming/overrides) covers the file. These rules make the field and the color inside it round:
+
+```css title="overrides.css"
+[data-slot="color-input"] {
+  border-radius: 50%;
+}
+
+[data-slot="color-input"]::-webkit-color-swatch {
+  border-radius: 50%;
+}
+
+[data-slot="color-input"]::-moz-color-swatch {
+  border-radius: 50%;
+}
+```
+
+Keep the last two rules apart. A browser ignores a whole rule when it doesn't know one of its selectors.
+
+ColorInput is your own file, `color-input.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="color-input" />
+
+### Slots
+
+<SlotsTable item="color-input" />
+
+Everything around the square keeps [Input's slots](/docs/base/input#slots), such as `input-field` and `input-error`.
+
+### Tokens
+
+ColorInput reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                                          | Used for                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `--field`                                      | The space around the color in the `outline` variant                                          |
+| `--neutral-soft`                               | The tint around the color in the `soft` variant                                              |
+| `--border-strong`                              | The border around the square, or around the color in the `soft` variant                      |
+| `--accent-soft`                                | The ring around the square on focus                                                          |
+| `--danger`, `--danger-soft`                    | The border of a field with an error, and its ring on focus                                   |
+| `--danger-text`                                | The error message                                                                            |
+| `--text`                                       | The label                                                                                    |
+| `--muted`                                      | The description                                                                              |
+| `--subtle`                                     | The hint                                                                                     |
+| `--radius`                                     | The corners of the square and of the color inside it                                         |
+| `--density`                                    | The size of the square, and the gaps around it                                               |
+| `--type-root`, `--type-ratio`, `--type-floor`  | The text size at each `size`. `--type-floor` sets only the description and the error at `xs` |
+| `--font-weight-medium`, `--font-weight-normal` | The weight of the label, and of the hint                                                     |
+
+Set the focus ring's colors in your theme. `--accent-soft` and `--danger-soft` do nothing when you set them on one field or an area.
+
+`--radius` and the three `--type-` tokens work only in your theme too. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
+### Types and exports
+
+<TypesAndExports item="color-input" />
+
+## Related
+
+<Cards>
+  <Card title="ColorPicker" href="/docs/composites/color-picker">
+    The same picker with a field for the hex code, and ready-made colors.
+  </Card>
+  <Card title="SwatchPicker" href="/docs/base/swatch-picker">
+    One color from a fixed set, in one press.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    The text field ColorInput is built on.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
+  </Card>
+</Cards>

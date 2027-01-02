@@ -9,7 +9,7 @@ import {
   FORCED_COLORS_SELECTED,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: each tab's padding, text and icon size together, from `xs` to `3xl`. */
+/** A value of `size`: each tab's padding, text, and icon size together, from `xs` to `3xl`. */
 export type TabsSize = Size;
 /** The values of `orientation`: the tabs in a row or in a column. */
 export const TABS_ORIENTATIONS = ["horizontal", "vertical"] as const;
@@ -17,7 +17,7 @@ export const TABS_ORIENTATIONS = ["horizontal", "vertical"] as const;
 export type TabsOrientation = (typeof TABS_ORIENTATIONS)[number];
 /** The values of `variant`: how the tabs and the selected one are drawn. */
 export const TABS_VARIANTS = ["line", "pills"] as const;
-/** A value of `variant`: `line` underlines the selected tab on a rule; `pills` raises it in a tinted tray. */
+/** A value of `variant`: `line` underlines the selected tab on a rule, and `pills` raises it in a tinted tray. */
 export type TabsVariant = (typeof TABS_VARIANTS)[number];
 
 /** The classes for each `size`: a tab's padding and text, its icon size, and the space above a Tabs panel. */
@@ -46,16 +46,16 @@ export const TAB_SIZE_CLASSES: Record<
   },
 };
 
-/** The look Tabs and TabsNav share: size, orientation and full width. */
+/** The props that set how Tabs and TabsNav look. */
 export interface TabsAxes {
-  /** Sets each tab's padding, text size and icon size together. */
+  /** Sets each tab's padding, text size, and icon size together. */
   size?: TabsSize;
-  /** Lays the tabs out in a row, or in a column for a sidebar. */
+  /** Lays the tabs out in a row, or in a column, such as in a sidebar. */
   orientation?: TabsOrientation;
-  /** Spreads horizontal tabs evenly across the full width instead of fitting each to its label. */
+  /** Shares the full width evenly between the tabs in a row, instead of fitting each one to its label. */
   fullWidth?: boolean;
   /**
-   * How the tabs and the selected one are drawn.
+   * How the selected tab is marked: `line` underlines it on a rule, and `pills` raises it in a tinted tray.
    * @default "line"
    */
   variant?: TabsVariant;

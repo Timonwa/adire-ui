@@ -58,7 +58,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, gaps, text and badge size together"
+          "description": "The padding, gaps, text, and badge size together"
         },
         {
           "name": "variant",
@@ -70,7 +70,7 @@
           ],
           "required": false,
           "default": "\"plain\"",
-          "description": "Whether the panel draws a box: none, a border or a dashed border"
+          "description": "Whether the panel draws a box: none, a border, or a dashed border"
         },
         {
           "name": "radius",
@@ -111,7 +111,7 @@
   "slots": [
     {
       "slot": "empty-state",
-      "part": "The panel: its media, words and actions in one centered stack."
+      "part": "The panel: its media, words, and actions in one centered stack."
     },
     {
       "slot": "empty-state-title",
@@ -147,7 +147,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the icon, the text and the padding together. Match the space the panel fills.",
+      "description": "Each size sets the icon, the text, and the padding together. Match the space the panel fills.",
       "code": "<div style={{ display: \"grid\", gap: \"1.5rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <EmptyState size={size} variant=\"outline\" />\n    </div>\n  ))}\n</div>"
     },
     {

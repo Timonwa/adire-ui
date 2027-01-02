@@ -1,55 +1,70 @@
 ---
-title: "Installation"
-description: "What your React app needs before you install Adire UI, and which setup page to follow: a new app, an existing app or a monorepo."
+title: "Set up Adire UI in your React app"
+sidebarTitle: "Installation"
+description: "Check what your React app needs for Adire UI, then pick the steps for a new app, an existing one, a monorepo, or another tool."
 ---
 
-<PageTip label="Theme tip">
-  Starting a new app? Build your theme in the [theme builder](/builder) first, then run `npx adire-ui init --preset <code>` in place of `npx adire-ui init`, so your app starts with your colors, fonts and style.
-</PageTip>
-
-Adire UI installs into your React app with its CLI, `npx adire-ui`. [`init`](/docs/cli/init) sets your app up once, then [`add`](/docs/cli/add) copies in each component as a source file you own.
-
-## What your app needs
-
-Have these before you run `init`:
-
-- **Node.js 22 or later**, to run the CLI.
-- **React 19.2 or later.** With an older version, `init` stops and gives you the command that updates it.
-- **TypeScript**, with a `tsconfig.json`. Components install as `.tsx` files.
-
-`init` adds these when they're missing:
-
-- **Tailwind CSS v4**, in a Next.js, Vite, React Router, TanStack Start or Astro app. In any other setup, install it yourself first. An app on Tailwind CSS v3 has to upgrade first.
-- **An import alias**, `@/*`, in `tsconfig.json`. If you already have one, such as `~/*`, Adire UI uses yours.
-- **React**, in an Astro app that doesn't use it.
-
-## Pick your setup
-
-Each page goes from `init` to components on the page:
-
-- **[Start a new app](/docs/get-started/start-new):** create an app with your framework's own tool, then set Adire UI up in it.
-- **[Add to an existing app](/docs/get-started/add-existing):** set Adire UI up beside the styles and components you already have.
-- **[Install in a monorepo](/docs/get-started/monorepo):** set Adire UI up in a UI package that several apps share.
-- **[Other setups](/docs/get-started/other-setups):** use another build tool, such as Rsbuild or Webpack.
-
-## What init does
-
-Every setup page runs the same command in your app's folder:
+One command sets up Adire UI in a React app. Run it in your app's folder, the one that holds `package.json`:
 
 ```bash
 npx adire-ui init
 ```
 
-It lists every file it will create or change, then asks `Make these changes?` before it writes anything. After you answer `y`, your app has:
+It adds Adire UI's stylesheets and a theme. Then you add the components you want, as files in your app. For steps that match your framework, [pick your setup](#pick-your-setup).
 
-- **Adire UI's stylesheets and a theme**, in an `adire-ui/` folder beside your main stylesheet.
-- **One new import in your main stylesheet**, `@import "./adire-ui/index.css";`, right after Tailwind CSS's.
-- **A script that sets light or dark mode** before the page first paints.
-- **[adire-ui.json](/docs/cli/adire-ui-json)**, which records your folders, your theme and what's installed.
+## What your app needs
 
-When something needs you, `init` ends with a `Left for you to do` list. In a new app that's often the starter's own CSS, which would override your theme's colors. Finish the list before you add components.
+These have to be in place before you run `init`:
+
+- **[Node.js](https://nodejs.org) 22 or later**, which runs the command.
+- **React 19.2 or later.** With an older version, `init` stops and prints the command that updates it.
+- **TypeScript.** The components are `.tsx` files.
+
+Adire UI also needs the three things in this table. What you do about each one depends on your framework:
+
+| Adire UI needs                                         | Next.js, Vite, React Router, or TanStack Start | Astro             | Another setup                                                         |
+| ------------------------------------------------------ | ---------------------------------------------- | ----------------- | --------------------------------------------------------------------- |
+| [Tailwind CSS](https://tailwindcss.com) v4             | `init` adds it                                 | `init` adds it    | Install it first                                                      |
+| An import alias for your app's own code, such as `@/*` | `init` adds `@/*`                              | `init` adds `@/*` | `init` adds `@/*` to `tsconfig.json`; your build tool may need it too |
+| React                                                  | Your app has it                                | `init` adds it    | Install it first                                                      |
+
+If your app already has Tailwind CSS v4 or an alias, `init` uses what's there. It doesn't upgrade Tailwind CSS v3, so follow Tailwind CSS's [upgrade guide](https://tailwindcss.com/docs/upgrade-guide) before you start. In a monorepo with a shared UI package, `init` adds neither to your apps, so follow [the monorepo steps](/docs/get-started/monorepo).
+
+## Pick your setup
+
+Each of these has the full steps, from an app without Adire UI to a button on a page:
+
+- **[Start a new app](/docs/get-started/start-new)** with Next.js, Vite, React Router, TanStack Start, or Astro.
+- **[Add Adire UI to an existing app](/docs/get-started/add-existing)** that has its own styles and pages.
+- **[Set it up in a monorepo](/docs/get-started/monorepo)**, so several apps share one set of components.
+- **[Set it up with another build tool](/docs/get-started/other-setups)**, such as Rsbuild or Webpack.
+
+## What init changes
+
+`init` lists every file it will create or change, and writes nothing until you agree. In your app, it:
+
+- Creates an `adire-ui/` folder beside your main stylesheet, with Adire UI's CSS and your theme.
+- Adds one line to your main stylesheet that imports that CSS after Tailwind CSS.
+- Adds a script that sets light or dark mode before the page shows, from the reader's device or the mode they chose.
+- Creates `adire-ui.json`, which records your setup. Commit it with your code, because the other commands read it.
+
+If your own CSS would override the theme, `init` doesn't touch it. It lists what to remove under `Left for you to do`.
+
+To see the list without changing anything, run `npx adire-ui init --dry-run`. [The `init` command](/docs/cli/init) covers every option.
+
+## Start with your own theme
+
+`init` gives your app the default theme. To start with your own colors, corners, spacing, and fonts instead, make a theme in the [theme builder](/builder) and copy its preset code. Then run `init` with the code:
+
+```bash
+npx adire-ui init --preset <code> --name <name>
+```
+
+Replace `<code>` with the preset code, and `<name>` with a name for the theme in lowercase, such as `indigo`. You can also [change the theme later](/docs/theming/make-your-own).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component) installs a Button and changes it.
-- [init](/docs/cli/init) lists every option and the messages it can stop with.
+- [See how Adire UI works](/docs/get-started/how-it-works): what goes in your app, and how an update keeps your changes.
+- [Add your first component](/docs/get-started/first-component), use it on a page, and change your copy.
+- [Add, update, and remove components](/docs/get-started/install-and-update) as your app grows.
+- [See how theming works](/docs/theming) before you change the look.

@@ -9,7 +9,7 @@ import {
   type Tone,
 } from "@/lib/utils/scales";
 
-/** The values of `variant`: `solid` fills the tile, `surface` tints it with a border, `soft` tints it and `outline` draws its border. */
+/** The values of `variant`: `solid` fills the tile, `surface` tints it with a border, `soft` tints it, and `outline` draws its border. */
 export const ICON_TILE_VARIANTS = [
   "solid",
   "surface",
@@ -56,7 +56,7 @@ export interface IconTileProps extends ComponentProps<"span"> {
 }
 
 /**
- * A tinted tile holding one icon, for feature lists, stat cards and empty states.
+ * A tinted tile holding one icon, for feature lists, stat cards, and empty states.
  * Screen readers skip it unless you pass `label`.
  */
 export function IconTile({

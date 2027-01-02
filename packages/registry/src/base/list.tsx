@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FILL_TONE_CLASSES, type Size, type Tone } from "@/lib/utils/scales";
 
-/** What marks each item: the browser's own bullets and numbers, the tone-colored `dot`, or `none`. */
+/** What marks each item: the browser's own bullets, numbers, and letters, a `dot` in the tone's color, or `none`. */
 export const LIST_MARKERS = [
   "disc",
   "circle",
@@ -33,7 +33,7 @@ export const LIST_TONES = [
 ] as const satisfies readonly Tone[];
 /** A value of `tone`: the markers' color, such as `primary` or `success`. */
 export type ListTone = (typeof LIST_TONES)[number];
-/** A value of `size`: the text size, the marker size and the space between items together, from `xs` to `3xl`. */
+/** A value of `size`: the text size, the marker size, and the space between items together, from `xs` to `3xl`. */
 export type ListSize = Size;
 
 const ORDERED: ReadonlySet<ListMarker> = new Set([
@@ -100,20 +100,20 @@ const ListContext = createContext<ListContextValue>({
 
 /** List's props, plus an `<ol>`'s attributes, such as `start` and `reversed` for a numbered list. */
 export interface ListProps extends ComponentProps<"ol"> {
-  /** What marks each item. A numbered or lettered marker renders an `<ol>`, so `start` and `reversed` apply. */
+  /** What marks each item. A numbered or lettered marker renders an `<ol>`, which also takes `start` and `reversed`. */
   marker?: ListMarker;
-  /** An icon before every item, such as a check mark for a plan's features, in place of `marker`. A `ListItem` can set its own. */
+  /** An icon before every item, such as a check mark for what an order includes, in place of `marker`. A `ListItem` can set its own. */
   icon?: ReactNode;
   /** The markers' color. A `ListItem` can set its own. */
   tone?: ListTone;
-  /** Sets the text size, the marker size and the space between items together. */
+  /** Sets the text size, the marker size, and the space between items together. */
   size?: ListSize;
-  /** Where a dot or an icon sits against an item that wraps onto more lines. */
+  /** Where a dot or an icon sits against an item that wraps onto more lines: beside its first line, or its middle. */
   markerAlign?: ListMarkerAlign;
 }
 
 /**
- * A bulleted, numbered or plain list, with markers in a tone's color. Put each point
+ * A bulleted, numbered, or plain list, with markers in a tone's color. Put each point
  * in a `ListItem`; nest a List inside one for sub-points.
  */
 export function List({

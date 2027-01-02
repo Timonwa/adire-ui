@@ -11,14 +11,14 @@ import {
 
 /** The values of `variant`: the figure alone, or in a card with a border, or a border and a shadow. */
 export const STAT_VARIANTS = ["plain", "outline", "raised"] as const;
-/** A value of `variant`: `plain`, `outline` or `raised`. */
+/** A value of `variant`: `plain`, `outline`, or `raised`. */
 export type StatVariant = (typeof STAT_VARIANTS)[number];
 /** A value of `radius`: the card's corners, without `full`, which would cut into the text. */
 export type StatRadius = Exclude<Radius, "full">;
 
 /** The values of `trend`: which way the figure moved. */
 export const STAT_TRENDS = ["up", "down", "flat"] as const;
-/** A value of `trend`: `up`, `down`, or `flat` for no change. */
+/** A value of `trend`: `up`, `down`, or `flat` for no change. It follows the figure, not whether the news is good. */
 export type StatTrend = (typeof STAT_TRENDS)[number];
 /** A value of `size`: the value's size, with the label and change scaled to it, from `xs` to `3xl`. */
 export type StatSize = Size;
@@ -33,7 +33,7 @@ export interface StatLabels {
   flat: string;
 }
 
-/** The English direction words, which `labels` overrides one by one. */
+/** The English words for the direction, which `labels` replaces one by one. */
 export const DEFAULT_STAT_LABELS: StatLabels = {
   up: "Up",
   down: "Down",
@@ -105,8 +105,8 @@ export interface StatProps extends Omit<ComponentProps<"dl">, "children"> {
   /** How much the figure moved, such as "12%" or "48". Pair it with `trend`. */
   change?: ReactNode;
   /**
-   * Which way the figure moved. It sets the arrow, the word read before the change and its color.
-   * @default "flat" when `change` is set
+   * Which way the figure moved. It sets the arrow, the color, and the word screen
+   * readers say before the change, so it does nothing without `change`.
    */
   trend?: StatTrend;
   /** Colors a fall as good and a rise as bad, for a figure that should go down, such as returns. */
@@ -115,20 +115,20 @@ export interface StatProps extends Omit<ComponentProps<"dl">, "children"> {
   description?: ReactNode;
   /** An icon beside the label. Give it `aria-hidden`, since the label names the figure. */
   icon?: ReactNode;
-  /** The look: the figure alone, or in a card that matches Card's `outline` or `raised`. */
+  /** The look: the figure alone, or in a card that matches Card's `outline` or `raised` one. */
   variant?: StatVariant;
-  /** Sets the value's size, with the label, the change and the card's padding scaled to it. */
+  /** Sets the value's size, with the label, the change, and the card's padding scaled to it. */
   size?: StatSize;
-  /** The corners of the card, so they show on `outline` and `raised`. */
+  /** The corners of the card. They show only on `outline` and `raised`. */
   radius?: StatRadius;
-  /** The words read before the change, merged over `DEFAULT_STAT_LABELS`. */
+  /** The words screen readers say before the change, to replace any of the English ones. */
   labels?: Partial<StatLabels>;
 }
 
 /**
  * One figure on a dashboard, such as sales this month, with its label and how much it
- * moved. The direction is written as a word as well as an arrow and a color, so it never
- * rests on color alone. It renders on the server.
+ * moved. An arrow, a color, and a word for screen readers all give the direction, so it
+ * never rests on color alone.
  */
 export function Stat({
   label,
@@ -157,7 +157,7 @@ export function Stat({
 
   return (
     <dl
-      /* The figure with its label and change. It takes `className`. */
+      /* The list holding the label, the figure, and the change. It takes `className`. */
       data-slot="stat"
       className={cn(
         "flex flex-col gap-1",

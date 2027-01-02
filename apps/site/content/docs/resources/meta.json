@@ -2,10 +2,13 @@
   "title": "Resources",
   "pages": [
     "[Changelog](/changelog)",
+    "browser-support",
     "figma-tokens",
     "external:[Storybook](https://storybook.adire-ui.com/)",
-    "external:[Contributing](https://github.com/Timonwa/adire-ui/blob/main/CONTRIBUTING.md)",
-    "faq"
+    "external:[llms.txt](/llms.txt)",
+    "faq",
+    "external:[Get help](https://github.com/Timonwa/adire-ui/discussions)",
+    "external:[Contributing](https://github.com/Timonwa/adire-ui/blob/main/CONTRIBUTING.md)"
   ],
   "flat": true
 }

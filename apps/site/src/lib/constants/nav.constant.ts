@@ -26,9 +26,11 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { title: "Set up Adire UI", href: ROUTES.docs.installation },
       { title: "Theming", href: "/docs/theming" },
+      { title: "Theme parts", href: "/docs/theme-parts" },
       { title: "Theme modes", href: "/docs/theme-modes" },
       { title: "CLI", href: ROUTES.docs.cli },
       { title: "Guides", href: ROUTES.docs.guides },
+      { title: "Integrations", href: "/docs/integrations" },
       { title: "FAQ", href: "/docs/resources/faq" },
     ],
   },

@@ -35,7 +35,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "Sets the track, thumb, label and description sizes together.",
+        "Sets the track, thumb, label, and description sizes together.",
     },
     labelPlacement: {
       control: "inline-radio",
@@ -54,7 +54,8 @@ const meta = {
     },
     thumbIcon: {
       control: false,
-      description: "An icon inside the thumb, such as a check when on",
+      description:
+        "An icon inside the thumb, the same on and off unless you change it from your own state",
     },
     disabled: {
       control: "boolean",

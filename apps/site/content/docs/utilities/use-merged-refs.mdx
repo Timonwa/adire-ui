@@ -1,0 +1,133 @@
+---
+title: "useMergedRefs"
+description: "Puts two refs on one element, so a component of your own can use its element and still pass the caller's `ref` to it."
+---
+
+## Install
+
+The hook is in the `refs` item, which [Input](/docs/base/input), [Popover](/docs/composites/popover), and other components that need their own element install for you. To add it on its own, run:
+
+```bash
+npx adire-ui add refs
+```
+
+## Usage
+
+Import the hook from your `lib/utils` folder:
+
+```tsx
+import { useMergedRefs } from "@/lib/utils/refs";
+```
+
+Pass it your ref and the caller's, and put the result on the element:
+
+```tsx
+import { useRef } from "react";
+
+const inputRef = useRef<HTMLInputElement>(null);
+const mergedRef = useMergedRefs(inputRef, ref);
+
+return <input ref={mergedRef} />;
+```
+
+Each one can be an object from `useRef`, a function, or `undefined`, so it works when the caller passes no `ref` at all.
+
+In an app with server components, the file that uses it needs `"use client"` at the top.
+
+## When to use it
+
+React takes one `ref` on an element. Use this hook when two pieces of code need the same element, most often your component and whoever renders it. If your component doesn't use the element itself, pass the caller's `ref` straight to it.
+
+## Examples
+
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`.
+
+### Use the element and share it
+
+This field selects its own text when the reader presses **Select**, and its caller moves focus to it. Both use the same input:
+
+```tsx preview
+import { useRef, type ComponentProps } from "react";
+import { Button } from "@/ui/base/button";
+import { useMergedRefs } from "@/lib/utils/refs";
+
+function CodeField({ ref, ...props }: ComponentProps<"input">) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
+
+  return (
+    <div className="flex gap-2">
+      <input
+        ref={mergedRef}
+        readOnly
+        className="rounded-md border border-border px-3"
+        {...props}
+      />
+      <Button variant="outline" onClick={() => inputRef.current?.select()}>
+        Select
+      </Button>
+    </div>
+  );
+}
+
+export default function ShareCode() {
+  const codeRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="grid justify-items-start gap-3">
+      <CodeField
+        ref={codeRef}
+        aria-label="Pattern code"
+        defaultValue="OLOKUN-24"
+      />
+      <Button onClick={() => codeRef.current?.focus()}>Go to the code</Button>
+    </div>
+  );
+}
+```
+
+### Join three refs
+
+The hook takes two. For a third, pass the result of one call to another:
+
+```tsx
+const mergedRef = useMergedRefs(inputRef, useMergedRefs(measureRef, ref));
+```
+
+### Use a function as a ref
+
+A function runs when the element is added to the page, and what it returns runs when the element is removed. Write it outside your component, or wrap it in `useCallback`. React runs a new function on every render, which would start and stop this observer each time:
+
+```tsx
+const watchSize = (element: HTMLDivElement) => {
+  const observer = new ResizeObserver(() => {
+    element.toggleAttribute("data-narrow", element.clientWidth < 320);
+  });
+  observer.observe(element);
+  return () => observer.disconnect();
+};
+
+export function PatternPanel({ ref, ...props }: ComponentProps<"div">) {
+  return <div ref={useMergedRefs(watchSize, ref)} {...props} />;
+}
+```
+
+[keepFocusNearby](/docs/utilities/keep-focus-nearby) is a ready-made function of this kind.
+
+## API reference
+
+<ExportReference file="lib/refs.ts" names="useMergedRefs" />
+
+## Related
+
+<Cards>
+  <Card title="keepFocusNearby" href="/docs/utilities/keep-focus-nearby">
+    Moves focus to the next control when the one in use is removed.
+  </Card>
+  <Card
+    title="useControllableState"
+    href="/docs/utilities/use-controllable-state"
+  >
+    Lets each page keep your component's value, or leave it to the component.
+  </Card>
+</Cards>

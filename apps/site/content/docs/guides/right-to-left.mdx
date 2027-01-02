@@ -1,9 +1,10 @@
 ---
 title: "Lay out your app right to left"
-description: "Set the page's direction once for Arabic, Hebrew, Persian or Urdu, know what Adire UI mirrors for you, and mirror your own markup to match."
+sidebarTitle: "Right to left"
+description: "Set the direction for Arabic, Hebrew, Persian, or Urdu, see what Adire UI's components turn around for you, and make your own layout follow."
 ---
 
-In a right-to-left language, the whole page mirrors: text, layout, sideways arrows and the arrow keys. Adire UI's components do this on their own once the page says which way it reads. Your own markup needs a few habits to follow along.
+Arabic, Hebrew, Persian, and Urdu are read from right to left (RTL), and the whole page follows: the menu is on the right, and "next" is to the left. You set the direction once, and Adire UI's components turn around.
 
 ## Set the direction
 
@@ -13,9 +14,11 @@ Put `dir` and `lang` on `<html>`, wherever your app renders it:
 <html lang="ar" dir="rtl"></html>
 ```
 
-If your app has several languages, set both from the reader's language.
+If your app has several languages, set both when the reader changes language.
 
-For one passage in the other direction, such as an Arabic quote on an English page, put them on the element around it. Components inside follow the nearest `dir`:
+Use the `dir` attribute, not the `direction` property in CSS. The components' arrow keys, the `rtl:` classes, and the browser all look for the attribute.
+
+To turn around one part of a page, such as an Arabic section on an English page, put both on the element around it:
 
 ```tsx
 <section lang="ar" dir="rtl">
@@ -23,23 +26,61 @@ For one passage in the other direction, such as an Arabic quote on an English pa
 </section>
 ```
 
-## What mirrors for you
+## What the components turn around
 
-- **Layout.** Icons, labels and actions swap sides, and rows start from the right.
-- **Anything placed at the start or end.** `edge="start"` on a [Drawer](/docs/composites/drawer) is the right edge, and `side="end"` on a [Popover](/docs/composites/popover) is its left side.
-- **Sideways arrows.** The chevrons in [Breadcrumbs](/docs/composites/breadcrumbs), [Pagination](/docs/composites/pagination) and [Carousel](/docs/composites/carousel) point the other way.
-- **Controls that slide or fill.** [Slider](/docs/composites/slider) fills from the right, and [Switch](/docs/base/switch) turns on toward the left.
-- **The Left and Right arrow keys.** In [Tabs](/docs/composites/tabs), the Left key moves to the next tab, because the next tab is on the left.
+Nothing in this example is written for right to left except `dir`. The labels say "Home", "Patterns", and "Moonlight", then "Tell me when it's back". Add both components with `npx adire-ui add switch breadcrumbs`:
 
-Each component's page has a right-to-left example where something changes.
+```tsx preview
+import { Switch } from "@/ui/base/switch";
+import { Breadcrumbs } from "@/ui/composites/breadcrumbs";
 
-Some things stay as they are, because they don't depend on reading order: photos, numbers, arrows that point up or down, and a gradient's direction.
+export default function RightToLeft() {
+  return (
+    <div dir="rtl" lang="ar" className="grid w-full max-w-sm gap-6">
+      <Breadcrumbs
+        label="مسار التنقل"
+        items={[
+          { label: "الرئيسية", href: "#home" },
+          { label: "النقوش", href: "#patterns" },
+          { label: "ضوء القمر" },
+        ]}
+      />
+      <Switch label="أخبرني عند توفره" defaultChecked />
+    </div>
+  );
+}
 
-## Mirror your own markup
+export function English() {
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "#home" },
+          { label: "Patterns", href: "#patterns" },
+          { label: "Moonlight" },
+        ]}
+      />
+      <Switch label="Tell me when it's back" defaultChecked />
+    </div>
+  );
+}
+```
 
-Swap Tailwind CSS's left and right classes for start and end. They mean left and right in English, and swap in Arabic:
+The components handle these:
 
-| Instead of                | Use                      |
+- **Order and spacing:** rows start on the right, and labels, icons, and buttons change sides.
+- **Props named `start` and `end`:** `edge="start"` on a [Drawer](/docs/composites/drawer) is the right edge, and `side="end"` on a [Popover](/docs/composites/popover) is its left.
+- **Arrows:** the ones in [Breadcrumbs](/docs/composites/breadcrumbs), [Pagination](/docs/composites/pagination), [Carousel](/docs/composites/carousel), and [Menu](/docs/composites/menu) point the other way.
+- **Controls that move or fill:** [Slider](/docs/composites/slider) fills from the right, and a [Switch](/docs/base/switch) that's on has its thumb on the left.
+- **The left and right arrow keys:** in [Tabs](/docs/composites/tabs#lay-it-out-right-to-left), the left arrow goes to the next tab, because that's where the next tab is.
+
+Some things stay as they are. Photos and numbers don't turn around. The boxes of a [CodeInput](/docs/composites/code-input) still fill from the left, because codes are read that way in every language.
+
+## Make your own layout follow
+
+Write Tailwind CSS's start and end classes in place of left and right ones. In English, they do the same thing. In Arabic, they change sides:
+
+| Instead of                | Write                    |
 | ------------------------- | ------------------------ |
 | `ml-4`, `mr-4`            | `ms-4`, `me-4`           |
 | `pl-4`, `pr-4`            | `ps-4`, `pe-4`           |
@@ -48,13 +89,43 @@ Swap Tailwind CSS's left and right classes for start and end. They mean left and
 | `border-l`, `border-r`    | `border-s`, `border-e`   |
 | `rounded-l-md`            | `rounded-s-md`           |
 
-Flip an icon that points sideways, such as a back arrow:
+Flexbox and grid need nothing. Their columns already follow the direction.
+
+Use the `rtl:` variant where no such class exists. An icon that points sideways needs it:
 
 ```tsx
-<ArrowLeft aria-hidden className="rtl:-scale-x-100" />
+<ArrowRight aria-hidden className="rtl:-scale-x-100" />
 ```
 
-Wrap names and other text people typed in `<bdi>`. Otherwise an English name in an Arabic sentence can push the words and punctuation around it out of order:
+So do anything you move with `translate-x-`, and a [gradient](/docs/guides/gradients) whose direction matters, because both always go the same way.
+
+Leave other icons alone. A clock, a check, and a search icon look the same in both directions.
+
+## Mix two directions in one line
+
+The browser works out the order of letters by itself, but it needs help where the two directions meet.
+
+### Text that someone wrote
+
+You can't know which language a name, a comment, or a search will be in. `dir="auto"` takes the direction from the first letter that has one:
+
+```tsx
+<p dir="auto">{comment.text}</p>
+```
+
+Without it, an English comment on an Arabic page has its period at the wrong end.
+
+Put it on a field people write in too, so the text starts on the right side as they type:
+
+```tsx
+<Textarea label="Message to the dyer" name="message" dir="auto" />
+```
+
+Leave it off an [Input](/docs/base/input) that has an icon at its `start` or `end`. The space kept for the icon follows the input's own direction, and can end up on the other side.
+
+### A name inside a sentence
+
+Wrap it in `<bdi>`, which keeps its direction from changing the words and punctuation around it. This sentence says "Requested by" and a name:
 
 ```tsx
 <p>
@@ -62,17 +133,39 @@ Wrap names and other text people typed in `<bdi>`. Otherwise an English name in 
 </p>
 ```
 
-## Translate the words
+### Codes and phone numbers
 
-Direction doesn't change the language of the text Adire UI adds, such as "Next page". [Change default text](/docs/guides/default-text) covers replacing it, and formatting numbers for your readers.
+These are read from left to right in every language, so say so:
+
+```tsx
+<span dir="ltr">+234 801 234 5678</span>
+```
+
+## Fit the words and the font
+
+Direction doesn't change the language. Translate the components' own words, such as "Next page", and set how they write numbers. [Change default text](/docs/guides/default-text) covers both.
+
+Check that your font has the letters you need. If it doesn't, the browser uses another one from the reader's device. [Fonts](/docs/theming/fonts) covers adding one.
+
+Themes may bring the letters of large headings closer together, which suits Latin letters. Arabic letters join, so set the spacing back to zero for it:
+
+```css title="overrides.css"
+[lang="ar"] {
+  --heading-1-tracking: 0;
+  --heading-2-tracking: 0;
+  --heading-3-tracking: 0;
+}
+```
 
 ## Check your pages
 
-1. In your browser's developer tools, set `dir="rtl"` on `<html>`.
-2. Look for what didn't move: spacing on the wrong side, text against the wrong edge, arrows pointing the wrong way. They're most likely in your own markup.
-3. Press <kbd>Tab</kbd> through the page. Focus should move from right to left along each row.
+1. In your browser's developer tools, add `dir="rtl"` to `<html>`. You don't need the translation for this.
+2. Look for what didn't change sides: a gap on the wrong side, text against the wrong edge, or an arrow that points the wrong way. These are most often in your own markup.
+3. Press <kbd>Tab</kbd> through the page. Focus should go from right to left along each row.
+4. Open your menus, dialogs, and drawers, and check the side each one comes from.
 
 ## Next steps
 
-- [Change default text](/docs/guides/default-text): translate what the components show and announce.
-- [Accessibility](/docs/guides/accessibility): what to check with the keyboard and a screen reader.
+- [Change default text](/docs/guides/default-text): translate what the components show and say.
+- [Use Tailwind CSS with Adire UI](/docs/guides/tailwind-css): adjust a component with classes, `rtl:` ones included.
+- [Accessibility](/docs/guides/accessibility): check the page with a keyboard and a screen reader.

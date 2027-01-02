@@ -3,57 +3,57 @@
   "components": [
     {
       "name": "Tree",
-      "description": "A tree of items that open and close, such as folders of pattern files. It's the ARIA tree view pattern: one Tab stop, Up and Down through the open items, Right to open or go in, Left to close or go up, typing to jump, and Enter or Space to select.",
+      "description": "A tree of items that open and close, such as folders of pattern files. It's the ARIA tree view pattern: one Tab stop, Up and Down through the items that show, Right to open or go in, Left to close or go up, typing to jump, and Enter or Space to select.",
       "props": [
         {
           "name": "items",
           "type": "readonly TreeNode[]",
           "required": true,
-          "description": "The top-level items, in order"
+          "description": "The items at the top level, in order, each with its own items in `children`"
         },
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The tree's accessible name"
+          "description": "The tree's name for screen readers"
         },
         {
           "name": "expanded",
           "type": "string[]",
           "required": false,
-          "description": "The open items, to control them"
+          "description": "The ids of the open items, to control them. Pair it with `onExpandedChange`"
         },
         {
           "name": "defaultExpanded",
           "type": "string[]",
           "required": false,
           "default": "[]",
-          "description": "The items open at first"
+          "description": "The ids of the items open at first"
         },
         {
           "name": "onExpandedChange",
           "type": "(expanded: string[]) => void",
           "required": false,
-          "description": "Called with the new list of open items"
+          "description": "Called with the ids of every open item when the reader opens or closes one"
         },
         {
           "name": "selected",
           "type": "string",
           "required": false,
-          "description": "The selected item, to control it"
+          "description": "The id of the selected item, to control it, or an empty string for none"
         },
         {
           "name": "defaultSelected",
           "type": "string",
           "required": false,
           "default": "\"\"",
-          "description": "The item selected at first"
+          "description": "The id of the item selected at first. Open the items around it as well"
         },
         {
           "name": "onSelectedChange",
           "type": "(id: string) => void",
           "required": false,
-          "description": "Called with the selected item's id"
+          "description": "Called with an item's id when the reader selects it"
         },
         {
           "name": "size",
@@ -69,7 +69,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The rows' padding and text"
+          "description": "The rows' padding and text size together"
         }
       ],
       "passesThrough": [
@@ -80,18 +80,19 @@
   "slots": [
     {
       "slot": "tree-item",
-      "part": "One item: the row with its label, and the group of items under it while open."
+      "part": "One item: its row, and the group of items under it while it's open."
     },
     {
       "slot": "tree-item-row",
-      "part": "The item's row: the arrow, the icon and the label."
+      "part": "The item's row: the arrow, the icon, and the label."
     },
     {
       "slot": "tree-item-label",
       "part": "The item's label, which names it."
     },
     {
-      "slot": "tree-group"
+      "slot": "tree-group",
+      "part": "The items under an open item."
     },
     {
       "slot": "tree",
@@ -109,7 +110,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the items' height, icons and text together.",
+      "description": "Each size sets the rows' padding and text together, and the icons follow the text.",
       "code": "<div style={{ display: \"grid\", gap: \"1.25rem\" }}>\n  {SIZES.map((size) => (\n    <div key={size} style={{ display: \"grid\", gap: \"0.375rem\" }}>\n      <p className=\"font-semibold text-muted\">{size}</p>\n      <Tree\n        items={FILES}\n        defaultExpanded={[\"patterns\"]}\n        size={size}\n        label={`Pattern files, ${size}`}\n      />\n    </div>\n  ))}\n</div>"
     },
     {

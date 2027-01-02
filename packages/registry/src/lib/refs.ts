@@ -2,7 +2,7 @@ import { useMemo, type Ref, type RefCallback } from "react";
 
 /**
  * Returns one ref callback that sets both `own` and `caller`, for an element that a
- * component and the code rendering it both need. Takes object refs, ref callbacks and
+ * component and the code rendering it both need. Takes object refs, ref callbacks, and
  * `undefined`, and runs a callback's cleanup. It keeps one identity while the two refs
  * don't change, so React doesn't detach and reattach it on every render.
  */

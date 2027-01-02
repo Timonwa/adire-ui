@@ -1,186 +1,18 @@
 ---
 title: "NumberInput"
-description: "A field for one number with buttons that step it down and up, shown and read in the reader's locale, kept between a minimum and a maximum, and submitted as the plain number."
+description: "A field for one number, with buttons that step it up and down. It can show a currency or a unit, and keeps the number in a range you set."
 ---
 
 ```tsx preview
 import { NumberInput } from "@/ui/composites/number-input";
 
-export default function Yards() {
-  return <NumberInput label="Yards of cloth" />;
-}
-```
-
-## Install
-
-<Install item="number-input" />
-
-## Usage
-
-Import NumberInput from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
-
-```tsx
-import { NumberInput } from "@/ui/composites/number-input";
-```
-
-Pass a `label`:
-
-```tsx
-<NumberInput label="Yards of cloth" />
-```
-
-`defaultValue` sets the first number, and `min` and `max` the bounds. `onValueChange` reports a number, or `null` when the reader empties the field. The step buttons and the arrow keys report at once. Typing reports when the reader leaves the field or presses <kbd>Enter</kbd>, and a typed number outside the bounds moves to the nearest bound then. To keep the number in your own state, pass `value` with `onValueChange`.
-
-## When to use it
-
-Use NumberInput for a count or an amount the reader often nudges by small steps, such as yards of cloth or a price. These do nearby jobs:
-
-- **[Slider](/docs/composites/slider)** picks a number from a range by dragging, where the exact value matters less.
-- **[Input](/docs/base/input)** takes a number that isn't a quantity, such as a phone number or a code, as text.
-
-## Examples
-
-### Show a currency or decimals
-
-`formatOptions` shows the number through `Intl.NumberFormat`, such as a currency or a fixed number of decimals. The reader can type the number with or without the sign and the grouping, and `onValueChange` still reports the plain number:
-
-```tsx preview
-import { NumberInput } from "@/ui/composites/number-input";
-
-export default function Price() {
+export default function YardsOfCloth() {
   return (
-    <NumberInput
-      label="Price per yard"
-      defaultValue={12500}
-      min={0}
-      step={500}
-      formatOptions={{ style: "currency", currency: "NGN" }}
-    />
-  );
-}
-```
-
-With `style: "percent"`, the field shows 0.5 as 50%, and reads a typed 50 back as 0.5.
-
-### Read another locale
-
-`locale` sets how the number shows and how typing is read. In German the comma is the decimal mark and the dot groups thousands, so a typed `1.500` is fifteen hundred:
-
-```tsx preview
-import { NumberInput } from "@/ui/composites/number-input";
-
-export default function German() {
-  return (
-    <NumberInput
-      label="Länge in Metern"
-      locale="de-DE"
-      defaultValue={1500.5}
-      step={0.5}
-    />
-  );
-}
-```
-
-Without `locale`, the runtime's locale is used, which can differ between your server and the reader's browser. Set it when you render on the server.
-
-### Set the steps
-
-`step` sets how much the buttons and the up and down arrows change the number, and `largeStep` how much <kbd>Page Up</kbd> and <kbd>Page Down</kbd> do, ten steps unless you set it. `hideStepButtons` leaves the field alone, changed by typing and the keys:
-
-```tsx preview
-import { NumberInput } from "@/ui/composites/number-input";
-
-export default function Steps() {
-  return (
-    <div className="grid gap-4">
+    <div className="w-full max-w-60">
       <NumberInput
-        label="Dye strength"
-        defaultValue={2.5}
-        min={0}
-        max={10}
-        step={0.5}
-        largeStep={2}
-      />
-      <NumberInput
-        label="Batch number"
-        defaultValue={118}
-        min={1}
-        hideStepButtons
-      />
-    </div>
-  );
-}
-```
-
-### Add a hint and an error
-
-`description` adds a hint under the field, and `error` a message under it, which marks the field invalid:
-
-```tsx preview
-import { NumberInput } from "@/ui/composites/number-input";
-
-export default function HintAndError() {
-  return (
-    <NumberInput
-      label="Yards of cloth"
-      min={1}
-      max={40}
-      description="Up to 40 yards per order."
-      error="Order at least one yard."
-    />
-  );
-}
-```
-
-### Submit it with a form
-
-`name` submits the plain number through a hidden input, such as `9000` for a field showing ₦9,000.00. It holds what the reader has typed so far, so a form that submits before the field commits still gets it:
-
-```tsx preview
-import { useState } from "react";
-import { Button } from "@/ui/base/button";
-import { NumberInput } from "@/ui/composites/number-input";
-
-export default function SubmitAForm() {
-  const [sent, setSent] = useState("");
-
-  return (
-    <form
-      className="grid justify-items-start gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        setSent(String(new FormData(event.currentTarget).get("price")));
-      }}
-    >
-      <NumberInput
-        label="Price per yard"
-        name="price"
-        defaultValue={12500}
-        min={0}
-        formatOptions={{ style: "currency", currency: "NGN" }}
-      />
-      <Button type="submit">Save the price</Button>
-      {sent && <p>The form sent {sent}.</p>}
-    </form>
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the label starts at the right, the decrease button sits at the right and the increase button at the left.
-
-This example's Arabic text says "Yards of cloth", with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
-
-```tsx preview
-import { NumberInput } from "@/ui/composites/number-input";
-
-export default function RightToLeft() {
-  return (
-    <div dir="rtl" lang="ar">
-      <NumberInput
-        label="ياردات القماش"
-        labels={{ increment: "زيادة", decrement: "إنقاص" }}
+        label="Yards of cloth"
+        name="yards"
+        description="Up to 40 yards an order."
         defaultValue={4}
         min={1}
         max={40}
@@ -188,51 +20,377 @@ export default function RightToLeft() {
     </div>
   );
 }
+```
 
-export function English() {
+## Install
+
+<Install item="number-input" />
+
+Import it from your `ui` folder:
+
+```tsx
+import { NumberInput } from "@/ui/composites/number-input";
+```
+
+## Usage
+
+Give the field a `label`, and a `min` and a `max` if the number has limits:
+
+```tsx
+<NumberInput
+  label="Yards of cloth"
+  name="yards"
+  description="Up to 40 yards an order."
+  defaultValue={4}
+  min={1}
+  max={40}
+/>
+```
+
+These are the props most apps set:
+
+- `label` is the text above the field, and the field's name for screen readers. To leave it out, pass an `aria-label`, or an `id` that a [Label](/docs/base/label) of your own points at. The type refuses a field with none of the three.
+- `name` is the key a form submits the number under, as plain digits such as `12500`. An empty field submits an empty string.
+- `defaultValue` is the number at first. Without it, the field starts empty. To hold the number in your own state, see [Control the number](#control-the-number).
+- `min` and `max` are the lowest and highest numbers allowed.
+- `step` is how much each button and arrow key changes the number. It's `1` by default.
+- `locale` is the language to write and read the number in, such as `en-NG`. Pass it wherever your app knows it, for the reasons in [Show and read another locale](#show-and-read-another-locale).
+
+Every other `<input>` attribute, such as `placeholder` or `required`, goes to the input, and so do `ref` and `className`. There's no `onChange`: use `onValueChange`, which receives the number.
+
+NumberInput has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
+
+## When to use it
+
+Use NumberInput for an amount the reader may type or nudge up and down, such as a quantity, a price, or a length. These do nearby jobs:
+
+- **[Input](/docs/base/input)** is for digits that aren't an amount, such as a phone number or an order number. Add `inputMode="numeric"` for the number keyboard.
+- **[Slider](/docs/composites/slider)** picks a number by dragging, when about right is good enough.
+- **[Rating](/docs/composites/rating)** takes a score out of a few stars.
+- **[InputGroup](/docs/composites/input-group)** puts an input beside a select, such as an amount and its currency.
+
+## Examples
+
+### Keep the number in a range
+
+With `min` and `max`, a typed number outside the range becomes the nearest one allowed when the reader leaves the field. The button that would pass a limit turns off:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function Range() {
   return (
-    <NumberInput label="Yards of cloth" defaultValue={4} min={1} max={40} />
+    <div className="w-full max-w-60">
+      <NumberInput
+        label="Places at the workshop"
+        description="Between 2 and 12."
+        defaultValue={12}
+        min={2}
+        max={12}
+      />
+    </div>
   );
 }
 ```
+
+Say the limits in the `description`, because the number changes without a message. If you allow numbers under zero, keep the step buttons: the keypad an iPhone shows for this field has no minus key.
+
+### Show a currency, a percentage, or a unit
+
+`formatOptions` takes what `Intl.NumberFormat` takes. The reader sees the formatted number and can type with or without the symbol, and your code gets the plain number:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function Formats() {
+  return (
+    <div className="flex w-full max-w-60 flex-col gap-5">
+      <NumberInput
+        label="Price per yard"
+        locale="en-NG"
+        defaultValue={12500}
+        step={500}
+        formatOptions={{ style: "currency", currency: "NGN" }}
+      />
+      <NumberInput
+        label="Discount"
+        locale="en-NG"
+        defaultValue={0.15}
+        step={0.05}
+        formatOptions={{ style: "percent" }}
+      />
+      <NumberInput
+        label="Width"
+        locale="en-NG"
+        defaultValue={1.5}
+        step={0.25}
+        formatOptions={{
+          style: "unit",
+          unit: "meter",
+          minimumFractionDigits: 2,
+        }}
+      />
+    </div>
+  );
+}
+```
+
+A percentage is a fraction, so `0.15` shows as 15%. Formatting rounds only what's shown. If the reader types more decimals than it shows, `onValueChange` and the form still get them all.
+
+### Show and read another locale
+
+`locale` sets how the number is written and how typing is read. In German, a dot groups thousands and a comma marks decimals, so `1.500,5` is fifteen hundred and a half:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function German() {
+  return (
+    <div className="w-full max-w-60">
+      <NumberInput
+        label="Länge in Metern"
+        locale="de-DE"
+        defaultValue={1500.5}
+        step={0.5}
+        labels={{ increment: "Erhöhen", decrement: "Verringern" }}
+      />
+    </div>
+  );
+}
+```
+
+Without a `locale`, the number shows in the locale of the device that renders it, and two things can go wrong. The server and the browser can write it differently, and typing is read with the last mark as the decimal point. On a German device, `2.500` would then become 2.5.
+
+NumberInput reads only the digits 0 to 9. For a locale that writes others, add `-u-nu-latn` to it, such as `ar-EG-u-nu-latn`.
+
+`labels` changes the step buttons' names, which are "Increase" and "Decrease" by default.
+
+### Change the steps
+
+`step` sets how much the buttons and the up and down arrow keys change the number. `largeStep` sets it for <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, and is 10 times `step` by default:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function Steps() {
+  return (
+    <div className="w-full max-w-60">
+      <NumberInput
+        label="Indigo in grams"
+        defaultValue={250}
+        min={0}
+        step={25}
+        largeStep={100}
+      />
+    </div>
+  );
+}
+```
+
+`step` doesn't limit what the reader can type, so 260 stays 260. From an empty field, the first step goes to zero, or to the allowed number nearest zero.
+
+### Control the number
+
+To use the number elsewhere on the page, keep it in state. Set `value`, and update the state in `onValueChange`, which receives the number, or `null` when the field is emptied:
+
+```tsx preview
+import { useState } from "react";
+import { NumberInput } from "@/ui/composites/number-input";
+
+const PRICE = 3500;
+
+export default function ControlTheNumber() {
+  const [yards, setYards] = useState<number | null>(4);
+
+  return (
+    <div className="flex w-full max-w-60 flex-col gap-3">
+      <NumberInput
+        label="Yards of cloth"
+        value={yards}
+        onValueChange={setYards}
+        min={1}
+        max={40}
+      />
+      <p role="status">
+        Total: ₦{((yards ?? 0) * PRICE).toLocaleString("en-NG")}
+      </p>
+    </div>
+  );
+}
+```
+
+Typing calls `onValueChange` when the reader leaves the field or presses <kbd>Enter</kbd>. The buttons and the keys call it at once. Resetting the form calls it with the number the field started with.
+
+### Show an error
+
+`error` shows a message under the field, turns its border to the danger color, and marks the field as invalid. It's for what your app finds, such as what's left in stock:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function WithError() {
+  return (
+    <div className="w-full max-w-60">
+      <NumberInput
+        label="Yards of cloth"
+        description="We cut to order."
+        error="Only 6 yards of this pattern are left."
+        defaultValue={10}
+        min={1}
+      />
+    </div>
+  );
+}
+```
+
+To mark the field as invalid with no message, pass `error={true}`.
+
+### Hide the step buttons
+
+`hideStepButtons` leaves the input alone. Typing and the keys still work:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function WithoutButtons() {
+  return (
+    <div className="w-full max-w-60">
+      <NumberInput
+        label="Price per yard"
+        hint="Optional"
+        locale="en-NG"
+        defaultValue={3500}
+        formatOptions={{ style: "currency", currency: "NGN" }}
+        hideStepButtons
+      />
+    </div>
+  );
+}
+```
+
+The `hint` here is a short note at the end of the label's row.
+
+### Turn it off
+
+`disabled` fades the field, and the form leaves it out. `readOnly` stops the number from changing, and the reader can still move to the field and copy from it:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+export default function DisabledAndReadOnly() {
+  return (
+    <div className="flex w-full max-w-60 flex-col gap-5">
+      <NumberInput
+        label="Yards of cloth"
+        description="Sold out."
+        defaultValue={0}
+        disabled
+      />
+      <NumberInput
+        label="Yards in this order"
+        description="The cloth is cut already."
+        defaultValue={6}
+        readOnly
+      />
+    </div>
+  );
+}
+```
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills the field with a tint and no border, so an empty field is harder to spot:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="flex w-full max-w-60 flex-col gap-5">
+      {VARIANTS.map((variant) => (
+        <NumberInput
+          key={variant}
+          variant={variant}
+          label={variant}
+          defaultValue={4}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the height, the text, and the step buttons together, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { NumberInput } from "@/ui/composites/number-input";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="flex w-full max-w-60 flex-col gap-4">
+      {SIZES.map((size) => (
+        <NumberInput key={size} size={size} label={size} defaultValue={4} />
+      ))}
+    </div>
+  );
+}
+```
+
+Safari on an iPhone zooms in on a field with text smaller than 16 pixels. [Input](/docs/base/input#set-the-size) says which sizes are smaller, and NumberInput has the same ones.
 
 ## Accessibility
 
 NumberInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- The field has the `spinbutton` role, with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext`, so a screen reader reads its name, the number as shown and the range.
-- The arrow, Page, Home and End keys step the number, as the ARIA spinbutton pattern asks, so the field is one Tab stop.
-- The step buttons are for pointers: they leave the Tab order, and pressing one keeps focus in the field, so a screen reader stays on the number it changes. Each has a name from `labels`, and the one at a bound turns off.
-- The type requires a `label` or an `aria-label`, so the field always has a name.
-- On phones, the field opens the keyboard with digits and a decimal mark.
+- The input has the `spinbutton` role, with its number, its `min`, and its `max`. Screen readers read the number as it's shown, such as "₦12,500.00".
+- The field is one <kbd>Tab</kbd> stop, because the arrow keys do what the step buttons do. Pressing a button with a mouse keeps focus where it is.
+- The hint, the description, and the error are read as the field's description, along with any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
 
 Your part:
 
-- Write a `label` that says what's counted, such as "Yards of cloth".
-- Say the bounds in `description` when you set `min` or `max`.
-- Pass `labels` in your app's language, as the right-to-left example does.
+- Say a unit in the label or the description when the field doesn't show one.
+- Translate the step buttons' names with `labels` when your page isn't in English.
+- After a failed submit, move focus to the first field with an error. A message that appears isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
 
 ### Keyboard
 
-| Key                                        | What it does                                |
-| ------------------------------------------ | ------------------------------------------- |
-| <kbd>ArrowUp</kbd> or <kbd>ArrowDown</kbd> | Adds or takes away one `step`.              |
-| <kbd>Page Up</kbd> or <kbd>Page Down</kbd> | Adds or takes away one `largeStep`.         |
-| <kbd>Home</kbd> or <kbd>End</kbd>          | Moves to `min` or `max`, when set.          |
-| <kbd>Enter</kbd>                           | Commits what's typed, and submits the form. |
+These keys work while the field has focus:
+
+| Key                                         | What it does                                                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                              | Moves focus to the field, then past the step buttons. Skips a disabled field.                               |
+| Up and down arrow keys                      | Add or take away one `step`.                                                                                |
+| <kbd>Page Up</kbd> and <kbd>Page Down</kbd> | Add or take away one `largeStep`.                                                                           |
+| <kbd>Home</kbd>                             | Goes to `min`. Without a `min`, it does what the browser does, such as moving the text cursor to the start. |
+| <kbd>End</kbd>                              | Goes to `max`. Without a `max`, it does what the browser does, such as moving the text cursor to the end.   |
+| <kbd>Enter</kbd>                            | Takes the typed number, keeps it between `min` and `max`, and submits the form the field is in.             |
 
 ## Styling
 
-`className` adds your classes to the `<input>`, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. The field is an [InputGroup](/docs/composites/input-group) with an [IconButton](/docs/base/icon-button) on each side, so it reads their tokens and keeps their slots. The input's own slot is `number-input`. To change every number field, target it in your `overrides.css`. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to center the number between the buttons:
+`className` adds your classes to the input, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the number sits in the middle, between the two buttons:
 
-```css
+```tsx
+<NumberInput label="Yards of cloth" className="text-center" />
+```
+
+To set the width, wrap the field in an element with the width you want.
+
+To change every number field, select its slot in your `overrides.css`. [Slots](#slots) lists the one it adds, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives the digits equal widths, so the number doesn't move as it changes:
+
+```css title="overrides.css"
 [data-slot="number-input"] {
-  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 ```
 
-NumberInput is your own file in `ui/composites/number-input.tsx`, so you can also edit it directly.
+NumberInput is your own file, `number-input.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -244,6 +402,32 @@ NumberInput is your own file in `ui/composites/number-input.tsx`, so you can als
 
 <SlotsTable item="number-input" />
 
+The frame, the boxes for the buttons, and the lines under the field are [InputGroup's slots](/docs/composites/input-group#slots). Each step button is an [IconButton](/docs/base/icon-button#slots).
+
+### Tokens
+
+NumberInput reads these tokens from your [theme](/docs/theming/themes), and its step buttons read [IconButton's](/docs/base/icon-button#tokens). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                                         | Used for                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--field`                                     | The fill of the `outline` variant                                                                        |
+| `--neutral-soft`                              | The fill of the `soft` variant                                                                           |
+| `--border-strong`                             | The border, and the lines between the number and the buttons                                             |
+| `--accent`                                    | The border on hover, and the text cursor                                                                 |
+| `--border-focus`, `--accent-soft`             | The border and the ring around it on focus                                                               |
+| `--danger`, `--danger-soft`                   | The border of a field with an error, and its ring on focus. `--danger` also colors the required asterisk |
+| `--danger-text`                               | The error message                                                                                        |
+| `--text`                                      | The label and the number                                                                                 |
+| `--muted`                                     | The description. In the `soft` variant, also the placeholder                                             |
+| `--subtle`                                    | The hint and the placeholder                                                                             |
+| `--radius`                                    | The corners                                                                                              |
+| `--density`                                   | The height, the padding, and the size of the buttons                                                     |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the description and the error at `xs`             |
+| `--font-weight-medium`                        | The weight of the label                                                                                  |
+| `--duration-base`                             | How long the border and the focus ring take to change                                                    |
+
+Set the frame's colors in your theme. `--field`, `--border-strong`, `--accent`, `--accent-soft`, and `--danger-soft` don't change the frame when you set them on one field or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead. For `--radius`, `--duration-base`, and the three `--type-` tokens, see [which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area).
+
 ### Types and exports
 
 <TypesAndExports item="number-input" />
@@ -252,9 +436,15 @@ NumberInput is your own file in `ui/composites/number-input.tsx`, so you can als
 
 <Cards>
   <Card title="Slider" href="/docs/composites/slider">
-    A number picked from a range by dragging.
+    Picks a number by dragging a thumb along a track.
   </Card>
   <Card title="InputGroup" href="/docs/composites/input-group">
-    The frame NumberInput is built on.
+    An input in one frame with text, a select, or a button.
+  </Card>
+  <Card title="number" href="/docs/utilities/number">
+    The helpers this field formats, reads, and steps numbers with.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

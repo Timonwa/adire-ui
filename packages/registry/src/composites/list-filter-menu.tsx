@@ -56,7 +56,7 @@ export interface ListFilterSingleGroup {
   onValueChange: (value: string) => void;
 }
 
-/** A filter that takes several values at once, shown as checkboxes; none checked means all. */
+/** A filter that takes several values at once, shown as checkboxes. None checked means all. */
 export interface ListFilterMultiGroup {
   /** A stable key for the filter, used as its React key. */
   key: string;
@@ -97,13 +97,13 @@ export interface ListFilterMenuProps {
   filters: readonly ListFilterGroup[];
   /** The sort controls. Leave it out for a list with one fixed order. */
   sort?: ListFilterSort;
-  /** Whether any filter or the sort is changed from its default. It adds a dot to the trigger, adds `labels.applied` to its name and turns on the clear button. */
+  /** Whether any filter or the sort is changed from its default. It adds a dot to the trigger, adds `labels.applied` to its name, and turns on the clear button. */
   dirty?: boolean;
   /** Called when the reader presses the clear button. Leave it out for a panel with nothing to clear, such as the sort alone. */
   onClear?: () => void;
   /** The button that opens the panel: `icon` for a filter icon with a tooltip, or `text` for a button showing `label`. */
   triggerVariant?: ListFilterMenuTriggerVariant;
-  /** Makes the panel's controls inert while your list fetches, without moving focus. */
+  /** Stops the panel's controls from being used while your list fetches. Focus goes back to the control it was on afterward. */
   busy?: boolean;
   /**
    * Names the trigger and the panel.
@@ -130,7 +130,7 @@ export interface ListFilterMenuProps {
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** ListFilterMenu's words: the trigger's applied note, the sort controls and the clear button. */
+/** ListFilterMenu's words: the trigger's applied note, the sort controls, and the clear button. */
 export interface ListFilterMenuLabels {
   /** Added to the trigger's name while `dirty`, such as "Filter, filters applied". */
   applied: string;
@@ -174,9 +174,8 @@ function withCount(option: SelectOption): ReactNode {
 }
 
 /**
- * A list's filters and sort in one panel behind a single button. It holds every
- * control at every width: a wide toolbar can repeat some for one-click reach, but a
- * control that leaves the panel at a breakpoint is one a reader has to learn two places for.
+ * A list's filters and sort in one panel behind a single button. It holds no state: you
+ * pass each filter's value, and it reports each change for your code to fetch with.
  */
 export function ListFilterMenu({
   filters,
@@ -263,14 +262,14 @@ export function ListFilterMenu({
            focus drops it to the page (2.4.3), and BusyWrap holds it instead. Silent and
            without a spinner, since the list being refetched says it's waiting. */
         <BusyWrap
-          /* The box around the content, the spinner layer and the live region; focus waits here while busy. */
+          /* The box around the panel's content. Focus waits here while busy. */
           data-slot="list-filter-menu-busy"
           busy={busy}
           busyLabel=""
           spinner={false}
         >
           <div
-            /* The panel's column of filters, sort controls and clear button. */
+            /* The panel's column of filters, sort controls, and clear button. */
             data-slot="list-filter-menu-content"
             className="flex flex-col gap-4"
           >

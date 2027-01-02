@@ -48,26 +48,33 @@ const meta = {
     onActiveChange: fn(),
   },
   argTypes: {
-    items: { control: false, description: "The page's headings, in order" },
+    items: {
+      control: false,
+      description:
+        "The page's headings, in order, each with an `id` and a `label`, and a `level` to nest it",
+    },
     label: {
       control: "text",
-      description: "The list's heading and the landmark's name",
+      description: "The title over the list, and the landmark's name",
     },
     hideLabel: {
       control: "boolean",
-      description: "Hides the label but keeps it as the landmark's name",
+      description: "Hides the title, and keeps it as the landmark's name",
     },
     activeId: {
       control: false,
-      description: "The heading marked as current, to control it",
+      description:
+        "The `id` of the heading marked as current, to choose it yourself",
     },
     onActiveChange: {
       control: false,
-      description: "Called when scrolling makes a heading current",
+      description:
+        "Called with a heading's `id` when scrolling the window makes it current",
     },
     offset: {
       control: "number",
-      description: "How far from the top a heading counts as reached",
+      description:
+        "How far from the top of the window a heading counts as reached, in pixels",
     },
     size: {
       control: "select",

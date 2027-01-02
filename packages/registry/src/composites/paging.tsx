@@ -14,7 +14,7 @@ import {
   type PaginationVariant,
 } from "@/ui/composites/pagination";
 
-/** The paging words: the rows-per-page control, the range line and the page controls' names. */
+/** The paging words: the rows-per-page control, the range line, and the page controls' names. */
 export interface PagingLabels extends Omit<PaginationLabels, "summary"> {
   /** The rows-per-page control's label. */
   pageSize: string;
@@ -80,14 +80,14 @@ export interface PagingProps {
    * no count, pass `hasNextPage` instead, and the control shows only Previous and Next.
    */
   totalCount?: number;
-  /** Whether another page exists, for an API that reports no total. */
+  /** Whether another page exists, for an API that reports no total. With `list`, pass it to `useListControls` too. */
   hasNextPage?: boolean;
   /** Called with the page the reader asked for. Fetch it when your server pages. */
   onPageChange?: (page: number) => void;
   /**
    * Called with the new rows per page. A new size also means page one: when you keep the
-   * size, set both in one update, since `onPageChange` doesn't fire as well, or one
-   * change could overwrite the other.
+   * size in `pageSize`, set the page back to one in the same update, because `onPageChange`
+   * isn't called as well.
    */
   onPageSizeChange?: (pageSize: number) => void;
   /**
@@ -119,7 +119,7 @@ export interface PagingProps {
   labels?: Partial<PagingLabels>;
 }
 
-/** What `usePaging` returns: the page to show, its items and range, and the setters the page controls call. */
+/** What `usePaging` returns: the page to show, its items and their range, and the setters the page controls call. */
 export interface Paging<Item> {
   /** The page on screen, counting from one, held between the first page and the last. */
   page: number;
@@ -143,14 +143,14 @@ export interface Paging<Item> {
   announcement: ReactNode;
   /** Moves to a page: calls `onPageChange`, and keeps the page itself unless you pass `page`. */
   setPage: (page: number) => void;
-  /** Changes the rows per page: calls `onPageSizeChange` alone when you pass it, otherwise keeps the size, returns to page one and calls `onPageChange(1)`. */
+  /** Changes the rows per page: calls `onPageSizeChange`, and when you don't pass `pageSize`, also keeps the size, returns to page one, and calls `onPageChange(1)`. */
   setPageSize: (pageSize: number) => void;
 }
 
 /**
- * The paging DataTable and CardGrid both run on: they differ in how an item is drawn,
- * not in how a page is found. It slices `items` itself by default; pass `page` and you
- * own the page instead, with only that page's items, which is what a server-paged list needs.
+ * The paging DataTable and CardGrid both run on, for a list you draw yourself. It slices
+ * `items` by default. Pass `page`, and your code owns the page instead, with only that page's
+ * items, which is what a list your server pages needs.
  */
 export function usePaging<Item>(
   items: Item[],
@@ -268,7 +268,7 @@ export interface PageBarProps<Item> extends PagingProps {
    * @default "sm"
    */
   size?: PaginationSize;
-  /** Density classes from the host, so the bar matches what it sits under. */
+  /** Classes for the bar, merged with its own. */
   className?: string;
   /** Each part's `data-slot`, named for the list the bar sits under, such as `data-table-page-bar`. */
   slots?: PageBarSlots;
@@ -284,7 +284,7 @@ export interface PageBarSlots {
   count: { "data-slot": string };
 }
 
-/** The bar under a paged list: the count, the rows-per-page control, the pages. */
+/** The bar under a paged list: the range line, the rows-per-page control, and the page controls. */
 export function PageBar<Item>({
   paging,
   label,

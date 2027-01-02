@@ -10,7 +10,7 @@ import {
 } from "@/lib/utils/scales";
 import { LiveText } from "@/ui/composites/live-shared";
 
-/** The size steps a panel takes, from `xs` to `3xl`: its padding, gaps and text size together. */
+/** The size steps a panel takes, from `xs` to `3xl`: its padding, gaps, and text size together. */
 export type StateSize = Size;
 
 /** How the panel is drawn: `plain` with no box, `outline` with a border, or `dashed` for a region waiting to be filled. */
@@ -25,7 +25,7 @@ export type StateRadius = Radius;
 export const STATE_HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 /** The `headingLevel` prop's type: the level the title takes as a heading. */
 export type StateHeadingLevel = (typeof STATE_HEADING_LEVELS)[number];
-/** How a screen reader announces the panel when it appears: `off`, `polite` or `assertive`. */
+/** How a screen reader announces the panel when it appears: `off`, `polite`, or `assertive`. */
 export type StateLive = LiveLevel;
 
 /* Two gaps, not one: `gap` separates the media, the words and the actions, while
@@ -92,9 +92,9 @@ const VARIANTS: Record<StateVariant, string> = {
   dashed: "border border-dashed border-border",
 };
 
-/** The props EmptyState, LoadingState and ErrorState share, on top of the `<div>`'s own. */
+/** The props EmptyState, LoadingState, and ErrorState share, on top of the `<div>`'s own. */
 export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
-  /** An icon, spinner or illustration above the title, in place of the component's own. Size it to match `size`. */
+  /** A picture or illustration above the title, in place of the component's own icon. It has no badge, so size it yourself. */
   media?: ReactNode;
   /** The panel's lead line, rendered as a paragraph unless `headingLevel` makes it a heading. */
   title?: ReactNode;
@@ -108,7 +108,7 @@ export interface StatePanelProps extends Omit<ComponentProps<"div">, "title"> {
   /** Buttons or links under the description, outside the announced region. */
   actions?: ReactNode;
   /**
-   * The padding, gaps and text size together.
+   * The padding, gaps, and text size together.
    * @default "md"
    */
   size?: StateSize;
@@ -144,7 +144,7 @@ export interface StatePanelSlots {
 }
 
 /**
- * The panel EmptyState, LoadingState and ErrorState are built on: media, title, description
+ * The panel EmptyState, LoadingState, and ErrorState are built on: media, title, description,
  * and actions in one centered stack. Use one of those three; this keeps them alike.
  */
 export function StatePanel({

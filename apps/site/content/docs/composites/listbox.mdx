@@ -1,21 +1,24 @@
 ---
 title: "Listbox"
-description: "A list of options shown in place where the reader chooses one or several, with one Tab stop, arrow keys and typeahead, submitting the chosen values with a form."
+description: "A list of options that's always open on the page, for choosing one or several, with one Tab stop and a label, description, and error."
 ---
 
 ```tsx preview
 import { Listbox } from "@/ui/composites/listbox";
 
-const MARKETS = [
-  { value: "oje", label: "Oje" },
-  { value: "itoku", label: "Itoku" },
-  { value: "bodija", label: "Bodija" },
-];
-
-export default function ChooseMarket() {
+export default function ChooseAMarket() {
   return (
-    <div className="max-w-xs">
-      <Listbox label="Market" options={MARKETS} />
+    <div className="w-full max-w-xs">
+      <Listbox
+        label="Pick up from"
+        name="market"
+        defaultValue="itoku"
+        options={[
+          { value: "bodija", label: "Bodija market" },
+          { value: "itoku", label: "Itoku market" },
+          { value: "oje", label: "Oje market" },
+        ]}
+      />
     </div>
   );
 }
@@ -25,91 +28,74 @@ export default function ChooseMarket() {
 
 <Install item="listbox" />
 
-## Usage
-
-Import Listbox from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder:
 
 ```tsx
 import { Listbox } from "@/ui/composites/listbox";
 ```
 
-Pass a `label` and the `options`, each with a `value` and a `label`, the same shape [Select](/docs/composites/select) takes:
+## Usage
+
+Give the list a `label`, and its choices as `options`:
 
 ```tsx
-<Listbox label="Market" options={markets} />
+<Listbox
+  label="Pick up from"
+  name="market"
+  defaultValue="itoku"
+  options={[
+    { value: "bodija", label: "Bodija market" },
+    { value: "itoku", label: "Itoku market" },
+    { value: "oje", label: "Oje market" },
+  ]}
+/>
 ```
 
-Listbox shows its options open on the page, rather than in a list that opens. The reader tabs to it once, moves through the options with the arrow keys or by typing, and chooses with <kbd>Space</kbd>, <kbd>Enter</kbd> or a click. `defaultValue` sets the option chosen at first, none unless you set it, and `onValueChange` reports each new choice's `value`. To keep it in your own state, pass `value` with `onValueChange`.
+These are the props most apps set:
+
+- `label` is the text above the list, and the list's name for screen readers. To leave it out, pass an `aria-label`, or the `id` of text elsewhere on the page as `aria-labelledby`. The type refuses a list with none of the three.
+- `options` lists the choices. `value` is what a form submits, and `label` is what the reader sees.
+- `name` is the key a form submits the choice under.
+- `defaultValue` is the option chosen at first, and Listbox keeps track of the choice from there. To hold the choice in your own state, see [Control the choice](#control-the-choice).
+- `multiple` lets the reader choose several. See [Let the reader choose several](#let-the-reader-choose-several).
+
+The list is a `<div>`. Its other attributes, such as `onBlur`, go to that `<div>`, and so do `ref` and `className`. It fills the width it's given, so set the width on the element around it.
+
+Listbox has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler such as `onValueChange`. [Server components](/docs/guides/server-components) covers where handlers go.
 
 ## When to use it
 
-Use Listbox when the options should stay in view while the reader works, such as a list of markets beside a map, or for several choices from a list too long for checkboxes. These do nearby jobs:
+Use Listbox for a longer set of options that should stay in view, such as a picker beside a preview. It's one <kbd>Tab</kbd> stop however many options it has. These do nearby jobs:
 
-- **[Select](/docs/composites/select)** keeps the list closed until the reader opens it, for one value in a form.
-- **[Combobox](/docs/composites/combobox)** lets the reader type to narrow a long list.
-- **[CheckboxGroup](/docs/base/checkbox-group)** and **[Radio](/docs/base/radio)** suit a few options, each its own control.
+- **[Radio](/docs/base/radio)** and **[CheckboxGroup](/docs/base/checkbox-group)** suit a few options in a form, and most people know how they work.
+- **[Select](/docs/composites/select)** opens the same list from a field, which takes less space.
+- **[Combobox](/docs/composites/combobox)** narrows a long list as the reader types.
+- **[List](/docs/base/list)** shows items to read, not to choose.
 
 ## Examples
 
-### Choose several
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`.
 
-`multiple` lets the reader choose any number of options. The value is then a list of strings, reported in the options' order:
+### Let the reader choose several
+
+With `multiple`, choosing an option adds it, and choosing it again takes it off. `value`, `defaultValue`, and `onValueChange` then use a list of strings, in the order of `options`:
 
 ```tsx preview
 import { Listbox } from "@/ui/composites/listbox";
 
-const MARKETS = [
-  { value: "oje", label: "Oje" },
-  { value: "itoku", label: "Itoku" },
-  { value: "bodija", label: "Bodija" },
-  { value: "balogun", label: "Balogun" },
-];
-
-export default function Multiple() {
+export default function ChooseSeveral() {
   return (
-    <div className="max-w-xs">
+    <div className="w-full max-w-xs">
       <Listbox
-        label="Markets"
-        options={MARKETS}
         multiple
-        defaultValue={["oje", "bodija"]}
-      />
-    </div>
-  );
-}
-```
-
-### Group options and describe them
-
-Put an option group, with a `label` and its own `options`, in the array to list options under a heading. An option's `description` adds a second line, and `disabled` keeps it in the list but stops it being chosen:
-
-```tsx preview
-import { Listbox } from "@/ui/composites/listbox";
-
-export default function Groups() {
-  return (
-    <div className="max-w-xs">
-      <Listbox
-        label="Market"
+        label="Delivery days"
+        defaultValue={["tuesday", "friday"]}
         options={[
-          {
-            label: "Ibadan",
-            options: [
-              {
-                value: "oje",
-                label: "Oje",
-                description: "Weekdays and Saturday",
-              },
-              { value: "bodija", label: "Bodija" },
-            ],
-          },
-          {
-            label: "Abeokuta",
-            options: [
-              { value: "itoku", label: "Itoku" },
-              { value: "kuto", label: "Kuto", disabled: true },
-            ],
-          },
+          { value: "monday", label: "Monday" },
+          { value: "tuesday", label: "Tuesday" },
+          { value: "wednesday", label: "Wednesday" },
+          { value: "thursday", label: "Thursday" },
+          { value: "friday", label: "Friday" },
         ]}
       />
     </div>
@@ -117,112 +103,303 @@ export default function Groups() {
 }
 ```
 
-### Add a hint and an error
+### Control the choice
 
-`description` adds a hint under the list, and `error` a message under it, which marks the list invalid. Both reach the list through `aria-describedby`. `maxHeight` sets the tallest the list gets before it scrolls, 16rem unless you set it:
+To use the choice elsewhere on the page, keep it in state. Set `value`, and update the state in `onValueChange`, which receives the chosen option's `value`:
 
 ```tsx preview
+import { useState } from "react";
 import { Listbox } from "@/ui/composites/listbox";
 
-const MARKETS = [
-  { value: "oje", label: "Oje" },
-  { value: "itoku", label: "Itoku" },
-  { value: "bodija", label: "Bodija" },
+const PATTERNS = [
+  { value: "alabere", label: "Alabere", method: "Stitched with thread" },
+  { value: "eleko", label: "Eleko", method: "Painted with cassava paste" },
+  { value: "oniko", label: "Oniko", method: "Tied with raffia" },
 ];
 
-export default function HintAndError() {
+export default function ControlTheChoice() {
+  const [pattern, setPattern] = useState("eleko");
+  const chosen = PATTERNS.find((option) => option.value === pattern);
+
   return (
-    <div className="max-w-xs">
+    <div className="grid w-full max-w-xs gap-3">
       <Listbox
-        label="Market"
-        options={MARKETS}
-        description="The market the cloth ships from."
-        error="Choose a market."
+        label="Pattern"
+        options={PATTERNS}
+        value={pattern}
+        onValueChange={setPattern}
       />
+      <p role="status">{chosen?.method}</p>
     </div>
   );
 }
 ```
 
+An empty `value` chooses nothing. Once one option is chosen, the reader can change it but can't clear it, unless you set `multiple`.
+
 ### Submit it with a form
 
-`name` submits each chosen value through a hidden input, so `FormData.getAll(name)` reads them as a list:
+With a `name`, Listbox submits the chosen `value` with the form. With `multiple`, each value goes under the same name, which you read with `formData.getAll("days")`. Listbox has no `required` prop, so check the choice yourself, show what's missing with `error`, and move focus to the list:
 
 ```tsx preview
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/ui/base/button";
 import { Listbox } from "@/ui/composites/listbox";
 
-const MARKETS = [
-  { value: "oje", label: "Oje" },
-  { value: "itoku", label: "Itoku" },
-  { value: "bodija", label: "Bodija" },
-];
-
-export default function SubmitAForm() {
-  const [sent, setSent] = useState<string[]>([]);
+export default function SubmitWithAForm() {
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
 
   return (
     <form
-      className="grid max-w-xs gap-4"
+      className="grid w-full max-w-xs gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setSent(
-          new FormData(event.currentTarget).getAll("markets").map(String),
-        );
+        const days = new FormData(event.currentTarget).getAll("days");
+        setSent(days.join(", "));
+        setError(days.length === 0 ? "Choose at least one day." : "");
+        if (days.length === 0) listRef.current?.focus();
       }}
     >
       <Listbox
-        label="Markets"
-        name="markets"
-        options={MARKETS}
+        ref={listRef}
         multiple
-        defaultValue={["oje"]}
+        label="Delivery days"
+        name="days"
+        error={error}
+        options={[
+          { value: "monday", label: "Monday" },
+          { value: "wednesday", label: "Wednesday" },
+          { value: "friday", label: "Friday" },
+        ]}
       />
-      <Button type="submit" className="justify-self-start">
-        Save the markets
-      </Button>
-      {sent.length > 0 && <p>The form sent {sent.join(", ")}.</p>}
+      <Button type="submit">Save the days</Button>
+      <p role="status">{sent && `Saved: ${sent}.`}</p>
     </form>
   );
 }
 ```
 
-### Lay it out right to left
+Resetting the form puts the list back to its `defaultValue`, or to the first `value` it was given. It also calls `onValueChange`, so your state follows.
 
-In a right-to-left (RTL) layout, the labels start at the right and the check sits at the left.
+### Group the options
 
-This example's Arabic text says "Market" and names the markets, with `lang="ar"` so screen readers pronounce it in Arabic. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+Put options under a heading by giving an entry a `label` and `options` of its own:
 
 ```tsx preview
 import { Listbox } from "@/ui/composites/listbox";
 
-export default function RightToLeft() {
+export default function Grouped() {
   return (
-    <div dir="rtl" lang="ar" className="max-w-xs">
+    <div className="w-full max-w-xs">
       <Listbox
-        label="السوق"
+        label="Dyer"
         options={[
-          { value: "oje", label: "أوجي" },
-          { value: "itoku", label: "إيتوكو" },
+          {
+            label: "Abeokuta",
+            options: [
+              { value: "adeola", label: "Adeola Lawal" },
+              { value: "gbemi", label: "Gbemi Haruna" },
+            ],
+          },
+          {
+            label: "Osogbo",
+            options: [{ value: "kemi", label: "Kemi Balogun" }],
+          },
         ]}
-        defaultValue="oje"
       />
     </div>
   );
 }
+```
 
-export function English() {
+### Add icons and descriptions
+
+On an option, `icon` goes before the label, and `description` adds a second line that says what the choice means. An `<svg>` is sized to the text, so pass it without a size class. This example uses `lucide-react`, and any icon that renders an `<svg>` works the same way:
+
+```tsx preview
+import { Bike, Package, Store } from "lucide-react";
+import { Listbox } from "@/ui/composites/listbox";
+
+export default function IconsAndDescriptions() {
   return (
-    <div className="max-w-xs">
+    <div className="w-full max-w-xs">
       <Listbox
-        label="Market"
+        label="Delivery"
+        defaultValue="rider"
         options={[
-          { value: "oje", label: "Oje" },
-          { value: "itoku", label: "Itoku" },
+          {
+            value: "pickup",
+            label: "Pick up",
+            description: "Free, from the stall",
+            icon: <Store aria-hidden />,
+          },
+          {
+            value: "rider",
+            label: "Rider",
+            description: "The same day in Ibadan",
+            icon: <Bike aria-hidden />,
+          },
+          {
+            value: "post",
+            label: "Post",
+            description: "Three to five days",
+            icon: <Package aria-hidden />,
+          },
         ]}
-        defaultValue="oje"
       />
+    </div>
+  );
+}
+```
+
+When `label` holds more than the option's name, give the option a `textValue`: the plain name, which typing a letter matches.
+
+### Turn off one option
+
+Set `disabled` on an option to keep it in the list when it can't be chosen. The keys skip it. Say why in the option's text:
+
+```tsx preview
+import { Listbox } from "@/ui/composites/listbox";
+
+export default function DisabledOption() {
+  return (
+    <div className="w-full max-w-xs">
+      <Listbox
+        label="Workshop"
+        options={[
+          { value: "saturday", label: "Saturday" },
+          { value: "sunday", label: "Sunday (full)", disabled: true },
+          { value: "monday", label: "Monday" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+### Add a description and an error
+
+`description` is a line under the list that helps the reader choose. `error` shows a message under it, marks the list as invalid, and turns its border to the danger color:
+
+```tsx preview
+import { Listbox } from "@/ui/composites/listbox";
+
+export default function DescriptionAndError() {
+  return (
+    <div className="w-full max-w-xs">
+      <Listbox
+        label="Pick up from"
+        description="Every market opens at 8 in the morning."
+        error="Choose a market to pick up from."
+        options={[
+          { value: "itoku", label: "Itoku market" },
+          { value: "oje", label: "Oje market" },
+        ]}
+      />
+    </div>
+  );
+}
+```
+
+### Turn the list off
+
+`disabled` fades the list, <kbd>Tab</kbd> skips it, and the form leaves it out. Use the description to say why. Inside a disabled Fieldset, set it here too, because the reader can still choose from the list:
+
+```tsx preview
+import { Listbox } from "@/ui/composites/listbox";
+
+export default function Disabled() {
+  return (
+    <div className="w-full max-w-xs">
+      <Listbox
+        label="Pick up from"
+        description="A rider is bringing this order to you."
+        defaultValue="itoku"
+        options={[
+          { value: "itoku", label: "Itoku market" },
+          { value: "oje", label: "Oje market" },
+        ]}
+        disabled
+      />
+    </div>
+  );
+}
+```
+
+### Limit the height
+
+`maxHeight` takes any CSS length, and a longer list scrolls inside it. The default is `16rem`. Pass `"none"` to show every option:
+
+```tsx preview
+import { Listbox } from "@/ui/composites/listbox";
+
+const LENGTHS = Array.from({ length: 20 }, (_, index) => ({
+  value: String(index + 1),
+  label: index === 0 ? "1 yard" : `${index + 1} yards`,
+}));
+
+export default function Height() {
+  return (
+    <div className="w-full max-w-xs">
+      <Listbox label="Length" options={LENGTHS} maxHeight="10rem" />
+    </div>
+  );
+}
+```
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills the list with a tint and no border:
+
+```tsx preview
+import { Listbox } from "@/ui/composites/listbox";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="grid w-full max-w-xs gap-5">
+      {VARIANTS.map((variant) => (
+        <Listbox
+          key={variant}
+          variant={variant}
+          label={variant}
+          options={[
+            { value: "itoku", label: "Itoku market" },
+            { value: "oje", label: "Oje market" },
+          ]}
+        />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding and text of the options, and the text around the list, from `xs` to `3xl`. The default is `md`:
+
+```tsx preview
+import { Listbox } from "@/ui/composites/listbox";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-xs gap-4">
+      {SIZES.map((size) => (
+        <Listbox
+          key={size}
+          size={size}
+          label={size}
+          options={[
+            { value: "itoku", label: "Itoku market" },
+            { value: "oje", label: "Oje market" },
+          ]}
+        />
+      ))}
     </div>
   );
 }
@@ -232,39 +409,55 @@ export function English() {
 
 Listbox handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It follows the WAI-ARIA listbox pattern: a `listbox` of `option`s named by `label`, with `aria-multiselectable` for `multiple`, and `aria-selected` on each option.
-- The list is one Tab stop. Focus stays on it and points at the active option through `aria-activedescendant`, which starts on the first chosen option.
-- The active option shows a tint and an inset ring in your theme's focus color, and a chosen one a check and a heavier weight, so neither rests on color alone.
-- The type requires a `label` or an `aria-label`, so the list always has a name.
+- The list has the `listbox` role and is one <kbd>Tab</kbd> stop. Focus stays on the list while the keys move through the options, and `aria-activedescendant` tells screen readers which one they're on.
+- Moving to an option doesn't choose it, so the reader can look through the list without changing anything.
+- Screen readers read the description and the error as the list's description, along with any `aria-describedby` you pass.
+- A chosen option has a check mark and heavier text, and the one the keys are on has an outline. Color is never the only sign.
+- A group's heading names the group, and `multiple` sets `aria-multiselectable`.
 
 Your part:
 
-- Write a `label` that says what the options choose, such as "Market".
-- Keep the list short enough to scan, and use [Combobox](/docs/composites/combobox) when the reader would rather type.
+- Add `aria-hidden` to an option's icon, since its label already names it.
+- Keep links, buttons, and other controls out of an option's `label` and `description`. The keys can't reach them, and a click anywhere on the option chooses it.
+- Say in the label or the description when the list needs an answer, because Listbox has no required marker.
 
 ### Keyboard
 
-| Key                                        | What it does                                                  |
-| ------------------------------------------ | ------------------------------------------------------------- |
-| <kbd>Tab</kbd>                             | Moves into the list, then out of it.                          |
-| <kbd>ArrowDown</kbd> or <kbd>ArrowUp</kbd> | Moves to the next or previous option, skipping disabled ones. |
-| <kbd>Home</kbd> or <kbd>End</kbd>          | Moves to the first or last option.                            |
-| <kbd>Page Down</kbd> or <kbd>Page Up</kbd> | Moves ten options.                                            |
-| <kbd>Space</kbd> or <kbd>Enter</kbd>       | Chooses the active option, or with `multiple`, toggles it.    |
-| A letter                                   | Moves to the next option that starts with it.                 |
+These keys reach the list, move through it, and choose from it:
+
+| Key                                      | What it does                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                           | Moves focus to the list, starting on its chosen option, or its first. Skips a disabled list. |
+| Up and down arrows                       | Moves to the previous or next option, and stops at the ends.                                 |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | Moves ten options back or forward.                                                           |
+| <kbd>Home</kbd>, <kbd>End</kbd>          | Moves to the first or last option.                                                           |
+| Letters                                  | Moves to the first option that starts with what's typed.                                     |
+| <kbd>Space</kbd>, <kbd>Enter</kbd>       | Chooses the option the keys are on. With `multiple`, chooses it or takes it off.             |
 
 ## Styling
 
-`className` adds your classes to the list, merged with [`cn`](/docs/utilities/cn), so yours win where they clash, and `ref` reaches it. To change every list, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to drop the list's frame:
+`className` adds your classes to the list, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. This list has rounder corners and more space inside. Set its height with `maxHeight`, because a `max-h-` class has no effect:
 
-```css
-[data-slot="listbox"] {
-  border: none;
-  background: transparent;
+```tsx
+<Listbox
+  label="Pick up from"
+  className="rounded-xl p-2"
+  options={[
+    { value: "itoku", label: "Itoku market" },
+    { value: "oje", label: "Oje market" },
+  ]}
+/>
+```
+
+To change every listbox, or a part inside it, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes group headings heavier:
+
+```css title="overrides.css"
+[data-slot="listbox-group-label"] {
+  font-weight: var(--font-weight-semibold);
 }
 ```
 
-Listbox is your own file in `ui/composites/listbox.tsx`, so you can also edit it directly. Its options draw from `listbox-shared.tsx`, which Select and Combobox share. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Listbox is your own file, `listbox.tsx` in your `ui/composites` folder, so you can also edit it there. Its options are drawn by `listbox-shared.tsx` in the same folder, and a change there also reaches Select, Combobox, and CommandMenu. To change Listbox through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -278,17 +471,31 @@ Listbox is your own file in `ui/composites/listbox.tsx`, so you can also edit it
 
 ### Tokens
 
-Listbox reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+Listbox reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                         | Used for                                           |
-| ----------------------------- | -------------------------------------------------- |
-| `--field`, `--border-strong`  | The list's fill and border                         |
-| `--neutral-soft`              | The active option's tint                           |
-| `--border-focus`              | The active option's ring and the list's focus ring |
-| `--accent-text`               | A chosen option's text and check                   |
-| `--text`, `--muted`           | The label, and the descriptions and headings       |
-| `--danger`, `--danger-text`   | The border and message with an error               |
-| `--type-root`, `--type-ratio` | The text sizes at each `size`                      |
+| Token                                         | Used for                                                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--field`                                     | The fill of the `outline` variant                                                                                    |
+| `--neutral-soft`                              | The fill of the `soft` variant, and of the option the pointer or the keys are on                                     |
+| `--border-strong`                             | The list's border                                                                                                    |
+| `--accent`                                    | The list's border on hover                                                                                           |
+| `--border-focus`, `--accent-soft`             | The border and the ring around it on focus. `--border-focus` also outlines the option the pointer or the keys are on |
+| `--danger`, `--danger-soft`                   | The border of a list with an error, and its ring on focus                                                            |
+| `--danger-text`                               | The error message                                                                                                    |
+| `--accent-text`                               | A chosen option, and its check mark                                                                                  |
+| `--border`                                    | The line between groups                                                                                              |
+| `--text`                                      | The label                                                                                                            |
+| `--muted`                                     | The descriptions, and a group's heading                                                                              |
+| `--subtle`                                    | Disabled options                                                                                                     |
+| `--radius`                                    | The corners of the list and its options                                                                              |
+| `--density`                                   | The padding and the gaps                                                                                             |
+| `--type-root`, `--type-ratio`, `--type-floor` | The text size at each `size`. `--type-floor` sets only the description and the error at `xs`                         |
+| `--font-weight-medium`                        | The weight of the label and a group's heading                                                                        |
+| `--font-weight-semibold`                      | The weight of a chosen option                                                                                        |
+
+Set the fill, border, and focus colors of the list in your theme. `--field`, `--border-strong`, `--accent`, `--accent-soft`, and `--danger-soft` do nothing when you set them on one listbox or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead.
+
+`--radius`, `--type-root`, `--type-ratio`, and `--type-floor` do nothing when you set them on one listbox or an area. Set the step it uses instead, such as `--radius-md` or `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
 
 ### Types and exports
 
@@ -298,9 +505,15 @@ Listbox reads these tokens from your [theme](/docs/theming/themes). The [Token r
 
 <Cards>
   <Card title="Select" href="/docs/composites/select">
-    One value from a list that opens.
+    The same list, opened from a field, for one choice.
   </Card>
   <Card title="Combobox" href="/docs/composites/combobox">
-    A list the reader narrows by typing.
+    A field that narrows a long list as the reader types.
+  </Card>
+  <Card title="CheckboxGroup" href="/docs/base/checkbox-group">
+    A few options to tick, each with its own box.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
   </Card>
 </Cards>

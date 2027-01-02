@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** Kbd's props, plus a `<kbd>`'s attributes. */
+/** Kbd's props, plus every `<kbd>` attribute. */
 export interface KbdProps extends ComponentProps<"kbd"> {
-  /** The words a screen reader says in place of the key's symbol, such as "Command" for ⌘. The symbol stays on screen. */
+  /** What a screen reader says in place of the key's symbol, such as "Command" for ⌘. The symbol stays on screen. Leave it out when the key shows a word. */
   label?: string;
 }
 

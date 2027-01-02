@@ -42,7 +42,7 @@ const meta = {
     items: {
       control: "object",
       description:
-        "The panels, in the order they show, each with an `id`, a `title` and its `content`",
+        "The panels, in order, each with an `id`, a `title`, and its `content`",
     },
     variant: {
       control: "select",
@@ -53,7 +53,7 @@ const meta = {
     chevron: {
       control: false,
       description:
-        "The icon at the end of every title, in place of the chevron",
+        "The icon at the end of every title, in place of the chevron. It turns upside down while a panel is open",
     },
     size: {
       control: "select",
@@ -63,17 +63,19 @@ const meta = {
     radius: {
       control: "select",
       options: [...RADIUS_STEPS],
-      description: "The corners of each panel, from `none` to `full`",
+      description:
+        "The corners of each `separated` panel, or of the border around an `outline` accordion",
     },
     headingLevel: {
       control: "select",
       options: [2, 3, 4, 5, 6],
       description:
-        "The level of each title's heading. Match it to your page outline",
+        "The level of every title's heading, one under the heading that the accordion sits under",
     },
     exclusive: {
       control: "boolean",
-      description: "Lets only one panel open at a time",
+      description:
+        "Lets only one panel open at a time, so opening one closes the others",
     },
   },
   parameters: { layout: "padded" },

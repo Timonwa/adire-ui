@@ -1,14 +1,16 @@
 ---
-title: "Design tokens for Figma"
+title: "Take your theme into Figma"
 sidebarTitle: "Figma variables"
-description: "Turn your theme into Figma variables with a mode each for light, dark and high contrast, so designs and code use the same colors and sizes."
+description: "Export any theme as Figma variables with `theme tokens`, with modes for light, dark, and high contrast, so designs use the same values as your app."
 ---
 
-Any theme can go into Figma as variables, whether Adire UI ships it or you made it. You get one collection with four modes: light, dark, and high contrast for each.
+Adire UI can write a theme as Figma variables, so a designer picks the same `accent` or `radius` your components use. There's one file for each mode: light, dark, light with high contrast, and dark with high contrast.
+
+In Figma, give each file a collection of its own, which works on every plan. On a paid plan, one collection can hold all four as modes instead, so a design can switch between them. [Figma's plans page](https://help.figma.com/hc/en-us/articles/360040328273-Figma-plans-and-features) lists how many modes each plan allows.
 
 ## Get the files
 
-Figma needs one file for each mode. Get them from your app or from the theme builder.
+Get all four files from your app, or from the theme builder if you have no app yet.
 
 ### From your app
 
@@ -18,49 +20,77 @@ In your app's folder, run:
 npx adire-ui theme tokens
 ```
 
-The command lists the files, asks, then writes them to `figma-tokens/<theme>/`. It uses your active theme, with any edits you've made to it. To write another one, name it, such as `npx adire-ui theme tokens brand`.
+It lists the files, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It reads your active theme's file, including edits you made by hand, and writes four files to `figma-tokens/<theme>/`, in a folder named after the theme:
 
-The theme has to be in your app. To get the files for one of Adire UI's themes without switching to it, install it first:
-
-```bash
-npx adire-ui theme ocean --no-switch
-npx adire-ui theme tokens ocean
+```text
+figma-tokens/default/light.tokens.json
+figma-tokens/default/dark.tokens.json
+figma-tokens/default/light-high-contrast.tokens.json
+figma-tokens/default/dark-high-contrast.tokens.json
 ```
 
-To write them to a different folder, add `--output <folder>`.
+To export another theme in your app, name it: `npx adire-ui theme tokens ocean`. To put the files somewhere else, add `--output <folder>`, with the folder's path in place of `<folder>`.
 
 ### From the theme builder
 
-In the [theme builder](/builder), select **Get code**, then **Figma variables**, then **Download files**. Unzip the download.
+1. In the [theme builder](/builder), make a theme or open one.
+2. Select **Get code**, then **Figma variables**.
+3. Select **Download for Figma**, and unzip the download.
 
 ## Import them into Figma
 
-1. In Figma, open the Variables view.
-2. Create a new, empty collection.
-3. Drag all four files into it together. Each one becomes a mode.
+Import the files one at a time. Bringing in all four together can leave you with only one of them.
 
-Drag them in, rather than using the Import button. That button updates a single mode and doesn't create the others.
+### A collection for each mode
 
-## Update them after a theme changes
+1. In your Figma file, open the **Variables** view.
+2. Create a collection, and name it after the mode, such as `light`.
+3. Import that mode's file into it, such as `light.tokens.json`, or drag that one file in.
+4. Do the same for each of the other modes you design in, with a new collection each time.
 
-Run `npx adire-ui theme tokens` again. It rewrites only the files that differ, and says so when nothing has changed. Then use Figma's Import button to bring in each changed file, which updates that one mode.
+A design uses the variables of the collection you pick from, and can't switch from one collection to another.
 
-## What you'll find in Figma
+### One collection with four modes
 
-The names follow your theme's, split into groups: `accent/strong` in Figma is `--accent-strong` in code. A token that shares its name with a group is called `base` there, so `--accent` is `accent/base`. A role points at its ramp step, as it does in your theme.
+This needs a paid plan.
 
-- **Colors** are sRGB.
-- **Sizes**, such as corners and spacing, are in pixels.
-- **Durations** are in seconds.
-- **Fonts** hold only the first font in each stack, since Figma takes one.
+1. In your Figma file, open the **Variables** view.
+2. Create a collection, and name it after your theme.
+3. Import `light.tokens.json` into it.
+4. Select **New variable mode** beside the column headers three times, and name the new modes `dark`, `light-high-contrast`, and `dark-high-contrast`. Each starts as a copy of the first.
+5. Right-click the `dark` mode, choose **Import mode**, and select `dark.tokens.json`.
+6. Do the same for the two high contrast modes, each with its own file.
 
-Shadows and easing curves aren't there, because Figma has no variable type for them.
+## Update them after the theme changes
+
+1. Run `npx adire-ui theme tokens` again. It rewrites only the files that changed.
+2. In Figma, right-click the mode that changed and choose **Import mode**.
+3. Select that mode's file.
+
+Figma updates the variables that have the same name, so your designs pick up the new values.
+
+## Find a variable in Figma
+
+The names are the ones in your theme, with a group for each part. `--accent-strong` is `accent/strong`. When a name is also the start of other names, the variable itself is called `base`, so `--accent` is `accent/base`.
+
+Figma can hold some kinds of value and not others:
+
+| In your theme                                  | In Figma                                                                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Colors                                         | Colors. A role such as `accent/base` points at its shade, such as `color/primary/700`, as it does in code. |
+| Corners, spacing, and text sizes               | Numbers, in pixels. A heading that grows with the window has its largest size.                             |
+| Fonts                                          | The name of the first font. Themes that use the device's font say `system-ui`, which Figma doesn't have.   |
+| Durations                                      | Numbers, in seconds.                                                                                       |
+| Font weights and line heights                  | Numbers.                                                                                                   |
+| Shadows, easing, gradients, and letter spacing | Nothing. Figma has no variable for them, so make a style by hand if you need one.                          |
+
+`theme tokens` reads the theme file only. A font you name in `--font-family`, or a change in `overrides.css`, isn't in the files. To have your font in Figma, [put it in the theme](/docs/theming/fonts#put-the-font-in-the-theme-instead).
 
 ## Use the tokens in another tool
 
-Adire UI's repository has a [`.tokens.json` file for each theme it ships](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/tokens), in the [Design Tokens format](https://www.designtokens.org/TR/2025.10/format/), for tools such as Style Dictionary. Each file holds all four modes. Where the format holds only part of a value, such as a heading size that follows the window, `$extensions` has its CSS.
+For a tool that reads the [Design Tokens format](https://www.designtokens.org/tr/2025.10/format/), Adire UI's repository has [one `.tokens.json` file for each theme it comes with](https://github.com/Timonwa/adire-ui/tree/main/packages/registry/tokens). Each holds all four modes, and includes the shadows, easing, and gradients that Figma can't.
 
 ## Next steps
 
-- [Make your own theme](/docs/theming/make-your-own): build the theme before you take it into Figma.
-- [Token reference](/docs/theming/tokens): what each token is for.
+- [Make your own theme](/docs/theming/make-your-own) before you bring it into Figma.
+- [`theme tokens`](/docs/cli/theme#write-figma-variables) lists the command's options.

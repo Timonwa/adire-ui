@@ -66,7 +66,7 @@ const meta = {
     onValueChange: {
       control: false,
       description:
-        "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` after a form reset",
+        "Called with an option's `value` when the reader chooses a different one, with an empty string when they clear the field, and with the starting value after a form reset",
     },
     hint: {
       control: "text",
@@ -111,7 +111,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The field's height, padding and text size together, on Input's steps",
+        "The field's height, padding, and text size together, on Input's steps",
     },
     maxHeight: {
       control: "text",
@@ -136,7 +136,8 @@ const meta = {
     },
     clearable: {
       control: "boolean",
-      description: "Shows a button that clears the choice",
+      description:
+        "Shows a button that clears the choice while something is chosen",
     },
     clearLabel: {
       control: "text",

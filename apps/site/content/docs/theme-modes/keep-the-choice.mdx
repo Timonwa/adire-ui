@@ -1,56 +1,137 @@
 ---
-title: "Keep the reader's choice"
-description: "The browser remembers the mode a reader picks. Change the key it's saved under, or keep it in a cookie or an account so it follows them between devices."
+title: "Save the mode someone chooses"
+sidebarTitle: "Save the choice"
+description: "The browser remembers light, dark, or system for you. Save it to an account so it follows people to other devices, or in a cookie so your server knows it."
 ---
 
-When a reader picks light, dark or system mode, the browser saves it in `localStorage` and the next page opens in it. That needs no code. Each browser remembers its own choice, though, and your server never sees it.
+When someone picks a mode with [`ThemeModeToggle`](/docs/theme-modes/theme-mode-toggle), their browser remembers it, and every page opens in that mode from then on. You write no code for that, and most apps need nothing more.
 
-Keep the choice on your server instead when it should follow the reader to another device, or when the server's HTML depends on the mode.
+Do more when you need one of these:
+
+| What you need                                                     | What to do                                           |
+| ----------------------------------------------------------------- | ---------------------------------------------------- |
+| Open in a mode other than the device's                            | [Change the default](#change-the-default-or-the-key) |
+| Keep two apps on one address from sharing a choice                | [Change the key](#change-the-default-or-the-key)     |
+| Have the choice follow someone to their other devices             | [Save it to their account](#save-it-to-an-account)   |
+| Know the mode on your server, or share it between your subdomains | [Save it in a cookie](#save-it-in-a-cookie)          |
 
 ## What the browser saves
 
-[ThemeModeProvider](/docs/theme-modes/theme-mode-provider) saves one word, `light`, `dark` or `system`, under the key `adire-ui-mode`:
+[`ThemeModeProvider`](/docs/theme-modes/theme-mode-provider) saves one word in the browser's `localStorage`, under the key `adire-ui-mode`:
 
-- **Nothing is saved until the reader picks a mode.** A reader who never does gets your default, so a new default reaches them.
-- **`system` is saved as `system`**, not as the mode it was showing. The reader keeps following their device.
-- **A browser that blocks storage still works.** The choice lasts until the page is reloaded or closed, and then the default applies again.
+- **Nothing is saved until someone chooses.** Until then they get your default, so if you change the default, they get the new one.
+- **System is saved as `system`**, not as light or dark. The page goes on following their device.
+- **If the browser blocks storage, the choice lasts until the page closes or reloads.** Nothing breaks.
 
-## Change the key or the default
+## Change the default or the key
 
-Change the key when two apps on one domain should each keep their own choice. Change the default to open in a mode other than the device's.
-
-The script in `<head>` and the provider both read these, so change them together. In a server-rendered app, pass the same props to each:
+The script in `<head>` reads the choice first and the provider reads it again once the page is running, so both need the same settings. In an app with `ThemeModeScript`, pass them to the script:
 
 ```tsx
-<ThemeModeScript storageKey="pattern-book-mode" defaultMode="dark" />
+<ThemeModeScript defaultMode="dark" storageKey="pattern-book-mode" />
 ```
 
+Then pass the same ones to the provider:
+
 ```tsx
-<ThemeModeProvider storageKey="pattern-book-mode" defaultMode="dark">
+<ThemeModeProvider defaultMode="dark" storageKey="pattern-book-mode">
   {children}
 </ThemeModeProvider>
 ```
 
-An app rendered only in the browser has `adire-ui-mode.js` in its public folder in place of ThemeModeScript. Open that file and change `"adire-ui-mode"` to your key and `d="system"` to your default.
+Leave out the one you aren't changing. `defaultMode` is `light`, `dark`, or `system`.
 
-## Keep it in a cookie
+An app rendered only in the browser has the script as a file, `adire-ui-mode.js` in its public folder. In that file, change `d="system"` to your default, such as `d="dark"`, and `"adire-ui-mode"` to your key.
 
-Your server reads the cookie and passes the choice to the script and the provider as `mode`. Your code writes the cookie when the choice changes. With `mode` set, neither one uses `localStorage`.
+## Save it to an account
 
-These steps are for a Next.js app with [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) installed. In another framework, only the place you read the cookie differs.
+Let the browser go on saving the choice, and send a copy to your server. This works in every kind of app, and pages still open without a flash.
 
-1. Create a client component that holds the choice and writes the cookie:
+1. Save each new choice. `onModeChange` runs every time someone picks a mode:
 
-   ```tsx title="src/app/mode-provider.tsx"
+   ```tsx title="src/components/mode-provider.tsx"
+   "use client";
+
+   import type { ReactNode } from "react";
+   import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
+   import type { ThemeMode } from "@/ui/base/theme-mode-script";
+
+   function saveToAccount(mode: ThemeMode) {
+     fetch("/api/account/mode", {
+       method: "PUT",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ mode }),
+     }).catch(() => {
+       // The browser has the choice too, so a failed save isn't shown.
+     });
+   }
+
+   export function ModeProvider({ children }: { children: ReactNode }) {
+     return (
+       <ThemeModeProvider onModeChange={saveToAccount}>
+         {children}
+       </ThemeModeProvider>
+     );
+   }
+   ```
+
+   `/api/account/mode` stands for an endpoint of your own that saves the mode for the person who's signed in.
+
+2. Where your app finishes signing someone in, apply the mode from their account. `setMode` comes from `useThemeMode`, in any component inside the provider:
+
+   ```tsx
+   import { useThemeMode } from "@/ui/base/theme-mode-provider";
+   import type { ThemeMode } from "@/ui/base/theme-mode-script";
+
+   const { setMode } = useThemeMode();
+
+   function handleSignedIn(account: { mode: ThemeMode }) {
+     setMode(account.mode);
+   }
+   ```
+
+   `setMode` changes the page and saves the choice in this browser, so later pages open in it.
+
+3. On a device people share, forget the choice when they sign out. Call `resetMode`, also from `useThemeMode`, after the sign-out finishes. Called earlier, it saves the default mode to their account.
+
+Someone who changes the mode on one device sees it on another the next time they sign in there.
+
+## Save it in a cookie
+
+A browser sends cookies with each request, so your server knows the choice before it renders the page. Your app then keeps the choice itself: you pass it as `mode` to the script and the provider, and neither uses `localStorage`.
+
+This needs a server that renders each page when it's asked for. A page built ahead of time is the same file for everyone, so it can't read a cookie. Leave those in `localStorage`, which already opens them in the right mode.
+
+### Read and write the cookie
+
+1. Create a file that reads the mode from a request's `Cookie` header and saves a new one. A cookie can hold anything, so it accepts only a real mode:
+
+   ```ts title="src/lib/mode-cookie.ts"
+   import { THEME_MODES, type ThemeMode } from "@/ui/base/theme-mode-script";
+
+   export function readModeCookie(
+     cookieHeader: string | null | undefined,
+   ): ThemeMode {
+     const saved = cookieHeader?.match(/(?:^|;\s*)adire-ui-mode=(\w+)/)?.[1];
+     return THEME_MODES.find((mode) => mode === saved) ?? "system";
+   }
+
+   export function saveModeCookie(mode: ThemeMode) {
+     document.cookie = `adire-ui-mode=${mode}; path=/; max-age=31536000; samesite=lax`;
+   }
+   ```
+
+   The cookie lasts a year. To share it between subdomains, such as `shop.example.com` and `www.example.com`, add `; domain=example.com` with your own domain.
+
+2. Create a provider that starts from the cookie's mode and saves each new choice:
+
+   ```tsx title="src/components/mode-provider.tsx"
    "use client";
 
    import { useState, type ReactNode } from "react";
    import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
    import type { ThemeMode } from "@/ui/base/theme-mode-script";
-
-   function saveCookie(mode: ThemeMode) {
-     document.cookie = `adire-ui-mode=${mode}; path=/; max-age=31536000; samesite=lax`;
-   }
+   import { saveModeCookie } from "@/lib/mode-cookie";
 
    export function ModeProvider({
      initialMode,
@@ -66,7 +147,7 @@ These steps are for a Next.js app with [ThemeModeToggle](/docs/theme-modes/theme
          mode={mode}
          onModeChange={(next) => {
            setMode(next);
-           saveCookie(next);
+           saveModeCookie(next);
          }}
        >
          {children}
@@ -75,62 +156,170 @@ These steps are for a Next.js app with [ThemeModeToggle](/docs/theme-modes/theme
    }
    ```
 
-2. In your root layout, read the cookie and pass the choice to both. A cookie can hold anything, so check the value first:
+3. In your root layout, read the cookie and pass the mode to both `ThemeModeScript` and `ModeProvider`. The next sections show that for each framework.
 
-   ```tsx title="src/app/layout.tsx"
-   import { cookies } from "next/headers";
-   import type { ReactNode } from "react";
-   import {
-     ThemeModeScript,
-     type ThemeMode,
-   } from "@/ui/base/theme-mode-script";
-   import { ModeProvider } from "./mode-provider";
-   import "./globals.css";
+4. Choose a mode in your app and reload. The page opens in it, and your browser's developer tools show an `adire-ui-mode` cookie.
 
-   export default async function RootLayout({
-     children,
-   }: {
-     children: ReactNode;
-   }) {
-     const saved = (await cookies()).get("adire-ui-mode")?.value;
-     const mode: ThemeMode =
-       saved === "light" || saved === "dark" ? saved : "system";
+Keep the script. When the choice is `system`, only the browser knows whether the device is light or dark.
 
-     return (
-       <html suppressHydrationWarning lang="en">
-         <head>
-           <ThemeModeScript mode={mode} />
-         </head>
-         <body>
-           <ModeProvider initialMode={mode}>{children}</ModeProvider>
-         </body>
-       </html>
-     );
-   }
-   ```
+### In Next.js
 
-   Reading a cookie makes Next.js render the page for each request, rather than once when you build.
+Read the header in your root layout:
 
-   If your `next.config.ts` sets `cacheComponents: true`, the build stops here, because the whole page now waits for the cookie. Add this line to the layout to allow it:
+```tsx title="src/app/layout.tsx" {2,4-5,13,18,21}
+import type { ReactNode } from "react";
+import { headers } from "next/headers";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+import { ModeProvider } from "@/components/mode-provider";
+import { readModeCookie } from "@/lib/mode-cookie";
+import "./globals.css";
 
-   ```tsx
-   export const instant = false;
-   ```
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const mode = readModeCookie((await headers()).get("cookie"));
 
-   In the root layout, it also turns off Next.js's check that each page has a static shell. If your app relies on static shells, leave the choice in `localStorage`.
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeModeScript mode={mode} />
+      </head>
+      <body>
+        <ModeProvider initialMode={mode}>{children}</ModeProvider>
+      </body>
+    </html>
+  );
+}
+```
 
-3. Render a ThemeModeToggle on a page, pick a mode and reload. The page opens in that mode. Your browser's developer tools show the choice in an `adire-ui-mode` cookie, and nothing in `localStorage`.
+Every page is now rendered for each request, because Next.js can't build a page ahead of time when its layout reads the request. With `cacheComponents` on, as in a new app, it reports an error for the same reason until you add `export const instant = false;` to this layout. If your pages need to be static, keep the choice in `localStorage`.
 
-The script still runs in the browser, because only the browser knows what `system` means on the reader's device.
+### In React Router
 
-## Keep it in the reader's account
+Read the header in the root route's `loader`, then use it in `Layout`. Keep the rest of the file as it is:
 
-Follow the cookie steps with two changes. In the layout, read the choice from the reader's account. In `onModeChange`, save it there.
+```tsx title="app/root.tsx"
+import type { ReactNode } from "react";
+import { useRouteLoaderData } from "react-router";
+import { ModeProvider } from "~/components/mode-provider";
+import { readModeCookie } from "~/lib/mode-cookie";
+import { ThemeModeScript } from "~/ui/base/theme-mode-script";
+import type { Route } from "./+types/root";
 
-Keep writing the cookie as well if signed-out pages should open in the same mode.
+export function loader({ request }: Route.LoaderArgs) {
+  return { mode: readModeCookie(request.headers.get("Cookie")) };
+}
+
+export function Layout({ children }: { children: ReactNode }) {
+  const mode = useRouteLoaderData<typeof loader>("root")?.mode ?? "system";
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeModeScript mode={mode} />
+        {/* Your meta tags and links */}
+      </head>
+      <body>
+        <ModeProvider initialMode={mode}>{children}</ModeProvider>
+        {/* Your scripts */}
+      </body>
+    </html>
+  );
+}
+```
+
+The two files you created go in `app/` instead of `src/`, and import from `~/` instead of `@/`. React Router runs no loaders for an address that doesn't exist, so that error page follows the device, whatever someone chose.
+
+### In TanStack Start
+
+Read the header in a server function, and call it from the root route's `loader`. Keep the rest of the file as it is:
+
+```tsx title="src/routes/__root.tsx"
+import type { ReactNode } from "react";
+import { createRootRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { ModeProvider } from "@/components/mode-provider";
+import { readModeCookie } from "@/lib/mode-cookie";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+
+const getMode = createServerFn().handler(async () =>
+  readModeCookie(getRequestHeader("cookie")),
+);
+
+export const Route = createRootRoute({
+  // Your head options
+  loader: () => getMode(),
+  // Once is enough: the provider keeps the choice after the first page.
+  staleTime: Infinity,
+  shellComponent: RootDocument,
+});
+
+function RootDocument({ children }: { children: ReactNode }) {
+  const mode = Route.useLoaderData();
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeModeScript mode={mode} />
+        {/* Your head content */}
+      </head>
+      <body>
+        <ModeProvider initialMode={mode}>{children}</ModeProvider>
+        {/* Your scripts */}
+      </body>
+    </html>
+  );
+}
+```
+
+### In Astro
+
+Read the header in your layout. The toggle and its provider go in one component, and that component gets the mode as a prop:
+
+```tsx title="src/components/ModeControls.tsx"
+import { ModeProvider } from "@/components/mode-provider";
+import type { ThemeMode } from "@/ui/base/theme-mode-script";
+import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
+
+export function ModeControls({ initialMode }: { initialMode: ThemeMode }) {
+  return (
+    <ModeProvider initialMode={initialMode}>
+      <ThemeModeToggle />
+    </ModeProvider>
+  );
+}
+```
+
+Render it in the layout with `client:load`:
+
+```astro title="src/layouts/Layout.astro" {2-3,7,12,15}
+---
+import { ModeControls } from "@/components/ModeControls";
+import { readModeCookie } from "@/lib/mode-cookie";
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+import "../styles/global.css";
+
+const mode = readModeCookie(Astro.request.headers.get("cookie"));
+---
+
+<html lang="en">
+  <head>
+    <ThemeModeScript mode={mode} />
+  </head>
+  <body>
+    <ModeControls initialMode={mode} client:load />
+    <slot />
+  </body>
+</html>
+```
+
+Astro builds pages ahead of time unless you tell it not to. Set up [on-demand rendering](https://docs.astro.build/en/guides/on-demand-rendering/) for the pages that use this layout.
 
 ## Next steps
 
-- [ThemeModeProvider](/docs/theme-modes/theme-mode-provider): save to `sessionStorage` or a store of your own, or go back to the default from a button.
-- [ThemeModeScript](/docs/theme-modes/theme-mode-script#use-the-other-helpers): the functions that read and save the choice outside React.
-- [Set up modes](/docs/theme-modes): how the script, your theme and the provider work together.
+- [ThemeModeProvider](/docs/theme-modes/theme-mode-provider) can also save to a store of your own, or show one page in a fixed mode.
+- [ThemeModeScript](/docs/theme-modes/theme-mode-script) has the functions that read and save the choice without React.
+- [Light and dark mode](/docs/theme-modes#how-it-works) explains how the script, the theme, and the provider fit together.

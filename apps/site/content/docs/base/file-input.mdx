@@ -1,8 +1,309 @@
 ---
 title: "FileInput"
-description: "Coming soon."
+description: "A field one line tall for choosing files, on the browser's own file picker, with a label, a description, and an error."
 ---
+
+```tsx preview
+import { FileInput } from "@/ui/base/file-input";
+
+export default function PhotoOfTheCloth() {
+  return (
+    <div className="w-full max-w-sm">
+      <FileInput
+        label="Photo of the cloth"
+        name="photo"
+        accept="image/*"
+        description="A JPG or PNG, up to 5 MB."
+      />
+    </div>
+  );
+}
+```
 
 ## Install
 
 <Install item="file-input" />
+
+Import it from your `ui` folder:
+
+```tsx
+import { FileInput } from "@/ui/base/file-input";
+```
+
+## Usage
+
+Give the field a `label`, a `name` for the form to submit the file under, and the kinds of file you accept:
+
+```tsx
+<FileInput
+  label="Photo of the cloth"
+  name="photo"
+  accept="image/*"
+  description="A JPG or PNG, up to 5 MB."
+/>
+```
+
+The browser writes the button's text and the name of the chosen file, in the reader's language.
+
+These are the props most apps set:
+
+- `label` is the text above the field, and the field's name for screen readers. To leave it out, pass an `aria-label`, or an `id` that a [Label](/docs/base/label) of your own points at. The type refuses a field with none of the three.
+- `accept` lists the kinds of file the picker offers, such as `image/*` or `.pdf,.docx`. The reader can still choose another kind, so check the file as well.
+- `description` is a line under the field that says what you accept.
+- `multiple` lets the reader choose several files at once.
+- `onFilesChange` runs with the chosen files as an array. Use it to check or preview them, as in [Check the size](#check-the-size).
+- `required` stops the browser from submitting the form without a file, and adds an asterisk after the label.
+
+FileInput has no `value`, because a browser doesn't let a page choose a reader's files. It's built on [Input](/docs/base/input) and also takes its `hint` and `wrapperClassName`. Every other `<input>` attribute goes to the input, and so do `ref` and `className`.
+
+A server component can render FileInput, but can't pass it a handler such as `onFilesChange`. [Server components](/docs/guides/server-components) covers where handlers go.
+
+### Send the files
+
+FileInput doesn't upload anything. The files go with the form, so read them from its data where you handle the submit. The form here ends with a [Button](/docs/base/button), which you add with `npx adire-ui add button`:
+
+```tsx
+<form
+  onSubmit={(event) => {
+    event.preventDefault();
+    const photo = new FormData(event.currentTarget).get("photo");
+    if (photo instanceof File && photo.size > 0) {
+      // Send the photo to your server
+    }
+  }}
+>
+  <FileInput label="Photo of the cloth" name="photo" accept="image/*" />
+  <Button type="submit">Add the cloth</Button>
+</form>
+```
+
+With no file chosen, the browser still submits an empty one, which is why the code checks `size`. In a form that goes straight to an address, with no handler, set `encType="multipart/form-data"` on the form, or only the file's name is sent.
+
+## When to use it
+
+Use FileInput for a file or two in a form with other fields, such as a photo or a receipt. This does a nearby job:
+
+- **[FileUpload](/docs/composites/file-upload)** is a larger area to drop files on. It checks their kind, size, and number for you, and lists them with a button to remove each one.
+
+## Examples
+
+### Take several files
+
+With `multiple`, the reader can choose several files in the picker, and the browser shows how many. Choosing again replaces the first choice instead of adding to it:
+
+```tsx preview
+import { FileInput } from "@/ui/base/file-input";
+
+export default function Multiple() {
+  return (
+    <div className="w-full max-w-sm">
+      <FileInput
+        label="Photos of the cloth"
+        name="photos"
+        accept="image/*"
+        description="The whole cloth, and the border up close."
+        multiple
+      />
+    </div>
+  );
+}
+```
+
+Read them from a form with `formData.getAll("photos")`.
+
+### Check the size
+
+Check the files in `onFilesChange`, and pass a message to `error` when one won't do. Here, choose a file over 5 MB to see it:
+
+```tsx preview
+import { useState } from "react";
+import { FileInput } from "@/ui/base/file-input";
+
+const MAX_SIZE = 5 * 1024 * 1024;
+
+export default function CheckTheSize() {
+  const [error, setError] = useState("");
+
+  return (
+    <div className="w-full max-w-sm">
+      <FileInput
+        label="Photo of the cloth"
+        description="Up to 5 MB."
+        error={error}
+        onFilesChange={(files) => {
+          const isTooBig = files.some((file) => file.size > MAX_SIZE);
+          setError(isTooBig ? "That file is over 5 MB. Choose another." : "");
+        }}
+      />
+    </div>
+  );
+}
+```
+
+`error` doesn't stop the form from submitting, so check again when it does, and on your server.
+
+Resetting the form empties the field without calling `onFilesChange`. If you keep the files or a message in state, clear them in the form's `onReset`.
+
+### Turn the field off
+
+`disabled` fades the field and stops it from opening. <kbd>Tab</kbd> skips it, and the form leaves it out:
+
+```tsx preview
+import { FileInput } from "@/ui/base/file-input";
+
+export default function Disabled() {
+  return (
+    <div className="w-full max-w-sm">
+      <FileInput
+        label="Receipt"
+        description="You can add a receipt once the order is paid."
+        disabled
+      />
+    </div>
+  );
+}
+```
+
+### Choose how it's painted
+
+`variant` is `outline` by default, which draws a border. `soft` fills the field with a tint and no border:
+
+```tsx preview
+import { FileInput } from "@/ui/base/file-input";
+
+const VARIANTS = ["outline", "soft"] as const;
+
+export default function Variants() {
+  return (
+    <div className="grid w-full max-w-sm gap-5">
+      {VARIANTS.map((variant) => (
+        <FileInput key={variant} variant={variant} label={variant} />
+      ))}
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the height, the padding, and the text together, from `xs` to `3xl`. The default is `md`. Each step is as tall as an [Input](/docs/base/input) at the same step:
+
+```tsx preview
+import { FileInput } from "@/ui/base/file-input";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      {SIZES.map((size) => (
+        <FileInput key={size} size={size} label={size} />
+      ))}
+    </div>
+  );
+}
+```
+
+## Accessibility
+
+FileInput handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
+
+- The label is tied to a native `<input type="file">`, so it names the field. The browser provides the keys, the picker, and what screen readers say about the chosen files.
+- Screen readers read the hint, the description, and the error as the field's description, along with any `aria-describedby` you pass.
+- `error` sets `aria-invalid`, and its message is text, so color isn't the only sign.
+- `required` is the native attribute, which screen readers announce. They skip the asterisk.
+
+Your part:
+
+- Say which files you accept in the description, because the picker doesn't explain why some are missing.
+- After a failed submit, move focus to the first field with an error. A message that appears isn't announced until the reader reaches its field. [Validate a form](/docs/guides/validate-a-form#move-focus-to-the-first-error) shows how.
+
+### Keyboard
+
+These keys come from the browser:
+
+| Key              | What it does                                    |
+| ---------------- | ----------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the field. Skips a disabled one. |
+| <kbd>Space</kbd> | Opens the file picker.                          |
+
+## Styling
+
+`className` adds your classes to the input, and `wrapperClassName` to the box around the whole field. Both are merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Classes that start with `file:` reach the button inside. This gives the button the theme's main color:
+
+```tsx
+<FileInput
+  label="Photo of the cloth"
+  className="file:bg-accent file:text-on-accent hover:file:bg-accent-strong"
+/>
+```
+
+To change every file field, select its slot in your `overrides.css`. [Slots](#slots) has the name, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the text on every button lighter:
+
+```css title="overrides.css"
+[data-slot="file-input"]::file-selector-button {
+  font-weight: var(--font-weight-medium);
+}
+```
+
+FileInput is your own file, `file-input.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+
+## API reference
+
+### Props
+
+<PropsTable item="file-input" />
+
+### Slots
+
+<SlotsTable item="file-input" />
+
+Everything around the input keeps [Input's slots](/docs/base/input#slots), such as `input-field` and `input-error`.
+
+### Tokens
+
+FileInput reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
+
+| Token                                          | Used for                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--accent-soft`                                | The button, and the ring around the field on focus                                                       |
+| `--accent-soft-hover`                          | The button on hover                                                                                      |
+| `--accent-text`                                | The button's text                                                                                        |
+| `--field`                                      | The fill of the `outline` variant                                                                        |
+| `--neutral-soft`                               | The fill of the `soft` variant                                                                           |
+| `--border-strong`                              | The border                                                                                               |
+| `--accent`                                     | The border on hover                                                                                      |
+| `--border-focus`                               | The border on focus                                                                                      |
+| `--danger`, `--danger-soft`                    | The border of a field with an error, and its ring on focus. `--danger` also colors the required asterisk |
+| `--danger-text`                                | The error message                                                                                        |
+| `--text`                                       | The label                                                                                                |
+| `--muted`                                      | The name of the chosen file, and the description                                                         |
+| `--subtle`                                     | The hint                                                                                                 |
+| `--radius`                                     | The corners                                                                                              |
+| `--density`                                    | The height, the padding, and the gaps                                                                    |
+| `--type-root`, `--type-ratio`, `--type-floor`  | The text size at each `size`. `--type-floor` sets only the description and the error at `xs`             |
+| `--font-weight-medium`, `--font-weight-normal` | The weight of the label, and of the hint                                                                 |
+| `--font-weight-semibold`                       | The weight of the button's text                                                                          |
+| `--duration-base`                              | How long the border, the focus ring, and the button's color take to change                               |
+
+Set the button, fill, border, and focus colors in your theme. `--accent-soft`, `--accent-soft-hover`, `--accent-text`, `--field`, `--border-strong`, `--accent`, and `--danger-soft` do nothing when you set them on one field or an area. [Change the colors of text fields and sliders](/docs/theming/overrides#change-the-colors-of-text-fields-and-sliders) says what to set there instead.
+
+`--radius`, the three `--type-` tokens, and `--duration-base` work only in your theme too. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
+### Types and exports
+
+<TypesAndExports item="file-input" />
+
+## Related
+
+<Cards>
+  <Card title="FileUpload" href="/docs/composites/file-upload">
+    An area to drop files on, which checks and lists them.
+  </Card>
+  <Card title="Input" href="/docs/base/input">
+    The text field FileInput is built on.
+  </Card>
+  <Card title="Build a form" href="/docs/guides/forms">
+    Labels, errors, and a submit button together in one form.
+  </Card>
+</Cards>

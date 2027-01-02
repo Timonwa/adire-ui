@@ -1,17 +1,23 @@
 ---
 title: "Use your image component"
-description: "Give Adire UI your framework's image component once, so the pictures in Image and Avatar are resized and converted like the rest of your app's."
+description: "Set your framework's image component once with `ImageProvider`, so the pictures in Image and Avatar load at the size they need."
 ---
 
-Adire UI's [Image](/docs/base/image) and [Avatar](/docs/base/avatar) render a plain `<img>`. If your framework has an image component that resizes and converts files, such as `next/image`, set it once with `ImageProvider` and both use it.
+Adire UI's [Image](/docs/base/image) and [Avatar](/docs/base/avatar) render a plain `<img>`, which loads the file as it is. If your framework has an image component that makes smaller files, such as `next/image`, set it once with `ImageProvider`. Every Image and Avatar then uses it.
 
-You don't need this if your framework has none, or if an image service already resizes your files. Pass the service's address as `src`.
+Skip this guide if your framework has no image component, or if an image service already resizes your files. Pass that service's address as `src`.
+
+`ImageProvider` is in the same file as Image, which Avatar also installs. If your app has neither, add Image:
+
+```bash
+npx adire-ui add image
+```
 
 ## In Next.js
 
-`next/image` needs either a width and height, or `fill`. Adire UI's frames already have a size, so the wrapper here fills the frame unless you give one:
+`next/image` needs a `width` and a `height`, or `fill`, which stretches the picture over the box around it. Image and Avatar draw that box, so the component here uses `fill` unless you give both sizes:
 
-1. Add the wrapper and the provider to a client file:
+1. Add the component and the provider to a client file:
 
    ```tsx title="src/app/providers.tsx"
    "use client";
@@ -21,11 +27,8 @@ You don't need this if your framework has none, or if an image service already r
    import { ImageProvider } from "@/ui/base/image";
 
    function FrameImage(props: ComponentProps<typeof NextImage>) {
-     return props.width && props.height ? (
-       <NextImage {...props} />
-     ) : (
-       <NextImage fill sizes="100vw" {...props} />
-     );
+     if (props.width && props.height) return <NextImage {...props} />;
+     return <NextImage fill sizes="100vw" {...props} />;
    }
 
    export function Providers({ children }: { children: ReactNode }) {
@@ -33,9 +36,15 @@ You don't need this if your framework has none, or if an image service already r
    }
    ```
 
-   If you already have this file for [your router](/docs/guides/connect-your-router#in-nextjs), put one provider inside the other.
+   If this file already holds [your router's link](/docs/guides/connect-your-router#in-nextjs), put one provider inside the other.
 
-2. Wrap the page in `Providers`, in your root layout:
+2. Import `Providers` in your root layout:
+
+   ```tsx title="src/app/layout.tsx"
+   import { Providers } from "./providers";
+   ```
+
+   Then wrap the page in it:
 
    ```tsx title="src/app/layout.tsx"
    <body>
@@ -43,67 +52,118 @@ You don't need this if your framework has none, or if an image service already r
    </body>
    ```
 
-3. For pictures from another site, add its domain to `images.remotePatterns` in `next.config.ts`, as for any `next/image`.
+3. For pictures on another site, allow its address, as for any `next/image`. Add `images` to the config in your `next.config.ts`, and keep the settings already there, because they can include the ones that run Tailwind CSS:
 
-Keep the wrapper even though the build passes without it. `next/image` checks for a size only in development, where it stops with `missing required "width" property`.
+   ```ts title="next.config.ts"
+   import type { NextConfig } from "next";
+
+   const nextConfig: NextConfig = {
+     // Your other settings stay here.
+     images: {
+       remotePatterns: [new URL("https://images.example.com/**")],
+     },
+   };
+
+   export default nextConfig;
+   ```
+
+Don't pass `NextImage` to `ImageProvider` by itself. The types allow it, and the first picture with no size stops the page with `missing required "width" property`.
+
+### Give every picture a shape
+
+With `fill`, the picture no longer sets its box's height. An Image with no `aspect` and no sizes would have no height at all, and nothing would show. Give each one an `aspect`, or its own `width` and `height`:
+
+```tsx
+<Image src="/moon-and-stars.jpg" alt="Moon and stars cloth" aspect="4/3" />
+<Image
+  src="/folded-squares.jpg"
+  alt="Folded squares cloth"
+  width={800}
+  height={600}
+/>
+```
+
+Avatar always has a size, so it needs neither.
 
 ### Load a smaller file
 
-`sizes="100vw"` tells the browser the picture could fill the screen, so it may download more than it needs. Where you know the width, pass it:
+`sizes` tells the browser how wide the picture will be, before the page is laid out. `FrameImage` says `100vw`, the full width of the window, so a small picture loads a larger file than it needs. Where you know the width, pass it:
 
 ```tsx
 <Image
-  src="/olokun.jpg"
-  alt="Olokun cloth, folded"
+  src="/moon-and-stars.jpg"
+  alt="Moon and stars cloth"
   aspect="4/3"
   sizes="(min-width: 48rem) 20rem, 100vw"
 />
 ```
 
+This says 20rem on a window at least 48rem wide, and the full width on a smaller one.
+
+Avatar has no `sizes` prop. Add it with `npx adire-ui add avatar` if you don't have it, and give it a component of its own with `imageAs`, in a client file:
+
+```tsx title="src/app/person-avatar.tsx"
+"use client";
+
+import type { ComponentProps } from "react";
+import NextImage from "next/image";
+import { Avatar } from "@/ui/base/avatar";
+
+function AvatarPhoto(props: ComponentProps<typeof NextImage>) {
+  return <NextImage fill sizes="4rem" {...props} />;
+}
+
+export function PersonAvatar({ name, photo }: { name: string; photo: string }) {
+  return <Avatar name={name} src={photo} imageAs={AvatarPhoto} />;
+}
+```
+
 ## In Astro
 
-Astro's own `<Image>` can't go into `ImageProvider`, because React can't render an Astro component. Resize the file with `getImage()` and pass Adire UI's Image the result:
+Astro's own `<Image>` isn't a React component, so `ImageProvider` can't take it. Make the smaller file with `getImage()`, and pass Adire UI's Image its address. Add this to your page, and keep the page's own layout, or its `<html>` and the import of your stylesheet:
 
 ```astro title="src/pages/index.astro"
 ---
 import { getImage } from "astro:assets";
 import { Image } from "@/ui/base/image";
-import cloth from "../assets/cloth.png";
+import cloth from "../assets/moon-and-stars.png";
 
 const small = await getImage({ src: cloth, width: 384, format: "webp" });
 ---
 
 <Image
   src={small.src}
-  alt="Indigo cloth with white circles"
+  alt="Moon and stars cloth"
   aspect="square"
   wrapperClassName="w-48"
   shimmer={false}
 />
 ```
 
-`shimmer={false}` matters here. Without a `client:` directive, no JavaScript runs to clear the loading shimmer when the picture arrives.
+Keep `shimmer={false}` on an Image with no `client:` directive. The loading shimmer is cleared by JavaScript when the picture arrives, and this page sends none.
+
+`width` is twice the 192 pixels that `w-48` shows, so the picture stays sharp on a high-density screen.
 
 ## In another framework
 
-Pass your framework's image component as `component`, near the root of your app:
+Near the root of your app, pass your framework's image component to `ImageProvider`:
 
 ```tsx
 <ImageProvider component={FrameworkImage}>{children}</ImageProvider>
 ```
 
-It receives the props an `<img>` takes, including `ref`, `onLoad` and `onError`, which Image and Avatar use to know when a picture has loaded or failed. If it needs more than that, wrap it as in the Next.js steps.
+It receives the props an `<img>` takes. Pass all of them on. Image and Avatar use three, `ref`, `onLoad`, and `onError`, to know when the picture has loaded or failed. If it needs a size, write a component around it, as in the Next.js steps.
 
-## Use another component for one picture
+## Use a plain image for one picture
 
-`imageAs` replaces the provider's component for one Image or Avatar. A small SVG gains nothing from resizing, so it can stay a plain `<img>`:
+`imageAs` replaces the provider's component for one Image or Avatar. An SVG gains nothing from resizing, so it can stay an `<img>`:
 
 ```tsx
-<Image imageAs="img" src="/patterns/olokun.svg" alt="The Olokun pattern" />
+<Image imageAs="img" src="/patterns/waves.svg" alt="Stitched waves pattern" />
 ```
 
 ## Next steps
 
-- [Image](/docs/base/image): set a shape, a fallback and how the picture fills its frame.
-- [Image's hook](/docs/base/image#follow-the-provider-in-your-own-component): make your own components use the same image component.
-- [Connect your router](/docs/guides/connect-your-router): the same setup, for links.
+- [Image](/docs/base/image#show-something-when-theres-no-picture): choose what shows when a picture is missing.
+- [Use the provider in your own component](/docs/base/image#follow-the-provider-in-your-own-component): read the same image component with `useImageComponent`.
+- [Connect your router](/docs/guides/connect-your-router): do the same for links.

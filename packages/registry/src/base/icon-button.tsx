@@ -23,9 +23,9 @@ export type IconButtonSize = ButtonSize;
 /** A value of `radius`: the corners, from `none` to `full`. */
 export type IconButtonRadius = ButtonRadius;
 
-/** The values of `edge`: which side of the button lines its icon up with the content beside it. */
+/** The values of `edge`: the side of the button whose icon lines up with the edge of the text around it. */
 export const ICON_BUTTON_EDGES = ["start", "end"] as const;
-/** A value of `edge`: `start` or `end`. */
+/** A value of `edge`: `start` for a button at the start of a row, or `end` for one at its end. */
 export type IconButtonEdge = (typeof ICON_BUTTON_EDGES)[number];
 
 /* Half of (box side - icon side) at each size, so the icon's edge meets the text's. */
@@ -79,11 +79,11 @@ export interface IconButtonCommonProps {
   size?: IconButtonSize;
   /** The corners. `full` makes a round button. */
   radius?: IconButtonRadius;
-  /** Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`. */
+  /** Shows a spinner in place of the icon and ignores clicks, while keeping the button focusable and setting `aria-busy`. With `href`, the link still works. */
   loading?: boolean;
   /**
    * Pulls the button out by the space around its icon on one side, so the icon lines up with
-   * the text above or below it, such as a close button at the end of a heading row.
+   * the text over or under it, such as a close button at the end of a heading row.
    */
   edge?: IconButtonEdge;
 }

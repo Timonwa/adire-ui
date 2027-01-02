@@ -5,6 +5,7 @@ import { Link2 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 import { CheckboxGroup } from "@/ui/base/checkbox-group";
 import { Code } from "@/ui/base/code";
+import { Link } from "@/ui/base/link";
 import { List, ListItem } from "@/ui/base/list";
 import { VisuallyHidden } from "@/ui/base/visually-hidden";
 import { Modal } from "@/ui/composites/modal";
@@ -281,12 +282,14 @@ export function GetCodeDialog({
               <List marker="decimal" size="sm" className="text-muted">
                 <ListItem>Unzip the download.</ListItem>
                 <ListItem>
-                  In Figma, open the Variables view and create a new, empty
-                  collection.
+                  In Figma, open the Variables view and create a collection for
+                  each file.
                 </ListItem>
                 <ListItem>
-                  Drag all four files into it together. Each becomes a mode:
-                  light, dark, and each in high contrast.
+                  Import each file into its own collection.{" "}
+                  <Link href="/docs/resources/figma-tokens#import-them-into-figma">
+                    See the steps, and how to use modes
+                  </Link>
                 </ListItem>
               </List>
             </div>

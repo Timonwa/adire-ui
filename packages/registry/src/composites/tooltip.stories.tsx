@@ -32,12 +32,17 @@ const meta = {
     },
     closeDelay: {
       control: "number",
-      description: "Milliseconds the tip stays after the pointer leaves",
+      description:
+        "How long the tip stays after the pointer leaves, in milliseconds",
     },
-    disabled: { control: "boolean", description: "Stops the tip showing" },
+    disabled: {
+      control: "boolean",
+      description: "Stops the tip from showing. Screen readers still read it",
+    },
     open: {
       control: false,
-      description: "Whether the tip shows, for a tip you control",
+      description:
+        "Whether the tip shows, for a tip you control. Pair it with `onOpenChange`",
     },
     defaultOpen: {
       control: "boolean",
@@ -54,47 +59,49 @@ const meta = {
     children: {
       control: false,
       description:
-        "The one focusable element the tip describes, such as a Button",
+        "The one control the tip describes, such as a Button. It has to take focus",
     },
     side: {
       control: "inline-radio",
       options: [...ANCHOR_SIDES],
       description:
-        "The edge of the child the tip opens from; it flips when there's no room",
+        "The edge of the control the tip opens from. It opens from the opposite edge when there's no room",
     },
     align: {
       control: "inline-radio",
       options: [...ANCHOR_ALIGNS],
-      description: "Where the tip sits along that edge",
+      description:
+        "Where the tip sits along that edge, lined up with the control's start, center, or end",
     },
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The tip's padding and text size together",
+      description: "Sets the tip's padding and text size together",
     },
     delay: {
       control: "number",
       description:
-        "Milliseconds of hover before the tip shows; keyboard focus shows it at once",
+        "How long the pointer rests before the tip shows, in milliseconds. Keyboard focus shows it at once",
     },
     asLabel: {
       control: "boolean",
       description:
-        "Makes the tip the child's accessible name instead of its description",
+        "Makes the tip the control's accessible name instead of its description, for a button with only an icon",
     },
     className: {
       control: "text",
-      description: "Classes for the tip itself",
+      description:
+        "Classes for the tip itself. The arrow takes the same background color",
     },
     wrapperClassName: {
       control: "text",
       description:
-        "Classes for the box around the child, such as `flex-1` where the child must fill a flex row",
+        "Classes for the box around the control, such as `flex-1` where the control fills its share of a flex row",
     },
     onClick: {
       control: false,
       description:
-        "Runs after the child's own `onClick`, unless that calls `preventDefault()`; a Popover or Menu wrapped around the Tooltip opens through it",
+        "Runs after the child's own `onClick`, unless that calls `preventDefault()`. A Popover or Menu wrapped around the Tooltip opens through it",
     },
   },
   parameters: { layout: "centered" },

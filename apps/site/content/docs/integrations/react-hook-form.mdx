@@ -1,0 +1,343 @@
+---
+title: "React Hook Form"
+description: "Connect every Adire UI field to React Hook Form, show its errors in `error`, and check the values with a Zod schema."
+---
+
+React Hook Form keeps a form's values, checks them, and tracks which fields have errors. Adire UI's fields draw the label, the control, and the message. Some fields connect with `register` and the rest with `Controller`, depending on how they report a change.
+
+## What you need
+
+- Adire UI [set up in your app](/docs/get-started/installation).
+- React Hook Form 7.55 or later.
+- Zod 4 and version 7 of `@hookform/resolvers`, if you want to check values with a schema.
+
+Install the three packages:
+
+```bash
+npm install react-hook-form zod @hookform/resolvers
+```
+
+Then add the fields that this page uses:
+
+```bash
+npx adire-ui add input checkbox select number-input button alert
+```
+
+## Build the form
+
+This order form has a field of each kind, a schema, and an error from the server. Create the file, and change `/api/orders` to your own address:
+
+```tsx title="src/components/order-form.tsx"
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
+import { Input } from "@/ui/base/input";
+import { Alert } from "@/ui/composites/alert";
+import { NumberInput } from "@/ui/composites/number-input";
+import { Select } from "@/ui/composites/select";
+
+const CLOTHS = [
+  { value: "cotton", label: "Cotton" },
+  { value: "silk", label: "Silk" },
+  { value: "linen", label: "Linen" },
+];
+
+const orderSchema = z.object({
+  name: z.string().min(1, "Enter your name."),
+  email: z.email("Enter an email address, such as adeola@example.com."),
+  cloth: z.string().min(1, "Choose a cloth."),
+  meters: z.number("Enter a length.").min(1, "Order at least 1 meter."),
+  agreed: z
+    .boolean()
+    .refine((agreed) => agreed, "Agree to the dyeing time to order."),
+});
+
+export function OrderForm() {
+  const {
+    control,
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting, isSubmitSuccessful },
+  } = useForm({
+    resolver: zodResolver(orderSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      cloth: "",
+      meters: 2,
+      agreed: false,
+    },
+  });
+
+  const sendOrder = handleSubmit(async (order) => {
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order),
+      });
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+    } catch {
+      setError("root.server", {
+        message: "Your order wasn't sent. Check your connection and try again.",
+      });
+    }
+  });
+
+  return (
+    <form className="grid max-w-sm gap-4" noValidate onSubmit={sendOrder}>
+      <Input
+        label="Your name"
+        autoComplete="name"
+        required
+        error={errors.name?.message}
+        {...register("name")}
+      />
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        required
+        error={errors.email?.message}
+        {...register("email")}
+      />
+      <Controller
+        control={control}
+        name="cloth"
+        render={({ field, fieldState }) => (
+          <Select
+            ref={field.ref}
+            name={field.name}
+            label="Cloth"
+            placeholder="Choose a cloth"
+            required
+            options={CLOTHS}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="meters"
+        render={({ field, fieldState }) => (
+          <NumberInput
+            ref={field.ref}
+            name={field.name}
+            label="Length in meters"
+            required
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <Checkbox
+        label="I know dyeing takes two weeks"
+        required
+        error={errors.agreed?.message}
+        {...register("agreed")}
+      />
+      {errors.root?.server && (
+        <Alert tone="danger" reveal>
+          {errors.root.server.message}
+        </Alert>
+      )}
+      <Button type="submit" loading={isSubmitting}>
+        Order cloth
+      </Button>
+      <p role="status">{isSubmitSuccessful && "Your order is in."}</p>
+    </form>
+  );
+}
+```
+
+Import `OrderForm` from `@/components/order-form` and put `<OrderForm />` on a page. Submit it empty to see every message, with focus on **Your name**.
+
+The next three sections take this form apart, so you can add fields of your own.
+
+## Connect a native field
+
+These fields wrap one native control and pass its events through, so spread `register` on them as you would on an `<input>`:
+
+- [Input](/docs/base/input), [PasswordInput](/docs/composites/password-input), and [SearchInput](/docs/composites/search-input)
+- [Textarea](/docs/base/textarea) and [NativeSelect](/docs/base/native-select)
+- [Checkbox](/docs/base/checkbox), [Switch](/docs/base/switch), and [ColorInput](/docs/base/color-input)
+
+`register` gives the field its `name`, `ref`, `onChange`, and `onBlur`. You pass the message to `error` yourself. **Your name** in the order form does both:
+
+```tsx
+<Input
+  label="Your name"
+  autoComplete="name"
+  required
+  error={errors.name?.message}
+  {...register("name")}
+/>
+```
+
+## Connect a custom field
+
+Every other field reports its new value through `onValueChange`, which `register` doesn't know about. Wrap it in `Controller`, and pass `field.onChange` as `onValueChange`. **Cloth** in the order form is connected this way:
+
+```tsx
+<Controller
+  control={control}
+  name="cloth"
+  render={({ field, fieldState }) => (
+    <Select
+      ref={field.ref}
+      name={field.name}
+      label="Cloth"
+      placeholder="Choose a cloth"
+      required
+      options={CLOTHS}
+      value={field.value}
+      onValueChange={field.onChange}
+      onBlur={field.onBlur}
+      error={fieldState.error?.message}
+    />
+  )}
+/>
+```
+
+Don't spread `field` on a field like this. It would pass the handler as `onChange`, and the field would never report its value.
+
+The value's type depends on the field, so give each one a matching default:
+
+| Field                                                                                                          | Value                                     |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [Select](/docs/composites/select), [Combobox](/docs/composites/combobox), and [RadioGroup](/docs/base/radio)   | A string, `""` when nothing is chosen     |
+| [CheckboxGroup](/docs/base/checkbox-group), [ChipGroup](/docs/base/chip-group), and a Combobox with `multiple` | An array of strings, `[]` when it's empty |
+| [DateInput](/docs/base/date-input) and [TimeInput](/docs/base/time-input)                                      | A string, `""` when it's empty            |
+| [NumberInput](/docs/composites/number-input)                                                                   | A number, or `null` when it's empty       |
+
+FileUpload works the same way, with `files` in place of `value` and `onFilesChange` in place of `onValueChange`.
+
+## Check the values with Zod
+
+`orderSchema` holds a rule for each field, with the message to show when it's broken. This one has two messages, for an empty length and for one that's too short:
+
+```tsx
+meters: z.number("Enter a length.").min(1, "Order at least 1 meter."),
+```
+
+`zodResolver(orderSchema)` passes the schema to `useForm`. For a field of your own, add its rule to the schema and its first value to `defaultValues`.
+
+Put `noValidate` on the `<form>`, so the browser's own messages don't appear in place of yours. Keep `required` on the fields: it draws the asterisk and tells screen readers.
+
+By default, React Hook Form checks the form when the reader submits it. It then moves focus to the first field with an error, and checks each field again as it changes.
+
+## Common problems
+
+### A field never updates its value
+
+The field takes `onValueChange`, and it got `register` or a spread `field` instead. Connect it with `Controller`, as in [Connect a custom field](#connect-a-custom-field).
+
+### Focus doesn't move to a RadioGroup with an error
+
+RadioGroup's `ref` is its `<fieldset>`, which can't take focus. Give `field.ref` to the first [Radio](/docs/base/radio) instead.
+
+To try it in the order form, add the component with `npx adire-ui add radio`, and import both parts:
+
+```tsx
+import { Radio, RadioGroup } from "@/ui/base/radio";
+```
+
+Add `delivery: z.string().min(1, "Choose how to get your cloth.")` to the schema and `delivery: ""` to `defaultValues`. Then put this in the form:
+
+```tsx
+<Controller
+  control={control}
+  name="delivery"
+  render={({ field, fieldState }) => (
+    <RadioGroup
+      name={field.name}
+      label="Delivery"
+      value={field.value}
+      onValueChange={field.onChange}
+      onBlur={field.onBlur}
+      error={fieldState.error?.message}
+    >
+      <Radio ref={field.ref} value="pickup" label="Pick up in Abeokuta" />
+      <Radio value="courier" label="Send by courier" />
+    </RadioGroup>
+  )}
+/>
+```
+
+### NumberInput shows an error for a number the reader has fixed
+
+This happens with `mode: "onBlur"`. NumberInput reports a typed number as the reader leaves the field, just after the blur, so the check sees the old number. Use `mode: "onTouched"`, which also checks on each change after the first blur.
+
+### The first click on the submit button does nothing
+
+This happens when the reader fixes the length and clicks the button straight away. NumberInput reports its number as the reader leaves the field. The message under it then goes, and the button moves up from under the pointer before the click lands. Put NumberInput in a box that leaves room for the message, so nothing moves:
+
+```tsx
+<div className="min-h-25">{/* the NumberInput */}</div>
+```
+
+Pressing <kbd>Enter</kbd> in the field works either way.
+
+### Some fields go back to an old value after a reset
+
+`reset()` with no values also resets the `<form>` itself. Fields such as Select and NumberInput then go back to the value they first showed, even if you've given the form newer defaults since. Pass the values you want, and the form element is left alone. Take `reset` from `useForm` with the others, and give it every field's value:
+
+```tsx
+<Button
+  type="button"
+  variant="outline"
+  onClick={() =>
+    reset({
+      name: "Adeola Lawal",
+      email: "adeola@example.com",
+      cloth: "silk",
+      meters: 4,
+      agreed: true,
+    })
+  }
+>
+  Go back to the saved order
+</Button>
+```
+
+Use `type="button"`, as here. A `type="reset"` button resets the page's fields without telling React Hook Form.
+
+### A disabled field is missing from the order
+
+React Hook Form leaves out a field that's disabled through `register` or `Controller`. To show a value that can't change and still send it, use `readOnly`.
+
+### The character count is wrong after a reset
+
+`showCount` counts what the reader types. Values that `register` sets in code don't reach it. Connect that Input or Textarea with `Controller`, so it counts the value it's given. These two report the browser's event, so here you can spread `field`:
+
+```tsx
+<Controller
+  control={control}
+  name="name"
+  render={({ field, fieldState }) => (
+    <Input
+      label="Your name"
+      required
+      showCount
+      error={fieldState.error?.message}
+      {...field}
+    />
+  )}
+/>
+```
+
+## Next steps
+
+- [Validate a form](/docs/guides/validate-a-form): when to check, and how to write messages that help.
+- [Build a form](/docs/guides/forms): labels, hints, and groups of fields.
+- [React Hook Form's documentation](https://react-hook-form.com/docs): lists of fields, watching values, and every option.

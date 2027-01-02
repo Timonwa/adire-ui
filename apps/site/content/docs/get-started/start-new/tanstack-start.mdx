@@ -1,150 +1,167 @@
 ---
-title: "Start a new TanStack Start app with Adire UI"
+title: "Start a TanStack Start app with Adire UI"
 sidebarTitle: "TanStack Start"
-description: "Create a TanStack Start app, set Adire UI up with `init`, then add a button, a light and dark toggle and TanStack Router's Link."
+description: "Create a TanStack Start app, set up Adire UI with `init`, clear the starter's styles, and put your first component on the home route."
 ---
 
-Go from an empty folder to a TanStack Start app with an Adire UI button and a light and dark toggle. You need Node.js 22 or later.
+You'll create a TanStack Start app, set up Adire UI in it, and show a button on the home page. If you already have an app, [add Adire UI to it](/docs/get-started/add-existing/tanstack-start) instead.
+
+## Before you start
+
+You need the latest release of [Node.js](https://nodejs.org) 22 or later, and a terminal open in the folder where you keep your projects. The new app comes with React and TypeScript, and `init` adds Tailwind CSS v4.
+
+## Set up the app
 
 <Steps>
+
 <Step>
 
 ### Create the app
 
-TanStack's own CLI sets up Tailwind CSS and the `#/*` import alias:
+This command creates a TanStack Start app in a new folder, `my-app`, and installs its packages:
 
 ```bash
-npx @tanstack/cli@latest create my-app --framework React --package-manager npm
+npx @tanstack/cli@latest create my-app --blank --package-manager npm --yes
 ```
 
-Move into its folder:
+`--blank` leaves out the demo's pages, its header and footer, and its own dark mode, which would work against your theme.
+
+To use another package manager, change `npm` to `pnpm`, `yarn`, or `bun`, and Adire UI uses it too.
+
+Then go into the app's folder:
 
 ```bash
 cd my-app
 ```
 
 </Step>
+
 <Step>
 
-### Set Adire UI up
+### Set up Adire UI
 
-Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+Run `init` in the app's folder:
 
 ```bash
 npx adire-ui init
 ```
 
-It writes Adire UI's stylesheets and the default theme to `src/adire-ui/`, and imports them in `src/styles.css`. In `src/routes/__root.tsx`, it renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), which sets light or dark mode before the page paints.
+It lists the files it will create and change, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your app works the same either way, so answer `n` if you're not sure.
+
+`init` makes these changes:
+
+- **Tailwind CSS** and its Vite plugin are installed, and `vite.config.ts` uses the plugin.
+- **`src/adire-ui/`** holds Adire UI's stylesheets and your theme.
+- **`src/styles.css`** imports Tailwind CSS, then those stylesheets.
+- **`src/routes/__root.tsx`** renders `ThemeModeScript`, from `src/ui/base/`, in `<head>`, ahead of `HeadContent`. It sets light or dark mode while the browser reads the page, before anything shows.
+- **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
+
+`init` also adds `suppressHydrationWarning` to `<html>`. Keep it: the script changes that element before React starts, and React would warn about the difference.
+
+It ends with a list of CSS left for you to change, which is the next step.
 
 </Step>
+
 <Step>
 
-### Clear the starter's styles and mode switch
+### Remove the starter's CSS
 
-The starter has its own look, and its own light and dark switch that would work against Adire UI's. `init` lists the parts that clash under `Left for you to do`. Take them all out:
+The starter sets its own font and centers the page in a narrow column, which override your theme and your classes. Replace everything in `src/styles.css` with the two imports:
 
-1. Replace `src/styles.css` with the two imports:
-
-   ```css title="src/styles.css"
-   @import "tailwindcss";
-   @import "./adire-ui/index.css";
-   ```
-
-2. In `src/routes/__root.tsx`, delete `THEME_INIT_SCRIPT` and the `<ScriptOnce>` line that renders it.
-3. In the same file, delete `<Header />`, `<Footer />` and the imports nothing uses now: `ScriptOnce`, `Header` and `Footer`.
-4. Delete the `src/components/` folder. It holds the starter's header, footer and mode switch.
+```css title="src/styles.css"
+@import "tailwindcss";
+@import "./adire-ui/index.css";
+```
 
 </Step>
+
 <Step>
 
-### Add components
+### Add a button
 
-Add a button and a light and dark toggle:
+`init` adds no components apart from the dark mode script, so your app holds only what you choose. Add `Button`:
 
 ```bash
-npx adire-ui add button theme-mode-toggle
+npx adire-ui add button
 ```
 
-[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
+Press <kbd>Enter</kbd> to accept the changes. The button is now a file in your app, `src/ui/base/button.tsx`, beside the files it needs.
 
 </Step>
+
 <Step>
 
-### Add the providers
+### Show the button on a page
 
-`ThemeModeProvider` lets the toggle change the mode. `LinkProvider` sends every Adire UI link through TanStack Router's `Link`, so following one doesn't reload the page. That `Link` takes `to` where Adire UI passes `href`, so `AppLink` turns one into the other.
-
-In `src/routes/__root.tsx`, add these imports and `AppLink`:
-
-```tsx title="src/routes/__root.tsx"
-import type { ComponentProps } from "react";
-import { Link as RouterLink } from "@tanstack/react-router";
-import { LinkProvider } from "#/ui/base/link";
-import { ThemeModeProvider } from "#/ui/base/theme-mode-provider";
-
-function AppLink({
-  href,
-  ...props
-}: Omit<ComponentProps<"a">, "href"> & { href: string }) {
-  return <RouterLink to={href} {...props} />;
-}
-```
-
-Then wrap `children` in `RootDocument`:
-
-```tsx title="src/routes/__root.tsx"
-<body>
-  <ThemeModeProvider>
-    <LinkProvider component={AppLink}>{children}</LinkProvider>
-  </ThemeModeProvider>
-  {/* the devtools */}
-  <Scripts />
-</body>
-```
-
-</Step>
-<Step>
-
-### Use the components
-
-Replace the starter's home page:
+Replace everything in `src/routes/index.tsx` with a page that uses the button. The starter's import alias is `#/`, which stands for the `src/` folder:
 
 ```tsx title="src/routes/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/ui/base/button";
-import { ThemeModeToggle } from "#/ui/composites/theme-mode-toggle";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   return (
-    <main className="flex flex-col items-start gap-4 p-8">
-      <ThemeModeToggle />
-      <Button href="/patterns">See the patterns</Button>
+    <main className="space-y-4 p-8">
+      <h1>Dyed by Adeola</h1>
+      <p>Indigo cloth from Abeokuta, made by hand.</p>
+      <Button>See the patterns</Button>
     </main>
   );
 }
 ```
 
-`/patterns` stands for a page of your own, so change `href` to one you have.
+The starter also has an `@/` alias for the same folder, and either one works. Adire UI's own files use `#/`.
 
 </Step>
+
 <Step>
 
-### Run the app
+### Start the app
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the address it prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+Open [localhost:3000](http://localhost:3000). You see a heading, a line of text, and a filled button in your theme's color. Switch your computer to dark mode and reload the page, and it turns dark too.
 
 </Step>
+
 </Steps>
+
+## Check your setup
+
+In a second terminal, in the app's folder, run `doctor`:
+
+```bash
+npx adire-ui doctor
+```
+
+It prints `No problems found in Adire UI's setup.` If it finds a problem, it says how to fix it.
+
+To check that the app is ready to deploy, build it:
+
+```bash
+npm run build
+```
+
+## Fix a problem
+
+- **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the app. Run `cd my-app`, then run `init` again.
+- **`installing its npm packages failed`, or `Installing clsx, tailwind-merge failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **The page says `Failed to fetch dynamically imported module`.** If the terminal says `Failed to resolve import "#/ui/base/button"`, the button isn't in your app. Run `npx adire-ui add button`.
+- **The button has no color or spacing.** `src/styles.css` is missing an import. Make it match [Remove the starter's CSS](#remove-the-starters-css).
+- **The page is centered in a narrow column.** The starter's rules are still in `src/styles.css`. Remove them as in [Remove the starter's CSS](#remove-the-starters-css).
+
+For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
-- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
-- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
-- [init](/docs/cli/init): every option it takes and every message it can stop with.
+- [Connect TanStack Router's links](/docs/guides/connect-your-router#in-tanstack-router), so Adire UI's links change pages without a full reload.
+- [Let the reader choose light or dark mode](/docs/theme-modes), with a toggle that saves the choice.
+- [Make your own theme](/docs/theming/make-your-own) with your colors, corners, and spacing.
+- [Use your own fonts](/docs/theming/fonts). Until you do, the page uses the system font.
+- [Browse the components](/docs/components), then add the ones you need.

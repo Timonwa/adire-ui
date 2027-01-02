@@ -26,16 +26,17 @@ const meta = {
     trigger: {
       control: false,
       description:
-        "The control that opens the panel, such as a Button, wired with `aria-expanded` and a click that toggles",
+        "The control that opens the panel, such as a Button. Popover adds `aria-expanded`, `aria-controls`, and a click that toggles the panel",
     },
     open: {
       control: false,
-      description: "Whether the panel is open, kept in your state",
+      description:
+        "Whether the panel is open, for a panel you control. Pair it with `onOpenChange`",
     },
     onOpenChange: {
       control: false,
       description:
-        "Called with the new open state on a trigger click, or `false` on Escape, an outside press or the close button",
+        "Called with the new open state on a trigger click, or `false` on Escape, a press or focus outside, or the close button",
     },
     label: {
       control: "text",
@@ -51,41 +52,43 @@ const meta = {
       control: "inline-radio",
       options: [...ANCHOR_SIDES],
       description:
-        "The edge of the trigger the panel opens from; it flips when there's no room",
+        "The edge of the trigger the panel opens from. It opens from the opposite edge when there's no room",
     },
     align: {
       control: "inline-radio",
       options: [...ANCHOR_ALIGNS],
-      description: "Where the panel sits along that edge",
+      description:
+        "Where the panel sits along that edge, lined up with the trigger's start, center, or end",
     },
     size: {
       control: "inline-radio",
       options: [...SIZES],
-      description: "The panel's width, padding and text size together",
+      description: "Sets the panel's width, padding, and text size together",
     },
     radius: {
       control: "select",
       options: [...POPOVER_RADII],
-      description: "The panel's corners",
+      description: "Rounds the panel's corners",
     },
     defaultOpen: {
       control: "boolean",
       description:
-        "Whether the panel is open at first, when `open` isn't passed",
+        "Whether the panel is open at first, when `open` isn't passed. Focus then moves into it as the page loads",
     },
     openOnHover: {
       control: "boolean",
       description:
-        "Opens the panel while the pointer rests on the trigger, too",
+        "Opens the panel while a mouse rests on the trigger, too. Focus moves into it then as well",
     },
     delay: {
       control: "number",
-      description: "With `openOnHover`, milliseconds of hover before it opens",
+      description:
+        "With `openOnHover`, how long the pointer rests before the panel opens, in milliseconds",
     },
     closeDelay: {
       control: "number",
       description:
-        "With `openOnHover`, milliseconds it stays after the pointer leaves",
+        "With `openOnHover`, how long the panel stays after the pointer leaves, in milliseconds",
     },
     offset: {
       control: "number",
@@ -111,7 +114,8 @@ const meta = {
     },
     children: {
       control: false,
-      description: "What the panel holds: text, a form or other controls",
+      description:
+        "What the panel holds: text, a form, or other controls. It stays in the page while the panel is closed",
     },
   },
   parameters: { layout: "centered" },

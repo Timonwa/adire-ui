@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Select",
-      "description": "Choose one value from a list drawn from the theme, as a form field: label, description, error, `required` and the field height ladder, like NativeSelect, with a list that looks the same on every system. The ARIA select-only combobox pattern: the field keeps focus and points at the active option through `aria-activedescendant`. Down, Up, Enter, Space, Home and End open the list on the chosen option; typing opens it on the first match. Inside, the arrows move, Page Up and Page Down jump ten, Home and End jump to the ends, Enter, Space and Alt+Up choose, Escape closes, and Tab chooses and moves on. A hidden native select carries `name`, `required`, autofill and form reset, so it works in any form.",
+      "description": "A form field that opens a list to choose one option from, drawn in your theme, so it looks the same on every device. It takes a label, a description, and an error, as Input does, and a hidden native select carries `name`, `required`, autofill, and form reset, so it works in any form. It follows the ARIA select-only combobox pattern: focus stays on the field, which points at the active option through `aria-activedescendant`. Use NativeSelect for the browser's own list.",
       "props": [
         {
           "name": "options",
@@ -27,7 +27,7 @@
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "description": "Called with an option's `value` when the reader chooses a different one, and with `defaultValue` after a form reset"
+          "description": "Called with an option's `value` when the reader chooses a different one, with an empty string when they clear the field, and with the starting value after a form reset"
         },
         {
           "name": "open",
@@ -53,7 +53,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Shows a button that clears the choice"
+          "description": "Shows a button that clears the choice while something is chosen"
         },
         {
           "name": "clearLabel",
@@ -121,7 +121,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The field's height, padding and text size together, on Input's steps"
+          "description": "The field's height, padding, and text size together, on Input's steps"
         },
         {
           "name": "variant",

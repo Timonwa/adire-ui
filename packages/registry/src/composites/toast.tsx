@@ -39,7 +39,7 @@ export const TOAST_POSITIONS = [
   "bottom-center",
   "bottom-end",
 ] as const;
-/** A value of `position`: top or bottom, at the start, center or end. `start` and `end` follow the reading direction. */
+/** A value of `position`: top or bottom, at the start, center, or end. `start` and `end` follow the reading direction. */
 export type ToastPosition = (typeof TOAST_POSITIONS)[number];
 
 /** One toast in the queue, as `toast()` stores it and Toaster's `toasts` takes it. */
@@ -170,7 +170,7 @@ function remove(id: string) {
   emit();
 }
 
-/** What `toast.promise` shows at each stage: a toast, or a function of the result that returns one. */
+/** What `toast.promise` shows at each stage: a toast, or a function of the result that returns one. A field the last stage leaves out, such as `description`, keeps its value from `loading`. */
 export interface ToastPromiseStages<Result> {
   /** The toast shown while the promise runs, which stays until it settles. Give it an `id` so running the same task again replaces it rather than stacking. */
   loading: Omit<ToastInput, "duration">;
@@ -213,7 +213,7 @@ const withTone = (tone: ToastTone) => (input: Omit<ToastInput, "tone">) =>
 
 /**
  * Shows a toast from any code, with no provider or hook, and returns its id. `toast.success`,
- * `toast.warning`, `toast.danger` and `toast.info` set the tone; `toast.update(id, changes)`
+ * `toast.warning`, `toast.danger`, and `toast.info` set the tone; `toast.update(id, changes)`
  * changes one in place; `toast.promise(task, stages)` follows a promise; and
  * `toast.dismiss(id)` closes one, or every one with no id.
  */
@@ -227,10 +227,10 @@ export const toast = Object.assign(push, {
   dismiss,
 });
 
-/** Returns the queue as it stands, for code outside React, such as a test or an event handler. */
+/** Returns the queued toasts as they stand, for code outside a component, such as a test or a helper function. */
 export const getToasts = (): readonly Toast[] => queue;
 
-/** Returns the live queue with `toast` and `dismiss`, for a component that renders toasts itself or reads how many are queued. */
+/** Returns the queued toasts, and re-renders the component when they change, with `toast` and `dismiss` beside them. Use it to show how many are queued, or to draw toasts of your own. */
 export function useToasts() {
   const toasts = useSyncExternalStore(subscribe, snapshot, snapshot);
   return { toasts, toast: push, dismiss };
@@ -240,7 +240,7 @@ export function useToasts() {
 export interface ToasterProps {
   /** Where the stack sits on screen. */
   position?: ToastPosition;
-  /** The most toasts shown at once. Past it, the oldest stop showing, so a burst can't cover the page. */
+  /** The most toasts shown at once. The newest show, and the older ones wait and come back as those close, so a burst can't cover the page. */
   max?: number;
   /** Milliseconds each toast stays on screen, unless the toast sets its own `duration`. */
   duration?: number;
@@ -522,7 +522,7 @@ function ToastItem({
     <div
       ref={element}
       role="status"
-      /* One toast: its icon, words, action and close button in a row. */
+      /* One toast: its icon, words, action, and close button in a row. */
       data-slot="toast"
       /* The enter animation ends too, so the flag decides whether this is the exit. */
       onAnimationEnd={(event) => {

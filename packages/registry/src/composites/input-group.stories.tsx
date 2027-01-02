@@ -63,21 +63,22 @@ const meta = {
     attached: {
       control: "boolean",
       description:
-        "Fills each addon with a subtle background, so it reads as a box joined to the input",
+        "Fills `start` and `end` with a subtle background, so each looks like a box joined to the input",
     },
     start: {
       control: false,
       description:
-        "What sits before the input: `InputGroupText`, `InputGroupSelect`, a Button or an IconButton",
+        "What sits before the input: an InputGroupText, an InputGroupSelect, a Button, or an IconButton",
     },
     end: {
       control: false,
       description:
-        "What sits after the input, taking the same parts as `start`",
+        "What sits after the input, made of the same parts as `start`",
     },
     disabled: {
       control: "boolean",
-      description: "Disables the input and every part inside the frame",
+      description:
+        "Turns off the input and a select inside; a button needs its own `disabled`",
     },
     required: {
       control: "boolean",

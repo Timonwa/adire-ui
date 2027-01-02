@@ -1,13 +1,21 @@
 ---
 title: "Link"
-description: "A link to another page in your app or to another site, styled as underlined text or left for your own classes."
+description: "Goes to a page in your app through your router's link, or to another site in a new tab that says so."
 ---
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
 
-export default function PricingLink() {
-  return <Link href="#">See the price list</Link>;
+export default function LinkInText() {
+  return (
+    <p>
+      Adeola sells at{" "}
+      <Link href="#" variant="underline">
+        Itoku market
+      </Link>{" "}
+      every Saturday.
+    </p>
+  );
 }
 ```
 
@@ -15,179 +23,98 @@ export default function PricingLink() {
 
 <Install item="link" />
 
+Import it from your `ui` folder. `LinkProvider` sets your router's link:
+
+```tsx
+import { Link, LinkProvider } from "@/ui/base/link";
+```
+
 ## Usage
 
-Import Link from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Pass the address as `href` and the text as `children`. In a sentence, add `variant="underline"`:
 
 ```tsx
-import { Link } from "@/ui/base/link";
+<p>
+  Adeola sells at{" "}
+  <Link href="/markets/itoku" variant="underline">
+    Itoku market
+  </Link>{" "}
+  every Saturday.
+</p>
 ```
 
-Pass the address as `href` and the link text as `children`:
+These are the props most apps set:
+
+- `href` is the address, and the only required prop.
+- `variant` is `plain` by default, which adds no style, so the link looks like the text around it. `underline` gives it your theme's link color and an underline.
+- `external` is for an address on another site. See [Link to another site](#link-to-another-site).
+
+Every other `<a>` attribute goes to the link, and so do `className` and `ref`.
+
+Until you set a router, Link renders a plain `<a>`, and following it loads the whole page again. To move between pages without that, wrap your app once in `LinkProvider` and pass it your router's link, here the default export of `next/link`:
 
 ```tsx
-<Link href="/patterns">See the patterns</Link>
+<LinkProvider component={NextLink}>{children}</LinkProvider>
 ```
 
-Link renders your router's link, and moving between pages doesn't reload the app. You set the router once for your whole app with `LinkProvider`, as [Connect your router](/docs/guides/connect-your-router) shows. Until you do, Link renders a plain `<a>`.
+Every Adire UI component that renders a link then uses it, such as Button and Card. [Connect your router](/docs/guides/connect-your-router) has the steps for Next.js, React Router, and TanStack Router, and says where the provider goes.
 
-`href` is required: a Link always goes somewhere. Every other prop, such as `download` or `aria-current`, reaches the element Link renders.
+Link has `"use client"` at the top of its file. A server component can render it, but can't pass it a handler or an `as` component. [Server components](/docs/guides/server-components) covers where those go.
 
 ## When to use it
 
-Use Link to go to another page: inside a sentence, in a menu you style yourself, or with `external` to another site. These do nearby jobs:
+Use Link for an address in running text, a list, or a footer. These do nearby jobs:
 
-- **[Button](/docs/base/button)** with `href` is a link styled like a button, for the next step in a flow.
-- **[IconButton](/docs/base/icon-button)** with `href` is a link shown as an icon with no visible text.
-- **[Breadcrumbs](/docs/composites/breadcrumbs)** shows the reader's place in your app as a trail of links.
+- **[Button](/docs/base/button)** with `href` is a link that looks like a button, for the next step on a page.
+- **[Card](/docs/composites/card)** with `href` makes a whole card one link.
+- **[Breadcrumbs](/docs/composites/breadcrumbs)**, **[TabsNav](/docs/composites/tabs-nav)**, and **[NavigationMenu](/docs/composites/navigation-menu)** are sets of links for getting around your app.
+- **[SkipLink](/docs/base/skip-link)** jumps to the main content of the page the reader is on.
 
 ## Examples
 
 ### Choose a variant
 
-`variant` sets how the link looks:
-
-- `plain`, the default, adds no classes, so the link looks like the text around it.
-- `underline` gives it your theme's link color and an underline.
+Use `underline` for a link in running text, so the reader doesn't have to tell it from its color. Use `plain` where its place already shows it's a link, such as in a menu or a footer, and add your own classes:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
 
 export default function Variants() {
   return (
-    <div className="flex gap-6">
-      <Link href="#" variant="underline">
-        Underline
-      </Link>
-      <Link href="#" variant="plain">
-        Plain
-      </Link>
+    <div className="grid gap-3">
+      <p>
+        Read{" "}
+        <Link href="#" variant="underline">
+          how to wash indigo cloth
+        </Link>{" "}
+        before the first wash.
+      </p>
+      <p className="flex gap-4">
+        <Link href="#" className="hover:underline">
+          Patterns
+        </Link>
+        <Link href="#" className="hover:underline">
+          Markets
+        </Link>
+      </p>
     </div>
   );
 }
 ```
 
-Use `underline` for a link inside a paragraph. The underline shows where the link is, so the reader doesn't have to tell it apart by color. On hover, the color deepens and the underline thickens.
-
-### Underline a link on hover
-
-In a group that's clearly a set of links, such as a footer menu, the reader doesn't need an underline to find each one. Use a `plain` link and add the underline on hover with `className`:
-
-```tsx preview
-import { Link } from "@/ui/base/link";
-
-export default function FooterLinks() {
-  return (
-    <nav aria-label="Footer">
-      <ul className="flex gap-6">
-        <li>
-          <Link href="#" className="hover:underline">
-            Dyers
-          </Link>
-        </li>
-        <li>
-          <Link href="#" className="hover:underline">
-            Market days
-          </Link>
-        </li>
-      </ul>
-    </nav>
-  );
-}
-```
-
-### Style a link yourself
-
-For a link with a look of its own, such as an item in your app's main menu, leave `variant` as `plain` and pass your classes as `className`:
-
-```tsx preview
-import { Link } from "@/ui/base/link";
-
-export default function NavigationLinks() {
-  return (
-    <nav aria-label="Market">
-      <ul className="flex gap-6">
-        <li>
-          <Link href="#" className="font-medium text-muted hover:text-text">
-            Patterns
-          </Link>
-        </li>
-        <li>
-          <Link href="#" className="font-medium text-muted hover:text-text">
-            Dyers
-          </Link>
-        </li>
-        <li>
-          <Link href="#" className="font-medium text-muted hover:text-text">
-            Market days
-          </Link>
-        </li>
-      </ul>
-    </nav>
-  );
-}
-```
-
-### Mark the current page
-
-In a menu, mark the link to the page the reader is on with `aria-current="page"`. Screen readers then say "current page" after its name. On screen, an `underline` link drops its underline and takes your theme's heading color in a heavier weight.
-
-```tsx preview
-import { Link } from "@/ui/base/link";
-
-export default function MarketLinks() {
-  return (
-    <nav aria-label="Markets">
-      <ul className="flex gap-6">
-        <li>
-          <Link href="#" variant="underline">
-            Abeokuta
-          </Link>
-        </li>
-        <li>
-          <Link href="#" variant="underline" aria-current="page">
-            Lagos
-          </Link>
-        </li>
-      </ul>
-    </nav>
-  );
-}
-```
-
-A `plain` link with your own classes doesn't change its look. Give it one with Tailwind CSS's `aria-current` variant, such as `aria-[current=page]:font-semibold`.
-
-### Disable a link
-
-`disabled` shows a link that can't be followed yet, such as one to a page that isn't ready. Link renders a dimmed `<span>` in place of the link and drops `href` and `onClick`. A click does nothing, and screen readers announce it as a disabled link.
-
-```tsx preview
-import { Link } from "@/ui/base/link";
-
-export default function ComingSoon() {
-  return (
-    <Link href="#" variant="underline" disabled>
-      Night market
-    </Link>
-  );
-}
-```
-
-A disabled link can't be reached with <kbd>Tab</kbd>. When the reader needs to know why it's unavailable, say so in the text near it.
-
 ### Link to another site
 
-`external` opens the address in a new tab and tells the reader so. On screen, an arrow follows the text, and screen readers hear "(opens in new tab)" after the name. It renders a plain `<a>`, never your router's link, with `rel="noopener noreferrer"` so the other site can't reach back into your page.
+`external` opens the address in a new tab. It adds an arrow after the text, the note "(opens in new tab)" for screen readers, and `rel="noopener noreferrer"`:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
 
-export default function SupplierLink() {
+export default function External() {
   return (
     <p>
-      We buy our indigo from{" "}
-      <Link href="https://example.com/indigo" external variant="underline">
-        the growers&apos; cooperative
+      See more cloths in the{" "}
+      <Link href="https://example.com/patterns" external variant="underline">
+        pattern archive
       </Link>
       .
     </p>
@@ -195,187 +122,208 @@ export default function SupplierLink() {
 }
 ```
 
-### Choose the tab and the referrer
-
-An external link sets `target="_blank"` and `rel="noopener noreferrer"`. Pass your own `target` or `rel` to replace either one. With `target="_self"`, the link opens in the same tab, and screen readers no longer hear the new-tab note:
+An external link is a plain `<a>`, not your router's link. To keep it in the same tab, set `target="_self"`, which also leaves the note out. A `rel` of your own replaces the default one:
 
 ```tsx
-<Link href="https://example.com/indigo" external target="_self" rel="nofollow">
-  The history of indigo
+<Link
+  href="https://example.com/patterns"
+  external
+  target="_self"
+  rel="nofollow"
+>
+  Pattern archive
 </Link>
 ```
 
-Your `rel` replaces the whole value. To let the other site see where the reader came from, pass `rel="noopener"`.
+### Change or remove the arrow
 
-### Hide the arrow in a list of external links
-
-In a list where every link goes to another site, the same arrow after each one adds nothing. `externalIcon={null}` removes it. Screen readers still hear the new-tab note, so say on screen that the links leave your app, such as in the list's heading:
+`externalIcon` takes an icon of your own, or `null` for none. Leave the arrow out where every link in a list goes to another site, since repeating it says nothing new. Screen readers still hear the note:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
 
-export default function SupplierList() {
+export default function WithoutArrow() {
   return (
-    <section aria-labelledby="suppliers">
-      <h3 id="suppliers" className="font-semibold">
-        Our suppliers&apos; sites
-      </h3>
-      <ul className="mt-2 grid gap-1">
-        <li>
-          <Link href="#" external externalIcon={null} variant="underline">
-            Indigo growers
-          </Link>
-        </li>
-        <li>
-          <Link href="#" external externalIcon={null} variant="underline">
-            Cotton weavers
-          </Link>
-        </li>
-      </ul>
-    </section>
+    <ul className="grid gap-2">
+      <li>
+        <Link
+          href="https://example.com/museum"
+          external
+          externalIcon={null}
+          variant="underline"
+        >
+          Textile museum
+        </Link>
+      </li>
+      <li>
+        <Link
+          href="https://example.com/archive"
+          external
+          externalIcon={null}
+          variant="underline"
+        >
+          Pattern archive
+        </Link>
+      </li>
+    </ul>
   );
 }
 ```
 
-To show a different mark, pass your own icon to `externalIcon`.
+### Mark the page the reader is on
 
-### Translate the new-tab note
-
-`newTabLabel` replaces the note screen readers hear after an external link, such as with the same words in your app's language:
-
-```tsx
-<Link href="#" external newTabLabel="(يفتح في علامة تبويب جديدة)">
-  دليل صبغ النيلة
-</Link>
-```
-
-Pass `newTabLabel=""` only when the link text already says it opens a new tab, so the reader doesn't hear it twice.
-
-### Let the browser handle one link
-
-Some addresses in your app shouldn't go through your router, such as a file to download or a page your router doesn't serve. `as="a"` renders that one Link as a plain `<a>`, so the browser handles it:
+Set `aria-current="page"` on the link to the current page. With `variant="underline"`, it turns bold and loses its underline, and screen readers say it's the current page:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
 
-export default function DownloadLink() {
+export default function CurrentPage() {
   return (
-    <Link href="#" as="a" download variant="underline">
-      Download the pattern book
-    </Link>
+    <nav aria-label="Markets" className="flex gap-6">
+      <Link href="#" variant="underline">
+        Abeokuta
+      </Link>
+      <Link href="#" variant="underline" aria-current="page">
+        Ibadan
+      </Link>
+      <Link href="#" variant="underline">
+        Lagos
+      </Link>
+    </nav>
   );
 }
 ```
 
-`as` takes any component. You can also pass a different router link for one Link.
+`plain` has no style for it, so add your own, such as `aria-[current=page]:font-semibold`.
+
+### Turn a link off
+
+`disabled` shows the link but takes its address away, such as for an event that's full. The reader can't follow it or reach it with <kbd>Tab</kbd>:
+
+```tsx preview
+import { Link } from "@/ui/base/link";
+
+export default function Disabled() {
+  return (
+    <p>
+      <Link href="#" variant="underline" disabled>
+        Saturday's workshop
+      </Link>{" "}
+      (fully booked)
+    </p>
+  );
+}
+```
+
+It renders a `<span>` with `role="link"` and `aria-disabled`, and doesn't run `onClick`.
+
+### Skip your router for one link
+
+Some addresses aren't pages your router knows, such as a file to download. `as="a"` has the browser handle that one link:
+
+```tsx
+<Link href="/price-list.pdf" as="a" variant="underline">
+  Price list (PDF)
+</Link>
+```
+
+`as` also takes a component, for one link that needs a different router link.
 
 ### Lay it out right to left
 
-In a right-to-left (RTL) layout, a link in a paragraph starts at the right edge of its line, as the text around it does. An external link's arrow sits to the left of its text and flips to point up and to the left, outward in the reading direction.
-
-This example's Arabic text says "Indigo cloth is sold by the length. See the price list for each pattern." and "Read the indigo dye guide". `lang="ar"` makes screen readers pronounce it in Arabic, and `newTabLabel` gives the new-tab note in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+In a right-to-left (RTL) layout, the arrow goes on the left of the text and points up and to the left. This example's Arabic sentence says "See the pattern archive", and `newTabLabel` holds the note in Arabic. `lang="ar"` has screen readers pronounce both:
 
 ```tsx preview
 import { Link } from "@/ui/base/link";
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar" className="grid max-w-prose gap-2">
-      <p>
-        يُباع قماش النيلي بالطول. راجع{" "}
-        <Link href="#" variant="underline">
-          قائمة الأسعار
-        </Link>{" "}
-        لكل نقش.
-      </p>
-      <p>
-        <Link
-          href="#"
-          external
-          newTabLabel="(يفتح في علامة تبويب جديدة)"
-          variant="underline"
-        >
-          اقرأ دليل صبغ النيلة
-        </Link>
-      </p>
-    </div>
+    <p dir="rtl" lang="ar">
+      شاهد{" "}
+      <Link
+        href="https://example.com/patterns"
+        external
+        variant="underline"
+        newTabLabel="(يفتح في علامة تبويب جديدة)"
+      >
+        أرشيف النقوش
+      </Link>
+      .
+    </p>
   );
 }
 
 export function English() {
   return (
-    <div className="grid max-w-prose gap-2">
-      <p>
-        Indigo cloth is sold by the length. See the{" "}
-        <Link href="#" variant="underline">
-          price list
-        </Link>{" "}
-        for each pattern.
-      </p>
-      <p>
-        <Link href="#" external variant="underline">
-          Read the indigo dye guide
-        </Link>
-      </p>
-    </div>
+    <p>
+      See the{" "}
+      <Link href="https://example.com/patterns" external variant="underline">
+        pattern archive
+      </Link>
+      .
+    </p>
   );
 }
 ```
+
+If you pass an `externalIcon` that points to one side, add `rtl:-scale-x-100` to it so it flips too. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app.
 
 ## Accessibility
 
 Link handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- It renders an `<a>` with an `href`, or your router's link, which renders one. The browser gives it its role, focus and keys, and the reader can open it in a new tab.
-- `href` is required, so Link is never an anchor without an address, which the keyboard would skip.
-- `underline` underlines the link, so it isn't shown by color alone. On the current page's link, a heavier weight does the same job.
-- With `external`, the new-tab note is part of the link's name, and the arrow is hidden from screen readers. `rel="noopener noreferrer"` stops the other site from reaching your page through `window.opener`.
-- With `disabled`, the `<span>` has the link role and `aria-disabled`.
-- The focus ring is a 2px outline in your theme's `--border-focus`, shown on keyboard focus.
-- [`adire-ui theme check`](/docs/cli/theme#check-your-themes) checks the `--link` color and its hover against the page background, in light and dark.
+- It's a native link, so screen readers say it's a link and the browser provides the keys.
+- An external link's name ends in "(opens in new tab)", and the arrow is hidden from screen readers.
+- A disabled link is still announced as a link, and as unavailable.
 
 Your part:
 
-- Use `underline` for a link inside a paragraph.
-- Write link text that says where the link goes, such as "See the price list", not "Click here".
-- Set `external` on a link to another site. The reader then knows it opens a new tab.
-- Set `aria-current="page"` on the link to the page the reader is on.
-- Use [Button](/docs/base/button) for an action that doesn't go to another page.
+- Use `underline` for links in running text. With `plain`, a link in a sentence looks like the words around it.
+- Write text that says where the link goes, such as "Pattern archive" rather than "here".
+- Translate `newTabLabel` with the rest of your app's text. Pass `""` only when the link's own text says it opens a new tab.
 
 ### Keyboard
 
 These keys come from the browser:
 
-| Key              | What it does             |
-| ---------------- | ------------------------ |
-| <kbd>Tab</kbd>   | Moves focus to the link. |
-| <kbd>Enter</kbd> | Follows the link.        |
+| Key              | What it does                                        |
+| ---------------- | --------------------------------------------------- |
+| <kbd>Tab</kbd>   | Moves focus to the link. A disabled one is skipped. |
+| <kbd>Enter</kbd> | Follows the link.                                   |
 
 ## Styling
 
-`className` adds your classes after the variant's own, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here `font-semibold` makes an `underline` link bold:
+`className` adds your classes to the link, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the underline is thicker:
 
 ```tsx
-<Link href="/patterns" variant="underline" className="font-semibold">
-  See the patterns
+<Link href="/patterns" variant="underline" className="decoration-2">
+  Every pattern
 </Link>
 ```
 
-To change every link, target its slot in your `overrides.css`; [Slots](#slots) lists it. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This selector skips Button, IconButton, Badge and Card, which set their own slot on the Link they render. The links inside Breadcrumbs and a DataTable row keep `link`, so it reaches those too. For example:
+To change every link, or the arrow after external ones, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule makes the arrow quieter:
 
-```css
-[data-slot="link"] {
-  text-underline-offset: 0.25em;
+```css title="overrides.css"
+[data-slot="link-icon"] {
+  color: var(--muted);
 }
 ```
 
-Link is your own file in `ui/base/link.tsx`, so you can also edit it directly. To change Link for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+Components that render a link, such as Button, give it their own slot name, so a rule for `link` doesn't reach them.
+
+Link is your own file, `link.tsx` in your `ui/base` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
 ### Props
 
+`target`, `rel`, and the other native attributes aren't in this table:
+
 <PropsTable item="link" />
+
+#### LinkProvider
+
+<PropsTable item="link" component="LinkProvider" />
 
 ### Slots
 
@@ -383,14 +331,15 @@ Link is your own file in `ui/base/link.tsx`, so you can also edit it directly. T
 
 ### Tokens
 
-Link reads these tokens from your [theme](/docs/theming/themes) when `variant` is `underline`. A `plain` link reads only `--border-focus`. The [Token reference](/docs/theming/tokens) lists every token.
+Link reads these tokens from your [theme](/docs/theming/themes). `plain` reads only `--border-focus`. [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token            | Used for                                     |
-| ---------------- | -------------------------------------------- |
-| `--link`         | The `underline` text and its line            |
-| `--link-hover`   | The `underline` text and its line on hover   |
-| `--heading`      | The current page's link, with `aria-current` |
-| `--border-focus` | The focus ring                               |
+| Token                    | Used for                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `--link`                 | The text of an `underline` link, and its underline at a lower strength                           |
+| `--link-hover`           | The text and the underline on hover                                                              |
+| `--heading`              | The text of an `underline` link to the current page                                              |
+| `--font-weight-semibold` | The weight of an `underline` link to the current page                                            |
+| `--border-focus`         | The focus ring. It works only for the whole app. On one link, set `--color-border-focus` instead |
 
 ### Types and exports
 
@@ -400,12 +349,12 @@ Link reads these tokens from your [theme](/docs/theming/themes) when `variant` i
 
 <Cards>
   <Card title="Connect your router" href="/docs/guides/connect-your-router">
-    Set your router once, so every Link navigates through it.
+    Set your router's link once, for every component that renders one.
   </Card>
   <Card title="Button" href="/docs/base/button">
-    A button for actions, or a link styled as a button when you pass `href`.
+    A link that looks like a button, with `href`.
   </Card>
   <Card title="Breadcrumbs" href="/docs/composites/breadcrumbs">
-    A trail of links that shows where the current page sits in your app.
+    The path of links from your home page to this one.
   </Card>
 </Cards>

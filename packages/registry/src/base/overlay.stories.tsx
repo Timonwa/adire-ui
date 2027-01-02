@@ -15,11 +15,12 @@ const meta = {
     contained: {
       control: "boolean",
       description:
-        "Covers its nearest positioned parent in place of the whole viewport",
+        "Covers its nearest positioned parent in place of the whole viewport, such as one card while it saves",
     },
     open: {
       control: "boolean",
-      description: "Shows the scrim; when false, Overlay renders nothing",
+      description:
+        "Shows the scrim; when it turns false, the scrim fades out, then renders nothing",
     },
     blur: {
       control: "boolean",
@@ -33,7 +34,7 @@ const meta = {
     },
   },
   parameters: { layout: "fullscreen" },
-  /* Content behind the scrim, so blur and dim are open. */
+  /* Content behind the scrim, so the blur and the dimming show. */
   render: (args) => (
     <div style={{ padding: "2rem", minHeight: "14rem" }}>
       <h3>Page content</h3>

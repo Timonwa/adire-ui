@@ -31,12 +31,12 @@ const meta = {
     onOpenChange: {
       control: false,
       description:
-        "Called when the reader closes the dialog with Cancel, the close button, a backdrop click or Escape",
+        "Called when the reader closes the dialog with the cancel button, the close button, a backdrop click, or Escape",
     },
     onConfirm: {
       control: false,
       description:
-        "Called when the confirm button is pressed; without it, only the cancel button shows",
+        "Called when the confirm button is pressed. Without it, only the cancel button shows",
     },
     title: {
       control: "text",
@@ -44,7 +44,8 @@ const meta = {
     },
     description: {
       control: "text",
-      description: "What confirming does, read after the title",
+      description:
+        "What confirming does, which screen readers read after the title",
     },
     children: {
       control: false,
@@ -66,12 +67,12 @@ const meta = {
     },
     busyLabel: {
       control: "text",
-      description: "Announced while busy, when the dialog has children",
+      description: "What screen readers announce while `busy`",
     },
     confirmDisabled: {
       control: "boolean",
       description:
-        "Disables the confirm button until something inside is done; cancel stays active",
+        "Disables the confirm button until something inside is done. The cancel button keeps working",
     },
     tone: {
       control: "inline-radio",
@@ -82,7 +83,7 @@ const meta = {
     width: {
       control: "select",
       options: [...ALERT_DIALOG_WIDTHS],
-      description: "The panel's maximum width, apart from the text size",
+      description: "The panel's maximum width, which `size` doesn't change",
     },
     radius: {
       control: "select",
@@ -93,21 +94,22 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The padding, text, buttons and icon together, but not the width",
+        "The padding, text, buttons, and icon together, but not the width",
     },
     dismissible: {
       control: "boolean",
       description:
-        "False removes the close button and the backdrop click, and Escape does nothing",
+        "`false` removes the close button, and a backdrop click and Escape do nothing",
     },
     hideClose: {
       control: "boolean",
       description:
-        "Removes the close button; the backdrop click and Escape still close",
+        "Removes the close button. A backdrop click and Escape still close the dialog",
     },
     closeOnBackdrop: {
       control: "boolean",
-      description: "False stops a click on the backdrop closing the dialog",
+      description:
+        "`false` stops a click on the backdrop from closing the dialog",
     },
     closeLabel: {
       control: "text",
@@ -117,7 +119,7 @@ const meta = {
       control: "select",
       options: [1, 2, 3, 4, 5, 6],
       description:
-        "The level of the title's heading. Match it to your page outline",
+        "The level of the title's heading. Match it to your page's outline",
     },
     initialFocus: {
       control: false,

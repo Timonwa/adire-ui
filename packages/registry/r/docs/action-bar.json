@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "ActionBar",
-      "description": "A bar of actions for what the reader has selected, such as cards in a grid, with the count and a way to clear it. It shows while `count` is above 0, and a status line reads the count as it changes. For a DataTable, use its own `selectionActions`.",
+      "description": "A bar of actions for what the reader has selected, such as cards in a grid, with the count and a way to clear it. It shows while `count` is above 0, and screen readers hear the count as it changes. DataTable has its own, with `selectionActions`.",
       "props": [
         {
           "name": "count",
@@ -15,7 +15,7 @@
           "name": "total",
           "type": "number",
           "required": false,
-          "description": "How many there are in all"
+          "description": "How many there are in all, for \"3 of 12 selected\""
         },
         {
           "name": "children",
@@ -27,7 +27,7 @@
           "name": "onClear",
           "type": "() => void",
           "required": false,
-          "description": "Shows a clear button that calls this"
+          "description": "Adds a clear button that calls this, to empty the selection"
         },
         {
           "name": "placement",
@@ -54,7 +54,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The bar's padding and text"
+          "description": "The bar's padding, and the size of the count"
         },
         {
           "name": "labels",
@@ -70,15 +70,16 @@
   ],
   "slots": [
     {
-      "slot": "action-bar-status"
+      "slot": "action-bar-status",
+      "part": "The count for screen readers, always on the page and never visible."
     },
     {
       "slot": "action-bar",
-      "part": "The bar holding the count and the actions. It takes `className`."
+      "part": "The bar holding the count and the actions. It takes `className`, and is on the page only while something is selected."
     },
     {
       "slot": "action-bar-count",
-      "part": "The count."
+      "part": "The count people see."
     },
     {
       "slot": "action-bar-actions",

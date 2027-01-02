@@ -3,7 +3,7 @@
   "components": [
     {
       "name": "Drawer",
-      "description": "A modal panel that slides in from an edge of the screen, with a heading, a body that scrolls and an optional footer: for filters, a record's details or a form. It's a native `<dialog>` opened with `showModal()`, so the browser traps focus, blocks the page behind and closes it on Escape. Focus starts on the close button; with `dismissible={false}` there's none, so mark the control to start on `data-initial-focus`.",
+      "description": "A panel that slides in from an edge of the screen, with a title, a body that scrolls, and an optional footer, for filters, a record's details, or a form. It's a native `<dialog>` opened with `showModal()`, so the browser keeps focus inside, blocks the page behind, and closes it on Escape. Focus starts on the close button. To start it somewhere else, pass `initialFocus`.",
       "props": [
         {
           "name": "open",
@@ -15,7 +15,7 @@
           "name": "onOpenChange",
           "type": "(open: boolean, reason?: DrawerCloseReason) => void",
           "required": true,
-          "description": "Called when the reader closes the drawer with the close button, a backdrop click or Escape"
+          "description": "Called when the reader closes the drawer with the close button, a backdrop click, Escape, or a swipe down on a bottom drawer"
         },
         {
           "name": "title",
@@ -28,7 +28,7 @@
           "type": "DrawerHeadingLevel",
           "required": false,
           "default": "2",
-          "description": "The level of the title's heading. Match it to your page outline"
+          "description": "The level of the title's heading. Match it to your page's outline"
         },
         {
           "name": "radius",
@@ -45,13 +45,13 @@
           ],
           "required": false,
           "default": "\"lg\"",
-          "description": "The corners that face the page"
+          "description": "The corners away from the screen's edge"
         },
         {
           "name": "description",
           "type": "ReactNode",
           "required": false,
-          "description": "A line under the title, read after it"
+          "description": "A line under the title, which screen readers read after it"
         },
         {
           "name": "edge",
@@ -64,7 +64,7 @@
           ],
           "required": false,
           "default": "\"end\"",
-          "description": "The side it comes in from; start and end follow the reading direction"
+          "description": "The side it comes in from. `start` and `end` follow the reading direction"
         },
         {
           "name": "depth",
@@ -81,27 +81,27 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "How far it comes in: a width from the sides, a height from the top or bottom"
+          "description": "How far it can come in: a width from the sides, or a height from the top or bottom"
         },
         {
           "name": "footer",
           "type": "ReactNode",
           "required": false,
-          "description": "A row pinned below the body, for the drawer's actions"
+          "description": "A row below the body that stays in view, for the actions"
         },
         {
           "name": "padded",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False drops the body's padding, for content pinned to the top"
+          "description": "`false` drops the body's padding, for content that meets the header"
         },
         {
           "name": "busyLabel",
           "type": "string",
           "required": false,
           "default": "\"Working…\"",
-          "description": "Announced while busy"
+          "description": "What screen readers announce while `busy`"
         },
         {
           "name": "children",
@@ -135,7 +135,7 @@
           ],
           "required": false,
           "default": "\"md\"",
-          "description": "The padding, title and close button together, but not the drawer's width"
+          "description": "The padding, title, description, and close button together, but not the drawer's width"
         },
         {
           "name": "busy",
@@ -149,14 +149,14 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False removes the close button and the backdrop click, and Escape does nothing"
+          "description": "`false` removes the close button, and a backdrop click and Escape do nothing"
         },
         {
           "name": "hideClose",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Removes the close button; the backdrop click and Escape still close"
+          "description": "Removes the close button. A backdrop click and Escape still close the drawer"
         },
         {
           "name": "closeLabel",
@@ -170,7 +170,7 @@
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "False stops a click on the backdrop closing the drawer"
+          "description": "`false` stops a click on the backdrop from closing the drawer"
         },
         {
           "name": "initialFocus",
@@ -191,7 +191,7 @@
   "slots": [
     {
       "slot": "drawer-close",
-      "part": "The close button, where focus starts: the way out is what a reader wants first."
+      "part": "The close button, where focus starts."
     },
     {
       "slot": "drawer",
@@ -199,7 +199,7 @@
     },
     {
       "slot": "drawer-header",
-      "part": "The region pinned above the body: the title and the close button in one row, with the description under them."
+      "part": "The area above the body, with the title, the close button, and the description."
     },
     {
       "slot": "drawer-title",
@@ -211,15 +211,15 @@
     },
     {
       "slot": "drawer-busy",
-      "part": "The box around the content, the spinner layer and the live region; focus waits here while busy."
+      "part": "The box around the body and the footer, which dims and shows a spinner while `busy`."
     },
     {
       "slot": "drawer-body",
-      "part": "The body that scrolls, holding `children`."
+      "part": "The body, which scrolls and holds `children`."
     },
     {
       "slot": "drawer-footer",
-      "part": "The row pinned below the body, with `footer`."
+      "part": "The row below the body, with `footer`."
     }
   ],
   "setup": "import type { ComponentProps } from \"react\";\nimport { useState } from \"react\";\nimport { Button } from \"@/ui/base/button\";\nimport { DescriptionList } from \"@/ui/base/description-list\";\nimport { Input } from \"@/ui/base/input\";\nimport { Tabs } from \"@/ui/composites/tabs\";\nimport {\n  DRAWER_DEPTHS,\n  DRAWER_RADII,\n  Drawer,\n  type DrawerEdge,\n  type DrawerDepth,\n  DRAWER_EDGES,\n} from \"@/ui/composites/drawer\";\nimport { SIZES, type Size } from \"@/lib/utils/scales\";\n\nfunction Details() {\n  return (\n    <DescriptionList\n      orientation=\"horizontal\"\n      className=\"gap-y-2 text-sm\"\n      items={[\n        { term: \"Dyer\", description: \"Adeola Lawal\" },\n        { term: \"Orders\", description: \"24,000\" },\n        { term: \"Colors\", description: \"12\" },\n        { term: \"Published\", description: \"4 March 2026\" },\n        { term: \"Dips\", description: \"4\" },\n        { term: \"Market\", description: \"Night market, stall 12\" },\n      ]}\n    />\n  );\n}\n\nfunction Fields() {\n  return (\n    <div className=\"flex flex-col gap-3\">\n      <Input label=\"Dyer\" placeholder=\"Adeola Lawal\" />\n      <Input label=\"Minimum orders\" placeholder=\"1,000\" />\n      <Input label=\"Published after\" placeholder=\"2026-01-01\" />\n      <Input label=\"Colors\" placeholder=\"12\" />\n      <Input label=\"Dips at least\" placeholder=\"3\" />\n      <Input label=\"Market\" placeholder=\"Night market\" />\n    </div>\n  );\n}\n\nfunction WithFooter({\n  args,\n  applyingMs,\n  ...rest\n}: {\n  args: React.ComponentProps<typeof Drawer>;\n  applyingMs?: number;\n} & Partial<React.ComponentProps<typeof Drawer>>) {\n  const [open, setOpen] = useState(false);\n  const [isApplying, setIsApplying] = useState(false);\n  return (\n    <>\n      <Button variant=\"outline\" tone=\"neutral\" onClick={() => setOpen(true)}>\n        Details\n      </Button>\n      <Drawer\n        {...args}\n        {...rest}\n        open={open || Boolean(rest.open)}\n        busy={args.busy || isApplying}\n        title=\"Edit Indigo Wax\"\n        onOpenChange={setOpen}\n        footer={\n          <>\n            <Button\n              variant=\"outline\"\n              tone=\"neutral\"\n              onClick={() => setOpen(false)}\n            >\n              Cancel\n            </Button>\n            <Button\n              onClick={() => {\n                if (applyingMs === undefined) {\n                  setOpen(false);\n                  return;\n                }\n                setIsApplying(true);\n                setTimeout(() => setIsApplying(false), applyingMs);\n              }}\n            >\n              Apply\n            </Button>\n          </>\n        }\n      >\n        <Fields />\n      </Drawer>\n    </>\n  );\n}\n\nfunction RecordSections() {\n  return (\n    <Tabs\n      label=\"Record sections\"\n      listClassName=\"sticky top-0 z-10 bg-surface-raised\"\n      items={[\"Overview\", \"Activity\", \"Settings\"].map((name) => ({\n        value: name.toLowerCase(),\n        label: name,\n        content: (\n          <div className=\"flex flex-col gap-4 p-4\">\n            {Array.from({ length: 30 }, (_, index) => (\n              <p key={index}>\n                {name} line {index + 1}.\n              </p>\n            ))}\n          </div>\n        ),\n      }))}\n    />\n  );\n}",
@@ -233,7 +233,7 @@
     {
       "name": "Sizes",
       "kind": "example",
-      "description": "Each size sets the padding, the heading and the close button together. `depth` sets how far the drawer comes in.",
+      "description": "Each size sets the padding, the heading, and the close button together. `depth` sets how far the drawer comes in.",
       "code": "function Example() {\n  const [openSize, setOpenSize] = useState<Size | null>(null);\n  return (\n    <div style={{ display: \"flex\", flexWrap: \"wrap\", gap: \"0.5rem\" }}>\n      {SIZES.map((size) => (\n        <Button\n          key={size}\n          variant=\"outline\"\n          tone=\"neutral\"\n          onClick={() => setOpenSize(size)}\n        >\n          {size}\n        </Button>\n      ))}\n      {openSize && (\n        <Drawer\n          open\n          size={openSize}\n          title={`Indigo Wax (${openSize})`}\n          onOpenChange={() => setOpenSize(null)}\n        >\n          <Details />\n        </Drawer>\n      )}\n    </div>\n  );\n}"
     },
     {

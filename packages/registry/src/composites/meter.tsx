@@ -20,7 +20,7 @@ export type MeterSize = Size;
 /** A value of `radius`: the corners of the bar, from `none` to `full`. */
 export type MeterRadius = Radius;
 
-/** One part of the whole, for `sections`, such as the indigo that went on scarves. */
+/** One part of the whole, for `sections`, such as the indigo that went into scarves. */
 export interface MeterSection {
   /** The part's name, shown in the legend under the bar. */
   label: ReactNode;
@@ -34,8 +34,8 @@ export interface MeterSection {
 }
 
 /**
- * The tones a meter can take. Success, warning and danger are left out, because
- * `thresholds` is what makes a meter green, amber and red.
+ * The tones a meter can take. `success`, `warning`, and `danger` are left out, because
+ * `thresholds` is what makes a meter green, amber, and red.
  */
 export const METER_TONES = [
   "primary",
@@ -95,9 +95,9 @@ const SIZES: Record<
   },
 };
 
-/** Meter's props, with the outer `<div>`'s attributes apart from `children`. */
+/** Meter's props, plus the outer `<div>`'s attributes. */
 export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
-  /** How much is used, in the same unit as `limit`. A value past `limit` shows how far over it is. */
+  /** How much is used, in the same unit as `limit`. Past `limit`, a line under the bar says by how much. With `sections`, their sum is used in its place. */
   value: number;
   /** The most that can be used, such as 10 for 10 kg of indigo. */
   limit: number;
@@ -111,39 +111,36 @@ export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
   /**
    * The fractions of `limit` at which the bar goes from green to amber, then to red, such as
    * `{ warning: 0.8, danger: 0.95 }`. Set it where filling up is bad news, such as a quota
-   * running out. Without it, or with `false`, the bar keeps `tone` however full it gets.
+   * running out. Without it, the bar keeps `tone` however full it gets.
    */
   thresholds?: { warning: number; danger: number } | false;
   /**
-   * The fill's color. With `thresholds`, it replaces the green the bar starts in.
+   * The fill's color. With `thresholds`, it replaces the green the bar starts in, and `sections` have tones of their own.
    * @default "primary", or green with `thresholds`
    */
   tone?: MeterTone;
   /**
    * Your own tones past each threshold, in place of amber and red, such as
-   * `{ warning: "primary", danger: "success" }` where filling up is good news.
+   * `{ warning: "primary", danger: "success" }` for a goal, where filling up is good news.
    */
   thresholdTones?: { warning?: Tone; danger?: Tone };
   /**
    * Splits the bar into the parts of the whole, each in its own tone, with a legend under
-   * the bar that names each one and its amount. Their sum is the amount used, in place of `value`.
+   * the bar that names each one and its amount. Their sum is the amount used, and `value` is ignored.
    */
   sections?: readonly MeterSection[];
-  /**
-   * The corners of the bar.
-   * @default "full"
-   */
+  /** The corners of the bar. */
   radius?: MeterRadius;
   /**
-   * The locale the default formatter writes numbers in, such as `"de-DE"` for "1.234".
-   * @default DEFAULT_LOCALE
+   * The locale the numbers are written in when there's no `formatValue`, such as `"de-DE"` for "1.234".
+   * @default "en-US"
    */
   locale?: string;
   /** The bar's thickness and the text around it, from `xs` to `3xl`. */
   size?: MeterSize;
   /** Replaces the line beside the label, such as "742K of 1M this month". Screen readers still read `amountLabel`. */
   summary?: ReactNode;
-  /** A line under the bar, such as what happens at the limit. Over the limit, the `overLabel` line replaces it. */
+  /** A line under the bar, such as what happens at the limit. Past the limit, the `overLabel` line takes its place. */
   description?: ReactNode;
   /**
    * Writes the used and limit amounts, already formatted, as one line, for translation.
@@ -163,10 +160,10 @@ const DEFAULT_AMOUNT_LABEL = (used: string, limit: string) =>
 const DEFAULT_OVER_LABEL = (amount: string) => `Over by ${amount}`;
 
 /**
- * Shows how much of a quota is used: a labeled bar with the numbers beside it. Set
- * `thresholds` to take it from green to amber and then red as it fills. It renders `role="meter"`, a level within a range; use
- * ProgressBar for a task moving to completion. The numbers are always shown and read to
- * screen readers, so the state never depends on color alone.
+ * Shows how much of a limit is used: a labeled bar with the amounts beside it. Set
+ * `thresholds` to take it from green to amber and then red as it fills. Use ProgressBar
+ * for a task that moves toward an end. The amounts are always in words, so the level
+ * never depends on color alone.
  */
 export function Meter({
   value,
@@ -223,7 +220,7 @@ export function Meter({
 
   return (
     <div
-      /* The box holding the label row, the bar and the description. */
+      /* The box holding the label, the bar, and the lines under it. It takes `className`. */
       data-slot="meter"
       className={cn("flex flex-col", sizes.gap, className)}
       {...props}

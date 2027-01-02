@@ -1,11 +1,11 @@
 ---
 title: "useEscapeKey"
-description: "Calls your function when Escape is pressed, for the innermost open layer only, so one press closes one panel."
+description: "Runs your function when the reader presses Escape, and lets only the newest open panel answer, so one press closes one thing."
 ---
 
 ## Install
 
-`useEscapeKey` ships in the `dismiss` item. [Popover](/docs/composites/popover), [Tooltip](/docs/composites/tooltip) and [Menu](/docs/composites/menu) install it for you. To add it on its own, run:
+The hook is in the `dismiss` item, which [Popover](/docs/composites/popover), [Tooltip](/docs/composites/tooltip), [Menu](/docs/composites/menu), and the other components with a panel install for you. To add it on its own, run:
 
 ```bash
 npx adire-ui add dismiss
@@ -13,147 +13,148 @@ npx adire-ui add dismiss
 
 ## Usage
 
-Import the hook from your `lib` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import the hook from your `lib/utils` folder:
 
 ```tsx
 import { useEscapeKey } from "@/lib/utils/dismiss";
 ```
 
-Pass the function that closes the layer, and whether the layer is open as `enabled`:
+Pass what to do, and whether your panel is open as `enabled`:
 
 ```tsx
 useEscapeKey(() => setOpen(false), { enabled: open });
 ```
 
-Every layer that calls `useEscapeKey` shares one `keydown` listener on the document. Each Escape press calls the function of the newest enabled layer only, with the key event.
+Leave `enabled` out only when your component is on the page while it's open and removed when it closes. The hook is then on for as long as the component is there.
+
+It works wherever focus is on the page, not only inside your panel.
 
 ## When to use it
 
-Use `useEscapeKey` for a layer that closes on Escape but not on a press elsewhere, such as a tooltip or a hover card. Use one of these instead, or with it:
+Use `useEscapeKey` for something the reader leaves with <kbd>Escape</kbd> but can keep open while they use the page. Examples are a side panel of notes and a selection mode. These do nearby jobs:
 
-- **[useDismiss](/docs/utilities/use-dismiss)** also closes a panel on a press or focus outside it. It calls `useEscapeKey` for you, so don't call both for one panel.
-- **[useModalDialog](/docs/utilities/use-modal-dialog)** runs a modal `<dialog>`, which closes on Escape by itself.
-- **[Tooltip](/docs/composites/tooltip)** is a finished hint that closes on Escape through this hook.
-
-A `keydown` listener of your own can't stand in for it: two listeners on the document both run on one press, so it would close every open layer at once.
+- **[useDismiss](/docs/utilities/use-dismiss)** also closes a panel on a press or focus outside it. It calls `useEscapeKey` for you, so use one or the other.
+- **[useModalDialog](/docs/utilities/use-modal-dialog)** opens a `<dialog>` that blocks the page. The browser handles Escape for it.
 
 ## Examples
 
-### Close a panel on Escape
+Some examples on this page also use [ChipGroup](/docs/base/chip-group), [Button](/docs/base/button), and [`keepFocusNearby`](/docs/utilities/keep-focus-nearby), which you add with `npx adire-ui add chip-group button focus`.
 
-Pass the panel's `open` state as `enabled`. The listener is on the document, so Escape closes the panel wherever focus is on the page:
+### Leave a mode with Escape
+
+Here the reader selects patterns in a list, and <kbd>Escape</kbd> clears the selection. `enabled` is `true` only while something is selected:
 
 ```tsx preview
 import { useState } from "react";
+import { ChipGroup } from "@/ui/base/chip-group";
 import { useEscapeKey } from "@/lib/utils/dismiss";
 
-export default function CloseOnEscape() {
-  const [open, setOpen] = useState(false);
+export default function ClearSelection() {
+  const [selected, setSelected] = useState<string[]>(["moon"]);
 
-  useEscapeKey(() => setOpen(false), { enabled: open });
+  useEscapeKey(() => setSelected([]), { enabled: selected.length > 0 });
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="rounded-md border border-border px-3 py-1.5 text-text"
-      >
-        Show the dye notes
-      </button>
-      {open && (
-        <p className="w-64 rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3">
-          Kemi dips each cloth three times. Press Escape to close these notes.
-        </p>
-      )}
+    <div className="grid gap-3">
+      <ChipGroup
+        label="Patterns to print"
+        multiple
+        value={selected}
+        onValueChange={setSelected}
+        options={[
+          { value: "moon", label: "Moon and stars" },
+          { value: "cassava", label: "Cassava leaf" },
+          { value: "combs", label: "Combs" },
+        ]}
+      />
+      <p role="status">{selected.length} selected. Press Escape to clear.</p>
     </div>
   );
 }
 ```
 
-### Close one layer at a time
+### Close one panel at a time
 
-Give each layer its own `useEscapeKey`. With a panel open inside another, the first press closes the inner panel and the second closes the outer one. The layer that opened last is the newest:
+When several open panels use the hook, only the newest one answers, so you don't have to work out which is on top. Here a help panel opens from a notes panel. The first press closes the help, and the second closes the notes:
 
 ```tsx preview
 import { useState } from "react";
-import type { ReactNode } from "react";
+import { Button } from "@/ui/base/button";
 import { useEscapeKey } from "@/lib/utils/dismiss";
+import { useReturnFocus } from "@/lib/utils/focus";
 
-function Layer({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export default function OneAtATime() {
+  const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-  useEscapeKey(() => setOpen(false), { enabled: open });
+  useEscapeKey(() => setIsNotesOpen(false), { enabled: isNotesOpen });
+  useEscapeKey(() => setIsHelpOpen(false), { enabled: isHelpOpen });
+  useReturnFocus(isNotesOpen);
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="rounded-md border border-border px-3 py-1.5 text-text"
-      >
-        {label}
-      </button>
-      {open && (
-        <div className="rounded-lg border border-border bg-surface-raised p-4 text-sm text-text shadow-3">
-          {children}
+    <div className="grid w-full max-w-sm justify-items-start gap-3">
+      <Button aria-expanded={isNotesOpen} onClick={() => setIsNotesOpen(true)}>
+        Open the notes
+      </Button>
+      {isNotesOpen && (
+        <div className="grid w-full justify-items-start gap-3 rounded-lg border border-border p-4">
+          Dip the cloth four times, and let it dry between dips.
+          <Button
+            size="sm"
+            variant="outline"
+            aria-expanded={isHelpOpen}
+            onClick={() => setIsHelpOpen(true)}
+          >
+            Why four times?
+          </Button>
+        </div>
+      )}
+      {isHelpOpen && (
+        <div className="w-full rounded-lg border border-border p-4">
+          Each dip makes the blue deeper.
         </div>
       )}
     </div>
   );
 }
-
-export default function OneLayerAtATime() {
-  return (
-    <Layer label="Open the market stall">
-      <Layer label="Open the price list">Indigo wrap, 12,000 naira</Layer>
-    </Layer>
-  );
-}
 ```
 
-### Turn it off while the layer is closed
+[useReturnFocus](/docs/utilities/use-return-focus) sends focus back to the first button when the notes close.
 
-Pass the layer's `open` state as `enabled`, never leave it at its default of `true` for a layer that closes. A closed layer that stays enabled stays in the stack, and when it's the newest it takes the press that should close another layer:
-
-```tsx
-// Registered only while the tooltip shows.
-useEscapeKey(hideTooltip, { enabled: isTooltipShown });
-```
+Popover, Menu, Select, Tooltip, and Tour use the same hook, so they take their turn with yours. Modal, Drawer, and other `<dialog>` elements don't, because the browser handles Escape for them.
 
 ### Read the key event
 
-The function receives the `keydown` event, already claimed with `preventDefault()`, such as to tell whether <kbd>Shift</kbd> was held:
+Your function gets the browser's key event, such as to ignore a press while the reader types:
 
 ```tsx
 useEscapeKey(
   (event) => {
-    if (event.shiftKey) closeEveryLayer();
-    else setOpen(false);
+    if (event.target instanceof HTMLInputElement) return;
+    setSelected([]);
   },
-  { enabled: open },
+  { enabled: selected.length > 0 },
 );
 ```
+
+The hook takes the press even when your function does nothing with it, so nothing else closes on that press.
 
 ## Accessibility
 
 `useEscapeKey` handles these:
 
-- Each Escape press closes only the innermost open layer, so the reader backs out one step at a time.
-- It calls `preventDefault()` on the press it handles, so a [AlertDialog](/docs/composites/alert-dialog) or other modal `<dialog>` around the layer stays open.
-- It skips a press that cancels an input method editor (IME) composition, and a press that something inside the layer already handled with `preventDefault()`.
-- It listens on the document, so a tooltip shown on hover closes on Escape without the pointer moving, as WCAG 1.4.13 asks.
+- Each press closes one panel, as people who use a keyboard expect.
+- A panel inside a `<dialog>` closes without closing the dialog.
+- A press that cancels text being composed, such as in Japanese or Chinese, doesn't reach your function. Neither does one your own code already handled with `event.preventDefault()`.
 
-Your part:
+The rest is yours:
 
-- Give the layer a way to close for pointer and touch users too, such as a close button or [useDismiss](/docs/utilities/use-dismiss).
-- Put focus back where it was when the layer closes, with [useReturnFocus](/docs/utilities/use-return-focus), if the layer took focus.
+- Give people who don't use a keyboard another way out, such as a [CloseButton](/docs/base/close-button).
+- Send focus back when <kbd>Escape</kbd> closes a panel that had focus inside it. [useReturnFocus](/docs/utilities/use-return-focus) does that.
 
 ## API reference
 
-`useEscapeKey`, read from `lib/dismiss.ts`:
+This is the hook, and the option it takes:
 
 <ExportReference file="lib/dismiss.ts" names="useEscapeKey, EscapeKeyOptions" />
 
@@ -161,12 +162,12 @@ Your part:
 
 <Cards>
   <Card title="useDismiss" href="/docs/utilities/use-dismiss">
-    Close a panel on a press or focus outside it, as well as on Escape.
+    Closes a panel on a press or focus outside it too.
   </Card>
-  <Card title="Tooltip" href="/docs/composites/tooltip">
-    A hint beside a control that closes on Escape through this hook.
+  <Card title="useReturnFocus" href="/docs/utilities/use-return-focus">
+    Sends focus back to the button when a panel closes.
   </Card>
-  <Card title="useModalDialog" href="/docs/utilities/use-modal-dialog">
-    Run a modal dialog, which handles Escape by itself.
+  <Card title="CloseButton" href="/docs/base/close-button">
+    The ✕ button for a panel of your own.
   </Card>
 </Cards>

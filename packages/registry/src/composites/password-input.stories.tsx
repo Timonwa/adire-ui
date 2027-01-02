@@ -42,7 +42,7 @@ const meta = {
       control: "select",
       options: [...SIZES],
       description:
-        "The field's height, padding and text size, on the same steps as Input",
+        "The field's height, padding, and text size, on the same steps as Input",
     },
     loading: {
       control: "boolean",
@@ -68,7 +68,8 @@ const meta = {
     },
     onVisibleChange: {
       control: false,
-      description: "Called with whether the password shows after a press",
+      description:
+        "Called when the toggle is pressed, with `true` to show the password",
     },
     required: {
       control: "boolean",
@@ -120,7 +121,7 @@ export const Variants: Story = {
   ),
 };
 
-/** Each size sets the height, the text and the button together. */
+/** Each size sets the height, the text, and the button together. */
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", width: "20rem" }}>

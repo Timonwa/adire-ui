@@ -43,13 +43,13 @@ const meta = {
     size: {
       control: "select",
       options: [...SIZES],
-      description: "The padding, gaps, text and spinner size together",
+      description: "The padding, gaps, text, and spinner size together",
     },
     variant: {
       control: "inline-radio",
       options: [...STATE_VARIANTS],
       description:
-        "Whether the panel draws a box: none, a border or a dashed border",
+        "Whether the panel draws a box: none, a border, or a dashed border",
     },
     radius: {
       control: "select",

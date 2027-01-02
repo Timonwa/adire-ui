@@ -10,19 +10,20 @@ import { FOCUSABLE_SELECTOR, isFocusable } from "@/lib/utils/dom";
 
 /** What `useReturnFocus` takes besides `open`. */
 export interface ReturnFocusOptions {
-  /** The panel, so focus left inside it when it closes counts as lost and goes back to the opener. */
+  /** The panel. Pass it for a panel that's hidden instead of removed when it closes, so focus left inside it goes back too. */
   containerRef?: RefObject<HTMLElement | null>;
   /**
-   * Whether to return focus at all, such as `false` when the close moves focus on purpose.
+   * Whether to return focus at all. Set it before the panel opens: a change while it's open can move focus early.
    * @default true
    */
   enabled?: boolean;
 }
 
 /**
- * When `open` turns false, puts focus back on the element that had it when `open` turned
- * true, but only when focus was lost: left on the page body or inside `containerRef`. If
- * the reader closed the panel by clicking or tabbing somewhere else, focus stays there.
+ * Puts focus back on the element that had it before the panel opened, when `open` turns
+ * false or the component leaves the page. It does so only when focus would be lost: when it
+ * was inside the removed panel, or is still inside `containerRef`. When the reader has
+ * already moved focus somewhere else, it stays there.
  */
 export function useReturnFocus(
   open: boolean,
@@ -69,23 +70,23 @@ export function useReturnFocus(
 
 /** What `useFocusHeldWhileInert` takes besides the holder. */
 export interface FocusHeldWhileInertOptions {
-  /** Whether the subtree is inert now, such as while its data is replaced. */
+  /** Whether the content is inert now, such as while it's being saved. Pass the same value to the content's `inert`. */
   inert: boolean;
 }
 
-/** The handlers `useFocusHeldWhileInert` returns, to spread on the subtree that turns inert. */
+/** The handlers `useFocusHeldWhileInert` returns, to spread on the content that turns inert. */
 export interface FocusHeldWhileInertHandlers {
-  /** Remembers which control inside the subtree had focus. */
+  /** Remembers which control inside the content has focus. */
   onFocus: (event: FocusEvent<HTMLElement>) => void;
-  /** Forgets it once focus leaves the subtree. */
+  /** Forgets it once focus leaves the content. */
   onBlur: (event: FocusEvent<HTMLElement>) => void;
 }
 
 /**
- * Keeps focus off the page body when `inert` lands on the subtree holding it (2.4.3).
- * While `inert` is true, focus waits on the element in `holderRef`, which sits outside
- * the subtree, and goes back to the control it left once `inert` is false again.
- * Spread the returned `onFocus` and `onBlur` on the subtree that turns inert.
+ * Keeps a keyboard user's place while content is `inert`, which takes focus away from
+ * whatever is inside it. Focus waits on the element in `holderRef`, and goes back to the
+ * control it left once `inert` is false again. The holder has to be outside the inert
+ * content, such as the element around it. Spread the returned handlers on the content.
  */
 export function useFocusHeldWhileInert(
   holderRef: RefObject<HTMLElement | null>,
@@ -154,11 +155,10 @@ function getNeighborControl(node: HTMLElement): HTMLElement | undefined {
 }
 
 /**
- * A ref callback for something the reader can remove while focus is inside it, such as
- * an alert, a tag or a banner. When the element leaves the page with focus inside, focus
- * moves to the next control after it, or the last one before it, instead of falling to
- * the page (WCAG 2.4.3). It looks inside the open `<dialog>` when there is one, and
- * leaves focus alone when your code already moved it.
+ * A ref callback for something the reader can remove while focus is inside it, such as an
+ * alert or a row with a Remove button. When the element leaves the page, focus moves to the
+ * next control after it, or to the last one before it, instead of being lost. Inside a
+ * `<dialog>` it stays in the dialog, and it does nothing when your code has already moved focus.
  */
 export function keepFocusNearby(node: HTMLElement | null) {
   if (!node) return;

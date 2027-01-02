@@ -1,17 +1,38 @@
 ---
 title: "ActionBar"
-description: "A bar of actions for what the reader has selected, with the count and a clear button, shown while something is selected."
+description: "A bar of actions for the things the reader selected, such as photos in a gallery, with a count. It shows while something is selected."
 ---
 
 ```tsx preview
+import { useState } from "react";
 import { Button } from "@/ui/base/button";
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
 import { ActionBar } from "@/ui/composites/action-bar";
+import { keepFocusNearby } from "@/lib/utils/focus";
 
-export default function Selection() {
+const PATTERNS = ["Eleko", "Oniko", "Alabere", "Olokun"];
+
+export default function SelectPatterns() {
+  const [selected, setSelected] = useState(["Eleko", "Alabere"]);
+
   return (
-    <ActionBar count={2} placement="inline">
-      <Button>Move to collection</Button>
-    </ActionBar>
+    <div className="grid w-full max-w-lg gap-4">
+      <ActionBar
+        ref={keepFocusNearby}
+        placement="inline"
+        count={selected.length}
+        total={PATTERNS.length}
+        onClear={() => setSelected([])}
+      >
+        <Button size="sm">Add to basket</Button>
+      </ActionBar>
+      <CheckboxGroup
+        label="Patterns"
+        options={PATTERNS.map((name) => ({ value: name, label: name }))}
+        value={selected}
+        onValueChange={setSelected}
+      />
+    </div>
   );
 }
 ```
@@ -20,136 +41,148 @@ export default function Selection() {
 
 <Install item="action-bar" />
 
-## Usage
-
-Import ActionBar from your `ui` folder, the one [adire-ui.json](/docs/cli/adire-ui-json) names:
+Import it from your `ui` folder, with the function that looks after keyboard focus when the bar goes away:
 
 ```tsx
 import { ActionBar } from "@/ui/composites/action-bar";
+import { keepFocusNearby } from "@/lib/utils/focus";
 ```
 
-Pass how many things are selected as `count`, and the actions as children:
+[`keepFocusNearby`](/docs/utilities/keep-focus-nearby) is in the `focus` item, which you add with `npx adire-ui add focus`.
+
+## Usage
+
+Keep what's selected in your own state. Pass how many as `count`, and the actions as `children`:
 
 ```tsx
-<ActionBar count={selected.length}>
-  <Button onClick={moveSelected}>Move to collection</Button>
+<ActionBar
+  ref={keepFocusNearby}
+  count={selected.length}
+  total={patterns.length}
+  onClear={() => setSelected([])}
+>
+  <Button size="sm" onClick={addToBasket}>
+    Add to basket
+  </Button>
 </ActionBar>
 ```
 
-The bar shows while `count` is above 0, and floats at the bottom of the window unless you pass `placement="inline"`, as the examples on this page do. `onClear` adds a button that drops the selection. A status line reads the count each time it changes, such as "2 selected", or "2 of 4 selected" once you pass `total`, so a screen reader hears the selection grow. Your app keeps the selection; ActionBar only shows it and the actions.
+- `count` is how many things are selected. The bar shows while it's above 0.
+- `children` are the actions. [Button](/docs/base/button) comes with ActionBar.
+- `total` is how many there are in all, which changes "2 selected" to "2 of 4 selected".
+- `onClear` adds a **Clear selection** button at the end. Empty your selection in it.
+- `placement` is `floating` by default, which fixes the bar to the bottom of the window. With `inline`, it sits where you put it, as in the examples on this page.
+- `ref={keepFocusNearby}` matters to keyboard users. **Clear selection** removes the bar it's in, and focus would be lost with it.
+
+Every other attribute goes to the bar, and so does `className`.
+
+ActionBar has no `"use client"` of its own. It needs your state, so render it from a client file. [Server components](/docs/guides/server-components) covers how.
 
 ## When to use it
 
-Use ActionBar for actions on several things the reader selected, such as patterns in a [CardGrid](/docs/composites/card-grid) or photos in a gallery. These do nearby jobs:
+Use ActionBar where people select several things and act on all of them, such as cards in a grid or photos in a gallery. These do nearby jobs:
 
-- **[DataTable](/docs/composites/data-table)** has its own bar for selected rows, through `selectionActions`.
-- **[Toolbar](/docs/composites/toolbar)** holds controls that are always there, not only while something is selected.
+- **[DataTable](/docs/composites/data-table)** has a bar of its own for selected rows, with `selectionActions`.
+- **[Toolbar](/docs/composites/toolbar)** holds controls that are always on the page.
+- **[Toast](/docs/composites/toast)** says that an action is done, and can offer to undo it.
 
 ## Examples
 
-### Show it in the page's flow
+One example on this page also uses [CheckboxGroup](/docs/base/checkbox-group), which you add with `npx adire-ui add checkbox-group`.
 
-`placement="inline"` puts the bar in the page's flow, such as above a grid, instead of floating at the bottom of the window. Without `onClear`, there's no clear button:
+### Float it over the page
 
-```tsx preview
-import { Button } from "@/ui/base/button";
-import { ActionBar } from "@/ui/composites/action-bar";
+Without `placement`, the bar stays at the bottom of the window while the reader scrolls. Add space under the list, so the last item can scroll clear of the bar:
 
-export default function Inline() {
-  return (
-    <ActionBar count={3} placement="inline">
-      <Button size="sm" variant="outline" tone="neutral">
-        Download
-      </Button>
-    </ActionBar>
-  );
-}
+```tsx
+<ul className="grid gap-4 pb-28">{/* patterns */}</ul>
+<ActionBar
+  ref={keepFocusNearby}
+  count={selected.length}
+  onClear={() => setSelected([])}
+>
+  <Button size="sm">Add to basket</Button>
+</ActionBar>
 ```
 
-### Tie it to a selection
+If something else is fixed to the bottom of your app, such as a tab bar, raise this one with a class such as `bottom-20`.
 
-Keep the selection in your own state, and pass its length as `count`:
+### Offer more than one action
 
-```tsx preview
-import { useState } from "react";
-import { Button } from "@/ui/base/button";
-import { Checkbox } from "@/ui/base/checkbox";
-import { ActionBar } from "@/ui/composites/action-bar";
-
-const PATTERNS = ["Eleko", "Oniko", "Alabere"];
-
-export default function WithSelection() {
-  const [picked, setPicked] = useState<string[]>([]);
-
-  return (
-    <div className="grid gap-3">
-      {PATTERNS.map((name) => (
-        <Checkbox
-          key={name}
-          label={name}
-          checked={picked.includes(name)}
-          onChange={(event) =>
-            setPicked(
-              event.target.checked
-                ? [...picked, name]
-                : picked.filter((p) => p !== name),
-            )
-          }
-        />
-      ))}
-      <ActionBar
-        count={picked.length}
-        total={PATTERNS.length}
-        placement="inline"
-        onClear={() => setPicked([])}
-      >
-        <Button size="sm" variant="soft" tone="danger">
-          Delete
-        </Button>
-      </ActionBar>
-    </div>
-  );
-}
-```
-
-### Lay it out right to left
-
-In a right-to-left (RTL) layout, the count sits at the right and the actions at the left.
-
-This example's Arabic text says "Delete" and the count, with `lang="ar"` so screen readers pronounce it in Arabic. `labels` gives the count and the clear button in Arabic too. The `English` export is the same layout in English, to compare with. [Right-to-left layouts](/docs/guides/right-to-left) covers setting the direction for your app:
+Put the actions in the order people use them, and the one that deletes last, in the `danger` tone. The bar wraps onto more lines on a phone:
 
 ```tsx preview
 import { Button } from "@/ui/base/button";
 import { ActionBar } from "@/ui/composites/action-bar";
 
-export default function RightToLeft() {
+export default function Actions() {
   return (
-    <div dir="rtl" lang="ar">
-      <ActionBar
-        count={2}
-        placement="inline"
-        onClear={() => {}}
-        labels={{
-          selected: (count) => `تم تحديد ${count}`,
-          clear: "إلغاء التحديد",
-          region: "التحديد",
-        }}
-      >
-        <Button size="sm" variant="soft" tone="danger">
-          حذف
-        </Button>
-      </ActionBar>
-    </div>
-  );
-}
-
-export function English() {
-  return (
-    <ActionBar count={2} placement="inline" onClear={() => {}}>
-      <Button size="sm" variant="soft" tone="danger">
+    <ActionBar placement="inline" count={3} className="w-full max-w-lg">
+      <Button size="sm">Add to basket</Button>
+      <Button size="sm" variant="outline" tone="danger">
         Delete
       </Button>
     </ActionBar>
+  );
+}
+```
+
+Without `onClear`, there's no clear button.
+
+### Change the words
+
+`labels` replaces the count, the clear button's text, and the bar's name for screen readers. Here they're in French:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { ActionBar } from "@/ui/composites/action-bar";
+
+export default function InFrench() {
+  return (
+    <div lang="fr" className="w-full max-w-lg">
+      <ActionBar
+        placement="inline"
+        count={2}
+        onClear={() => {}}
+        labels={{
+          selected: (count) =>
+            count === 1 ? "1 motif choisi" : `${count} motifs choisis`,
+          clear: "Tout effacer",
+          region: "Motifs choisis",
+        }}
+      >
+        <Button size="sm">Ajouter au panier</Button>
+      </ActionBar>
+    </div>
+  );
+}
+```
+
+### Set the size
+
+`size` sets the padding and the size of the count, from `xs` to `3xl`. The default is `md`. Set `size` on your own buttons to match. **Clear selection** is always `sm`:
+
+```tsx preview
+import { Button } from "@/ui/base/button";
+import { ActionBar } from "@/ui/composites/action-bar";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+export default function Sizes() {
+  return (
+    <div className="grid w-full max-w-lg gap-4">
+      {SIZES.map((size) => (
+        <ActionBar
+          key={size}
+          size={size}
+          placement="inline"
+          count={2}
+          labels={{ region: `Selection, ${size}` }}
+        >
+          <Button size={size}>{size}</Button>
+        </ActionBar>
+      ))}
+    </div>
   );
 }
 ```
@@ -158,26 +191,40 @@ export function English() {
 
 ActionBar handles these, on top of what [Accessibility](/docs/guides/accessibility) covers for every component:
 
-- A `status` line is always on the page, so a screen reader reads the count each time it changes. The count shown in the bar is hidden from screen readers, so it isn't read twice.
-- The bar is a `region` named by `labels.region`, "Selection" unless you set it, so readers can find it among the page's landmarks.
-- It doesn't move focus when it appears, so selecting stays where the reader is working.
+- A line for screen readers, always on the page, reads the count each time it changes, such as "2 of 4 selected".
+- The bar is a region named "Selection", so people can jump to it from anywhere on the page.
+- It never takes focus when it appears.
 
 Your part:
 
-- Put the bar where a keyboard reader meets it after selecting, such as just after the list for `inline`. A floating bar is fixed on screen but sits at the end of the page's order.
-- Label each action with what it does to the selection, such as "Delete", not "OK".
+- Pass `keepFocusNearby` as the `ref`, or move focus yourself in `onClear`.
+- After an action, say what happened, such as with a Toast. When the selection empties, the count goes away without a word.
+- Put the bar near the list in your code, even when it floats, because Tab reaches it in that order.
+- Give each bar its own `labels.region` when a page has more than one.
+
+### Keyboard
+
+The bar has no keys of its own. <kbd>Tab</kbd> moves through its buttons, and <kbd>Enter</kbd> or <kbd>Space</kbd> presses one.
 
 ## Styling
 
-`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. To change every bar, target its parts in your `overrides.css`; [Slots](#slots) lists them. [Style a component's parts](/docs/guides/style-parts) covers the slots, and [Customize with overrides.css](/docs/theming/overrides) covers the file. For example, to lift a floating bar above a bottom navigation:
+`className` adds your classes to the bar, merged with [`cn`](/docs/utilities/cn), so yours win where they clash. Here the floating bar sits higher:
 
-```css
+```tsx
+<ActionBar className="bottom-20" count={selected.length}>
+  <Button size="sm">Add to basket</Button>
+</ActionBar>
+```
+
+To change every bar, or one of its parts, select its slot in your `overrides.css`. [Slots](#slots) lists them, and [Customize with overrides.css](/docs/theming/overrides) covers the file. This rule gives every bar a stronger border:
+
+```css title="overrides.css"
 [data-slot="action-bar"] {
-  bottom: 5rem;
+  border-color: var(--border-strong);
 }
 ```
 
-ActionBar is your own file in `ui/composites/action-bar.tsx`, so you can also edit it directly. To change it for your whole app through your theme instead, [Tokens](#tokens) lists the tokens it reads.
+ActionBar is your own file, `action-bar.tsx` in your `ui/composites` folder, so you can also edit it there. To change it through your theme instead, [Tokens](#tokens) lists the tokens it reads.
 
 ## API reference
 
@@ -191,15 +238,22 @@ ActionBar is your own file in `ui/composites/action-bar.tsx`, so you can also ed
 
 ### Tokens
 
-ActionBar reads these tokens from your [theme](/docs/theming/themes). The [Token reference](/docs/theming/tokens) lists every token.
+ActionBar reads these tokens from your [theme](/docs/theming/themes). [Theme parts](/docs/theme-parts/colors) shows every value and how to change it.
 
-| Token                                           | Used for                          |
-| ----------------------------------------------- | --------------------------------- |
-| `--surface-raised`, `--border`, `--elevation-3` | The bar's fill, border and shadow |
-| `--text`                                        | The count                         |
-| `--radius`                                      | The bar's corners                 |
-| `--type-root`, `--type-ratio`                   | The text size at each `size`      |
-| `--density`                                     | The padding and gaps              |
+| Token                         | Used for                           |
+| ----------------------------- | ---------------------------------- |
+| `--surface-raised`            | The background                     |
+| `--border`                    | The border                         |
+| `--elevation-3`               | The shadow                         |
+| `--text`                      | The count                          |
+| `--radius`                    | The corners, through `--radius-lg` |
+| `--density`                   | The padding and the gaps           |
+| `--type-root`, `--type-ratio` | The text size of the count         |
+| `--font-weight-medium`        | The weight of the count            |
+
+`--radius`, `--type-root`, and `--type-ratio` do nothing when you set them on the bar itself. Set the step it uses instead, `--radius-lg` or a text size such as `--text-sm`. [Know which variables work in an area](/docs/theming/overrides#know-which-variables-work-in-an-area) explains why.
+
+**Clear selection** reads the tokens of a [Button](/docs/base/button).
 
 ### Types and exports
 
@@ -209,9 +263,15 @@ ActionBar reads these tokens from your [theme](/docs/theming/themes). The [Token
 
 <Cards>
   <Card title="CardGrid" href="/docs/composites/card-grid">
-    A grid of cards to select from.
+    A list of cards, with paging, loading, and an empty state.
   </Card>
   <Card title="DataTable" href="/docs/composites/data-table">
-    A table with its own selection bar.
+    A table with its own bar for selected rows.
+  </Card>
+  <Card title="Toast" href="/docs/composites/toast">
+    A short message, such as one that says the action is done.
+  </Card>
+  <Card title="keepFocusNearby" href="/docs/utilities/keep-focus-nearby">
+    Keeps a keyboard user's place when something is removed.
   </Card>
 </Cards>

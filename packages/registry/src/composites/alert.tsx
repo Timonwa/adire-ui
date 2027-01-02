@@ -26,16 +26,16 @@ import { STATUS_ICON_PATHS } from "@/ui/composites/status-icons-shared";
 
 /** The values of `variant`: how the alert is painted. */
 export const ALERT_VARIANTS = ["solid", "soft", "outline", "surface"] as const;
-/** How the alert is painted: `solid` fills it with the tone, `soft` tints it, `outline` draws a border and `surface` does both. */
+/** How the alert is painted: `solid` fills it with the tone, `soft` tints it, `outline` draws a border, and `surface` does both. */
 export type AlertVariant = (typeof ALERT_VARIANTS)[number];
 
 /** The color family, from `primary` to `info`. The four status tones also bring their own icon. */
 export type AlertTone = Tone;
-/** The size steps, from `xs` to `3xl`: padding, gaps, text and icon size together. */
+/** The size steps, from `xs` to `3xl`: padding, gaps, text, and icon size together. */
 export type AlertSize = Size;
 /** The corner steps, from `none` to `full`. */
 export type AlertRadius = Radius;
-/** How a screen reader announces the alert when it appears: `off`, `polite` or `assertive`. */
+/** How a screen reader announces the alert when it appears: `off`, `polite`, or `assertive`. */
 export type AlertLive = LiveLevel;
 /** The heading levels the title can take, so it fits your page's outline. */
 export type AlertHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -116,17 +116,17 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
    * a message isn't a section of the page and would clutter its outline.
    */
   headingLevel?: AlertHeadingLevel;
-  /** How strongly the alert is painted: a full fill, a tint or a border. */
+  /** How strongly the alert is painted: a full fill, a tint, a border, or a tint with a border. */
   variant?: AlertVariant;
   /** The color family. Pair a status tone with words that say the status, since color alone doesn't. */
   tone?: AlertTone;
-  /** The padding, gaps, text and icon size together. */
+  /** The padding, gaps, text, and icon size together. */
   size?: AlertSize;
   /** The corners, from `none` to `full`. */
   radius?: AlertRadius;
   /**
    * How a screen reader announces the alert when it appears. Keep `off` for an alert on the
-   * page at load, use `polite` for results and `assertive` only for errors that interrupt.
+   * page at load, use `polite` for results, and `assertive` only for errors that interrupt.
    * @default "assertive" for a danger alert with `reveal`, "off" otherwise
    */
   live?: AlertLive;
@@ -137,7 +137,7 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title"> {
   reveal?: boolean;
   /**
    * The icon before the message, or `false` for none. It's hidden from screen readers.
-   * @default A matching icon for the success, warning, danger and info tones; none for the others
+   * @default A matching icon for the success, warning, danger, and info tones; none for the others
    */
   icon?: ReactNode | false;
   /** Buttons or links under the message. A Button here takes the alert's tone unless it sets its own. */
@@ -226,7 +226,7 @@ export function Alert({
 
   return (
     <div
-      /* The alert's box, holding the icon, body and close button in a row. */
+      /* The alert's box, holding the icon, body, and close button in a row. */
       data-slot="alert"
       ref={mergedRef}
       role={LIVE_ROLES[live]}
@@ -276,7 +276,7 @@ export function Alert({
       ) : null}
 
       <div
-        /* The column holding the title, message and actions. */
+        /* The column holding the title, message, and actions. */
         data-slot="alert-body"
         className={cn("flex min-w-0 flex-1 flex-col", sizes.gap)}
       >

@@ -32,7 +32,7 @@ import {
   DISABLED_BOX,
 } from "@/lib/utils/scales";
 
-/** A value of `size`: the track height, thumb size, legend and fields together. */
+/** A value of `size`: the track's height, the thumbs' size, the legend, and the fields, from `xs` to `3xl`. */
 export type RangeSliderSize = Size;
 /** A value of `tone`: the color of the span between the thumbs, and the thumbs' rings. */
 export type RangeSliderTone = BrandTone;
@@ -100,7 +100,7 @@ export function snapRangeValue(
 
 /**
  * How far a key moves a thumb: one step for the arrow keys, ten for Page Up and Page Down,
- * and `null` for any other key. Left and Right follow the writing direction; Up and Down never flip.
+ * and `null` for any other key. Left and Right follow the reading direction, and Up and Down don't change.
  */
 export function resolveRangeKeyDelta(
   key: string,
@@ -123,15 +123,15 @@ const defaultFormatFieldValue = (value: number) => String(value);
 
 /**
  * Reads a typed bound as a number, the default for `parseFieldValue`, through
- * `parseStringToNumber`: units and spaces drop, a typographic minus reads, `1.234,5` and
- * `1,234.5` both work, and `1e3` reads. Text that isn't a number yet returns `null`, so the
+ * `parseStringToNumber`. It drops units and spaces, and takes `1,234.5`, `1.234,5`, and
+ * `1e3`. Text that isn't a number yet returns `null`, so the
  * field can be emptied mid-edit.
  */
 export function parseRangeFieldValue(text: string): number | null {
   return parseStringToNumber(text);
 }
 
-/** RangeSlider's words: the typed fields' labels and the thumbs' names. */
+/** RangeSlider's words: the typed fields' labels and the thumbs' accessible names. */
 export interface RangeSliderLabels {
   /** The low field's label. */
   low: string;
@@ -151,7 +151,7 @@ export const DEFAULT_RANGE_SLIDER_LABELS: RangeSliderLabels = {
   highThumb: (label) => `${label} maximum`,
 };
 
-/** RangeSlider's props, with Fieldset's `description`, `error` and `<fieldset>` attributes. */
+/** RangeSlider's props, with Fieldset's `description` and `error`, and every `<fieldset>` attribute. */
 export interface RangeSliderProps extends Omit<
   FieldsetProps,
   "legend" | "children" | "onChange" | "size" | "defaultValue"
@@ -171,7 +171,7 @@ export interface RangeSliderProps extends Omit<
   defaultValue?: RangeSliderValue;
   /** Called with the new `[low, high]` when a thumb moves or a bound is typed. */
   onValueChange?: (value: RangeSliderValue) => void;
-  /** Called with `[low, high]` once the reader lets go of a thumb, releases a key or leaves a typed field, such as to run a search once. */
+  /** Called with `[low, high]` once the reader lets go of a thumb, releases a key, or leaves a typed field, such as to run a search once. */
   onValueCommit?: (value: RangeSliderValue) => void;
   /**
    * How many steps apart the thumbs must stay, so the range never closes up.
@@ -180,10 +180,10 @@ export interface RangeSliderProps extends Omit<
   minStepsBetweenThumbs?: number;
   /**
    * How far one arrow key moves a thumb, and the steps values snap to.
-   * @default About 1% of the span, never below 1
+   * @default About 1% of the span, and a whole number when the span is 1 or more
    */
   step?: number;
-  /** The track height, thumb size, legend and fields, from `xs` to `3xl`. */
+  /** Sets the track's height, the thumbs' size, the legend, and the fields together. */
   size?: RangeSliderSize;
   /** The color of the span between the thumbs, and the thumbs' rings. */
   tone?: RangeSliderTone;
@@ -206,10 +206,10 @@ export interface RangeSliderProps extends Omit<
   formatFieldValue?: (value: number) => string;
   /** Reads a typed field's text as a value, or `null` while the text isn't a number yet. */
   parseFieldValue?: (text: string) => number | null;
-  /** Hides the typed fields under the track, for a compact filter row. */
+  /** Hides the typed fields under the track, to save space in a row of filters. */
   hideFields?: boolean;
   /**
-   * The slider's words, to replace any of the English defaults, such as for translation.
+   * The typed fields' labels and the thumbs' accessible names, for your app's language.
    * @default DEFAULT_RANGE_SLIDER_LABELS
    */
   labels?: Partial<RangeSliderLabels>;
@@ -224,7 +224,7 @@ export interface RangeSliderProps extends Omit<
 /**
  * A low and a high value on one track, with two thumbs and a typed field for each, inside a
  * `<fieldset>`. The thumbs are custom because two native ranges can't share a track; each
- * still has the slider role, its bounds and a formatted value for screen readers.
+ * still has the slider role, its bounds, and a formatted value for screen readers.
  */
 export function RangeSlider({
   label,
@@ -429,7 +429,7 @@ export function RangeSlider({
   return (
     <Fieldset
       legend={label}
-      /* The `<fieldset>` holding the legend, summary, track and fields. */
+      /* The `<fieldset>` holding the legend, the summary, the track, and the fields. It takes `className`. */
       data-slot="range-slider"
       size={size}
       disabled={disabled}
