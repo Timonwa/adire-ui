@@ -98,6 +98,8 @@ Use CardGrid for records that read better as a block than as a row, such as prod
 
 ## Examples
 
+One example on this page also uses [Skeleton](/docs/base/skeleton), which you add with `npx adire-ui add skeleton`. These examples share a list of patterns, in a file called `patterns`. Each pattern has an `id`, a `name`, a `dyer`, a `market`, a `price`, and a `stock`, and `naira` is an `Intl.NumberFormat` that writes the price.
+
 ### Set the width of the cards
 
 `minItemWidth` is the narrowest a card gets before the grid drops a column, as a CSS length. The default is `16rem`. The cards share whatever space is left, and a screen narrower than `minItemWidth` shows one column:

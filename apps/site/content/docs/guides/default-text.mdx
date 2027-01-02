@@ -33,7 +33,7 @@ These are some you're likely to meet:
 
 ## Change the words on one component
 
-Pass only the words you want to change. In `labels`, the ones you leave out stay in English:
+This example uses [NumberInput](/docs/composites/number-input), which you add with `npx adire-ui add number-input`. Pass only the words you want to change. In `labels`, the ones you leave out stay in English:
 
 ```tsx preview
 import { NumberInput } from "@/ui/composites/number-input";
@@ -56,6 +56,7 @@ Some labels are functions, because the words around a number or a name change th
 ```tsx
 <Breadcrumbs
   items={crumbs}
+  maxItems={4}
   expandLabel={(count) =>
     count === 1 ? "Show 1 more page" : `Show ${count} more pages`
   }
@@ -128,7 +129,7 @@ export function AppPagination(props: ComponentProps<typeof Pagination>) {
 
 ## Write numbers for your readers
 
-A translated sentence can still hold a number written the English way. Components that show numbers take a `locale`, such as `"fr-FR"` or `"ar-EG"`:
+A translated sentence can still hold a number written the English way. Components that show numbers take a `locale`, such as `"fr-FR"` or `"ar-EG"`. Add these two with `npx adire-ui add progress-bar slider`:
 
 ```tsx preview
 import { ProgressBar } from "@/ui/base/progress-bar";

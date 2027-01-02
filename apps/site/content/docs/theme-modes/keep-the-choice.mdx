@@ -80,6 +80,9 @@ Let the browser go on saving the choice, and send a copy to your server. This wo
 2. Where your app finishes signing someone in, apply the mode from their account. `setMode` comes from `useThemeMode`, in any component inside the provider:
 
    ```tsx
+   import { useThemeMode } from "@/ui/base/theme-mode-provider";
+   import type { ThemeMode } from "@/ui/base/theme-mode-script";
+
    const { setMode } = useThemeMode();
 
    function handleSignedIn(account: { mode: ThemeMode }) {

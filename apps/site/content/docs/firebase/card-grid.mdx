@@ -105,6 +105,8 @@ Use this CardGrid for Firestore records that read better as a block than as a ro
 
 Only the paging differs from Adire UI's own CardGrid. Its page has examples for [the cards' width](/docs/composites/card-grid#set-the-width-of-the-cards), [loading](/docs/composites/card-grid#show-that-items-are-loading), [updating](/docs/composites/card-grid#keep-the-cards-while-new-ones-load), and [an empty list](/docs/composites/card-grid#say-whats-missing-when-the-list-is-empty), and they work the same way here.
 
+These examples share a list of patterns, in a file called `patterns`. Each pattern has an `id`, a `name`, a `dyer`, a `market`, a `price`, and a `stock`, and `naira` is an `Intl.NumberFormat` that writes the price.
+
 ### Say which page this is
 
 A cursor query has no count, so CardGrid can't write a line such as "5–8 of 12" by itself. Pass `range` to write your own, such as "Page 2". CardGrid shows it beside the arrows, and announces it once the new items arrive:

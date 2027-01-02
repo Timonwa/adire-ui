@@ -102,6 +102,8 @@ getPageItems(10, 20, { boundaryCount: 0 }); // ["gap-start", 9, 10, 11, "gap-end
 `getPageItems` expects a page between 1 and the page count, and doesn't check it. When the page comes from an address, hold it in range first with [`clampNumber`](/docs/utilities/number):
 
 ```tsx
+import { clampNumber } from "@/lib/utils/number";
+
 const current = clampNumber(page, { min: 1, max: pageCount });
 const items = getPageItems(current, pageCount);
 ```

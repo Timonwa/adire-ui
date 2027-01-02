@@ -333,9 +333,11 @@ The panel doesn't say why it has stopped. Show that the list is loading in the l
 
 ### Use it with useListControls
 
-[useListControls](/docs/utilities/use-list-controls) keeps a list's filters, sort, search, and page in one place. What it returns fits ListFilterMenu's props as it is:
+[useListControls](/docs/utilities/use-list-controls) keeps a list's filters, sort, search, and page in one place. What it returns fits ListFilterMenu's props as it is. Add the hook with `npx adire-ui add list-controls`:
 
 ```tsx
+import { useListControls } from "@/ui/composites/list-controls";
+
 const list = useListControls({
   filters: [{ key: "market", label: "Market", options: markets }],
   sortOptions: [

@@ -151,9 +151,9 @@ npm run build
 ## Fix a problem
 
 - **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the app. Run `cd my-app`, then run `init` again.
-- **`installing its npm packages failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
-- **`Failed to resolve import "~/ui/base/button"`** The button isn't in your app. Run `npx adire-ui add button`.
-- **`Failed to resolve import "@/ui/base/button"`** The path starts with another app's alias. Import from `~/ui/` instead.
+- **`Installing clsx, tailwind-merge failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **`Cannot find module '~/ui/base/button'`** The button isn't in your app. Run `npx adire-ui add button`.
+- **`Cannot find module '@/ui/base/button'`** The path starts with another app's alias. Import from `~/ui/` instead.
 - **The page's background doesn't match your theme.** The starter's rules are still in `app/app.css`. Remove them as in [Remove the starter's CSS](#remove-the-starters-css).
 
 For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).

@@ -32,18 +32,16 @@ import { ErrorState } from "@/ui/composites/error-state";
 Render it where the content would go, and pass the function that loads the content again as `onRetry`:
 
 ```tsx
-{
-  error ? (
-    <ErrorState
-      title="Your orders didn't load"
-      description="Check your connection, then try again."
-      onRetry={loadOrders}
-      retrying={isLoading}
-    />
-  ) : (
-    <OrderList orders={orders} />
-  );
-}
+return error ? (
+  <ErrorState
+    title="Your orders didn't load"
+    description="Check your connection, then try again."
+    onRetry={loadOrders}
+    retrying={isLoading}
+  />
+) : (
+  <OrderList orders={orders} />
+);
 ```
 
 `OrderList` stands for your own list. Every prop is optional, and these are the ones most apps set:
@@ -155,7 +153,19 @@ Show a request ID rather than a stack trace to the people who use your app. A tr
 
 ### Catch an error while rendering
 
-ErrorState shows an error, and doesn't catch one. React's error boundaries do that, and most of them give their fallback a function that renders the content again, which fits `onRetry`. This one uses `ErrorBoundary` from the `react-error-boundary` package:
+ErrorState shows an error, and doesn't catch one. React's error boundaries do that, and most of them give their fallback a function that renders the content again, which fits `onRetry`. This one is from the `react-error-boundary` package. Install it in your app:
+
+```bash
+npm install react-error-boundary
+```
+
+Import it in the file that renders the part that may fail:
+
+```tsx
+import { ErrorBoundary } from "react-error-boundary";
+```
+
+Then put it around that part, which is a chart here. `SalesChart` stands for your own component:
 
 ```tsx
 <ErrorBoundary

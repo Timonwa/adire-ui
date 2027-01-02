@@ -18,7 +18,7 @@ Sorting has to happen on the server too. The browser holds one page, so sorting 
 
 ## Fetch the page on screen
 
-[useListControls](/docs/utilities/use-list-controls) keeps the search, the filters, the sort, and the page in `list.params`. Fetch when they change, and pass what comes back to the table. Change the sort or the page here to see it update:
+[useListControls](/docs/utilities/use-list-controls) keeps the search, the filters, the sort, and the page in `list.params`. Fetch when they change, and pass what comes back to the table. Change the sort or the page here to see it update. `columns` and `Pattern` are from [Show records in a table](/docs/guides/tables#show-the-rows), and `queryPatterns` stands in for your server. To try it before your API is ready, move `findPatterns` from that guide into `patterns.tsx`, and export it as `queryPatterns`:
 
 ```tsx preview
 import { useEffect, useState } from "react";
@@ -157,6 +157,8 @@ export function readListQuery(url: string) {
 }
 ```
 
+Call it with the full address of the request, which is `request.url` in most frameworks. In Express and Node.js's own server, `request.url` starts at the path, so pass `` `http://localhost${request.url}` `` there.
+
 - It allows only the sorts you offer, so a request can't sort by a column you keep private.
 - It caps the page size, so one request can't ask for every record.
 - `getAll` returns every value sent under `market`.
@@ -165,7 +167,13 @@ Pass the values to your database as parameters, never joined into the text of a 
 
 ## Handle a failed request
 
-Record which query failed, so a new search hides the old error by itself. `attempt` is a number the retry button raises, which runs the effect again:
+Add the components that tell the reader what happened:
+
+```bash
+npx adire-ui add error-state alert button
+```
+
+Then record which query failed, so a new search hides the old error by itself. `attempt` is a number the retry button raises, which runs the effect again:
 
 ```tsx
 const [attempt, setAttempt] = useState(0);

@@ -84,7 +84,7 @@ In a shared UI package, `import` is the package's name and stays the same. Chang
 
 ### Change your import alias
 
-Set `import` under both `ui` and `lib` to the new alias, such as `~/ui` and `~/lib`. Then run `npx adire-ui update`, which rewrites the imports in the files you haven't edited. It also brings everything to the latest version.
+Change the alias in your TypeScript config and build config first, and the imports in your own files, such as `ThemeModeScript`'s in your layout. Then set `import` under both `ui` and `lib` to the new alias, such as `~/ui` and `~/lib`, and run `npx adire-ui update`, which rewrites the imports in the files you haven't edited. It also brings everything to the latest version.
 
 `update` keeps the files you've edited as they are. Change the imports in those by hand. From then on, `update` can't merge new versions into them, because their record was made with the old alias. Compare each one with [`diff`](/docs/cli/diff) and copy in what you want, or [replace it](/docs/cli/update#go-back-to-adire-uis-version).
 

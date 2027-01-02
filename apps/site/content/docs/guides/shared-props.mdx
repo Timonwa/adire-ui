@@ -8,6 +8,8 @@ Adire UI's components use the same prop names and the same values. Once you know
 
 Not every component takes every prop. The **Props** table on a component's page lists the ones it has, and TypeScript refuses a value that a component doesn't take.
 
+To try the examples on this page, add the components they use with `npx adire-ui add badge button input native-select tabs`.
+
 ## Set the size
 
 `size` takes `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, or `3xl`. It sets a component's text, spacing, and icons together. Buttons, text fields, and selects of the same size have the same height, so they line up in a row:
@@ -147,6 +149,9 @@ Components that hold a value or open and close work in two ways:
 Each callback receives the new value, not an event. This keeps the chosen tab in state:
 
 ```tsx
+import { useState } from "react";
+import { Tabs } from "@/ui/composites/tabs";
+
 const [tab, setTab] = useState("details");
 
 <Tabs

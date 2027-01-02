@@ -24,6 +24,8 @@ The `inert` attribute stops everything inside an element from being used, and ta
 Pass a ref to the holder and whether the content is inert, and spread what the hook returns on the content:
 
 ```tsx
+import { useRef } from "react";
+
 const holderRef = useRef<HTMLDivElement>(null);
 const focusHandlers = useFocusHeldWhileInert(holderRef, { inert: isSaving });
 
@@ -49,6 +51,8 @@ Use `useFocusHeldWhileInert` only when you set `inert` yourself, on a layout tha
 - **[keepFocusNearby](/docs/utilities/keep-focus-nearby)** is for content that's removed, not inert.
 
 ## Examples
+
+One example on this page also uses [Button](/docs/base/button) and [Input](/docs/base/input), which you add with `npx adire-ui add button input`.
 
 ### Hold focus while a form saves
 

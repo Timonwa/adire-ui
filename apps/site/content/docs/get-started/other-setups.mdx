@@ -184,7 +184,7 @@ If your setup renders pages on a server, you can render the `ThemeModeScript` co
 npx adire-ui add theme-mode-script
 ```
 
-Then render it first in the `<head>` your server sends, and add `suppressHydrationWarning` to `<html>`. [ThemeModeScript](/docs/theme-modes/theme-mode-script) has the code. Load one or the other, not both.
+Then render it first in the `<head>` your server sends, and add `suppressHydrationWarning` to `<html>`. [ThemeModeScript](/docs/theme-modes/theme-mode-script) has the code. Load one or the other, not both. If you render the component, leave `adire-ui-mode.js` in `public/`, because `doctor` reports it when it's missing.
 
 ## Check your setup
 

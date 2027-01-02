@@ -146,6 +146,8 @@ npx adire-ui theme check
 
 It treats a color you set on a component or an area as if the whole app used it. A failure it reports may be about colors that never meet, so check what it names before you change anything.
 
+If your file has a rule for dark mode alone, such as `[data-mode="dark"] .shop-sidebar`, keep it at the end. The check takes everything after it as dark mode, so it can miss a color for light mode there.
+
 ## Next steps
 
 - [Style a component's parts](/docs/guides/style-parts), such as a card's title or a selected tab.

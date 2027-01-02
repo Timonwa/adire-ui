@@ -41,7 +41,7 @@ Use your theme's variables for the values, and the rule follows the theme and da
 
 Two ways reach a part of one component and leave the others alone.
 
-With Tailwind CSS, add a class to the component that selects the part inside it:
+With Tailwind CSS, add a class to the component that selects the part inside it. This example needs Card, from `npx adire-ui add card`:
 
 ```tsx preview
 import {
@@ -125,7 +125,7 @@ Composites are built from other components, and each one keeps its own name. The
 
 ```css title="overrides.css"
 [data-slot="alert-dialog-footer"] [data-slot="button"] {
-  flex: 1;
+  min-width: 8rem;
 }
 ```
 

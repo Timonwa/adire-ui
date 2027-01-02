@@ -20,7 +20,7 @@ Edit the file to change what a component renders or does, or what it does by def
 
 ## Find the file
 
-Components are in `base` and `composites`, inside your `ui` folder. In `src/components/ui`, for example, Separator is at `base/separator.tsx`. [adire-ui.json](/docs/cli/adire-ui-json) records where your folders are.
+Components are in `base` and `composites`, inside your `ui` folder. In `src/components/ui`, for example, Separator is at `base/separator.tsx`. To follow the steps with it, add it with `npx adire-ui add separator`. [adire-ui.json](/docs/cli/adire-ui-json) records where your folders are.
 
 Commit your work first. Then you can see your change on its own, and undo it.
 
@@ -64,7 +64,7 @@ const STYLE_CLASSES: Record<SeparatorVariant, string> = {
 };
 ```
 
-The prop's type comes from the list, so `variant="double"` now works, and your editor suggests it. TypeScript marks the object until it has an entry for every value.
+The prop's type comes from the list, so `variant="double"` now works, and your editor suggests it. TypeScript marks the object until it has an entry for every value. Two lines and the gap between them need more than the one pixel of a `thin` Separator, so pass `thickness="thick"` with this one.
 
 Write each class out in full, because Tailwind CSS can't find one that's built from pieces. Use your theme's classes, such as `border-border-strong`, rather than a color code, and the new value works in dark mode too.
 
@@ -90,29 +90,26 @@ Before you edit one, search your project for its name to see what imports it.
 
 ## Wrap it instead
 
-If you keep passing the same props, write a component of your own that passes them. Its file is yours alone, so no update touches it:
+If you keep passing the same props, write a component of your own that passes them. Its file is yours alone, so no update touches it. The icon here is from `lucide-react`, which you add with `npm install lucide-react`:
 
 ```tsx title="src/components/delete-button.tsx"
 import type { ComponentProps } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/ui/base/button";
 
-export function DeleteButton({
-  children = "Delete",
-  ...props
-}: ComponentProps<typeof Button>) {
+export function DeleteButton(props: ComponentProps<typeof Button>) {
   return (
     <Button
       variant="outline"
       tone="danger"
       start={<Trash2 aria-hidden />}
       {...props}
-    >
-      {children}
-    </Button>
+    />
   );
 }
 ```
+
+Use it as you would a Button, such as `<DeleteButton>Delete the draft</DeleteButton>`. `{...props}` comes last, so one place can still pass something different.
 
 ## Make a separate copy
 
@@ -127,7 +124,7 @@ For a large rewrite, leave Adire UI's file alone and make your own from it:
 
 ## Check your change
 
-1. Run your type checker, such as `npx tsc --noEmit`.
+1. Run your type checker, such as `npx tsc --noEmit`. In a new Vite app, use `npx tsc -b`, because the first one finds no files to check there.
 2. Look at the component in light mode, in dark mode, and on a phone's width.
 3. Use it with only the keyboard. Each page's **Keyboard** section lists what its keys should do.
 4. Compare it with Adire UI's version, and check that only the lines you meant to change are marked:

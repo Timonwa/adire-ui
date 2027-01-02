@@ -95,6 +95,8 @@ Use this DataTable for records you read from Firestore with a cursor, which the 
 
 ## Examples
 
+These examples share a list of patterns and their columns, in a file called `patterns`. [DataTable](/docs/composites/data-table#usage) shows how to write both, and `queryPatterns` stands in for your query.
+
 ### Add search, filters, and sort
 
 `list` takes what [useListControls](/docs/utilities/use-list-controls) returns, with `paging: "cursor"`. DataTable then draws the search box, the filters, and the sort, and its arrows move the list. [Page a list by cursor](/docs/firebase#page-a-list-by-cursor) shows the query your server runs, and how to fetch a page and pass the cursors to the hook.

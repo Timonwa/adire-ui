@@ -6,6 +6,8 @@ description: "Lay out your app and adjust Adire UI's components with Tailwind CS
 
 Adire UI's components are styled with Tailwind CSS, and so is the rest of your app. Put components inside your own layout, pass them classes of your own, and use your theme's colors on your own elements.
 
+To try the examples on this page, add the components they use with `npx adire-ui add button input icon-button`.
+
 ## Lay out components
 
 Components leave the space around them to you. Use Tailwind CSS on your own elements for the grid, the gaps, and the widths. Add a breakpoint, such as `sm:`, where the layout should change:
@@ -29,7 +31,7 @@ export default function MarketSignUp() {
 }
 ```
 
-Props such as `size` take one value, not one for each breakpoint. To change something as the screen grows, use a class with a breakpoint, or show one component on small screens and another on large ones:
+Props such as `size` take one value, not one for each breakpoint. To change something as the screen grows, use a class with a breakpoint, or show one component on small screens and another on large ones. `Filter` is [an icon](/docs/guides/icons) from `lucide-react`:
 
 ```tsx
 <IconButton label="Filters" className="sm:hidden">

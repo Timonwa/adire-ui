@@ -7,6 +7,12 @@ Adire UI's fields work with two kinds of check. The browser can check simple rul
 
 It starts from a form that already sends. To make one, see [Build a form](/docs/guides/forms).
 
+Add the components these examples use:
+
+```bash
+npx adire-ui add input number-input select checkbox-group button alert
+```
+
 ## Let the browser check
 
 For a short form with simple rules, the browser's own check is enough. Put the rules on the fields:
@@ -213,13 +219,14 @@ async function book(_previous: Result, data: FormData): Promise<Result> {
 `problem` belongs to no field. Show it in an Alert at the top of the form. `reveal` scrolls to it, and with `tone="danger"` screen readers read it at once:
 
 ```tsx
-{
-  result.problem && !isSending && (
+<form>
+  {result.problem && !isSending && (
     <Alert tone="danger" reveal title="Your place isn't booked">
       {result.problem}
     </Alert>
-  );
-}
+  )}
+  {/* your fields */}
+</form>
 ```
 
 ## Write a message that helps

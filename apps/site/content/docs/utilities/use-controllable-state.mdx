@@ -45,6 +45,8 @@ Use `useControllableState` in a control you'll use on many pages, where some pag
 
 ## Examples
 
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`.
+
 ### Build a control that works both ways
 
 This save button takes `saved`, `defaultSaved`, and `onSavedChange`. The names are yours to choose. The first one below keeps its own state, and the second gets its state from the page:
@@ -101,6 +103,8 @@ export default function SavePatterns() {
 The browser puts its own fields back when a form is reset, and doesn't know about your state. Pass `resetWith` a ref to an element in your component, and the value goes back too. This adds it to the save button, with a hidden input that submits the value:
 
 ```tsx
+import { useRef } from "react";
+
 const buttonRef = useRef<HTMLButtonElement>(null);
 const [isSaved, setIsSaved] = useControllableState(saved, {
   defaultValue: defaultSaved,

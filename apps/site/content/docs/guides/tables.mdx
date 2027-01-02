@@ -26,8 +26,10 @@ DataTable needs to know what a row is, and what goes in each column:
 
 1. Describe one row as a type, with an `id` that no other row has:
 
-   ```tsx title="patterns-table.tsx"
-   type Pattern = {
+   ```tsx title="patterns.tsx"
+   import type { DataColumn } from "@/ui/composites/data-table";
+
+   export type Pattern = {
      id: string;
      name: string;
      dyer: string;
@@ -38,8 +40,14 @@ DataTable needs to know what a row is, and what goes in each column:
 
 2. List the columns. `header` is the column's title, and `cell` returns what a row shows in it:
 
-   ```tsx title="patterns-table.tsx"
-   const columns: DataColumn<Pattern>[] = [
+   ```tsx title="patterns.tsx"
+   const naira = new Intl.NumberFormat("en-NG", {
+     style: "currency",
+     currency: "NGN",
+     maximumFractionDigits: 0,
+   });
+
+   export const columns: DataColumn<Pattern>[] = [
      {
        id: "name",
        header: "Pattern",
@@ -57,9 +65,37 @@ DataTable needs to know what a row is, and what goes in each column:
    ];
    ```
 
-   Set `rowHeader` on the column that names the row, so screen readers say that name as the reader moves through the other cells. `naira` is an `Intl.NumberFormat`. Give it a fixed locale, such as `en-NG`, so your server and the reader's browser write the same price.
+   Set `rowHeader` on the column that names the row, so screen readers say that name as the reader moves through the other cells. `naira` has a fixed locale, `en-NG`, so your server and the reader's browser write the same price.
 
-3. Pass the columns and the rows to DataTable. `caption` names the table, and `rowKey` returns each row's id.
+3. Add a few rows to start with. Replace them later with your own:
+
+   ```tsx title="patterns.tsx"
+   export const patterns: Pattern[] = [
+     {
+       id: "p1",
+       name: "Moon and stars",
+       dyer: "Adeola Lawal",
+       market: "Abeokuta",
+       price: 24000,
+     },
+     {
+       id: "p2",
+       name: "Stitched waves",
+       dyer: "Gbemi Haruna",
+       market: "Ibadan",
+       price: 18500,
+     },
+     {
+       id: "p3",
+       name: "Folded squares",
+       dyer: "Kemi Jimoh",
+       market: "Lagos",
+       price: 12000,
+     },
+   ];
+   ```
+
+4. Pass the columns and the rows to DataTable. `caption` names the table, and `rowKey` returns each row's id.
 
 Here it is with those columns and 12 patterns:
 

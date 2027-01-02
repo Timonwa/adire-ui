@@ -38,7 +38,13 @@ npx adire-ui add image
 
    If this file already holds [your router's link](/docs/guides/connect-your-router#in-nextjs), put one provider inside the other.
 
-2. In your root layout, wrap the page in `Providers`:
+2. Import `Providers` in your root layout:
+
+   ```tsx title="src/app/layout.tsx"
+   import { Providers } from "./providers";
+   ```
+
+   Then wrap the page in it:
 
    ```tsx title="src/app/layout.tsx"
    <body>
@@ -46,18 +52,19 @@ npx adire-ui add image
    </body>
    ```
 
-3. For pictures on another site, allow its address in `next.config.ts`, as for any `next/image`:
+3. For pictures on another site, allow its address, as for any `next/image`. Add `images` to the config in your `next.config.ts`, and keep the settings already there, because they can include the ones that run Tailwind CSS:
 
    ```ts title="next.config.ts"
    import type { NextConfig } from "next";
 
-   const config: NextConfig = {
+   const nextConfig: NextConfig = {
+     // Your other settings stay here.
      images: {
        remotePatterns: [new URL("https://images.example.com/**")],
      },
    };
 
-   export default config;
+   export default nextConfig;
    ```
 
 Don't pass `NextImage` to `ImageProvider` by itself. The types allow it, and the first picture with no size stops the page with `missing required "width" property`.
@@ -93,7 +100,7 @@ Avatar always has a size, so it needs neither.
 
 This says 20rem on a window at least 48rem wide, and the full width on a smaller one.
 
-Avatar has no `sizes` prop. Give it a component of its own with `imageAs`, in a client file:
+Avatar has no `sizes` prop. Add it with `npx adire-ui add avatar` if you don't have it, and give it a component of its own with `imageAs`, in a client file:
 
 ```tsx title="src/app/person-avatar.tsx"
 "use client";
@@ -113,7 +120,7 @@ export function PersonAvatar({ name, photo }: { name: string; photo: string }) {
 
 ## In Astro
 
-Astro's own `<Image>` isn't a React component, so `ImageProvider` can't take it. Make the smaller file with `getImage()`, and pass Adire UI's Image its address:
+Astro's own `<Image>` isn't a React component, so `ImageProvider` can't take it. Make the smaller file with `getImage()`, and pass Adire UI's Image its address. Add this to your page, and keep the page's own layout, or its `<html>` and the import of your stylesheet:
 
 ```astro title="src/pages/index.astro"
 ---

@@ -3,7 +3,7 @@ title: "Typography"
 description: "Make your app's text larger, smaller, looser, or heavier, and find the variable and class for every text size, heading, weight, and font."
 ---
 
-Two values in your theme file set the size of all text: how large body text is, and how much larger each step is than the one before. Components pick their text sizes from those steps, so they grow and shrink together:
+Two values in your theme file set your text sizes: how large `text-base` is, and how much larger each step is than the one before. Components pick their text sizes from those steps, so they grow and shrink together:
 
 ```tsx preview
 import { Badge } from "@/ui/base/badge";
@@ -23,6 +23,8 @@ export default function ThemeType() {
 
 The samples on this page show this site's theme, Lilac. Your app uses the same names with its own theme's sizes. To change the typeface, see [Use your own fonts](/docs/theming/fonts).
 
+To try the examples on this page in your app, add the components they use with `npx adire-ui add badge button`.
+
 ## Change the size of all text
 
 Edit these in the `@theme` block of your theme file, between the `Style:` comments:
@@ -32,9 +34,11 @@ Edit these in the `@theme` block of your theme file, between the `Style:` commen
 --type-ratio: 1.2;
 ```
 
-- `--type-root` is the size of body text. Raise it, and every step gets larger.
+- `--type-root` is the size of `text-base`. Raise it, and every step gets larger.
 - `--type-ratio` sets how far apart the steps are. Raise it, and large text gets larger while small text gets smaller.
 - `--type-floor` is the smallest size, `text-2xs`. It's set on its own, so small badges stay readable whatever the other two are.
+
+Your own text with no size class, such as a plain paragraph, stays at the browser's size, usually 16 pixels. To have it follow your theme, add `text-base` to your `<body>`.
 
 Headings have [sizes of their own](#headings), so change those too if you change these a lot.
 

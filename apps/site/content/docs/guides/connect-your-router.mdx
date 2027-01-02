@@ -31,7 +31,13 @@ npx adire-ui add link
 
    The file needs `"use client"`, because a server layout can't pass `NextLink` to `LinkProvider` itself.
 
-2. In your root layout, wrap the page in `Providers`:
+2. Import `Providers` in your root layout:
+
+   ```tsx title="src/app/layout.tsx"
+   import { Providers } from "./providers";
+   ```
+
+   Then wrap the page in it:
 
    ```tsx title="src/app/layout.tsx"
    <body>
@@ -72,17 +78,26 @@ React Router's link takes the address as `to`, and Adire UI passes `href`. A sma
 
 `Layout` also wraps your error page, so the links there use the router too.
 
-Without framework mode, put `LinkProvider` inside the router, because React Router's link works only there:
+Without framework mode, export `AppLink` from a file of its own, such as `src/app-link.tsx`. Then put `LinkProvider` inside the router, because React Router's link works only there:
 
 ```tsx title="src/main.tsx"
-<BrowserRouter>
-  <LinkProvider component={AppLink}>
-    <App />
-  </LinkProvider>
-</BrowserRouter>
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import { LinkProvider } from "@/ui/base/link";
+import App from "./App.tsx";
+import { AppLink } from "./app-link";
+import "./index.css";
+
+createRoot(document.getElementById("root")!).render(
+  <BrowserRouter>
+    <LinkProvider component={AppLink}>
+      <App />
+    </LinkProvider>
+  </BrowserRouter>,
+);
 ```
 
-With `createBrowserRouter`, put it in your root route's component, around `<Outlet />`.
+With `createBrowserRouter`, put `LinkProvider` in your root route's component, around `<Outlet />`.
 
 ## In TanStack Router
 
@@ -114,7 +129,7 @@ TanStack Router's link takes `to` as well. In TanStack Start, all of this goes i
    </body>
    ```
 
-Without TanStack Start, wrap the `<Outlet />` in your root route.
+Without TanStack Start, add the component to the file with your root route, and wrap the `<Outlet />` there.
 
 Adire UI's `href` is any string, so TypeScript doesn't check these links against your routes. A misspelled address still compiles.
 

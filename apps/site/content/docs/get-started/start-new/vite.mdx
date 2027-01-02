@@ -151,7 +151,7 @@ npm run build
 ## Fix a problem
 
 - **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the app. Run `cd my-app`, then run `init` again.
-- **`installing its npm packages failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **`installing its npm packages failed`, or `Installing clsx, tailwind-merge failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
 - **`Failed to resolve import "@/ui/base/button"`** Either the button isn't in your app, or Vite was running when its settings changed. Run `npx adire-ui add button`, then stop the server and start it again.
 - **The button is the starter's purple, or the page is centered in a narrow column.** The starter's rules are still in `src/index.css`. Remove them as in [Remove the starter's CSS](#remove-the-starters-css).
 - **Tailwind CSS's `dark:` classes do nothing in dark mode.** The mode script isn't in `index.html`. Run `npx adire-ui init` to put it back, and keep it the first script in `<head>`.

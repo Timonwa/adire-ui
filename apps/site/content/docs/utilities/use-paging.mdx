@@ -39,6 +39,8 @@ Use `usePaging` for a list you draw yourself, such as comments, messages, or sea
 
 ## Examples
 
+These examples share a list of patterns, in a file called `patterns`. Each pattern has an `id`, a `name`, a `dyer`, a `market`, a `price`, and a `stock`.
+
 ### Page a list
 
 `PageBar` shows which items are on screen and a control each way. Its `label` names the controls for screen readers. The hidden paragraph says what changed, which [Announce the new page](#announce-the-new-page) covers:
@@ -107,6 +109,8 @@ To keep the size in your own state, pass `pageSize` and `onPageSizeChange` to th
 Pass `page`, and the hook stops splitting the list: `items` comes back as you gave it. Pass only that page's items, the size your server uses, and the number of items across every page:
 
 ```tsx
+import { useState } from "react";
+
 const [page, setPage] = useState(1);
 // `data` is your server's answer for `page`.
 const paging = usePaging(data.orders, {

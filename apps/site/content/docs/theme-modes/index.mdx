@@ -56,7 +56,7 @@ The stylesheet an app starter comes with often sets colors of its own, and they 
 - **A `:root` rule that sets one of your theme's variables**, such as `--accent` or `--border`. It replaces the theme's value.
 - **A `@custom-variant dark` line.** It replaces Adire UI's, so your `dark:` classes may not follow the toggle.
 
-Nothing has to take their place, because the theme already sets the page's colors. `npx adire-ui doctor` looks for all three and tells you what to remove. It also finds a second tool that sets the mode, such as `next-themes`.
+Nothing has to take their place, because the theme already sets the page's colors. `npx adire-ui doctor` looks for all three and tells you what to remove. It doesn't look for the page's colors in an old dark mode, such as `.dark body { background: #1c1917; }`, so delete a rule like that yourself. It also finds a second tool that sets the mode, such as `next-themes`.
 
 ## Style your own elements
 
@@ -84,7 +84,7 @@ To keep your app in light mode, whatever the device says, pass `mode` to the scr
 <ThemeModeScript mode="light" />
 ```
 
-An app rendered only in the browser, such as a Vite app, has `adire-ui-mode.js` in its public folder instead. Replace the long line in that file with this one:
+An app rendered only in the browser, such as a Vite app, has `adire-ui-mode.js` in its public folder instead. Replace the long line in that file with these two:
 
 ```js title="public/adire-ui-mode.js"
 document.documentElement.setAttribute("data-mode", "light");

@@ -8,6 +8,8 @@ You can render Adire UI's components from a server component, the kind Next.js's
 
 This guide is for frameworks that have React Server Components. In any other app, such as one built with Vite, you can skip it. Its examples use Next.js.
 
+To try the examples on this page, add the components they use with `npx adire-ui add badge button alert-dialog data-table pagination link theme-mode-provider`.
+
 ## Know which components run in the browser
 
 Open the component's file in your app and read the first line:
@@ -113,14 +115,25 @@ export function OrdersTable({ orders }: { orders: Order[] }) {
 The page fetches the orders and hands them over. `getOrders` stands in for your own data call:
 
 ```tsx title="src/app/orders/page.tsx"
+import { Suspense } from "react";
 import { getOrders } from "./get-orders";
 import { OrdersTable } from "./orders-table";
 
-export default async function OrdersPage() {
+async function Orders() {
   const orders = await getOrders();
   return <OrdersTable orders={orders} />;
 }
+
+export default function OrdersPage() {
+  return (
+    <Suspense fallback={<p>Loading the orders…</p>}>
+      <Orders />
+    </Suspense>
+  );
+}
 ```
+
+`Suspense` shows its `fallback` until the orders arrive. A new Next.js app reports an error when a page waits for data outside one.
 
 Fetch only the fields the table shows, because every row you pass is sent to the browser.
 
@@ -129,13 +142,20 @@ Fetch only the fields the table shows, because every row you pass is sent to the
 A component with no `"use client"` can take a function from a server component. Pagination's `href` returns the address of each page, so the reader can move between pages with no client file of yours:
 
 ```tsx title="src/app/patterns/page.tsx"
+import { Suspense } from "react";
 import { Pagination } from "@/ui/composites/pagination";
 
-export default async function PatternsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>;
-}) {
+type Props = { searchParams: Promise<{ page?: string }> };
+
+export default function PatternsPage({ searchParams }: Props) {
+  return (
+    <Suspense fallback={<p>Loading the patterns…</p>}>
+      <Patterns searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Patterns({ searchParams }: Props) {
   const page = Number((await searchParams).page) || 1;
 
   return (
@@ -148,7 +168,7 @@ export default async function PatternsPage({
 }
 ```
 
-Read `page` to fetch that page's patterns, and work `pageCount` out from how many there are. Stepper's `href` works the same way.
+`searchParams` is known only when someone opens the page, so the part that waits for it goes inside `Suspense` too. Read `page` to fetch that page's patterns, and work `pageCount` out from how many there are. Stepper's `href` works the same way.
 
 ## Put providers in one client file
 
@@ -171,7 +191,13 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 ```
 
-Then, in your root layout, wrap the page:
+Then import it in your root layout:
+
+```tsx title="src/app/layout.tsx"
+import { Providers } from "./providers";
+```
+
+And wrap the page in it:
 
 ```tsx title="src/app/layout.tsx"
 <body>

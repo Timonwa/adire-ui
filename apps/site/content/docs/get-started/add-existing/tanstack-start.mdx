@@ -79,7 +79,7 @@ Two scripts that set the mode undo each other. If your app already has dark mode
 
 1. Remove the package or script that sets it now, such as `next-themes` or an inline script in `src/routes/__root.tsx`. `ThemeModeScript` replaces it. `init` lists the one it finds under `Left for you to do`.
 2. Remove your old toggle, and use [Adire UI's](/docs/theme-modes#let-the-reader-choose) in its place.
-3. Change CSS that looks for the old signal, such as `.dark`, to `[data-mode="dark"]`. `init` doesn't list these rules. Tailwind CSS's `dark:` classes already follow the new one.
+3. Delete any rule that sets the page's own dark colors, such as `.dark body`, because your theme has its own. Then change the old signal in the rest of your CSS, such as `.dark`, to `[data-mode="dark"]`. `init` lists neither. Tailwind CSS's `dark:` classes already follow the new one.
 
 If your app has no dark mode, pages now turn dark for readers whose device is dark. Check that your own colors still read well there.
 
@@ -97,17 +97,20 @@ Add `Button`:
 npx adire-ui add button
 ```
 
-It's now a file in your app, `src/ui/base/button.tsx`, beside the files it needs. Import it in any page:
+It's now a file in your app, `src/ui/base/button.tsx`, beside the files it needs. Import it in any route:
 
-```tsx
+```tsx title="src/routes/patterns.tsx"
+import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/ui/base/button";
 
-export default function Patterns() {
+export const Route = createFileRoute("/patterns")({ component: Patterns });
+
+function Patterns() {
   return <Button>See the patterns</Button>;
 }
 ```
 
-Start your app and open that page. The button shows in your theme's color. The path starts with your app's import alias. TanStack's starter has `#/`, in both `package.json` and `tsconfig.json`; if yours has only `@/`, import from `@/ui/`.
+Start your app and open `/patterns`. The button shows in your theme's color. The path starts with your app's import alias. TanStack's starter has `#/`, in both `package.json` and `tsconfig.json`; if yours has only `@/`, import from `@/ui/`.
 
 </Step>
 

@@ -22,6 +22,8 @@ import { useMergedRefs } from "@/lib/utils/refs";
 Pass it your ref and the caller's, and put the result on the element:
 
 ```tsx
+import { useRef } from "react";
+
 const inputRef = useRef<HTMLInputElement>(null);
 const mergedRef = useMergedRefs(inputRef, ref);
 
@@ -37,6 +39,8 @@ In an app with server components, the file that uses it needs `"use client"` at 
 React takes one `ref` on an element. Use this hook when two pieces of code need the same element, most often your component and whoever renders it. If your component doesn't use the element itself, pass the caller's `ref` straight to it.
 
 ## Examples
+
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`.
 
 ### Use the element and share it
 

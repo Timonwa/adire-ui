@@ -79,7 +79,15 @@ Do this for every app that uses the components. `init` and `doctor` don't check 
 
 4. Install from the workspace's root, such as with `pnpm install`.
 
-If the app's own stylesheet has rules you want to keep, keep its import after the shared one, and take its Tailwind CSS import out. `init` reads only the package's stylesheet, so look in the app's for rules that [override your theme](/docs/get-started/add-existing/next-js#clear-the-css-that-overrides-your-theme).
+If the app has a stylesheet of its own with rules you want to keep, go on importing that one instead. In it, replace the Tailwind CSS import with the shared stylesheet:
+
+```css title="apps/web/src/app/globals.css"
+@import "@acme/ui/styles.css";
+
+/* your app's own rules */
+```
+
+Import it here and not in the layout as well, so the app's `@apply` and `@theme` rules still work and nothing loads twice. `init` reads only the package's stylesheet, so look in the app's for rules that [override your theme](/docs/get-started/add-existing/next-js#clear-the-css-that-overrides-your-theme).
 
 ## Set up Adire UI
 

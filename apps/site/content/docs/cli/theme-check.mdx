@@ -23,7 +23,7 @@ To check a theme file by itself, without your app's CSS, give its path, such as 
 
 - **Variables:** the theme sets every variable Adire UI's components need, in light mode and in dark mode, and reads none that don't exist.
 - **Contrast:** each pair of colors the components put together is readable in light mode, in dark mode, and in high contrast, if the theme has it.
-- **Your own CSS:** your main stylesheet and the files it imports count too, because their colors win over the theme's.
+- **Your own CSS:** your main stylesheet and the files it imports count too, because their colors win over the theme's. Set your light values above your first `[data-mode="dark"]` rule, because the check reads everything after that as dark mode.
 
 Light and dark mode have to meet [WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/quickref/). High contrast has to go further, for readers who ask their system for it:
 
@@ -110,7 +110,7 @@ Sometimes a pair of colors can't pass, such as a brand color you have to use. To
 
 `theme check` prints a name for each pair and not its variables. To find them, look for that name in [the list of pairs it measures](https://github.com/Timonwa/adire-ui/blob/main/packages/cli/src/contrast.ts).
 
-The pair then shows in the output as `accepted`, with your reason. It's accepted in every mode.
+The pair then shows in the output as `accepted`, with your reason. It's accepted in every mode. Add an entry for each pair that fails: a button's label on its hover color, for example, is a pair of its own, with `--accent-strong` as its `bg`.
 
 ## Check colors of your own
 

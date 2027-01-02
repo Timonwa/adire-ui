@@ -117,7 +117,7 @@ Two scripts that set the mode undo each other. If your site already has dark mod
 
 1. Remove the script that sets it now, such as an inline one in `src/layouts/Layout.astro`. `ThemeModeScript` replaces it. `init` lists the one it finds under `Left for you to do`.
 2. Remove your old toggle, and use [Adire UI's](/docs/theme-modes#let-the-reader-choose) in its place.
-3. Change CSS that looks for the old signal, such as `.dark`, to `[data-mode="dark"]`. `init` doesn't list these rules. Tailwind CSS's `dark:` classes already follow the new one.
+3. Delete any rule that sets the page's own dark colors, such as `.dark body`, because your theme has its own. Then change the old signal in the rest of your CSS, such as `.dark`, to `[data-mode="dark"]`. `init` lists neither. Tailwind CSS's `dark:` classes already follow the new one.
 
 If your site has no dark mode, pages now turn dark for readers whose device is dark. Check that your own colors still read well there.
 
@@ -177,8 +177,17 @@ export function SavePattern() {
 
 Then render it in a page with a [client directive](https://docs.astro.build/en/reference/directives-reference/#client-directives), which tells Astro to load its JavaScript:
 
-```astro
-<SavePattern client:load />
+```astro title="src/pages/index.astro"
+---
+import Layout from "../layouts/Layout.astro";
+import { SavePattern } from "../components/SavePattern";
+---
+
+<Layout title="Dyed by Adeola">
+  <main class="p-8">
+    <SavePattern client:load />
+  </main>
+</Layout>
 ```
 
 Keep parts that work together in one `.tsx` file, such as a provider and the components inside it. Astro runs each component with a client directive on its own, so they can't share React context.

@@ -50,6 +50,8 @@ Use ThemeModeProvider in any app where people can choose the mode, or where your
 
 ## Examples
 
+Some examples on this page also use [ThemeModeToggle](/docs/theme-modes/theme-mode-toggle) and [Button](/docs/base/button), which you add with `npx adire-ui add theme-mode-toggle button`. In an app with server components, such as Next.js, a file that calls `useThemeMode` needs `"use client"` at the top.
+
 ### Add it to your app
 
 In Next.js, wrap `children` in your root layout:
@@ -244,7 +246,7 @@ export function ModeProvider({ children }: { children: ReactNode }) {
 }
 ```
 
-Any router works the same way, with its own hook for the address. Don't put a second provider around the one page. When the page loads, the outer provider sets the mode last, so the reader's choice wins.
+Any router works the same way, with its own hook for the address. Don't put a second provider around the one page. Both set the mode of the whole page, so the reader's choice can win when it loads, and the page's dark mode stays after they leave by a link.
 
 ThemeModeScript doesn't know about `forcedMode`, so someone who opens that page first can see their own mode for a moment.
 

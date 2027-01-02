@@ -74,7 +74,7 @@ How to answer `search` is up to your server. Firestore's own [text search](https
 
 ### Connect the list
 
-Call [useListControls](/docs/utilities/use-list-controls) with `paging: "cursor"`, and give it the latest page's cursors. Fetch again when `list.params` changes, and pass the result as `list`. This component reads from an address of your own, `/api/patterns`:
+Call [useListControls](/docs/utilities/use-list-controls) with `paging: "cursor"`, and give it the latest page's cursors. Fetch again when `list.params` changes, and pass the result as `list`. This component reads from an address of your own, `/api/patterns`, and shows each pattern in a [Card](/docs/composites/card), which you add with `npx adire-ui add card`:
 
 ```tsx
 "use client";

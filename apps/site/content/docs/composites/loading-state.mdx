@@ -34,13 +34,11 @@ Wrap the content, and say whether it's still loading with `loading`. The panel s
 `PatternList` stands for your own list. When your code already chooses what to render, leave out `loading` and the content:
 
 ```tsx
-{
-  isLoading ? (
-    <LoadingState label="Loading the patterns…" />
-  ) : (
-    <PatternList patterns={patterns} />
-  );
-}
+return isLoading ? (
+  <LoadingState label="Loading the patterns…" />
+) : (
+  <PatternList patterns={patterns} />
+);
 ```
 
 Every prop is optional, and these are the ones most apps set:
@@ -66,6 +64,8 @@ Use LoadingState for a whole area that's waiting, such as a report or a page's m
 [Button](/docs/base/button), [DataTable](/docs/composites/data-table), and [CardGrid](/docs/composites/card-grid) have loading looks of their own, so check the component you're loading first.
 
 ## Examples
+
+Some examples on this page also use [Button](/docs/base/button) and [Input](/docs/base/input), which you add with `npx adire-ui add button input`.
 
 ### Show the content when it arrives
 

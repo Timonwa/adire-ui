@@ -24,6 +24,8 @@ import { useAnchoredPanel } from "@/lib/utils/anchor";
 Pass a ref to the button, a ref to the panel, and whether the panel is open:
 
 ```tsx
+import { useRef } from "react";
+
 const buttonRef = useRef<HTMLButtonElement>(null);
 const panelRef = useRef<HTMLDivElement>(null);
 
@@ -60,6 +62,8 @@ Use `useAnchoredPanel` when you build a panel that Adire UI doesn't have, such a
 - **[useDismiss](/docs/utilities/use-dismiss)** closes a panel of your own on a press outside it or on Escape.
 
 ## Examples
+
+Some examples on this page also use [Button](/docs/base/button) and [`useDismiss`](/docs/utilities/use-dismiss), which you add with `npx adire-ui add button dismiss`.
 
 ### Close the panel
 

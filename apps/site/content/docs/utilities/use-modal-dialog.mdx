@@ -22,6 +22,8 @@ import { useModalDialog } from "@/ui/composites/modal-dialog";
 Call it with a ref to your `<dialog>` and your state, and render the dialog whether it's open or not:
 
 ```tsx
+import { useRef, useState } from "react";
+
 const [open, setOpen] = useState(false);
 const dialogRef = useRef<HTMLDialogElement>(null);
 

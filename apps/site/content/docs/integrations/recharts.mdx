@@ -68,29 +68,7 @@ Your theme replaces all of Recharts' own colors, so a part you leave out has non
 
 The three series colors are the ones with no meaning attached. Keep `--success`, `--warning`, and `--danger` for series that are about success, a warning, or a failure. [Colors](/docs/theme-parts/colors) lists every variable.
 
-## Give the chart a size
-
-A chart with no size draws nothing. Set `responsive`, and give it a width and a height in `style`:
-
-```tsx
-<LineChart
-  data={sales}
-  responsive
-  style={{ width: "100%", height: 280 }}
->
-```
-
-## Make it work without color
-
-Some readers can't tell the colors apart, and some can't see the chart:
-
-- **Give each series a second difference.** Set `strokeDasharray` on a line to dash it, and `dot={false}`, so the legend shows the dashes too.
-- **Name the chart.** Set `title` to what it shows and `desc` to what it says.
-- **Say the main point in text**, next to the chart. Where exact numbers matter, show them in a [Table](/docs/base/table) too.
-
-Recharts handles the keyboard. When the chart has focus, the arrow keys move between points and show each one's tooltip. It also leaves out its animations when the reader's device asks for less motion.
-
-## Full example
+## Draw a chart
 
 With `chart-theme.tsx` in place, this draws two markets' sales as lines:
 
@@ -147,9 +125,28 @@ export function SalesChart() {
 }
 ```
 
-Switch your app to dark mode with the chart on screen. The lines, the axes, and the tooltip change with everything else.
+Import `SalesChart` from `@/components/sales-chart` and put `<SalesChart />` on a page. Then set your device to dark mode and reload. The lines, the axes, and the tooltip change with everything else. They also change at once when the reader [chooses a mode](/docs/theme-modes) in your app.
 
 If several pages have charts, put `ChartTheme` around your whole app instead of around each chart.
+
+## Give the chart a size
+
+A chart with no size draws nothing. SalesChart sets `responsive`, and has a width and a height in `style`:
+
+```tsx
+responsive
+style={{ width: "100%", height: 280 }}
+```
+
+## Make it work without color
+
+Some readers can't tell the colors apart, and some can't see the chart:
+
+- **Give each series a second difference.** Set `strokeDasharray` on a line to dash it, and `dot={false}`, so the legend shows the dashes too.
+- **Name the chart.** Set `title` to what it shows and `desc` to what it says.
+- **Say the main point in text**, next to the chart. Where exact numbers matter, show them in a [Table](/docs/base/table) too.
+
+Recharts handles the keyboard. When the chart has focus, the arrow keys move between points and show each one's tooltip. It also leaves out its animations when the reader's device asks for less motion.
 
 ## Common problems
 
@@ -159,7 +156,11 @@ The chart has no height. Give it one in `style`, as in [Give the chart a size](#
 
 ### The chart is drawn, but parts are black or missing
 
-Either the chart is outside `ChartTheme`, or the theme has no entry for that part. Check that your theme's stylesheet is loaded on the page too, because an unknown variable leaves the color out.
+Either the theme has no entry for that part, or your theme's stylesheet isn't loaded on the page. A variable the page doesn't know leaves the color out.
+
+### Every line is the same blue
+
+The chart is outside `ChartTheme`, so it has Recharts' own colors. Put it inside.
 
 ### One series ignores the theme
 
@@ -171,12 +172,19 @@ Recharts sorts the series by `dataKey` and hands out the colors in that order, s
 
 ### The chart reads left to right in a right-to-left page
 
-Recharts doesn't follow the page's direction. Turn the chart around with two props:
+Recharts doesn't follow the page's direction. Turn the chart around with these in place of its two axes:
 
 ```tsx
 <XAxis dataKey="month" reversed />
-<YAxis orientation="right" width="auto" />
+<YAxis
+  orientation="right"
+  width="auto"
+  unit=" m"
+  tick={{ textAnchor: "end" }}
+/>
 ```
+
+Without `textAnchor`, the numbers sit on top of the axis, because right-to-left text starts from its other side.
 
 ## Next steps
 

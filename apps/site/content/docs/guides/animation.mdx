@@ -7,6 +7,12 @@ Adire UI's components [bring their own animation](/docs/theming/animation). This
 
 Start with CSS, which handles anything that appears, shows, or hides. Add a library when an item has to animate out as it's deleted, when a list has to close the gap, or for a drag or a spring.
 
+The examples in the next two sections use three components. Add them with:
+
+```bash
+npx adire-ui add button card checkbox
+```
+
 ## Animate content as it appears
 
 Put an [`animate-` class](/docs/theming/animation#animate-your-own-elements) on the element. In this list, a new pattern slides into place and the ones already there stay still:
@@ -101,6 +107,12 @@ The examples here use [Motion](https://motion.dev), and the same advice holds fo
 npm install motion
 ```
 
+Then add the components that the next examples use:
+
+```bash
+npx adire-ui add button card close-button modal
+```
+
 Motion runs in the browser. In a framework with Server Components, such as Next.js, use it in a file that starts with `"use client"`.
 
 ### Wrap a component
@@ -110,38 +122,49 @@ Put the animated element around the component. The library moves the wrapper, an
 ```tsx title="src/app/saved-patterns.tsx"
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CloseButton } from "@/ui/base/close-button";
 import { Card, CardHeader, CardTitle } from "@/ui/composites/card";
-import { keepFocusNearby } from "@/lib/utils/focus";
 
 export function SavedPatterns() {
+  const listRef = useRef<HTMLUListElement>(null);
   const [patterns, setPatterns] = useState([
     "Moonlight",
     "Cassava leaf",
     "River stones",
   ]);
 
+  const removePattern = (pattern: string, button: HTMLButtonElement) => {
+    // Motion turns off an item as it leaves, so focus has to move first.
+    const buttons = [
+      ...(listRef.current?.querySelectorAll<HTMLButtonElement>(
+        "li:not([inert]) button",
+      ) ?? []),
+    ];
+    const index = buttons.indexOf(button);
+    const next = buttons[index + 1] ?? buttons[index - 1] ?? listRef.current;
+    next?.focus();
+    setPatterns((current) => current.filter((name) => name !== pattern));
+  };
+
   return (
-    <ul className="grid gap-2">
+    <ul
+      ref={listRef}
+      tabIndex={-1}
+      aria-label="Saved patterns"
+      className="grid gap-2"
+    >
       <AnimatePresence initial={false}>
         {patterns.map((pattern) => (
-          <motion.li
-            key={pattern}
-            ref={keepFocusNearby}
-            layout
-            exit={{ opacity: 0, x: -24 }}
-          >
+          <motion.li key={pattern} layout exit={{ opacity: 0, x: -24 }}>
             <Card size="sm">
               <CardHeader
                 action={
                   <CloseButton
                     label={`Remove ${pattern}`}
-                    onClick={() =>
-                      setPatterns((current) =>
-                        current.filter((name) => name !== pattern),
-                      )
+                    onClick={(event) =>
+                      removePattern(pattern, event.currentTarget)
                     }
                   />
                 }
@@ -159,7 +182,7 @@ export function SavedPatterns() {
 
 `AnimatePresence` keeps a removed item in the page until its `exit` has played. Keep `AnimatePresence` itself in the page, and give each item directly inside it a `key`. `layout` slides the others into the gap.
 
-The button that removes an item leaves with it, so [`keepFocusNearby`](/docs/utilities/keep-focus-nearby) moves keyboard focus to the next control. Add it with `npx adire-ui add focus`.
+The button that removes an item leaves with it, so `removePattern` moves keyboard focus to the next button, or to the list after the last one. [`keepFocusNearby`](/docs/utilities/keep-focus-nearby), which does this for other lists, acts too late here. Motion sets `inert` on an item while it leaves, and that takes focus away at once.
 
 ### Animate the component itself
 
@@ -233,7 +256,7 @@ For readers who ask for less motion, Adire UI's stylesheet [ends CSS animations 
 
 ### With Motion
 
-Wrap your app in `MotionConfig` once. `reducedMotion="user"` stops movement for those readers and keeps fades. Without it, Motion animates for everyone:
+Wrap your app in `MotionConfig` once. With `reducedMotion="user"`, movement jumps straight to its end for those readers, and fades stay. Without it, Motion animates for everyone:
 
 ```tsx title="src/app/providers.tsx"
 "use client";
@@ -245,6 +268,8 @@ export function Providers({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 ```
+
+Put `<Providers>` around your app, in the file that renders it.
 
 ### In your own code
 
@@ -277,7 +302,7 @@ Anything that starts on its own and moves for more than five seconds also needs 
 
 A delay still runs, so an element with `delay-300` waits, then jumps. Write `motion-safe:delay-300` to give the delay only to readers who get the movement.
 
-The browser's view transitions play on parts of the page that the stylesheet doesn't reach. If you use them, turn them off:
+The browser's view transitions play on parts of the page that the stylesheet doesn't reach. If you use them, turn them off in your [`overrides.css`](/docs/theming/overrides):
 
 ```css title="overrides.css"
 @media (prefers-reduced-motion: reduce) {

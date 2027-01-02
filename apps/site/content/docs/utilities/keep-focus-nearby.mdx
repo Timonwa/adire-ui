@@ -19,7 +19,7 @@ Import the function from your `lib/utils` folder:
 import { keepFocusNearby } from "@/lib/utils/focus";
 ```
 
-Pass it as the `ref` of the element that can be removed:
+Pass it as the `ref` of the element that can be removed, here around a [CloseButton](/docs/base/close-button):
 
 ```tsx
 <li ref={keepFocusNearby}>
@@ -42,6 +42,8 @@ Use `keepFocusNearby` on anything the reader removes with a button inside it, su
 - **[useFocusHeldWhileInert](/docs/utilities/use-focus-held-while-inert)** is for content that stays on the page but can't be used for a moment.
 
 ## Examples
+
+One example on this page also uses [Button](/docs/base/button) and [CloseButton](/docs/base/close-button), which you add with `npx adire-ui add button close-button`.
 
 ### Remove rows from a list
 
@@ -87,9 +89,13 @@ After the last cloth, focus goes to the button under the list.
 
 ### Use it beside another ref
 
-An element takes one `ref`. To use this function and a ref of your own on the same element, join them with [useMergedRefs](/docs/utilities/use-merged-refs):
+An element takes one `ref`. To use this function and a ref of your own on the same element, join them with [useMergedRefs](/docs/utilities/use-merged-refs), which you add with `npx adire-ui add refs`:
 
 ```tsx
+import { useRef } from "react";
+import { keepFocusNearby } from "@/lib/utils/focus";
+import { useMergedRefs } from "@/lib/utils/refs";
+
 const noticeRef = useRef<HTMLDivElement>(null);
 const mergedRef = useMergedRefs(keepFocusNearby, noticeRef);
 

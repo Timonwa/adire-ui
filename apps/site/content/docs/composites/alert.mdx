@@ -211,13 +211,14 @@ export default function AnnounceIt() {
 After a long form is sent, the error can appear where the reader isn't looking. `reveal` scrolls the page to the alert when it appears. With `tone="danger"`, it also sets `live` to `assertive`, unless you set `live` yourself:
 
 ```tsx
-{
-  error && (
+<form>
+  {error && (
     <Alert tone="danger" reveal title="Your order wasn't placed">
       {error}
     </Alert>
-  );
-}
+  )}
+  {/* your fields */}
+</form>
 ```
 
 Without `reveal`, an alert never scrolls the page.

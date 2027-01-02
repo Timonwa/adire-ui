@@ -36,6 +36,9 @@ The file also has [`useToasts` and `getToasts`](#read-the-queue), for reading wh
 Render Toaster once, near your app's root and outside the part that changes from page to page. A second one would show every toast twice. This component stands for your root:
 
 ```tsx
+import type { ReactNode } from "react";
+import { Toaster } from "@/ui/composites/toast";
+
 export function App({ children }: { children: ReactNode }) {
   return (
     <>

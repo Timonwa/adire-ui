@@ -33,17 +33,15 @@ import { EmptyState } from "@/ui/composites/empty-state";
 Render it where the content would go when there's none to show:
 
 ```tsx
-{
-  patterns.length === 0 ? (
-    <EmptyState
-      title="No patterns yet"
-      description="Add your first pattern, and buyers can find it in your shop."
-      actions={<Button onClick={addPattern}>Add a pattern</Button>}
-    />
-  ) : (
-    <PatternList patterns={patterns} />
-  );
-}
+return patterns.length === 0 ? (
+  <EmptyState
+    title="No patterns yet"
+    description="Add your first pattern, and buyers can find it in your shop."
+    actions={<Button onClick={addPattern}>Add a pattern</Button>}
+  />
+) : (
+  <PatternList patterns={patterns} />
+);
 ```
 
 `PatternList` stands for your own list. Every prop is optional, and these are the ones most apps set:
@@ -70,6 +68,8 @@ Use EmptyState when the content loaded and there's nothing in it, such as a new 
 [DataTable](/docs/composites/data-table) and [CardGrid](/docs/composites/card-grid) have empty messages of their own, so check those first when the content is a table or a grid.
 
 ## Examples
+
+Some examples on this page also use [Button](/docs/base/button), which you add with `npx adire-ui add button`.
 
 ### Say that nothing matches
 

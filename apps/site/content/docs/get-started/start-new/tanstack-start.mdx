@@ -1,14 +1,14 @@
 ---
 title: "Start a TanStack Start app with Adire UI"
 sidebarTitle: "TanStack Start"
-description: "Create a TanStack Start app, set up Adire UI with `init`, and put your first component on the home route."
+description: "Create a TanStack Start app, set up Adire UI with `init`, clear the starter's styles, and put your first component on the home route."
 ---
 
 You'll create a TanStack Start app, set up Adire UI in it, and show a button on the home page. If you already have an app, [add Adire UI to it](/docs/get-started/add-existing/tanstack-start) instead.
 
 ## Before you start
 
-You need the latest release of [Node.js](https://nodejs.org) 22 or later, and a terminal open in the folder where you keep your projects. The new app comes with everything else Adire UI needs: React, TypeScript, and Tailwind CSS v4.
+You need the latest release of [Node.js](https://nodejs.org) 22 or later, and a terminal open in the folder where you keep your projects. The new app comes with React and TypeScript, and `init` adds Tailwind CSS v4.
 
 ## Set up the app
 
@@ -21,8 +21,10 @@ You need the latest release of [Node.js](https://nodejs.org) 22 or later, and a 
 This command creates a TanStack Start app in a new folder, `my-app`, and installs its packages:
 
 ```bash
-npx @tanstack/cli@latest create my-app --package-manager npm --yes
+npx @tanstack/cli@latest create my-app --blank --package-manager npm --yes
 ```
+
+`--blank` leaves out the demo's pages, its header and footer, and its own dark mode, which would work against your theme.
 
 To use another package manager, change `npm` to `pnpm`, `yarn`, or `bun`, and Adire UI uses it too.
 
@@ -48,12 +50,28 @@ It lists the files it will create and change, then asks `Make these changes?` Pr
 
 `init` makes these changes:
 
+- **Tailwind CSS** and its Vite plugin are installed, and `vite.config.ts` uses the plugin.
 - **`src/adire-ui/`** holds Adire UI's stylesheets and your theme.
-- **`src/styles.css`** imports those stylesheets after Tailwind CSS. The starter's own rules don't override your theme, so you can leave them.
+- **`src/styles.css`** imports Tailwind CSS, then those stylesheets.
 - **`src/routes/__root.tsx`** renders `ThemeModeScript`, from `src/ui/base/`, in `<head>`, ahead of `HeadContent`. It sets light or dark mode while the browser reads the page, before anything shows.
 - **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
 
 `init` also adds `suppressHydrationWarning` to `<html>`. Keep it: the script changes that element before React starts, and React would warn about the difference.
+
+It ends with a list of CSS left for you to change, which is the next step.
+
+</Step>
+
+<Step>
+
+### Remove the starter's CSS
+
+The starter sets its own font and centers the page in a narrow column, which override your theme and your classes. Replace everything in `src/styles.css` with the two imports:
+
+```css title="src/styles.css"
+@import "tailwindcss";
+@import "./adire-ui/index.css";
+```
 
 </Step>
 
@@ -133,9 +151,10 @@ npm run build
 ## Fix a problem
 
 - **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the app. Run `cd my-app`, then run `init` again.
-- **`installing its npm packages failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
-- **`Failed to resolve import "#/ui/base/button"`** The button isn't in your app. Run `npx adire-ui add button`.
-- **The button has no color or spacing.** `src/styles.css` is missing an import. Its first two imports are `tailwindcss` and `./adire-ui/index.css`, in that order. Run `npx adire-ui init` to put the second one back.
+- **`installing its npm packages failed`, or `Installing clsx, tailwind-merge failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **The page says `Failed to fetch dynamically imported module`.** If the terminal says `Failed to resolve import "#/ui/base/button"`, the button isn't in your app. Run `npx adire-ui add button`.
+- **The button has no color or spacing.** `src/styles.css` is missing an import. Make it match [Remove the starter's CSS](#remove-the-starters-css).
+- **The page is centered in a narrow column.** The starter's rules are still in `src/styles.css`. Remove them as in [Remove the starter's CSS](#remove-the-starters-css).
 
 For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 

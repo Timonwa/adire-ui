@@ -23,84 +23,9 @@ Then add the fields that this page uses:
 npx adire-ui add input checkbox select number-input button alert
 ```
 
-## Connect a field
+## Build the form
 
-Draw each field inside `form.Field`, which passes you its value and handlers. What you write depends on how the Adire UI field reports a change.
-
-Text fields call `onChange` with the browser's event, so read the value from it. [Input](/docs/base/input), [Textarea](/docs/base/textarea), and [NativeSelect](/docs/base/native-select) all work this way:
-
-```tsx
-<form.Field name="name">
-  {(field) => (
-    <Input
-      label="Your name"
-      name={field.name}
-      value={field.state.value}
-      onChange={(event) => field.handleChange(event.target.value)}
-      onBlur={field.handleBlur}
-    />
-  )}
-</form.Field>
-```
-
-[Checkbox](/docs/base/checkbox) and [Switch](/docs/base/switch) take `checked` in place of `value`. Read `event.target.checked` from the event.
-
-Every other field calls `onValueChange` with the value itself, so pass `field.handleChange` as it is:
-
-```tsx
-<form.Field name="cloth">
-  {(field) => (
-    <Select
-      label="Cloth"
-      name={field.name}
-      options={CLOTHS}
-      value={field.state.value}
-      onValueChange={field.handleChange}
-      onBlur={field.handleBlur}
-    />
-  )}
-</form.Field>
-```
-
-[DateInput](/docs/base/date-input), [TimeInput](/docs/base/time-input), and [ColorInput](/docs/base/color-input) take `onValueChange` too.
-
-## Check the values with Zod
-
-Pass the schema as a validator. With `onDynamic` and `revalidateLogic()`, the form is checked when the reader submits it. After that, it's checked on each change, so a message goes as soon as its field is fixed:
-
-```tsx
-const form = useForm({
-  defaultValues: { name: "", cloth: "" },
-  validationLogic: revalidateLogic(),
-  validators: { onDynamic: orderSchema },
-});
-```
-
-Put `noValidate` on the `<form>`, so the browser's own messages don't appear in place of yours. Keep `required` on the fields: it draws the asterisk and tells screen readers.
-
-## Show the errors
-
-With a schema, each item in `field.state.meta.errors` is an object with a `message`. React can't draw an object, so pass its text to `error`:
-
-```tsx
-error={field.state.meta.errors[0]?.message}
-```
-
-If you write a validator as a function that returns a string, the error is that string. Pass `field.state.meta.errors[0]` instead.
-
-TanStack Form doesn't move focus. Do that in `onSubmitInvalid`, so the reader lands on the first thing to fix. Every Adire UI field with an `error` has `aria-invalid="true"`, which is enough to find it:
-
-```tsx
-onSubmitInvalid: () => {
-  document
-    .querySelector<HTMLElement>('#order-form [aria-invalid="true"]')
-    ?.focus();
-},
-```
-
-## Full example
-
-This order form has a field of each kind, a schema, and an error from the server. Change `/api/orders` to your own address:
+This order form has a field of each kind, a schema, and an error from the server. Create the file, and change `/api/orders` to your own address:
 
 ```tsx title="src/components/order-form.tsx"
 "use client";
@@ -274,9 +199,91 @@ export function OrderForm() {
 }
 ```
 
-Submit it empty to see every message, with focus on **Your name**.
+Import `OrderForm` from `@/components/order-form` and put `<OrderForm />` on a page. Submit it empty to see every message, with focus on **Your name**.
+
+The next three sections take this form apart, so you can add fields of your own.
+
+## Connect a field
+
+Draw each field inside `form.Field`, which passes you its value and handlers. What you write depends on how the Adire UI field reports a change.
+
+Text fields call `onChange` with the browser's event, so read the value from it. [Input](/docs/base/input), [Textarea](/docs/base/textarea), and [NativeSelect](/docs/base/native-select) all work this way. This is **Your name** in the order form:
+
+```tsx
+<form.Field name="name">
+  {(field) => (
+    <Input
+      label="Your name"
+      autoComplete="name"
+      required
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.target.value)}
+      onBlur={field.handleBlur}
+      error={field.state.meta.errors[0]?.message}
+    />
+  )}
+</form.Field>
+```
+
+[Checkbox](/docs/base/checkbox) and [Switch](/docs/base/switch) take `checked` in place of `value`. Read `event.target.checked` from the event.
+
+Every other field calls `onValueChange` with the value itself, so pass `field.handleChange` as it is. This is **Cloth**:
+
+```tsx
+<form.Field name="cloth">
+  {(field) => (
+    <Select
+      label="Cloth"
+      placeholder="Choose a cloth"
+      required
+      options={CLOTHS}
+      name={field.name}
+      value={field.state.value}
+      onValueChange={field.handleChange}
+      onBlur={field.handleBlur}
+      error={field.state.meta.errors[0]?.message}
+    />
+  )}
+</form.Field>
+```
+
+[DateInput](/docs/base/date-input), [TimeInput](/docs/base/time-input), and [ColorInput](/docs/base/color-input) take `onValueChange` too.
 
 If you have several forms, TanStack Form's `createFormHook` lets you connect each Adire UI field once and use it in all of them.
+
+## Check the values with Zod
+
+`orderSchema` holds a rule for each field, with the message to show when it's broken. Two options of `useForm` put it to work:
+
+```tsx
+validationLogic: revalidateLogic(),
+validators: { onDynamic: orderSchema },
+```
+
+With them, the form is checked when the reader submits it. After that, it's checked on each change, so a message goes as soon as its field is fixed.
+
+Put `noValidate` on the `<form>`, so the browser's own messages don't appear in place of yours. Keep `required` on the fields: it draws the asterisk and tells screen readers.
+
+## Show the errors
+
+With a schema, each item in `field.state.meta.errors` is an object with a `message`. React can't draw an object, so pass its text to `error`:
+
+```tsx
+error={field.state.meta.errors[0]?.message}
+```
+
+If you write a validator as a function that returns a string, the error is that string. Pass `field.state.meta.errors[0]` instead.
+
+TanStack Form doesn't move focus. Do that in `onSubmitInvalid`, so the reader lands on the first thing to fix. Every Adire UI field with an `error` has `aria-invalid="true"`, which is enough to find it in the form with the `id` `order-form`:
+
+```tsx
+onSubmitInvalid: () => {
+  document
+    .querySelector<HTMLElement>('#order-form [aria-invalid="true"]')
+    ?.focus();
+},
+```
 
 ## Common problems
 
@@ -290,11 +297,11 @@ An error object went to `error` whole. Pass its `message`, as in [Show the error
 
 ### Type 'null' is not assignable to type 'number'
 
-NumberInput reports `null` when the reader empties it. Type its default as `number | null`, and let the schema turn `null` away with a message, as the full example does.
+NumberInput reports `null` when the reader empties it. Type its default as `number | null`, and let the schema turn `null` away with a message, as the order form does.
 
 ### Focus doesn't move to a group with an error
 
-On [RadioGroup](/docs/base/radio) and [CheckboxGroup](/docs/base/checkbox-group), `aria-invalid` is on the `<fieldset>`, which can't take focus. Look for the first control inside it as well:
+On [RadioGroup](/docs/base/radio) and [CheckboxGroup](/docs/base/checkbox-group), `aria-invalid` is on the `<fieldset>`, which can't take focus. Look for the first control inside it as well. In the order form, put this in place of `onSubmitInvalid`:
 
 ```tsx
 onSubmitInvalid: () => {
@@ -312,9 +319,19 @@ onSubmitInvalid: () => {
 
 This happens when you check on blur. NumberInput reports a typed number as the reader leaves the field, just after the blur. Check on change instead, which `revalidateLogic()` does after the first submit.
 
+### The first click on the submit button does nothing
+
+This happens when the reader fixes the length and clicks the button straight away. NumberInput reports its number as the reader leaves the field. The message under it then goes, and the button moves up from under the pointer before the click lands. Put NumberInput in a box that leaves room for the message, so nothing moves:
+
+```tsx
+<div className="min-h-25">{/* the NumberInput */}</div>
+```
+
+Pressing <kbd>Enter</kbd> in the field works either way.
+
 ### A reset button puts back the wrong values
 
-A `type="reset"` button resets the page's fields as well as your form's values, and the two can disagree. Use `type="button"` and call the form's own `reset`:
+A `type="reset"` button resets the page's fields as well as your form's values, and the two can disagree. Give the button `type="button"`, and call the form's own `reset`:
 
 ```tsx
 <Button type="button" variant="outline" onClick={() => form.reset()}>

@@ -4,13 +4,13 @@ sidebarTitle: "Figma variables"
 description: "Export any theme as Figma variables with `theme tokens`, with modes for light, dark, and high contrast, so designs use the same values as your app."
 ---
 
-Adire UI can write a theme as Figma variables, so a designer picks the same `accent` or `radius` your components use. Each theme becomes one collection with four modes: light, dark, light with high contrast, and dark with high contrast.
+Adire UI can write a theme as Figma variables, so a designer picks the same `accent` or `radius` your components use. There's one file for each mode: light, dark, light with high contrast, and dark with high contrast.
 
-You need a Figma plan that allows four modes in a collection. [Figma's guide to modes](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables) says which plans have them.
+In Figma, give each file a collection of its own, which works on every plan. On a paid plan, one collection can hold all four as modes instead, so a design can switch between them. [Figma's plans page](https://help.figma.com/hc/en-us/articles/360040328273-Figma-plans-and-features) lists how many modes each plan allows.
 
 ## Get the files
 
-Figma takes one file for each mode. Get all four from your app, or from the theme builder if you have no app yet.
+Get all four files from your app, or from the theme builder if you have no app yet.
 
 ### From your app
 
@@ -39,11 +39,27 @@ To export another theme in your app, name it: `npx adire-ui theme tokens ocean`.
 
 ## Import them into Figma
 
-1. In your Figma file, open the **Variables** view.
-2. Create a collection, and leave it empty.
-3. Drag all four files into it together.
+Import the files one at a time. Bringing in all four together can leave you with only one of them.
 
-Each file becomes a mode. Drag them together, because Figma creates a variable only when it's in every file you bring in.
+### A collection for each mode
+
+1. In your Figma file, open the **Variables** view.
+2. Create a collection, and name it after the mode, such as `light`.
+3. Import that mode's file into it, such as `light.tokens.json`, or drag that one file in.
+4. Do the same for each of the other modes you design in, with a new collection each time.
+
+A design uses the variables of the collection you pick from, and can't switch from one collection to another.
+
+### One collection with four modes
+
+This needs a paid plan.
+
+1. In your Figma file, open the **Variables** view.
+2. Create a collection, and name it after your theme.
+3. Import `light.tokens.json` into it.
+4. Select **New variable mode** beside the column headers three times, and name the new modes `dark`, `light-high-contrast`, and `dark-high-contrast`. Each starts as a copy of the first.
+5. Right-click the `dark` mode, choose **Import mode**, and select `dark.tokens.json`.
+6. Do the same for the two high contrast modes, each with its own file.
 
 ## Update them after the theme changes
 

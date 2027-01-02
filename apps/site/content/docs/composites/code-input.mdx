@@ -62,6 +62,8 @@ Use CodeInput for a short code of a known length, such as one from a text messag
 
 ## Examples
 
+One example on this page also uses [Button](/docs/base/button), which you add with `npx adire-ui add button`.
+
 ### Check the code when it's complete
 
 `onComplete` runs when the last empty box is filled, by typing, by a paste, or from a text message. It runs again when the reader changes a character after that. Here any code but 482193 marks the boxes as wrong until the next change. The result goes in a `role="status"` line, so screen readers read it without moving focus:

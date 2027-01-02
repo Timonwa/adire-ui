@@ -40,6 +40,8 @@ Use `useReturnFocus` for a panel of your own that takes focus when it opens, suc
 
 ## Examples
 
+One example on this page also uses [Button](/docs/base/button) and [Input](/docs/base/input), which you add with `npx adire-ui add button input`.
+
 ### Return focus from a small form
 
 The form here is on the page only while it's open. Press the button, type a note, and press <kbd>Enter</kbd>: focus goes back to the button:
@@ -86,6 +88,8 @@ The hook doesn't move focus into the panel. `autoFocus` does that here, and it w
 When you hide the panel instead of removing it, pass a ref to it as `containerRef`. Focus that's still inside the hidden panel then counts as lost too:
 
 ```tsx
+import { useRef } from "react";
+
 const panelRef = useRef<HTMLDivElement>(null);
 
 useReturnFocus(open, { containerRef: panelRef });
