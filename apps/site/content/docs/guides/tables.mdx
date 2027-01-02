@@ -1,67 +1,103 @@
 ---
 title: "Show records in a table"
-description: "Build a table people can search, filter, sort and page through, first with rows you already have and then with rows from your API."
+description: "Build a table the reader can search, filter, sort, and page through, from rows your app already holds, and add actions to its rows."
 ---
 
-This guide builds a table of patterns for sale. It starts with rows your app already holds, then adds search, filters and sorting, and ends by fetching each page from an API.
+This guide builds a table of adire patterns with [DataTable](/docs/composites/data-table), from rows that are already in the browser. It starts with the rows and the paging, then adds search, filters, sorting, and actions.
 
-It uses [DataTable](/docs/composites/data-table), which suits records people compare column by column. For records that read better as cards, such as products with photos, [CardGrid](/docs/composites/card-grid) takes the same paging and loading props. For a few fixed rows, a plain [Table](/docs/base/table) is enough.
+If your server sends one page at a time, read [Show the rows](#show-the-rows), then go on to [Load a table from your server](/docs/guides/server-tables).
+
+## Choose the component
+
+DataTable suits records people compare column by column, such as orders or customers. Two others suit different records:
+
+- **[Table](/docs/base/table)** is for a few fixed rows that only need reading, such as a price list.
+- **[CardGrid](/docs/composites/card-grid)** is for records with a picture. It takes the same paging and list props, so most of this guide works for it too.
+
+Add DataTable to your app:
+
+```bash
+npx adire-ui add data-table
+```
 
 ## Show the rows
 
-1. Add the component:
+DataTable needs to know what a row is, and what goes in each column:
 
-   ```bash
-   npx adire-ui add data-table
+1. Describe one row as a type, with an `id` that no other row has:
+
+   ```tsx title="patterns-table.tsx"
+   type Pattern = {
+     id: string;
+     name: string;
+     dyer: string;
+     market: string;
+     price: number;
+   };
    ```
 
-2. Describe each column. `cell` returns what the column shows for a row:
+2. List the columns. `header` is the column's title, and `cell` returns what a row shows in it:
 
-   ```tsx title="columns.tsx"
-   import type { DataColumn } from "@/ui/composites/data-table";
-
-   export const columns: DataColumn<Pattern>[] = [
+   ```tsx title="patterns-table.tsx"
+   const columns: DataColumn<Pattern>[] = [
      {
        id: "name",
        header: "Pattern",
        cell: (pattern) => pattern.name,
        rowHeader: true,
      },
+     { id: "dyer", header: "Dyer", cell: (pattern) => pattern.dyer },
      { id: "market", header: "Market", cell: (pattern) => pattern.market },
      {
        id: "price",
        header: "Price",
-       cell: (pattern) => formatPrice(pattern.price),
+       cell: (pattern) => naira.format(pattern.price),
        align: "end",
      },
    ];
    ```
 
-   Set `rowHeader` on the column that names the record. A screen reader says it as the reader moves down a column, so a price is heard with its pattern.
+   Set `rowHeader` on the column that names the row, so screen readers say that name as the reader moves through the other cells. `naira` is an `Intl.NumberFormat`. Give it a fixed locale, such as `en-NG`, so your server and the reader's browser write the same price.
 
-3. Pass the columns and the rows:
+3. Pass the columns and the rows to DataTable. `caption` names the table, and `rowKey` returns each row's id.
 
-   ```tsx
-   <DataTable
-     caption="Patterns for sale"
-     columns={columns}
-     rows={patterns}
-     rowKey={(pattern) => pattern.id}
-   />
-   ```
-
-   `caption` names the table for screen readers. `rowKey` returns something unique to each row, such as its id.
-
-DataTable shows 10 rows at a time and adds page controls under them. If your app holds every row already, this may be all you need.
-
-## Add search, filters and sorting
-
-[useListControls](/docs/utilities/use-list-controls) keeps what the reader has searched for, filtered and sorted by. Give it the choices you offer, and pass what it returns to DataTable as `list`. DataTable then draws the search box, the menus and a chip for each filter that's on:
+Here it is with those columns and 12 patterns:
 
 ```tsx preview
 import { DataTable } from "@/ui/composites/data-table";
-import { useListControls } from "@/ui/composites/list-controls";
-import { columns, queryPatterns } from "./patterns";
+import { columns, patterns } from "./patterns";
+
+export default function PatternsTable() {
+  return (
+    <DataTable
+      caption="Patterns for sale"
+      columns={columns}
+      rows={patterns}
+      rowKey={(pattern) => pattern.id}
+      defaultPageSize={5}
+    />
+  );
+}
+```
+
+Pass every row, and DataTable pages them itself. It shows 10 on a page unless you set `defaultPageSize`.
+
+`columns` and `rowKey` hold functions, so in an app with server components this file needs `"use client"`. [Use server components](/docs/guides/server-components#pass-server-data-to-a-table) shows how to hand it rows from the server.
+
+## Add search, filters, and sorting
+
+[useListControls](/docs/utilities/use-list-controls) keeps what the reader searched for, which filters are on, the sort, and the page. Pass what it returns to DataTable as `list`, and the table draws the search box and the menus.
+
+Neither one touches your rows. You write one function that takes `list.params` and returns the rows to show, which is `findPatterns` here:
+
+```tsx preview
+import { DataTable } from "@/ui/composites/data-table";
+import {
+  getFilterValues,
+  useListControls,
+  type PagedListParams,
+} from "@/ui/composites/list-controls";
+import { columns, patterns } from "./patterns";
 
 const MARKETS = [
   { value: "Abeokuta", label: "Abeokuta" },
@@ -69,28 +105,56 @@ const MARKETS = [
   { value: "Lagos", label: "Lagos" },
 ];
 
-export default function PatternsTable() {
+const SORTS = [
+  { value: "name", label: "Name" },
+  { value: "price", label: "Price" },
+];
+
+const sortableColumns = columns.map((column) => ({
+  ...column,
+  sortable: SORTS.some((sort) => sort.value === column.id),
+}));
+
+function findPatterns(params: PagedListParams) {
+  const search = params.search.toLowerCase();
+  const markets = getFilterValues(params.filters, "market");
+  const direction = params.sortOrder === "desc" ? -1 : 1;
+
+  const found = patterns
+    .filter((pattern) => pattern.name.toLowerCase().includes(search))
+    .filter(
+      (pattern) => markets.length === 0 || markets.includes(pattern.market),
+    )
+    .sort((a, b) =>
+      params.sortBy === "price"
+        ? (a.price - b.price) * direction
+        : a.name.localeCompare(b.name) * direction,
+    );
+
+  const start = (params.page - 1) * params.pageSize;
+  return {
+    rows: found.slice(start, start + params.pageSize),
+    totalCount: found.length,
+  };
+}
+
+export default function FindPatterns() {
   const list = useListControls({
     search: { label: "Search patterns", placeholder: "Search by name" },
     filters: [
       { key: "market", label: "Market", options: MARKETS, multiple: true },
     ],
-    sortOptions: [
-      { value: "name", label: "Name" },
-      { value: "price", label: "Price" },
-    ],
+    sortOptions: SORTS,
     defaultSortBy: "name",
     pageSize: 5,
   });
-  const { rows, totalCount } = queryPatterns(list.params);
+  const { rows, totalCount } = findPatterns(list.params);
 
   return (
     <DataTable
       list={list}
-      title="Patterns"
-      headingLevel={3}
-      caption="Patterns for sale"
-      columns={columns}
+      caption="Patterns to search"
+      columns={sortableColumns}
       rows={rows}
       totalCount={totalCount}
       rowKey={(pattern) => pattern.id}
@@ -99,65 +163,73 @@ export default function PatternsTable() {
 }
 ```
 
-With `list`, DataTable no longer pages the rows itself. It shows exactly the rows you pass. `list.params` says which ones the reader wants, and finding them is up to you, in your app or on your server. Here `queryPatterns` stands in for that. Pass `totalCount` so DataTable knows how many pages there are.
+`findPatterns` works in this order:
 
-## Fetch each page from your API
+1. It keeps the rows that match the search and the filters. `getFilterValues` turns a filter with `multiple` into an array of its chosen values.
+2. It sorts them. `params.sortBy` is the `value` of a sort option.
+3. It cuts out the page on screen. With `list`, DataTable shows exactly the rows you pass, so pass one page.
+4. It returns `totalCount`, the number of matches on every page, so DataTable can count the pages.
 
-Send `list.params` to your API, and fetch again whenever they change:
+The list goes back to its first page when the reader changes the search, a filter, or the sort.
 
-```tsx
-const [result, setResult] = useState<{ query: string; page: PatternPage }>();
-// A string, so the effect runs when the params change and not on every render.
-const query = toQuery(list.params);
+To sort from a column's header as well as the menu, set `sortable` on the column. Its `id` has to match a sort option's `value`, as `name` and `price` do here.
 
-useEffect(() => {
-  const controller = new AbortController();
-  fetch(`/api/patterns?${query}`, { signal: controller.signal })
-    .then((response) => response.json())
-    .then((page: PatternPage) => setResult({ query, page }))
-    .catch((error: unknown) => {
-      if (!controller.signal.aborted) console.error(error);
-    });
-  return () => controller.abort();
-}, [query]);
-```
+The search waits until the reader pauses typing, so `findPatterns` doesn't run on every letter. To keep the search in the page's address, so the reader can share it, see [Keep the state in the URL](/docs/utilities/use-list-controls#keep-the-state-in-the-url).
 
-[Fetch with the list's params](/docs/utilities/use-list-controls#fetch-with-the-lists-params) has a `toQuery` to copy. If you use a data library, put the same string in its key and skip the effect.
+## Let the reader act on rows
 
-Then tell DataTable what's happening:
+Each of these is one or two props on the same table:
+
+- **[Open a row](/docs/composites/data-table#open-a-row-or-act-on-it).** `rowHref` makes the whole row a link to that record's page.
+- **[Add buttons to a row](/docs/composites/data-table#add-actions-to-each-row).** `rowActions` adds a column at the end for a button or a menu.
+- **[Act on several rows](/docs/composites/data-table#select-rows-and-act-on-them).** `selectedIds` adds checkboxes, and `selectionActions` holds the buttons that show while rows are selected.
+
+Put buttons in `rowActions`, even when you draw them yourself. With `rowHref`, the row's link covers every other cell, so a button there can't be pressed.
+
+## Say when there's nothing to show
+
+DataTable has a message for an empty table. Change it to say what goes there and how to add the first one:
 
 ```tsx
 <DataTable
-  list={list}
-  caption="Patterns for sale"
+  caption="Your patterns"
   columns={columns}
-  rows={result?.page.rows ?? []}
-  totalCount={result?.page.total}
-  loading={result === undefined}
-  busy={result !== undefined && result.query !== query}
+  rows={patterns}
   rowKey={(pattern) => pattern.id}
+  labels={{
+    emptyTitle: "No patterns here",
+    emptyDescription: "Add your first pattern and it shows here.",
+  }}
 />
 ```
 
-- **`loading`** is for the first fetch, when there's nothing to show.
-- **`busy`** is for every fetch after it, while the rows on screen answer an older query. They stay in place, dimmed, so the page doesn't jump.
+To put a button there, [pass your own panel as `empty`](/docs/composites/data-table#write-your-own-empty-state). A search that finds nothing has a message of its own, with a button to clear the search and the filters.
 
-When nothing comes back, DataTable says so. If a search or filter is on, it also offers to clear it. [Write your own empty state](/docs/composites/data-table#write-your-own-empty-state) shows how to change the words.
+## Fit the table in your page
 
-## Keep the search in the address
+A table with many columns scrolls sideways inside its own box. That works only if the box can be narrower than the table. In a CSS grid, a column grows to fit its content, so the whole page scrolls on a phone instead. Set the column with `grid-cols-1`, which can shrink:
 
-By default, a reload clears the search and filters. To let people bookmark or share a filtered table, keep its state in the URL. [Keep the state in the URL](/docs/utilities/use-list-controls#keep-the-state-in-the-url) shows how, with any router.
+```tsx
+<main className="grid grid-cols-1 gap-6 p-6">
+  <h1 className="text-2xl font-semibold">Patterns</h1>
+  <PatternsTable />
+</main>
+```
 
-## Let people act on the rows
+In a flex row, put `min-w-0` on the element around the table.
 
-Each of these is a prop or two on the same table:
+## Decide when to move to your server
 
-- [Open a record from its row](/docs/composites/data-table#open-a-row-or-act-on-it).
-- [Add a menu of actions to each row](/docs/composites/data-table#add-actions-to-each-row).
-- [Select several rows and act on them together](/docs/composites/data-table#select-rows-and-act-on-them).
+Filtering in the browser means sending every row to every reader. Move the work to your server in any of these cases:
+
+- The rows take a long time to download.
+- They change while people look at them.
+- A reader isn't allowed to receive them all.
+
+The table stays as it is. Only `findPatterns` changes, from a function to a request. [Load a table from your server](/docs/guides/server-tables) goes on from here.
 
 ## Next steps
 
-- [DataTable](/docs/composites/data-table): totals, sticky headers, hidden and resizable columns.
-- [useListControls](/docs/utilities/use-list-controls): page with a cursor, and search only on Enter.
-- [Connect your router](/docs/guides/connect-your-router): open row links without reloading the app.
+- [Load a table from your server](/docs/guides/server-tables): fetch one page at a time, and show loading and errors.
+- [DataTable](/docs/composites/data-table): freeze a column, hide columns, add totals, and change the paging.
+- [useListControls](/docs/utilities/use-list-controls): use the same search and filters for a list you draw yourself.

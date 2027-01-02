@@ -1,0 +1,161 @@
+---
+title: "Use icons"
+description: "Put icons from any SVG library in Adire UI's components, know which ones size them for you, hide or name them, and swap a component's own."
+---
+
+Adire UI works with any icon that renders an `<svg>`, from an icon library or drawn by you. You pass the icon to a component as an element, and most components set its size.
+
+The components draw their own icons, such as the arrow on a menu, and need no icon package. Install a library only for the icons you add. These examples use [Lucide](https://lucide.dev):
+
+```bash
+npm install lucide-react
+```
+
+## Put an icon in a component
+
+Most components with text take an icon in `start`, before the text, or `end`, after it:
+
+```tsx preview
+import { ArrowRight, Check, Search } from "lucide-react";
+import { Badge } from "@/ui/base/badge";
+import { Button } from "@/ui/base/button";
+import { Input } from "@/ui/base/input";
+
+export default function IconPlaces() {
+  return (
+    <div className="grid w-full max-w-sm justify-items-start gap-4">
+      <Input
+        label="Find a pattern"
+        type="search"
+        start={<Search />}
+        wrapperClassName="w-full"
+      />
+      <Badge tone="success" start={<Check aria-hidden />}>
+        In stock
+      </Badge>
+      <Button end={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>
+        See the cloth
+      </Button>
+    </div>
+  );
+}
+```
+
+`start` and `end` follow the direction of the page, so an icon at the start is on the right in Arabic. An arrow that points sideways has to turn around too, which is what `rtl:-scale-x-100` does.
+
+Other components take the icon in another place:
+
+| Where the icon goes | Components                                                                                                                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon`              | [Alert](/docs/composites/alert), [Banner](/docs/composites/banner), [EmptyState](/docs/composites/empty-state), [Stat](/docs/composites/stat), and [TimelineItem](/docs/composites/timeline)                                             |
+| `icon` on each item | [Tabs](/docs/composites/tabs), [Menu](/docs/composites/menu), [Select](/docs/composites/select), [SegmentedControl](/docs/composites/segmented-control), [ToggleGroup](/docs/composites/toggle-group), and [Tree](/docs/composites/tree) |
+| Between the tags    | [IconButton](/docs/base/icon-button) and [IconTile](/docs/base/icon-tile)                                                                                                                                                                |
+
+## Let the component set the size
+
+Leave the size off an icon you pass in one of these places. It grows and shrinks with the component's `size`, whatever its own `width` and `height` say.
+
+To make one a different size, write the class on the component, and point it at the icon:
+
+```tsx
+<Button size="lg" start={<Truck aria-hidden />} className="[&_svg]:size-6">
+  Track the order
+</Button>
+```
+
+A class on the icon itself, such as `size-6`, loses to the component's own.
+
+Two cases are different:
+
+- **The `icon` of an [Alert](/docs/composites/alert#change-the-icon)** needs the class `size-full`, so it fills the space the alert keeps for it.
+- **An icon in your own content**, such as in a Card's body, gets no size from the component. Give it a class, such as `size-5`.
+
+Components size `<svg>` elements. An icon font or an `<img>` still shows, but you have to size it yourself.
+
+## Match the color
+
+An icon takes the color of the text beside it if it's drawn with `currentColor`, as most libraries do. In a component, it then follows the `tone`, the hover color, and dark mode.
+
+On your own elements, give it one of your theme's text colors, such as `text-success-text`:
+
+```tsx
+<p className="flex items-center gap-2">
+  <Check aria-hidden className="size-4 text-success-text" />
+  Dried and ready to send
+</p>
+```
+
+## Hide or name the icon
+
+Most icons repeat the text beside them, so a screen reader should skip them. Add `aria-hidden` to the icon:
+
+```tsx
+<Button start={<Trash2 aria-hidden />}>Delete the draft</Button>
+```
+
+Some components hide the icon for you, such as Input, Alert, Banner, EmptyState, and IconTile. Adding `aria-hidden` there does no harm, so you can add it every time. Some libraries also add it themselves.
+
+An icon without text needs words:
+
+- **A button with only an icon:** use [IconButton](/docs/base/icon-button). Its `label` is the name screen readers say, and TypeScript refuses one without it.
+- **An icon that means something by itself:** put it in an IconTile with a [`label`](/docs/base/icon-tile#name-an-icon-that-stands-alone). Or add [VisuallyHidden](/docs/base/visually-hidden) text beside it.
+- **A group of buttons with only icons:** `hideOptionLabels` on SegmentedControl and ToggleGroup hides each `label` from view and keeps it for screen readers.
+
+This toolbar button shows only an icon:
+
+```tsx preview
+import { Scissors } from "lucide-react";
+import { IconButton } from "@/ui/base/icon-button";
+
+export default function CutCloth() {
+  return (
+    <IconButton label="Cut the cloth">
+      <Scissors aria-hidden />
+    </IconButton>
+  );
+}
+```
+
+Many icons aren't clear to everyone. Where there's room, show the words too.
+
+## Change an icon the component brings
+
+These components let you replace the icon they draw:
+
+| Component                                                                                                                              | Prop           | To show none  |
+| -------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------- |
+| [Alert](/docs/composites/alert)                                                                                                        | `icon`         | `false`       |
+| [EmptyState](/docs/composites/empty-state), [ErrorState](/docs/composites/error-state), and [FileUpload](/docs/composites/file-upload) | `icon`         | `false`       |
+| [Link](/docs/base/link#change-or-remove-the-arrow) to another site                                                                     | `externalIcon` | `null`        |
+| [CloseButton](/docs/base/close-button)                                                                                                 | `icon`         | Not available |
+| [Accordion](/docs/composites/accordion)                                                                                                | `chevron`      | Not available |
+
+Every other icon, such as the check in a Checkbox or the arrow on a Select, is an `<svg>` in the component's file. To change one, [edit the file](/docs/guides/change-a-component) and put your icon in place of the `<svg>`, with the same classes and `aria-hidden`.
+
+## Draw your own
+
+A logo or a pattern mark works like any other icon. Give it a `viewBox`, draw it with `currentColor`, and pass on the props:
+
+```tsx title="src/components/moon-icon.tsx"
+import type { ComponentProps } from "react";
+
+export function MoonIcon(props: ComponentProps<"svg">) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
+    </svg>
+  );
+}
+```
+
+Then pass it like an icon from a library:
+
+```tsx
+<Button start={<MoonIcon />}>Night patterns</Button>
+```
+
+## Next steps
+
+- [Right-to-left layouts](/docs/guides/right-to-left): see which icons turn around for you.
+- [Accessibility](/docs/guides/accessibility): check the names of your controls.
+- [Change a component's code](/docs/guides/change-a-component): swap an icon that has no prop.

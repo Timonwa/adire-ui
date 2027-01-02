@@ -1,0 +1,333 @@
+---
+title: "TanStack Form"
+description: "Connect Adire UI's fields to TanStack Form, turn its errors into messages for `error`, and move focus to the first field that needs fixing."
+---
+
+TanStack Form keeps a form's values and checks them, with types that follow your default values. It gives each field a value and a handler, and Adire UI's fields take both as props. Two things need your own code: turning an error into text, and moving focus to it.
+
+## What you need
+
+- Adire UI [set up in your app](/docs/get-started/installation).
+- TanStack Form 1.33 or later.
+- Zod 4, if you want to check values with a schema.
+
+Install the two packages:
+
+```bash
+npm install @tanstack/react-form zod
+```
+
+Then add the fields that this page uses:
+
+```bash
+npx adire-ui add input checkbox select number-input button alert
+```
+
+## Connect a field
+
+Draw each field inside `form.Field`, which passes you its value and handlers. What you write depends on how the Adire UI field reports a change.
+
+Text fields call `onChange` with the browser's event, so read the value from it. [Input](/docs/base/input), [Textarea](/docs/base/textarea), and [NativeSelect](/docs/base/native-select) all work this way:
+
+```tsx
+<form.Field name="name">
+  {(field) => (
+    <Input
+      label="Your name"
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.target.value)}
+      onBlur={field.handleBlur}
+    />
+  )}
+</form.Field>
+```
+
+[Checkbox](/docs/base/checkbox) and [Switch](/docs/base/switch) take `checked` in place of `value`. Read `event.target.checked` from the event.
+
+Every other field calls `onValueChange` with the value itself, so pass `field.handleChange` as it is:
+
+```tsx
+<form.Field name="cloth">
+  {(field) => (
+    <Select
+      label="Cloth"
+      name={field.name}
+      options={CLOTHS}
+      value={field.state.value}
+      onValueChange={field.handleChange}
+      onBlur={field.handleBlur}
+    />
+  )}
+</form.Field>
+```
+
+[DateInput](/docs/base/date-input), [TimeInput](/docs/base/time-input), and [ColorInput](/docs/base/color-input) take `onValueChange` too.
+
+## Check the values with Zod
+
+Pass the schema as a validator. With `onDynamic` and `revalidateLogic()`, the form is checked when the reader submits it. After that, it's checked on each change, so a message goes as soon as its field is fixed:
+
+```tsx
+const form = useForm({
+  defaultValues: { name: "", cloth: "" },
+  validationLogic: revalidateLogic(),
+  validators: { onDynamic: orderSchema },
+});
+```
+
+Put `noValidate` on the `<form>`, so the browser's own messages don't appear in place of yours. Keep `required` on the fields: it draws the asterisk and tells screen readers.
+
+## Show the errors
+
+With a schema, each item in `field.state.meta.errors` is an object with a `message`. React can't draw an object, so pass its text to `error`:
+
+```tsx
+error={field.state.meta.errors[0]?.message}
+```
+
+If you write a validator as a function that returns a string, the error is that string. Pass `field.state.meta.errors[0]` instead.
+
+TanStack Form doesn't move focus. Do that in `onSubmitInvalid`, so the reader lands on the first thing to fix. Every Adire UI field with an `error` has `aria-invalid="true"`, which is enough to find it:
+
+```tsx
+onSubmitInvalid: () => {
+  document
+    .querySelector<HTMLElement>('#order-form [aria-invalid="true"]')
+    ?.focus();
+},
+```
+
+## Full example
+
+This order form has a field of each kind, a schema, and an error from the server. Change `/api/orders` to your own address:
+
+```tsx title="src/components/order-form.tsx"
+"use client";
+
+import { useState } from "react";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { z } from "zod";
+import { Button } from "@/ui/base/button";
+import { Checkbox } from "@/ui/base/checkbox";
+import { Input } from "@/ui/base/input";
+import { Alert } from "@/ui/composites/alert";
+import { NumberInput } from "@/ui/composites/number-input";
+import { Select } from "@/ui/composites/select";
+
+const CLOTHS = [
+  { value: "cotton", label: "Cotton" },
+  { value: "silk", label: "Silk" },
+  { value: "linen", label: "Linen" },
+];
+
+const orderSchema = z.object({
+  name: z.string().min(1, "Enter your name."),
+  email: z.email("Enter an email address, such as adeola@example.com."),
+  cloth: z.string().min(1, "Choose a cloth."),
+  // NumberInput is null while it's empty.
+  meters: z
+    .number()
+    .nullable()
+    .refine(
+      (meters) => meters !== null && meters >= 1,
+      "Order at least 1 meter.",
+    ),
+  agreed: z
+    .boolean()
+    .refine((agreed) => agreed, "Agree to the dyeing time to order."),
+});
+
+type Order = z.infer<typeof orderSchema>;
+
+const EMPTY_ORDER: Order = {
+  name: "",
+  email: "",
+  cloth: "",
+  meters: 2,
+  agreed: false,
+};
+
+export function OrderForm() {
+  const [result, setResult] = useState<"sent" | "failed">();
+
+  const form = useForm({
+    defaultValues: EMPTY_ORDER,
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: orderSchema },
+    onSubmit: async ({ value }) => {
+      setResult(undefined);
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(value),
+        });
+        if (!response.ok) throw new Error(`Status ${response.status}`);
+        setResult("sent");
+      } catch {
+        setResult("failed");
+      }
+    },
+    onSubmitInvalid: () => {
+      document
+        .querySelector<HTMLElement>('#order-form [aria-invalid="true"]')
+        ?.focus();
+    },
+  });
+
+  return (
+    <form
+      id="order-form"
+      className="grid max-w-sm gap-4"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      <form.Field name="name">
+        {(field) => (
+          <Input
+            label="Your name"
+            autoComplete="name"
+            required
+            name={field.name}
+            value={field.state.value}
+            onChange={(event) => field.handleChange(event.target.value)}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      <form.Field name="email">
+        {(field) => (
+          <Input
+            label="Email"
+            type="email"
+            autoComplete="email"
+            required
+            name={field.name}
+            value={field.state.value}
+            onChange={(event) => field.handleChange(event.target.value)}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      <form.Field name="cloth">
+        {(field) => (
+          <Select
+            label="Cloth"
+            placeholder="Choose a cloth"
+            required
+            options={CLOTHS}
+            name={field.name}
+            value={field.state.value}
+            onValueChange={field.handleChange}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      <form.Field name="meters">
+        {(field) => (
+          <NumberInput
+            label="Length in meters"
+            required
+            name={field.name}
+            value={field.state.value}
+            onValueChange={field.handleChange}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      <form.Field name="agreed">
+        {(field) => (
+          <Checkbox
+            label="I know dyeing takes two weeks"
+            required
+            name={field.name}
+            checked={field.state.value}
+            onChange={(event) => field.handleChange(event.target.checked)}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      {result === "failed" && (
+        <Alert tone="danger" reveal>
+          Your order wasn't sent. Check your connection and try again.
+        </Alert>
+      )}
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button type="submit" loading={isSubmitting}>
+            Order cloth
+          </Button>
+        )}
+      </form.Subscribe>
+      <p role="status">{result === "sent" && "Your order is in."}</p>
+    </form>
+  );
+}
+```
+
+Submit it empty to see every message, with focus on **Your name**.
+
+If you have several forms, TanStack Form's `createFormHook` lets you connect each Adire UI field once and use it in all of them.
+
+## Common problems
+
+### "Objects are not valid as a React child"
+
+An error object went to `error` whole. Pass its `message`, as in [Show the errors](#show-the-errors).
+
+### The form never shows an error
+
+`onDynamic` runs only when the form also has `validationLogic: revalidateLogic()`. Without it, every value passes.
+
+### Type 'null' is not assignable to type 'number'
+
+NumberInput reports `null` when the reader empties it. Type its default as `number | null`, and let the schema turn `null` away with a message, as the full example does.
+
+### Focus doesn't move to a group with an error
+
+On [RadioGroup](/docs/base/radio) and [CheckboxGroup](/docs/base/checkbox-group), `aria-invalid` is on the `<fieldset>`, which can't take focus. Look for the first control inside it as well:
+
+```tsx
+onSubmitInvalid: () => {
+  const invalid = document.querySelector<HTMLElement>(
+    '#order-form [aria-invalid="true"]',
+  );
+  const target = invalid?.matches("fieldset")
+    ? invalid.querySelector<HTMLElement>("input")
+    : invalid;
+  target?.focus();
+},
+```
+
+### NumberInput is checked against the old number
+
+This happens when you check on blur. NumberInput reports a typed number as the reader leaves the field, just after the blur. Check on change instead, which `revalidateLogic()` does after the first submit.
+
+### A reset button puts back the wrong values
+
+A `type="reset"` button resets the page's fields as well as your form's values, and the two can disagree. Use `type="button"` and call the form's own `reset`:
+
+```tsx
+<Button type="button" variant="outline" onClick={() => form.reset()}>
+  Start again
+</Button>
+```
+
+### The submitted values aren't trimmed or converted
+
+TanStack Form uses a schema only to check. `onSubmit` gets the values as the reader left them, so call `orderSchema.parse(value)` there to get the schema's output.
+
+## Next steps
+
+- [Validate a form](/docs/guides/validate-a-form): when to check, and how to write messages that help.
+- [Build a form](/docs/guides/forms): labels, hints, and groups of fields.
+- [TanStack Form's documentation](https://tanstack.com/form/latest/docs/framework/react/quick-start): lists of fields, linked fields, and checks that run on your server.

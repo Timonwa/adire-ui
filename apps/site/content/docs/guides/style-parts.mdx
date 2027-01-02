@@ -1,103 +1,144 @@
 ---
 title: "Style a component's parts"
-description: "Change one part of a component, such as a card's title or the selected tab, from your own stylesheet, using the name every part carries."
+description: "Change one part of a component, such as a card's title or the selected tab, with CSS that finds the part by its `data-slot` name."
 ---
 
-`className` reaches a component's outer element. To style something inside it, such as a card's title or a dialog's buttons, use the part's name. Every part of every component carries one in a `data-slot` attribute:
+A `className` reaches one element of a component. To change a part inside it, such as a card's title, or to change a part everywhere in your app, write a CSS rule.
+
+Every part of every component has a name in a `data-slot` attribute. This is what a [Card](/docs/composites/card) leaves in the page:
 
 ```html
 <div data-slot="card">
   <div data-slot="card-header">
-    <h3 data-slot="card-title">Olokun</h3>
+    <h3 data-slot="card-title">Moonlight</h3>
+    <p data-slot="card-description">Indigo on white cotton</p>
   </div>
+  <div data-slot="card-body">₦12,000 for five meters</div>
 </div>
 ```
 
-The rules in this guide go in `overrides.css`. [Customize with overrides.css](/docs/theming/overrides) covers creating it.
+The names stay the same when a component's classes change, so select them instead of a class.
 
 ## Find a part's name
 
-Each component's page lists its parts in a **Slots** table, with what each one is. You can also inspect the element in your browser and read its `data-slot`.
+The **Slots** table on each component's page lists its parts and what each one is.
 
-The names follow a pattern: `card` is the component's outer element, and `card-title` is a part of it.
+To find a name from a page in your app, right-click the part and inspect it. Look for `data-slot` on the element or the one around it. A component's outermost part has the component's own name, such as `card`, and the others begin with it.
 
-## Style the part everywhere
+## Style a part everywhere
 
-Select the name:
+Put the rule in `overrides.css`, a file of your own that your main stylesheet [imports after Adire UI's](/docs/theming/overrides#create-the-file). This makes every card title larger:
 
 ```css title="overrides.css"
 [data-slot="card-title"] {
-  font-weight: 700;
+  font-size: var(--text-xl);
 }
 ```
 
-Every card title in your app changes. Your rule wins over the component's own classes, so you don't need `!important`.
+Use your theme's variables for the values, and the rule follows the theme and dark mode.
 
-For colors, use your theme's variables, such as `var(--muted)`, so the rule works in dark mode too. [Token reference](/docs/theming/tokens) lists them.
+## Style a part in one place
 
-## Style the part in one place
+Two ways reach a part of one component and leave the others alone.
 
-Give the component a class of your own, and select the part inside it:
+With Tailwind CSS, add a class to the component that selects the part inside it:
 
-```tsx
-<Card className="featured">{/* the card's parts */}</Card>
+```tsx preview
+import {
+  Card,
+  CardBody,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/ui/composites/card";
+
+export default function FeaturedCloth() {
+  return (
+    <Card className="w-full max-w-sm [&_[data-slot=card-title]]:text-accent-text">
+      <CardHeader>
+        <CardTitle>Moonlight</CardTitle>
+        <CardDescription>Indigo on white cotton</CardDescription>
+      </CardHeader>
+      <CardBody>₦12,000 for five meters</CardBody>
+    </Card>
+  );
+}
 ```
+
+In CSS, start the rule with a class you put around the component:
 
 ```css title="overrides.css"
-.featured [data-slot="card-header"] {
-  border-bottom: 1px solid var(--border);
+.featured-cloths [data-slot="card-title"] {
+  color: var(--accent-text);
 }
 ```
 
-Some parts also take a class directly, through a prop such as Image's `wrapperClassName`. The component's **Props** table lists any it has.
+Some parts take a `className` of their own, and then you need neither. Card's parts are separate components, so `<CardTitle className="text-accent-text">` does the same. Others have a second prop, such as `listClassName` on [Tabs](/docs/composites/tabs) and `wrapperClassName` on [Input](/docs/base/input).
 
 ## Style a state
 
-A part shows its state in an attribute, usually the one a screen reader reads. Add it to the selector:
+A component marks its state with an attribute on the part, mostly the same ones screen readers read. Add the attribute to the selector. This colors the selected tab:
 
 ```css title="overrides.css"
 [data-slot="tabs-trigger"][aria-selected="true"] {
-  font-weight: 700;
-}
-
-[data-slot="accordion-item"][open] {
-  background: var(--bg-subtle);
+  color: var(--secondary-text);
 }
 ```
 
 These are the attributes to look for:
 
-| Attribute              | The part is                                | Such as in              |
-| ---------------------- | ------------------------------------------ | ----------------------- |
-| `aria-selected="true"` | Chosen, in a set where one or more can be  | Tabs, Select, Tree      |
-| `aria-current`         | The page, step or section the reader is on | Breadcrumbs, Pagination |
-| `aria-pressed="true"`  | A toggle that's on                         | Chip, ToggleGroup       |
-| `aria-checked="true"`  | A ticked item in a menu                    | Menu                    |
-| `aria-expanded="true"` | A button whose panel is open               | Menu, Popover, Select   |
-| `open`                 | An open section                            | Accordion, Collapsible  |
-| `aria-invalid="true"`  | A field with an error                      | Input, Select           |
-| `aria-busy="true"`     | Loading                                    | Button, CardGrid        |
-| `aria-disabled="true"` | Turned off, but still there to find        | Pagination, Menu        |
-| `:disabled`            | Turned off, on a native control            | Input, Checkbox         |
+| Attribute              | The state                  | Where you find it                                                              |
+| ---------------------- | -------------------------- | ------------------------------------------------------------------------------ |
+| `aria-selected="true"` | Chosen from a set          | Tabs, Tree, and the options in Select, Combobox, and Listbox                   |
+| `aria-current`         | Where the reader is        | Breadcrumbs, Pagination, TabsNav, NavigationMenu, Stepper, and TableOfContents |
+| `aria-pressed="true"`  | A toggle that's on         | Button, IconButton, Chip, and ToggleGroup                                      |
+| `aria-checked="true"`  | A menu choice that's on    | Menu                                                                           |
+| `aria-expanded="true"` | The button's panel is open | Menu, Popover, Select, Combobox, and NavigationMenu                            |
+| `open`                 | The element itself is open | Accordion, Collapsible, Modal, AlertDialog, and Drawer                         |
+| `aria-invalid="true"`  | The value has an error     | Input, Textarea, Select, Checkbox, and other form controls                     |
+| `aria-busy="true"`     | Something is loading       | Button, Input, Select, and CardGrid                                            |
+| `aria-disabled="true"` | Turned off, or waiting     | Menu items, and a Button that's loading                                        |
+| `:disabled`            | Turned off                 | Native buttons and form controls                                               |
 
-## Style a component inside another
+`aria-current` has more than one value, such as `page` and `step`, so select the attribute without one, as in `[aria-current]`.
 
-A component used inside another keeps its own name. The buttons in an AlertDialog are Buttons, so they're still `button`. Select them through the part they sit in:
+A few components also mark a choice you made, such as `data-variant` and `data-orientation`. Inspect the component to see what it has.
+
+A rule in `overrides.css` beats the component's classes in every state. If you set the background of a button, its hover color is gone as well, until you write a rule for `:hover`:
 
 ```css title="overrides.css"
-[data-slot="alert-dialog-footer"] [data-slot="button"] {
-  min-width: 8rem;
+[data-slot="button"] {
+  background-color: var(--secondary);
+  color: var(--on-secondary);
+}
+
+[data-slot="button"]:hover {
+  background-color: var(--secondary-strong);
 }
 ```
 
-## Edit the component instead
+Often a variable does this with less. [Change one component or area](/docs/theming/overrides#change-a-variable-for-one-component) shows how to set the color a component reads, and the component uses it in the right states.
 
-The component's file is in your app, so you can change its classes there. Choose by how you want to handle updates:
+## Style a component inside another
 
-- **`overrides.css`** leaves Adire UI's file as it was installed, so an update replaces it with nothing to resolve.
-- **Editing the file** keeps the change beside the markup, and lets you change the markup too. An update then [merges with your edits](/docs/get-started/install-and-update).
+Composites are built from other components, and each one keeps its own name. The buttons at the foot of an [AlertDialog](/docs/composites/alert-dialog) are Buttons, so combine the two names:
+
+```css title="overrides.css"
+[data-slot="alert-dialog-footer"] [data-slot="button"] {
+  flex: 1;
+}
+```
+
+Every rule you write for `[data-slot="button"]` reaches these buttons too. To leave them out, put the class of an area in front, as in [Style a part in one place](#style-a-part-in-one-place).
+
+## Fix a rule that does nothing
+
+- **The rule comes before Adire UI's stylesheet, or sits inside a layer.** Import `overrides.css` last, and leave its rules outside `@layer`.
+- **The name belongs to another element.** A color on `tabs-list` doesn't reach a tab that sets its own color. Put the rule on `tabs-trigger`.
+- **The state isn't in the page.** Inspect the part while it's in that state, and check that the attribute is there.
 
 ## Next steps
 
-- [Customize with overrides.css](/docs/theming/overrides): change a component's variables, and what to do when a rule doesn't apply.
-- [Token reference](/docs/theming/tokens): the variables to use in your rules.
+- [Change one component or area](/docs/theming/overrides): change a theme variable for one component, or for one part of a page.
+- [Use Tailwind CSS with Adire UI](/docs/guides/tailwind-css): change one component with classes.
+- [Change a component's code](/docs/guides/change-a-component): add, move, or take out a part.

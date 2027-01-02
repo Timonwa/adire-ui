@@ -1,0 +1,266 @@
+---
+title: "Validate a form"
+description: "Check a form with the browser's messages or your own, show each error beside its field, and move focus to the first one that needs fixing."
+---
+
+Adire UI's fields work with two kinds of check. The browser can check simple rules by itself, or your code can check anything and pass each message to its field as `error`. This guide covers both, then errors from your server and resetting the form.
+
+It starts from a form that already sends. To make one, see [Build a form](/docs/guides/forms).
+
+## Let the browser check
+
+For a short form with simple rules, the browser's own check is enough. Put the rules on the fields:
+
+```tsx
+<Input label="Your name" name="buyer" required />
+<Input label="Email" name="email" type="email" required />
+<NumberInput label="Yards" name="yards" min={1} max={40} required />
+```
+
+When the reader submits, the browser stops at a field that breaks its rule and shows a message in the browser's own language. Your `onSubmit` doesn't run until every field passes.
+
+Most fields show the browser's own bubble. Select shows the message under the field instead, and so do DateInput and TimeInput for a date or a time out of range.
+
+Some controls have no `required`, because HTML has no such rule for them: CheckboxGroup, ChipGroup, ToggleGroup, Listbox, CodeInput, SwatchPicker, ColorPicker, and Rating. Check those yourself.
+
+## Show your own messages
+
+Check the form yourself when a rule compares two answers, covers one of those controls, or needs better words than the browser's. Add `noValidate` to the `<form>` to turn the browser's check off, so the reader never sees two kinds of message.
+
+Send this form empty to see it work:
+
+```tsx preview
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  type SubmitEvent,
+} from "react";
+import { isFocusable } from "@/lib/utils/dom";
+import { Button } from "@/ui/base/button";
+import { CheckboxGroup } from "@/ui/base/checkbox-group";
+import { Input } from "@/ui/base/input";
+import { Alert } from "@/ui/composites/alert";
+import { Select } from "@/ui/composites/select";
+
+const WORKSHOPS = [
+  { value: "tying", label: "Tying and folding" },
+  { value: "wax", label: "Painting with wax" },
+];
+
+const DAYS = [
+  { value: "friday", label: "Friday" },
+  { value: "saturday", label: "Saturday" },
+];
+
+type Errors = { guest?: string; workshop?: string; days?: string };
+type Result = { errors: Errors; isBooked: boolean };
+
+function check(data: FormData) {
+  const errors: Errors = {};
+  if (!String(data.get("guest")).trim()) errors.guest = "Enter your name.";
+  if (!data.get("workshop")) errors.workshop = "Choose a workshop.";
+  if (data.getAll("days").length === 0)
+    errors.days = "Choose at least one day.";
+  return errors;
+}
+
+async function book(_previous: Result, data: FormData): Promise<Result> {
+  const errors = check(data);
+  if (Object.keys(errors).length > 0) return { errors, isBooked: false };
+  // Stands in for a request to your server.
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  return { errors: {}, isBooked: true };
+}
+
+function focusFirstError(form: HTMLFormElement | null) {
+  const marked = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  if (!marked) return;
+  const inside = marked.querySelectorAll<HTMLElement>("*");
+  [marked, ...inside].find((element) => isFocusable(element))?.focus();
+}
+
+export default function BookAWorkshop() {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [result, submit, isSending] = useActionState(book, {
+    errors: {},
+    isBooked: false,
+  });
+
+  useEffect(() => {
+    focusFirstError(formRef.current);
+  }, [result]);
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => submit(data));
+  }
+
+  return (
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={handleSubmit}
+      className="grid w-full max-w-sm gap-4"
+    >
+      <Input
+        label="Your name"
+        name="guest"
+        autoComplete="name"
+        required
+        error={result.errors.guest}
+      />
+      <Select
+        label="Workshop"
+        name="workshop"
+        options={WORKSHOPS}
+        required
+        error={result.errors.workshop}
+      />
+      <CheckboxGroup
+        label="Which days can you come?"
+        name="days"
+        options={DAYS}
+        error={result.errors.days}
+      />
+      <Button
+        type="submit"
+        loading={isSending}
+        loadingText="Booking…"
+        className="justify-self-start"
+      >
+        Book a place
+      </Button>
+      {result.isBooked && !isSending && (
+        <Alert tone="success" live="polite">
+          Your place is booked.
+        </Alert>
+      )}
+    </form>
+  );
+}
+```
+
+- `check` reads the form and returns one message for each field that's wrong.
+- `book` returns those messages and stops, or sends the form when there are none.
+- Each field gets its own message as `error`. With no message, `error` is `undefined` and the field looks as usual.
+
+`required` stays on the fields. With `noValidate` it no longer stops the form, but it still adds the asterisk and tells screen readers the field is required.
+
+The form is sent from `onSubmit`, so the reader's answers stay in the fields. [Choose between onSubmit and action](/docs/guides/forms#choose-between-onsubmit-and-action) says why `action` would empty them.
+
+## Move focus to the first error
+
+When you check a form yourself, move focus to the first field that needs fixing. A reader who can't see the page then hears its name and its message, and a long form scrolls to it. The fields don't announce a new error by themselves, so without this a screen reader says nothing.
+
+`focusFirstError` in that example works with every Adire UI field that takes an `error`. With one, a field sets `aria-invalid`, so the first one marked is the first one wrong. On a group such as CheckboxGroup, the mark is on the `<fieldset>`, which can't take focus. The function then goes on to the first control inside that can.
+
+`isFocusable` comes from Adire UI's `dom` file, which the CLI adds with the form fields.
+
+Run it in an effect that depends on the result, as the form does. By then React has put the new errors on the page. Every submit returns a new object, so focus moves again when the same mistake is sent twice.
+
+## Decide when to show an error
+
+Check when the reader submits, not while they type. A message that appears after the first letter of an email address is wrong about someone who hasn't finished.
+
+Once a message shows, leave it until the next submit. If you want it to clear as soon as the answer is right, a form library does that work for you: see [React Hook Form](/docs/integrations/react-hook-form) or [TanStack Form](/docs/integrations/tanstack-form).
+
+Put a rule the reader can't guess in the field's `description`, so they know it before they answer:
+
+```tsx
+<Input
+  label="Order code"
+  name="code"
+  description="Six letters, from your receipt."
+/>
+```
+
+## Show errors from your server
+
+Check again on your server, because a request can reach it without going through your form. Return the errors in the same shape as your own, and the same fields show them. Here `/api/bookings` answers with status `422` and an `errors` object when a field is wrong:
+
+```tsx
+type Result = { errors: Errors; isBooked: boolean; problem?: string };
+
+async function book(_previous: Result, data: FormData): Promise<Result> {
+  const errors = check(data);
+  if (Object.keys(errors).length > 0) return { errors, isBooked: false };
+
+  try {
+    const response = await fetch("/api/bookings", {
+      method: "POST",
+      body: data,
+    });
+    if (response.ok) return { errors: {}, isBooked: true };
+    if (response.status === 422) {
+      const body: { errors: Errors } = await response.json();
+      return { errors: body.errors, isBooked: false };
+    }
+  } catch {
+    // The request never reached the server, so the message at the end covers it.
+  }
+
+  return {
+    errors: {},
+    isBooked: false,
+    problem: "We couldn't reach the workshop. Try again in a minute.",
+  };
+}
+```
+
+`problem` belongs to no field. Show it in an Alert at the top of the form. `reveal` scrolls to it, and with `tone="danger"` screen readers read it at once:
+
+```tsx
+{
+  result.problem && !isSending && (
+    <Alert tone="danger" reveal title="Your place isn't booked">
+      {result.problem}
+    </Alert>
+  );
+}
+```
+
+## Write a message that helps
+
+Say what to do, in the words the label uses:
+
+- "Enter your name." tells the reader more than "Required".
+- "Choose a date after March 12." tells them more than "Invalid date".
+
+Write one message for each field, for the first rule it breaks. The color and the icon already say that something is wrong, so "Error:" in front adds nothing.
+
+## Reset the form
+
+A button with `type="reset"`, or your own call to `form.reset()`, sets each field back to its `defaultValue`. Two things don't go back by themselves:
+
+- **Some values you keep in state.** Input, Textarea, NativeSelect, DateInput, TimeInput, ColorInput, Checkbox, Switch, ChoiceCard, RadioGroup, and SegmentedControl go on showing your state. Set it back in the form's `onReset`. The other controls call their `onValueChange` with the first value, so your state follows.
+- **Your own errors.** They come from your code, so clear them there.
+
+With `useActionState`, clear the errors by submitting `null`. Widen the function that takes the form, and return the empty result for it:
+
+```tsx
+const EMPTY: Result = { errors: {}, isBooked: false };
+
+async function bookOrClear(previous: Result, data: FormData | null) {
+  return data ? book(previous, data) : EMPTY;
+}
+```
+
+Pass `bookOrClear` and `EMPTY` to `useActionState`, and submit `null` when the form is reset:
+
+```tsx
+<form
+  ref={formRef}
+  noValidate
+  onSubmit={handleSubmit}
+  onReset={() => startTransition(() => submit(null))}
+>
+```
+
+## Next steps
+
+- [Build a form](/docs/guides/forms#know-what-each-control-submits): see what each control submits before you check it.
+- [Accessibility](/docs/guides/accessibility): learn what Adire UI covers for you, and what's left to your app.
+- [useFormReset](/docs/utilities/use-form-reset): have a control of your own follow the form's reset.

@@ -1,27 +1,23 @@
 ---
 title: "Gradients"
-description: "Draw gradients from your theme's color ramps with Tailwind CSS's gradient classes, so a theme change restyles every one."
+description: "Draw gradients from your theme's colors with Tailwind CSS's classes, behind a section, on a card, or in a heading, and keep the text on them readable."
 ---
 
-Your theme's color ramps are Tailwind CSS colors, so its gradient classes draw from them directly: `from-primary-300`, `via-secondary-400`, `to-base-900`. A gradient built this way follows your theme, its dark mode and its high-contrast modes, with no component to install.
+Your theme's colors are Tailwind CSS colors, so its gradient classes can use them. A gradient made from them changes with your theme, and there's no component to install.
 
-## Draw a linear gradient
+## Draw a gradient
 
-`bg-linear-to-<side>` sets the direction, and `from-`, `via-` and `to-` set the stops, each a step on one of your theme's ramps:
+A direction class, such as `bg-linear-to-br`, draws the gradient. `from-`, `via-`, and `to-` set its colors:
 
 ```tsx preview
-export default function LinearGradient() {
+export default function IndigoBand() {
   return (
-    <div className="h-32 w-full rounded-xl bg-linear-to-r from-primary-300 via-primary-400 to-primary-500" />
+    <div className="h-32 w-full rounded-xl bg-linear-to-br from-primary-400 via-primary-600 to-primary-800" />
   );
 }
 ```
 
-Take a bold version from the dark end of a ramp, such as `from-primary-600 to-primary-900`, or cross two ramps, such as `from-primary-500 to-secondary-500`.
-
-## Draw a radial or conic gradient
-
-`bg-radial` spreads the stops from the center outward, and `bg-conic` sweeps them around it. Both take the same stop classes:
+`bg-radial` spreads the colors out from the center, and `bg-conic` turns them around it:
 
 ```tsx preview
 export default function RoundGradients() {
@@ -34,12 +30,71 @@ export default function RoundGradients() {
 }
 ```
 
-## Use the theme's ambient gradient
+Tailwind CSS's docs on [`background-image`](https://tailwindcss.com/docs/background-image) cover angles and where each color starts.
 
-`bg-ambient` paints your theme's `--gradient-ambient`, the soft wash behind a featured section. Change it in your theme file and every `bg-ambient` follows:
+## Choose the colors
+
+Your theme has two kinds of color, and they behave differently in a gradient:
+
+| Colors                                        | In dark mode and high contrast | Use them for                                |
+| --------------------------------------------- | ------------------------------ | ------------------------------------------- |
+| Steps on a ramp, such as `from-primary-300`   | Stay the same                  | Decoration with no text on it               |
+| Colors with a job, such as `from-accent-soft` | Change with the mode           | Anything behind text, and gradients in text |
+
+This section uses the soft colors, so its text stays readable in every mode:
 
 ```tsx preview
-export default function Ambient() {
+import { Button } from "@/ui/base/button";
+
+export default function MarketDay() {
+  return (
+    <section className="w-full rounded-xl bg-linear-to-br from-accent-soft to-secondary-soft p-8">
+      <h2 className="text-2xl">Market day is Saturday</h2>
+      <p className="mt-2 mb-4 text-text">
+        Forty dyers, and cloth you can't find the rest of the week.
+      </p>
+      <Button>See who's selling</Button>
+    </section>
+  );
+}
+```
+
+To use ramp colors and still follow the mode, set both, as in `from-primary-100 dark:from-primary-900`.
+
+[Colors](/docs/theme-parts/colors) lists the ramps and the colors with a job.
+
+## Put a gradient on a component
+
+Pass the classes in `className`. They work best on a component that isn't pressed, such as a [Card](/docs/composites/card):
+
+```tsx preview
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/ui/composites/card";
+
+export default function PatternOfTheWeek() {
+  return (
+    <Card className="w-full max-w-sm bg-linear-to-br from-accent-soft to-transparent">
+      <CardHeader>
+        <CardTitle>Pattern of the week</CardTitle>
+        <CardDescription>Moon and stars, by Adeola Lawal</CardDescription>
+      </CardHeader>
+    </Card>
+  );
+}
+```
+
+The gradient lies over the component's own background color. On a button, it hides the color that changes on hover and when it's pressed, so the button looks as if nothing happens. Keep buttons in one color, or write those states yourself, such as with `hover:brightness-110`.
+
+## Use the theme's ambient gradient
+
+Each theme has one soft gradient of its own, `--gradient-ambient`. `bg-ambient` paints it behind an element:
+
+```tsx preview
+export default function NightMarket() {
   return (
     <section className="w-full rounded-xl bg-ambient p-8 text-text">
       New patterns at the night market
@@ -48,28 +103,44 @@ export default function Ambient() {
 }
 ```
 
-## Paint text with a gradient
-
-`text-gradient` fills text with the gradient set on it, so add it beside the gradient classes. Forced colors mode drops background images, so the utility gives the text the system text color there instead of leaving it invisible:
+`ambient-gradient` paints the same gradient, but as a glow that drifts slowly behind the content. It holds still for readers who ask their device for less motion:
 
 ```tsx preview
-export default function GradientText() {
+export default function FeaturedDyer() {
   return (
-    <p className="text-gradient bg-linear-to-r from-primary-500 to-secondary-500 text-3xl font-semibold">
-      Indigo and kola
-    </p>
+    <section className="ambient-gradient w-full rounded-xl border border-border p-8 text-text">
+      Dyer of the month: Kemi Balogun
+    </section>
   );
 }
 ```
 
-Keep gradient text to headings and short phrases. Check that both ends of the gradient keep the text's contrast against the page, since the text takes the color of whatever stop sits under it.
+To change both, edit `--gradient-ambient` in your theme file. Light and dark mode share the one value, so keep its colors see-through, and check your text on it in each mode.
 
-## Keep gradients decorative
+## Put a gradient in text
 
-A gradient is drawn by CSS, so a screen reader announces nothing for it. Don't use a gradient's colors or direction to carry meaning, such as a status. In a right-to-left (RTL) layout, `bg-linear-to-r` still runs left to right, because Tailwind CSS's gradient directions are physical; [Right-to-left layouts](/docs/guides/right-to-left) covers what mirrors.
+`text-gradient` fills text with the gradient on the same element. Use the theme's text colors, which are readable on the page in every mode:
+
+```tsx preview
+export default function GradientHeading() {
+  return (
+    <h2 className="text-gradient bg-linear-to-r from-accent-text to-secondary-text text-3xl">
+      Cloth with a story
+    </h2>
+  );
+}
+```
+
+Keep it to a heading or a few words. In forced colors mode, such as a Windows contrast theme, the text has one plain color.
+
+## Keep it readable
+
+- **Check the contrast where the text is hardest to read.** The color behind it changes from one end to the other. [`theme check`](/docs/cli/theme-check) measures your theme's colors but can't see your gradients.
+- **Don't let a gradient say something by itself.** A screen reader doesn't mention it, and forced colors mode removes it.
+- **Turn it around for right to left.** `bg-linear-to-r` always runs to the right. In a [right-to-left layout](/docs/guides/right-to-left), add `rtl:bg-linear-to-l` if the direction matters, such as a fade at the end of a row.
 
 ## Next steps
 
-- [Token reference](/docs/theming/tokens) lists your theme's color ramps and the steps on each.
-- [Themes](/docs/theming/themes) covers changing a theme's colors, which every gradient then follows.
-- [Image](/docs/base/image) shows a picture in a sized frame, for a backdrop that is a photo.
+- [Colors](/docs/theme-parts/colors): change the colors your gradients use.
+- [Shadows](/docs/theme-parts/shadows#glass): put frosted glass over a gradient.
+- [Image](/docs/base/image): use a photo instead.
