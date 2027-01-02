@@ -40,7 +40,7 @@ export {
   getSlots,
   takesOtherProps,
 } from "./data/props.data";
-export { getLibraryStats, getStorybookPath } from "./data/stats.data";
+export { getStorybookPath } from "./data/stats.data";
 export {
   getRegistryVersion,
   readTheme,
@@ -48,3 +48,8 @@ export {
 } from "./data/registry.data";
 export { getStyleSeeds } from "./data/styles.data";
 export { listThemes } from "./data/themes.data";
+export {
+  getSiteTheme,
+  getThemeValueGroup,
+  type SiteTheme,
+} from "./data/theme-values.data";

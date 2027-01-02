@@ -1,4 +1,3 @@
-import { getLibraryStats } from "@/lib/server";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { HOME_DATA } from "@/components/seo/structured-data";
 import { AccessibilitySection } from "./AccessibilitySection";
@@ -14,17 +13,13 @@ import { ThemeSection } from "./ThemeSection";
 
 /** The landing page, in the order Adire UI's voice guide puts its messages. */
 export function HomePageContent() {
-  const stats = getLibraryStats();
   return (
     <>
       <JsonLd data={HOME_DATA} />
       <HeroSection />
       <ComponentsSection />
       <ThemeSection />
-      <AccessibilitySection
-        stories={stats.stories}
-        playTests={stats.playTests}
-      />
+      <AccessibilitySection />
       <SetupSection />
       <AiSection />
       <EverythingSection />

@@ -20,6 +20,10 @@ import {
 } from "@/lib/server/data/props.data";
 import { resolveBlockItem } from "@/lib/server/data/registry.data";
 import { listThemes } from "@/lib/server/data/themes.data";
+import {
+  getSiteTheme,
+  getThemeValueGroup,
+} from "@/lib/server/data/theme-values.data";
 import type { ComponentEntry, ExportDoc } from "@/lib/types";
 import { joinList } from "@/lib/utils/list.utils";
 import { getPropsElement } from "@/lib/utils/props.utils";
@@ -77,13 +81,17 @@ function installMarkdown(entry: ComponentEntry): string {
   return `${lead}${commands.join("\n")}`;
 }
 
-function propsMarkdown(entry: ComponentEntry): string {
-  const props = getProps(entry);
+function propsMarkdown(entry: ComponentEntry, component?: string): string {
+  const title = component ?? entry.title;
+  const props = getProps(entry, component);
   if (props.length === 0) return "";
-  const { element, isLink } = getPropsElement(props, getRootElements(entry));
-  const lead = !takesOtherProps(entry)
-    ? `${entry.title} takes these props:`
-    : `${entry.title} also takes every prop of ${element ? code(`<${element}>`) : "the element it renders"}${isLink ? `, or of ${code("<a>")} when it has an ${code("href")}` : ""}, including ${code("ref")}.`;
+  const { element, isLink } = getPropsElement(
+    props,
+    getRootElements(entry, component),
+  );
+  const lead = !takesOtherProps(entry, component)
+    ? `${title} takes these props:`
+    : `${title} also takes every prop of ${element ? code(`<${element}>`) : "the element it renders"}${isLink ? `, or of ${code("<a>")} when it has an ${code("href")}` : ""}, including ${code("ref")}.`;
   const rows = props.map((prop) => [
     `${code(prop.name)}${prop.required ? " (required)" : ""}`,
     code(prop.type),
@@ -181,6 +189,36 @@ function themesMarkdown(): string {
     .join("\n\n");
 }
 
+function themeValuesMarkdown(name: string): string {
+  const group = getThemeValueGroup(name);
+  if (group.kind === "strips") {
+    return table(
+      [group.head, "Variables", "What it's for"],
+      group.rows.map((row) => [
+        code(row.title),
+        row.swatches.map((swatch) => code(swatch.name)).join(", "),
+        row.description,
+      ]),
+    );
+  }
+  const theme = getSiteTheme();
+  const hasClass = group.entries.some((entry) => entry.className);
+  return table(
+    [
+      "Variable",
+      ...(group.hasValue ? ["Value"] : []),
+      ...(hasClass ? ["Class"] : []),
+      "What it's for",
+    ],
+    group.entries.map((entry) => [
+      code(entry.name),
+      ...(group.hasValue ? [code(theme.getValue(entry.name))] : []),
+      ...(hasClass ? [entry.className ? code(entry.className) : "–"] : []),
+      entry.description,
+    ]),
+  );
+}
+
 /** The blocks that document one registry item, each naming it with `item`, as `DOCS_BLOCKS` renders them. */
 export const ITEM_BLOCKS = [
   "Install",
@@ -193,7 +231,8 @@ export const ITEM_BLOCKS = [
 export function getMarkdownBlocks(): MarkdownBlocks {
   return {
     Install: ({ item }) => installMarkdown(resolveBlockItem(item)),
-    PropsTable: ({ item }) => propsMarkdown(resolveBlockItem(item)),
+    PropsTable: ({ item, component }) =>
+      propsMarkdown(resolveBlockItem(item), component),
     SlotsTable: ({ item }) => slotsMarkdown(resolveBlockItem(item)),
     TypesAndExports: ({ item }) => exportsMarkdown(resolveBlockItem(item)),
     ExportReference: ({ file, names }) =>
@@ -210,6 +249,8 @@ export function getMarkdownBlocks(): MarkdownBlocks {
     GuideGrid: ({ folder }) =>
       folder === undefined ? "" : pageGridMarkdown(folder),
     ThemeList: themesMarkdown,
+    ThemeValues: ({ group }) =>
+      group === undefined ? "" : themeValuesMarkdown(group),
   };
 }
 

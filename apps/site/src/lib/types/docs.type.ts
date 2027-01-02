@@ -13,6 +13,8 @@ export interface Heading {
 
 export interface DocsGroup {
   id: string;
+  /** The folder its pages are in, which several groups can share. */
+  folder: string;
   title: string;
   /** Listed under a divider with no heading, as a section's only group or a few loose links. */
   flat: boolean;

@@ -161,8 +161,9 @@ export const toDocsHref = (slug: string) => (slug ? `/docs/${slug}` : "/docs");
 
 /* Each folder's meta.json orders its sidebar, as in Fumadocs: "title" names the group and
    "pages" lists files and folders by name, "..." for the rest, "[Text](url)" for a link,
-   and "external:[Text](url)" for one that leaves the site. "unlisted": true keeps a folder's
-   pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only.
+   and "external:[Text](url)" for one that leaves the site. "---Title---" starts a new group
+   in the same folder, and the pages before the first one sit above the groups with no heading.
+   "unlisted": true keeps a folder's pages out of the sidebar, search, the sitemap and llms.txt, for pages shared by link only.
    "flat": true lists a group's links under a divider, with no heading to open or close. */
 interface Meta {
   title?: string;
@@ -172,6 +173,7 @@ interface Meta {
 }
 
 const LINK_ENTRY = /^(external:)?\[([^\]]+)\]\(([^)]+)\)$/;
+const SEPARATOR_ENTRY = /^---(.+)---$/;
 
 function readMeta(slug: string): Meta {
   try {
@@ -246,11 +248,17 @@ function toLink(folder: string, entry: string): DocsLink {
   };
 }
 
-function getFolderLinks(folder: string): DocsLink[] {
+const getListedPages = (folder: string) =>
+  readMeta(folder).pages ?? ["index", "..."];
+
+function getFolderLinks(
+  folder: string,
+  pages = getListedPages(folder),
+): DocsLink[] {
   const entries = listEntries(folder);
-  const pages = readMeta(folder).pages ?? ["index", "..."];
-  const listed = new Set(pages);
+  const listed = new Set(getListedPages(folder));
   return pages.flatMap((entry): DocsLink[] => {
+    if (SEPARATOR_ENTRY.test(entry)) return [];
     if (entry === "...") {
       return entries
         .filter((name) => name !== "index" && !listed.has(name))
@@ -283,6 +291,51 @@ export function getFolderPages(folder: string): DocsLink[] {
   );
 }
 
+/* A folder's sidebar groups: one, or one for each "---Title---" in its meta.json. */
+function getFolderGroups(folder: string): DocsGroup[] {
+  const meta = readMeta(folder);
+  const title = meta.title ?? folder;
+  const pages = getListedPages(folder);
+  const first = pages.findIndex((entry) => SEPARATOR_ENTRY.test(entry));
+  if (first === -1) {
+    return [
+      {
+        id: folder,
+        folder,
+        title,
+        flat: meta.flat === true,
+        links: getFolderLinks(folder, pages),
+      },
+    ];
+  }
+  const groups: DocsGroup[] =
+    first > 0
+      ? [
+          {
+            id: folder,
+            folder,
+            title,
+            flat: true,
+            links: getFolderLinks(folder, pages.slice(0, first)),
+          },
+        ]
+      : [];
+  pages.forEach((entry, index) => {
+    const name = entry.match(SEPARATOR_ENTRY)?.[1];
+    if (!name) return;
+    const rest = pages.slice(index + 1);
+    const end = rest.findIndex((next) => SEPARATOR_ENTRY.test(next));
+    groups.push({
+      id: `${folder}/${name}`,
+      folder,
+      title: name,
+      flat: false,
+      links: getFolderLinks(folder, end === -1 ? rest : rest.slice(0, end)),
+    });
+  });
+  return groups;
+}
+
 /** The sidebar, from the meta.json files: the root's lists the introduction and the groups in order. */
 export function getDocsNav(): DocsNav {
   let introduction: DocsLink | null = null;
@@ -296,12 +349,7 @@ export function getDocsNav(): DocsNav {
           `content/docs/meta.json lists "${entry}", whose meta.json marks it unlisted`,
         );
       }
-      groups.push({
-        id: entry,
-        title: readMeta(entry).title ?? entry,
-        flat: readMeta(entry).flat === true,
-        links: getFolderLinks(entry),
-      });
+      groups.push(...getFolderGroups(entry));
     } else {
       throw new Error(
         `content/docs/meta.json lists "${entry}"; the root holds the index and the groups' folders`,
@@ -328,6 +376,7 @@ export function getPagePlace(href: string): PagePlace {
         groups: [
           {
             id: unlisted,
+            folder: unlisted,
             title: readMeta(unlisted).title ?? unlisted,
             flat: false,
             links: getFolderLinks(unlisted),
