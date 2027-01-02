@@ -1,0 +1,64 @@
+---
+title: "Browser support"
+description: "The oldest browsers Adire UI works in, what looks different in them, and the versions of React, Tailwind CSS, and Node.js you need."
+---
+
+Adire UI's components work in these browsers and every later version:
+
+| Browser                                    | Oldest version | Released       | What sets it                                                                    |
+| ------------------------------------------ | -------------- | -------------- | ------------------------------------------------------------------------------- |
+| Chrome, Edge, and others built on Chromium | 114            | May 2023       | The [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) |
+| Safari, on a Mac, an iPhone, or an iPad    | 17             | September 2023 | The Popover API                                                                 |
+| Firefox                                    | 128            | July 2024      | [Tailwind CSS v4](https://tailwindcss.com/docs/compatibility#browser-support)   |
+
+Tailwind CSS v4 on its own needs Chrome 111, Safari 16.4, and Firefox 128. Adire UI asks for a little more in Chrome and Safari, because its menus, select lists, tooltips, and toasts use the Popover API to open over the rest of the page.
+
+Between those versions, such as in Safari 16.4, the page looks right and dialogs open. Anything built on the Popover API stays invisible when it opens: Combobox, ContextMenu, Menu, NavigationMenu, Popover, Select, Toast, Tooltip, and Tour. In a browser older than Tailwind CSS's own versions, expect missing colors and broken layouts too.
+
+## What looks different in an older browser
+
+Some effects need a newer browser than the oldest one Adire UI works in. Without them, the component still does its job:
+
+| Effect                                                           | Chrome and Edge | Safari        | Firefox       | Without it                                   |
+| ---------------------------------------------------------------- | --------------- | ------------- | ------------- | -------------------------------------------- |
+| Dialogs, menus, and other panels animate as they open            | 117             | 17.5          | 129           | They appear at once.                         |
+| The same panels animate as they close                            | 117             | 18 to 26      | Not supported | They disappear at once.                      |
+| Accordion and Collapsible slide open and closed                  | 131             | Not supported | Not supported | They open and close at once.                 |
+| Accordion's `exclusive` closes one panel as another opens        | 120             | 17.2          | 130           | Several panels can be open together.         |
+| A row of underlined tabs fades where more tabs run past the edge | 115             | 26            | 159           | The row still scrolls, with no fade.         |
+| ScrollArea's thin scrollbar                                      | 121             | 18.2          | Every version | The scrollbar has the browser's usual width. |
+
+Safari 27 [turned off closing animations](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/display#browser_compatibility) for dialogs and popovers, so a later version isn't better here.
+
+Two differences in Chrome and Edge change how a component works, not only how it looks:
+
+- **A vertical Slider needs version 124.** An older one draws it from side to side.
+- **A dialog that can't be dismissed needs version 134** to ignore every <kbd>Escape</kbd>. An older one closes it on the second press in a row.
+
+If many of your readers use older browsers, try these parts of your app in them. MDN's [browser compatibility data](https://github.com/mdn/browser-compat-data) lists every version for each feature.
+
+## How the components are tested
+
+Every example in [Storybook](https://storybook.adire-ui.com/) runs in the browser engines behind Chrome, Safari, and Firefox, with an accessibility check each time. The tests use recent versions of each engine, so the oldest versions here come from what the code needs, not from a test in that browser.
+
+They cover the components and not your app. Look at your own pages in Safari and Firefox too, above all on an iPhone, where most browsers use Safari's engine.
+
+## Versions your app needs
+
+You need these to add Adire UI and build your app:
+
+| Tool         | Version         | Why                                                                                                                                   |
+| ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| React        | 19.2 or later   | Many components use `useEffectEvent`, which [React 19.2](https://react.dev/blog/2025/10/01/react-19-2) added.                         |
+| Tailwind CSS | v4, from 4.1 on | The stylesheets are written for v4, and a few components use [classes that 4.1 added](https://tailwindcss.com/blog/tailwindcss-v4-1). |
+| Node.js      | 22 or later     | It runs the `npx adire-ui` commands. The components themselves don't need it.                                                         |
+
+The components are `.tsx` files, so your app needs TypeScript too.
+
+When React is older than 19.2 or Tailwind CSS is older than v4, `init` stops and [`doctor`](/docs/cli/doctor) reports it. Neither notices Tailwind CSS 4.0. On that version, a long word can run out of a dialog's title, and PhotoGrid's captions and buttons don't show on a touch screen. To fix both, update `tailwindcss` and its plugin, such as `@tailwindcss/vite`, to the latest version.
+
+## Next steps
+
+- [Set up Adire UI](/docs/get-started/installation), with what to have in place first.
+- [See what the accessibility tests cover](/docs/guides/accessibility#how-theyre-tested), and what they can't tell you about your app.
+- [Change the animations](/docs/theming/animation), or turn them off.

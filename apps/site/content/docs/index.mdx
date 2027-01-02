@@ -1,48 +1,64 @@
 ---
 title: "Introduction"
-description: "Adire UI is a React component library for Tailwind CSS v4. Its components are source files in your app, and one theme file sets how they all look."
+description: "Adire UI is a React component library for Tailwind CSS v4, with components you own and one theme file that sets how they all look."
 ---
 
-You don't import Adire UI's components from a package. You copy the ones you want into your app, where they're yours to read and change. Two commands are enough to start:
+Adire UI gives your app buttons, form fields, dialogs, data tables, and the other parts an interface needs. Its command line tool (CLI) copies the ones you choose into your app as files, for you to read and change.
+
+In your app's folder, set up Adire UI, then add a component:
 
 ```bash
 npx adire-ui init
+```
+
+```bash
 npx adire-ui add button
 ```
+
+The button is now a file in your app, so you import it from there:
 
 ```tsx
 import { Button } from "@/ui/base/button";
 
-<Button>Start dyeing</Button>;
+export default function Patterns() {
+  return <Button>See the patterns</Button>;
+}
 ```
 
-The first command sets up your app and the second adds a component, with anything it depends on. It works in any React app, including ones built with Next.js, Vite, React Router, TanStack Start or Astro.
+It works in any React app. `init` knows how to set up Next.js, Vite, React Router, TanStack Start, and Astro, and there are [steps for other tools](/docs/get-started/other-setups).
 
 ## What you get
 
-- **Components you own.** When Adire UI changes one, [`update`](/docs/get-started/install-and-update) merges the new version into your copy and keeps your edits.
-- **One file for the look.** Change your [theme](/docs/theming), and the colors, corners, spacing and type change in every component. The [theme builder](/builder) makes one from your brand's colors.
-- **Light, dark and high contrast.** Every theme has all of them, and pages open in the right one [without a flash](/docs/theme-modes).
-- **Accessibility from the start.** The components are built and tested to meet WCAG 2.2 AA, including keyboard use and right-to-left languages. [Accessibility](/docs/guides/accessibility) says what they cover and what's left for you.
-- **Props that carry over.** `size`, `tone` and `radius` mean the same thing on every component that has them.
-- **Help for AI tools.** An [MCP server](/docs/get-started/mcp-server) and a [Markdown copy of these docs](/docs/get-started/ai-tools) let a coding tool look up the real props instead of guessing.
+- **Components you own.** Change a component's file when a prop doesn't do what you need. When Adire UI releases a new version, [`update`](/docs/get-started/install-and-update#update-your-components) merges it into your file and keeps your edits.
+- **One theme file for the whole look.** It sets the colors, fonts, corners, spacing, shadows, and motion of every component. Switch to a [ready-made theme](/docs/theming/themes), or make one from your brand's colors in the [theme builder](/builder).
+- **Light, dark, and high contrast.** Every theme has all three, and a page opens in the right one [without a flash](/docs/theme-modes) of another.
+- **Accessibility, built in and tested.** The components are built and tested to meet WCAG 2.2 AA. They work with a keyboard and a screen reader, and from right to left. [Accessibility](/docs/guides/accessibility) says what's left for you.
+- **Props you learn once.** `size`, `tone`, and `radius` [take the same words](/docs/guides/shared-props) on every component that has them.
+- **Answers for your AI tool.** The [MCP server](/docs/get-started/mcp-server) lets a coding tool look up a component's props and examples, so it doesn't guess them.
+
+To see what those commands put in your app, and how the theme and a component's file work together, read [How Adire UI works](/docs/get-started/how-it-works).
+
+## Where the name comes from
+
+Adire is the indigo-dyed cloth Yoruba women make in Nigeria. Every cloth has its own pattern, and they all come from the same dye. Your components work the same way: each does its own job, and they all take their look from one theme.
 
 ## Where to start
 
 <Cards>
-  <Card title="Installation" href="/docs/get-started/installation">
-    Check what your app needs, then follow the steps for your framework.
+  <Card title="Set up your app" href="/docs/get-started/installation">
+    See what your app needs, then follow the steps for a new app or one you
+    already have.
   </Card>
   <Card
     title="Add your first component"
     href="/docs/get-started/first-component"
   >
-    Add one, use it on a page and change your copy.
+    Put a component on a page, then change your copy of it.
   </Card>
-  <Card title="Components" href="/docs/components">
-    Browse everything you can add.
+  <Card title="Browse the components" href="/docs/components">
+    See everything you can add, each with live examples.
   </Card>
-  <Card title="How theming works" href="/docs/theming">
-    Learn what's in the file that sets your app's look.
+  <Card title="Choose how your app looks" href="/docs/theming">
+    Find out what the theme file holds, and what to change in it.
   </Card>
 </Cards>

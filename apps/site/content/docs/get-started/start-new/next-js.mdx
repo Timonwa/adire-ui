@@ -1,145 +1,156 @@
 ---
-title: "Start a new Next.js app with Adire UI"
+title: "Start a Next.js app with Adire UI"
 sidebarTitle: "Next.js"
-description: "Create a Next.js app, set Adire UI up with `init`, then add a button, a light and dark toggle and Next.js's Link."
+description: "Create a Next.js app, set up Adire UI with `init`, and put your first component on a page."
 ---
 
-Go from an empty folder to a Next.js app with an Adire UI button and a light and dark toggle. You need Node.js 22 or later.
+You'll create a Next.js app, set up Adire UI in it, and show a button on the home page. If you already have an app, [add Adire UI to it](/docs/get-started/add-existing/next-js) instead.
+
+## Before you start
+
+You need [Node.js](https://nodejs.org) 22 or later, and a terminal open in the folder where you keep your projects. The new app comes with everything else Adire UI needs: React, TypeScript, and Tailwind CSS v4.
+
+## Set up the app
 
 <Steps>
+
 <Step>
 
 ### Create the app
 
-These options give you TypeScript, the App Router, Tailwind CSS, a `src/` folder and the `@/*` import alias:
+This command creates a Next.js app in a new folder, `my-app`:
 
 ```bash
-npx create-next-app@latest my-app --ts --tailwind --app --src-dir --eslint --import-alias "@/*" --use-npm --yes
+npx create-next-app@latest my-app --ts --tailwind --app --src-dir --yes
 ```
 
-Move into its folder:
+The options make the file paths in the next steps match yours. Without `--src-dir`, leave `src/` out of each path. The app uses npm. For another package manager, add `--use-pnpm`, `--use-yarn`, or `--use-bun`, and Adire UI uses it too.
+
+Then go into the app's folder:
 
 ```bash
 cd my-app
 ```
 
 </Step>
+
 <Step>
 
-### Set Adire UI up
+### Set up Adire UI
 
-Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+Run `init` in the app's folder:
 
 ```bash
 npx adire-ui init
 ```
 
-It writes Adire UI's stylesheets and the default theme to `src/app/adire-ui/`, and imports them in `src/app/globals.css`. In `src/app/layout.tsx`, it renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), which sets light or dark mode before the page paints.
+It lists the files it will create and change, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your app works the same either way, so answer `n` if you're not sure.
+
+`init` makes these changes:
+
+- **`src/app/adire-ui/`** holds Adire UI's stylesheets and your theme.
+- **`src/app/globals.css`** imports those stylesheets after Tailwind CSS.
+- **`src/app/layout.tsx`** renders `ThemeModeScript`, from `src/ui/base/`, which sets light or dark mode before the page shows.
+- **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
+
+It ends with one thing left for you to do, which is the next step.
 
 </Step>
+
 <Step>
 
-### Clear the starter's styles
+### Remove the starter's CSS
 
-`init` ends with `Left for you to do`: the starter's page colors and font replace your theme's. Replace `src/app/globals.css` with this, which keeps the starter's Geist fonts:
+The starter sets its own background, text color, and font, which override your theme. Replace everything in `src/app/globals.css` with the two imports:
 
 ```css title="src/app/globals.css"
 @import "tailwindcss";
 @import "./adire-ui/index.css";
-
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 ```
 
 </Step>
+
 <Step>
 
-### Add components
+### Add a button
 
-Add a button and a light and dark toggle:
+`init` adds no components apart from the dark mode script, so your app holds only what you choose. Add `Button`:
 
 ```bash
-npx adire-ui add button theme-mode-toggle
+npx adire-ui add button
 ```
 
-[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
+Press <kbd>Enter</kbd> to accept the changes. The button is now a file in your app, `src/ui/base/button.tsx`, beside the files it needs.
 
 </Step>
+
 <Step>
 
-### Add the providers
+### Show the button on a page
 
-`ThemeModeProvider` lets the toggle change the mode. `LinkProvider` sends every Adire UI link through Next.js's `Link`, so following one doesn't reload the page. A Server Component can't pass `Link` to a provider, because it's a function, so both go in a client file:
-
-```tsx title="src/app/providers.tsx"
-"use client";
-
-import type { ReactNode } from "react";
-import NextLink from "next/link";
-import { LinkProvider } from "@/ui/base/link";
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-
-export function Providers({ children }: { children: ReactNode }) {
-  return (
-    <ThemeModeProvider>
-      <LinkProvider component={NextLink}>{children}</LinkProvider>
-    </ThemeModeProvider>
-  );
-}
-```
-
-In `src/app/layout.tsx`, import `Providers` and wrap the page in it:
-
-```tsx title="src/app/layout.tsx"
-<body className="min-h-full flex flex-col">
-  <Providers>{children}</Providers>
-</body>
-```
-
-To send Adire UI's images through `next/image` too, follow [Use your image component](/docs/guides/images#in-nextjs). It needs a small wrapper: without one, the build passes but the dev server stops with `missing required "width" property`.
-
-</Step>
-<Step>
-
-### Use the components
-
-Replace the starter's home page:
+Replace everything in `src/app/page.tsx` with a page that uses the button:
 
 ```tsx title="src/app/page.tsx"
 import { Button } from "@/ui/base/button";
-import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export default function Home() {
   return (
-    <main className="flex flex-col items-start gap-4 p-8">
-      <ThemeModeToggle />
-      <Button href="/patterns">See the patterns</Button>
+    <main className="space-y-4 p-8">
+      <h1>Dyed by Adeola</h1>
+      <p>Indigo cloth from Abeokuta, made by hand.</p>
+      <Button>See the patterns</Button>
     </main>
   );
 }
 ```
 
-It stays a Server Component. `/patterns` stands for a page of your own, so change `href` to one you have.
-
 </Step>
+
 <Step>
 
-### Run the app
+### Start the app
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+Open [localhost:3000](http://localhost:3000). You see a heading, a line of text, and a filled button in your theme's color. Switch your computer to dark mode and reload the page, and it turns dark too.
 
 </Step>
+
 </Steps>
+
+## Check your setup
+
+In a second terminal, in the app's folder, run `doctor`:
+
+```bash
+npx adire-ui doctor
+```
+
+It prints `No problems found in Adire UI's setup.` If it finds a problem, it says how to fix it.
+
+To check that the app is ready to deploy, build it:
+
+```bash
+npm run build
+```
+
+## Fix a problem
+
+- **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the app. Run `cd my-app`, then run `init` again.
+- **`installing its npm packages failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **`Can't resolve '@/ui/base/button'`** The button isn't in your app. Run `npx adire-ui add button`.
+- **The button has no color or spacing.** `src/app/globals.css` is missing an import. Make it match [Remove the starter's CSS](#remove-the-starters-css).
+- **The page keeps the starter's background or font.** The starter's rules are still in `src/app/globals.css`. Remove them as in [Remove the starter's CSS](#remove-the-starters-css).
+
+For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
-- [Server components](/docs/guides/server-components): which components need a client file of their own.
-- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
-- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [Use your own fonts](/docs/theming/fonts#in-nextjs). Until you do, the page uses the system font, not the Geist fonts the starter loads.
+- [Make your own theme](/docs/theming/make-your-own) with your colors, corners, and spacing.
+- [Connect Next.js's links](/docs/guides/connect-your-router#in-nextjs), so Adire UI's links change pages without a full reload.
+- [Browse the components](/docs/components), then add the ones you need.

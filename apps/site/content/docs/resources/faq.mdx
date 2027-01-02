@@ -1,60 +1,89 @@
 ---
-title: "FAQ"
-description: "Short answers about what Adire UI needs, why a page isn't picking up its fonts, colors or modes, and what happens to your edits when you update."
+title: "Frequently asked questions"
+sidebarTitle: "FAQ"
+description: "What Adire UI needs, whether it fits the app you have, who owns the files, and what an update does to your changes."
 ---
+
+These are the questions to settle before you set up Adire UI, or while you do. If a command failed or something looks wrong, run `npx adire-ui doctor` in your app's folder and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Before you start
 
 ### What does my app need?
 
-React 19.2 or later, TypeScript and Tailwind CSS v4, plus Node.js 22 or later to run the CLI. `npx adire-ui init` sets up Tailwind CSS for you in the frameworks it knows. [Installation](/docs/get-started/installation#what-your-app-needs) has the full list.
+It needs React 19.2 or later, TypeScript, and Tailwind CSS v4, which `init` adds in the frameworks it knows. You also need Node.js 22 or later to run the commands. [Installation](/docs/get-started/installation#what-your-app-needs) has the full list.
 
 ### Does it work with my framework?
 
-It works in any React app with Tailwind CSS v4. `init` sets up Next.js, Vite, React Router, TanStack Start and Astro on its own. In anything else, you set up Tailwind CSS first, as [Other setups](/docs/get-started/other-setups) shows.
+Yes, if your app uses React and can compile Tailwind CSS v4. `init` does the setup for Next.js, Vite, React Router, TanStack Start, and Astro. With any other tool, such as Rsbuild or Webpack, you [do a few of the steps yourself](/docs/get-started/other-setups).
 
-### Can I use Tailwind CSS v3?
+### Can several apps share it?
 
-No. Adire UI's stylesheets use features that v4 introduced. Tailwind CSS has an upgrade tool, `npx @tailwindcss/upgrade`. Run it, then run `init`.
+Yes. In a monorepo, Adire UI goes in one package, and every app imports the same components and theme from it. [Set up a monorepo](/docs/get-started/monorepo) has the steps.
 
-### Is it a package I import?
+### Which browsers does it work in?
 
-No. The CLI copies each component into your app as a source file, so you import it from your own folder and can change anything in it. [Add your first component](/docs/get-started/first-component) shows one from start to finish.
+Chrome and Edge 114, Safari 17, and Firefox 128, and anything later. [Browser support](/docs/resources/browser-support) says why, and what looks different in the older ones.
 
-## When something looks wrong
+### Is it free?
 
-### Why does my page still have the starter's colors?
+Yes. Adire UI is open source under the [MIT license](https://github.com/Timonwa/adire-ui/blob/main/LICENSE), so you can use it in personal and paid work.
 
-Your framework's starter came with CSS of its own, and it wins over Adire UI's. Delete its color rules, as [Set up modes](/docs/theme-modes#remove-a-starters-color-rules) shows.
+## In an app you already have
 
-### Why does dark mode follow my device and ignore the toggle?
+### Can I add it to an app that has its own CSS?
 
-It's usually the same starter CSS: a `body` rule whose colors change under `@media (prefers-color-scheme: dark)`. Delete it.
+Yes. Your stylesheet stays, and your own components keep working beside Adire UI's. Your pages will look different at first, because the theme sets the background, text color, font, and heading styles. Where your CSS overrides the theme, `init` lists the lines to remove. [Add Adire UI to an existing app](/docs/get-started/add-existing) covers each framework.
 
-If only your own `dark:` classes ignore the toggle, look for a `@custom-variant dark` line in your stylesheet. It replaces Adire UI's, so delete that too.
+### Can I use it with Tailwind CSS v3?
 
-### Why isn't my font showing?
+No. Adire UI's stylesheets are written for v4, and `init` stops when it finds v3. Follow Tailwind CSS's [upgrade guide](https://tailwindcss.com/docs/upgrade-guide) first.
 
-Adire UI's themes load no fonts, so you load yours and name it in `--font-family`. If you've done that, [Fix a font that doesn't show](/docs/theming/fonts#fix-a-font-that-doesnt-show) goes through the causes.
+### Will it change files I already have?
 
-### Why does my Astro page have no styles?
+Only the ones it lists, and only after you agree. `init` adds lines to your main stylesheet, and to your layout or page for light and dark mode. If your app has no Tailwind CSS or import alias, it changes your config files too. To see the list and change nothing, run `npx adire-ui init --dry-run`. [The `init` command](/docs/cli/init) covers every file.
 
-The page or layout that holds `<head>` has to import your stylesheet, with a line such as `import "../styles/global.css";` between the `---` marks. [Add to an Astro app](/docs/get-started/add-existing/astro) covers it.
+### Will it work with my router and my form library?
 
-### Why does the whole page reload when I follow a link?
+Yes. Name your router's link once in [`LinkProvider`](/docs/guides/connect-your-router), and every component that renders a link uses it. The form fields send their values with a plain HTML form, and work with [a form library](/docs/guides/forms#use-a-form-library) too.
 
-Adire UI doesn't know your router yet. [Connect your router](/docs/guides/connect-your-router) sets it once for every component.
+## Your files
 
-## Changing things
+### Do I own the components?
 
-### How do I change every button at once?
+Yes. Each one is a file in your app, and you can change anything in it. There's no Adire UI package for your app to import, so what you have keeps working if you stop using the CLI. [How Adire UI works](/docs/get-started/how-it-works#what-owning-the-files-means) explains what comes with owning them.
 
-Add a rule for `[data-slot="button"]` to a stylesheet of your own. [Customize with overrides.css](/docs/theming/overrides) covers this, and changing only some of them.
+### Do I have to add every component?
 
-### How do I change my app's colors?
+No. `npx adire-ui add button` adds Button and the few files it needs, and nothing else. To take one out again, [use `remove`](/docs/cli/remove).
 
-Build a theme in the [theme builder](/builder) and write it into your app with the command it gives you. [Make your own theme](/docs/theming/make-your-own) has the steps.
+### What happens to my changes when I update?
 
-### Will an update overwrite my edits?
+They stay. `npx adire-ui update` merges the new version into your file. Where you and Adire UI changed the same lines, it keeps both and marks the place for you to choose. [Update your components](/docs/get-started/install-and-update#update-your-components) shows what that looks like.
 
-No. `npx adire-ui update` merges the new version into your file. Where you and Adire UI changed the same lines, it marks them for you to settle. To see your edits first, run `npx adire-ui diff`. [Install and update](/docs/get-started/install-and-update) covers both.
+### Do I have to update?
+
+No. A component stays as it is until you run `update`, and you can update one component and leave the rest. `npx adire-ui list` shows which ones have a newer version.
+
+## Your look
+
+### Can I use my brand's colors?
+
+Yes. Pick them in the [theme builder](/builder), which works out the shades for light mode, dark mode, and high contrast. It then gives you a command that puts the theme in your app. [Make your own theme](/docs/theming/make-your-own) goes through it.
+
+### Can I use my own fonts?
+
+Yes. Adire UI loads no fonts, so you load yours and name it in one CSS variable, `--font-family`. [Use your own fonts](/docs/theming/fonts) has the steps for packages, font files, and Google Fonts.
+
+### Can I change one component and not the others?
+
+Yes. For one use, pass a prop or a `className`. To change every button, write a rule for it in [a stylesheet of your own](/docs/theming/overrides#change-every-instance-of-a-component), or edit `button.tsx`.
+
+### Can I have only light mode, or only dark?
+
+Yes. Your app gets both, and follows each person's device. To keep one, [set the mode yourself](/docs/theme-modes#show-only-one-mode).
+
+## Next steps
+
+- [Set up Adire UI](/docs/get-started/installation) in a new app or one you already have.
+- [Check your setup with `doctor`](/docs/cli/doctor), which finds problems and says how to fix them.
+- [Ask a question on GitHub](https://github.com/Timonwa/adire-ui/discussions) that isn't answered here.

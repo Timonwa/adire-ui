@@ -1,33 +1,34 @@
 ---
-title: "Start a new app"
-description: "Create a React app with your framework's own tool, set Adire UI up in it, and end with a button and a light and dark toggle."
+title: "Start a new app with Adire UI"
+sidebarTitle: "Start a new app"
+description: "Create an app with Next.js, Vite, React Router, TanStack Start, or Astro, then set up Adire UI and add a button."
 ---
 
-Pick your framework. Each page creates the app with that framework's own tool, sets Adire UI up with `init`, and ends with a page you can open: a button and a light and dark toggle.
+Pick your framework. Each page goes from an empty folder to a running app with a button in it. If you haven't chosen a framework, Vite has the fewest parts, and Next.js also renders pages on a server.
 
 <Cards>
   <Card title="Next.js" href="/docs/get-started/start-new/next-js">
-    The App Router, with Next.js's `Link` behind every Adire UI link.
+    An app that renders on the server, with the App Router.
   </Card>
   <Card title="Vite" href="/docs/get-started/start-new/vite">
-    A React app in the browser only. `init` adds Tailwind CSS for you.
+    An app that runs in the browser, with no server.
   </Card>
   <Card title="React Router" href="/docs/get-started/start-new/react-router">
-    Framework mode, with React Router's `Link` behind every Adire UI link.
+    An app that renders on the server, with React Router in framework mode.
   </Card>
   <Card
     title="TanStack Start"
     href="/docs/get-started/start-new/tanstack-start"
   >
-    TanStack's starter, with its own mode switch replaced by Adire UI's.
+    An app that renders on the server, with TanStack Router.
   </Card>
   <Card title="Astro" href="/docs/get-started/start-new/astro">
-    A static site, with only the toggle running in the browser.
+    A site that's mostly content, with React where you need it.
   </Card>
 </Cards>
 
 ## Next steps
 
-- [Add to an existing app](/docs/get-started/add-existing): an app you already have.
-- [Install in a monorepo](/docs/get-started/monorepo): apps that share their components through a UI package.
-- [Other setups](/docs/get-started/other-setups): an app built with another tool, such as Rsbuild or Webpack.
+- [Add Adire UI to an existing app](/docs/get-started/add-existing) if you have one already.
+- [Set it up in a monorepo](/docs/get-started/monorepo), so several apps share one set of components.
+- [Set it up with another build tool](/docs/get-started/other-setups), such as Rsbuild or Webpack.

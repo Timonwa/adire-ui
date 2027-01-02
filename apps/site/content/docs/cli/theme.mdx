@@ -1,196 +1,113 @@
 ---
 title: "theme"
-description: "Install and switch themes, write your own from a theme builder preset, check their contrast and turn them into Figma variables."
+description: "Switch your app's theme, add your own, and export it to Figma with `npx adire-ui theme`."
 ---
 
-`theme` handles everything about your app's themes. A _theme_ is one CSS file in your app's `adire-ui/themes/` folder that sets the corners, spacing, colors and fonts of every component.
+`theme` changes the theme your app uses. Run it with no name to see your choices:
 
-These are its commands:
+```bash
+npx adire-ui theme
+```
 
-| Command                                               | What it does                                            |
-| ----------------------------------------------------- | ------------------------------------------------------- |
-| `npx adire-ui theme`                                  | Lists the themes you have and the ones you can install. |
-| `npx adire-ui theme <name>`                           | Installs a theme and switches to it.                    |
-| `npx adire-ui theme <name> --preset <code>`           | Writes your own theme from a theme builder preset.      |
-| [`npx adire-ui theme check`](#check-your-themes)      | Checks your themes' variables and color contrast.       |
-| [`npx adire-ui theme tokens`](#write-figma-variables) | Writes a theme as Figma variables.                      |
-
-Run them in your app's folder, after [`init`](/docs/cli/init).
+It lists the themes your app has, the active one marked, and the ones Adire UI has that you can add. Two more commands work on the themes in your app: [`theme check`](/docs/cli/theme-check) finds missing variables and colors that are hard to read, and [`theme tokens`](#write-figma-variables) writes a theme for Figma.
 
 ## Switch themes
 
-Name one of Adire UI's [themes](/docs/theming/themes):
+In your app's folder, name the theme to use:
 
 ```bash
-npx adire-ui theme ember
+npx adire-ui theme ocean
 ```
 
-`theme` writes the theme's file when you don't have it, then points Adire UI's `index.css` at it. Your old theme's file stays, so you can switch back. A theme you already have keeps your edits.
+It lists the changes, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It makes up to three:
 
-A theme of your own works the same way. Save it in `adire-ui/themes/` as `brand.css`, for example, then switch to it by name:
+- **Adds the theme's file**, `themes/ocean.css` in your `adire-ui` folder, if your app doesn't have it.
+- **Changes one line in `adire-ui/index.css`**, the import of the active theme.
+- **Sets `theme` in [`adire-ui.json`](/docs/cli/adire-ui-json)**.
 
-```bash
-npx adire-ui theme brand
-```
+Your other themes stay in your app, so you can switch back. The name can also be a theme you made, when its file is in the `themes` folder. Name that file in lowercase letters, digits, and hyphens.
 
-To install one of Adire UI's themes and keep the active one, add `--no-switch`:
+To add a theme without switching to it, use `--no-switch`:
 
 ```bash
 npx adire-ui theme ocean --no-switch
 ```
 
-## Write a theme from a preset
+## Add your own theme
 
-The [theme builder](/docs/theming/make-your-own) gives you a preset code for the theme you design. Replace `<code>` with it, and pick a name for the theme:
-
-```bash
-npx adire-ui theme brand --preset <code>
-```
-
-This writes `adire-ui/themes/brand.css` and switches to it. Without a name, the theme is called `custom`. When you already have a theme with that name, `theme` stops. Add `--overwrite` to replace the file, your edits included.
-
-### Take part of a preset
-
-`--only` changes some parts of a theme you have and leaves the rest of the file alone. The parts are `style`, `colors` and `fonts`, and [`style`](/docs/theming/styles) covers corners, spacing, type sizes, depth and motion:
+Build a theme in the [theme builder](/builder), then copy the command from **Get code**. It looks like this, with your code in place of `<code>`:
 
 ```bash
-npx adire-ui theme --preset <code> --only colors,fonts
+npx adire-ui theme market --preset <code>
 ```
 
-Without a name, `--only` changes your active theme.
+It writes `themes/market.css` and switches to it. Without a name, the theme is called `custom`. If a color in it is hard to read, `theme` says so after writing the file.
 
-## Options
+It won't replace a theme file you already have. To write a new version of the same theme, add `--overwrite`. That replaces any edits you made to the file by hand.
 
-These options go with `theme`. The ones for [`theme check`](#check-your-themes) and [`theme tokens`](#write-figma-variables) are in their sections:
+### Take only part of it
 
-| Option                  | What it does                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| `--preset <code>`       | Writes your own theme from a theme builder preset code.                                  |
-| `--only <parts>`        | Takes only these parts of the preset: `style`, `colors` or `fonts`, separated by commas. |
-| `--no-switch`           | Installs or writes the theme and keeps the active one.                                   |
-| `--overwrite`           | With `--preset`, replaces a theme file you already have.                                 |
-| `-y`, `--yes`           | Applies the changes without asking.                                                      |
-| `--dry-run`             | Shows the changes and writes nothing.                                                    |
-| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry) for this run.              |
-
-After writing or switching to a theme, `theme` lists any color pair below WCAG AA contrast as a warning. The theme still works.
-
-## Check your themes
-
-`theme check` finds variables a theme leaves out and colors that are hard to read together:
+To take the colors, the fonts, or the style and leave the rest of a theme alone, use `--only`:
 
 ```bash
-npx adire-ui theme check
+npx adire-ui theme --preset <code> --only colors
 ```
 
-It checks every theme in `adire-ui/themes/`. To check some of them, name them, or give the path of a theme file, which can be outside an app:
-
-```bash
-npx adire-ui theme check brand
-```
-
-It exits with code `1` when a theme fails, so a CI job can run it. Its one option is `--registry`, which it uses only for a theme file outside an app.
-
-### What it checks
-
-- **Variables:** the theme declares every variable Adire UI's components read, in light and in dark. It also declares every variable it uses itself, or your app's stylesheets do.
-- **Contrast:** each pair of colors that components put together meets WCAG AA: 4.5:1 for text and 3:1 for focus rings and control borders. A theme with high-contrast colors is held to 7:1 for text and 4.5:1 for controls there.
-
-### Read a failure
-
-A failure names the theme, the mode, what the colors are for, the ratio they have and the ratio they need:
-
-```text
-FAIL brand/light muted text: 1.92 < 4.5
-```
-
-This table says what to do about each kind:
-
-| Failure                                              | Fix                                                             |
-| ---------------------------------------------------- | --------------------------------------------------------------- |
-| `<theme>/<mode> <pair>: <ratio> < <minimum>`         | Change one of the two colors in that mode's block of the theme. |
-| `<theme>/<mode> <pair>: <variable> does not resolve` | Give the variable a color in that mode.                         |
-| `<theme>: <variable> is not declared`                | Copy its line from the same block of `default.css`.             |
-| `<theme>: no <selector> block`                       | Copy that block from `default.css`.                             |
-
-### When your own stylesheet is the cause
-
-`theme check` measures what your app shows, so it reads your main stylesheet and the CSS files it imports on top of each theme. When the theme passes alone and your CSS makes it fail, the check ends by naming the file:
-
-```text
-src/index.css sets --text, --bg and --border over your theme's. Remove them, or change the colors there.
-```
-
-This is common in an app made from a starter whose stylesheet has its own `--text` or `--bg`.
-
-### Accept a pair on purpose
-
-To let one pair fail, put a `<theme>.contrast.json` file beside the theme and give the reason:
-
-```json title="src/app/adire-ui/themes/brand.contrast.json"
-{
-  "accept": [
-    {
-      "fg": "--muted",
-      "bg": "--bg",
-      "reason": "Decorative stall numbers, repeated in the text beside them"
-    }
-  ]
-}
-```
-
-The check then prints the pair as `accepted`, with your reason. The file can also hold two lists. `pairs` adds pairs to measure, each as `[foreground, background, minimum ratio, label]`. `layers` names CSS files to read on top of the theme.
+It changes the active theme. To change another one, name it, and it becomes the active theme unless you add `--no-switch`. A name you don't have yet starts a new theme from Adire UI's default. To take two parts, separate them with a comma: `--only colors,fonts`.
 
 ## Write Figma variables
 
-`theme tokens` writes a theme as Figma variables, so your design file uses the same colors, sizes and fonts as your app:
+`theme tokens` writes your active theme as files that Figma can import as variables:
 
 ```bash
 npx adire-ui theme tokens
 ```
 
-It writes your active theme, edits included, to `figma-tokens/<theme>/`, with one file each for light, dark, light high contrast and dark high contrast. [Design tokens for Figma](/docs/resources/figma-tokens) covers importing them and what Figma can't hold.
+To write another of your themes, name it. The command creates `figma-tokens/<theme>/` in the folder you run it in, with a file for each mode: `light`, `dark`, `light-high-contrast`, and `dark-high-contrast`. To put them somewhere else, use `--output <folder>`.
 
-To write another theme you have, into a folder of your own:
+[Figma tokens](/docs/resources/figma-tokens) says how to import them.
 
-```bash
-npx adire-ui theme tokens ember --output design/figma
-```
+## Options
 
-It takes these options:
+`theme` takes these:
 
-| Option                    | What it does                                                          |
-| ------------------------- | --------------------------------------------------------------------- |
-| `-o`, `--output <folder>` | Writes the theme's folder inside this one instead of `figma-tokens/`. |
-| `-y`, `--yes`             | Writes the files without asking.                                      |
-| `--dry-run`               | Shows the files and writes nothing.                                   |
+| Option                  | What it does                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------- |
+| `--preset <code>`       | Writes a theme from a [theme builder](/builder) code.                                     |
+| `--only <parts>`        | Takes only these parts of the preset: `style`, `colors`, or `fonts`, separated by commas. |
+| `--no-switch`           | Adds or changes the theme, and keeps the active one.                                      |
+| `--overwrite`           | Replaces a theme file you already have with the preset's.                                 |
+| `-y`, `--yes`           | Makes the changes without asking.                                                         |
+| `--dry-run`             | Lists the changes and makes none of them.                                                 |
+| `--registry <location>` | Reads the theme from [another copy of the registry](/docs/cli/registry#use-another-copy). |
+| `--no-update-notice`    | Skips the question about a newer version of the CLI.                                      |
+| `-h`, `--help`          | Shows the command's help.                                                                 |
 
-## Errors and fixes
+`theme tokens` takes `--yes`, `--dry-run`, `--no-update-notice`, and `--help` from the same list, and one of its own:
 
-| Message                                                                         | Fix                                                                                                                |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `There's no theme called "<name>". Themes: <names>.`                            | Use a name from the list, or save your theme's file in `adire-ui/themes/` first.                                   |
-| `You have no theme called "<name>". Yours: <names>.`                            | `theme check` reads themes you have. Install it first with `npx adire-ui theme <name>`.                            |
-| `<path> already exists. Choose another name, or add --overwrite to replace it.` | Do either one.                                                                                                     |
-| `"<name>" can't be a theme name`                                                | Use lowercase letters, digits and hyphens, starting with a letter. `check` and `tokens` are taken by the commands. |
-| `That preset code doesn't work: <reason>`                                       | Copy the whole code from the theme builder again.                                                                  |
-| `<path> has no theme line (@import "./themes/<name>.css";) to change.`          | Put that import back in `adire-ui/index.css`, with your theme's name.                                              |
+| Option                    | What it does                                                      |
+| ------------------------- | ----------------------------------------------------------------- |
+| `-o`, `--output <folder>` | Says which folder to write in. Without it, that's `figma-tokens`. |
 
-[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+## Fix a problem
 
-## Related
+These messages are about the theme you named:
 
-<Cards>
-  <Card title="Themes" href="/docs/theming/themes">
-    See each of Adire UI's themes on the same sample app.
-  </Card>
-  <Card title="Make your own theme" href="/docs/theming/make-your-own">
-    Design a theme in the builder or edit one by hand.
-  </Card>
-  <Card title="Design tokens for Figma" href="/docs/resources/figma-tokens">
-    Import a theme into Figma, one mode per file.
-  </Card>
-  <Card title="High contrast" href="/docs/theme-modes/high-contrast">
-    Add the colors shown to people who ask for more contrast.
-  </Card>
-</Cards>
+| Message                         | What to do                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `There's no theme called …`     | Use one of the names the message lists. For a theme of your own, check that its file is in the `themes` folder and its name ends in `.css`.                             |
+| `… already exists.`             | Choose another name, or add `--overwrite` to replace the file.                                                                                                          |
+| `That preset code doesn't work` | Copy the code from the theme builder again, because part of it is missing or changed. If a fresh copy fails too, run `npx adire-ui@latest theme` with the same options. |
+| `… can't be a theme name`       | Use lowercase letters, digits, and hyphens, and start with a letter. `check` and `tokens` are taken, because they're commands.                                          |
+| `… goes with --preset <code>.`  | `--only` and `--overwrite` work on a theme builder code. Add `--preset`.                                                                                                |
+| `… can't take a preset`         | The theme file has been edited too far for `--only` to find the part to change. Run the command without `--only`, with a new name, and copy your own changes across.    |
+| `index.css is missing`          | Run [`npx adire-ui init`](/docs/cli/init), which puts it back.                                                                                                          |
+| `… has no theme line`           | Add `@import "./themes/default.css";` as the first import in `adire-ui/index.css`, then run `theme` again.                                                              |
+
+[CLI commands](/docs/cli#fix-a-problem) covers the messages any command can show, and [Registry](/docs/cli/registry#fix-a-problem) those about GitHub or the registry.
+
+## Next steps
+
+- [See Adire UI's themes](/docs/theming/themes) before you pick one.
+- [Make your own theme](/docs/theming/make-your-own) in the builder or by hand.
+- [Use your own fonts](/docs/theming/fonts), because no theme loads any.

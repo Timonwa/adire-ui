@@ -1,53 +1,50 @@
 ---
 title: "list"
-description: "See every item installed in your app, its version and whether it has an update, your edits or a missing file."
+description: "See every Adire UI component in your app, its version, and which ones have an update, with `npx adire-ui list`."
 ---
 
-`list` shows everything Adire UI has installed in your app and how it compares with the newest release. It changes nothing.
+`list` shows what Adire UI added to your app, one line each, with its version and whether it's up to date. It changes nothing.
 
-## Usage
-
-Run `list` in your app's folder:
+In your app's folder, run:
 
 ```bash
-npx adire-ui list [options]
+npx adire-ui list
 ```
 
-Each row has an item's name, the version it was installed from and its state.
+The list includes the components you added, the ones they're built from, and the helpers, stylesheets, and themes that come with them. Your own themes aren't in it. For those, run [`theme`](/docs/cli/theme).
 
-## States
+## Read the result
 
-An item can have more than one state, separated by `;`. This table says what to do about each:
+Each line ends with what's true of that component. When there's more than one thing to say, a semicolon separates them:
 
-| State                       | What to do                                                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `up to date`                | Nothing.                                                                                                       |
-| `<version> available`       | Run [`update`](/docs/cli/update) with the item's name.                                                         |
-| `differs from Adire UI's`   | Nothing, if you edited it. Run [`diff`](/docs/cli/diff) to see how.                                            |
-| `<count> file missing`      | Run [`add`](/docs/cli/add) with the item's name to put it back.                                                |
-| `no longer ships <path>`    | Run `update` with the item's name. It deletes the file, unless you've edited it or your code still imports it. |
-| `no longer in the registry` | Keep the files as your own, or delete them with [`remove`](/docs/cli/remove).                                  |
+| `list` prints               | What it means                                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `up to date`                | Your files are the same as Adire UI's latest version.                                                                                               |
+| `<version> available`       | There's a newer version. Get it with the [`update`](/docs/cli/update) command on the line.                                                          |
+| `differs from Adire UI's`   | You have the latest version, with edits of your own. To see them, run the [`diff`](/docs/cli/diff) command on the line.                             |
+| `1 file missing`            | A file was deleted or moved. `add` or `update` puts it back.                                                                                        |
+| `no longer ships …`         | Adire UI stopped using a file you still have. `update` deletes it, unless you've edited it. If you have, delete it by hand once nothing imports it. |
+| `no longer in the registry` | Adire UI dropped the component or gave it another name. Yours still works, and nothing updates it.                                                  |
 
-A theme you made yourself isn't an installed item, so it isn't listed. [`theme`](/docs/cli/theme) lists every theme you have.
+The commands on a line leave out `npx`, so put it in front: `npx adire-ui update badge`.
+
+When a newer version is available, the line doesn't say whether you've edited the files. `update` keeps your edits either way.
+
+`list` exits with `0` when a component is out of date or a file is missing, so neither fails a build. To check your setup in CI, use [`doctor`](/docs/cli/doctor#run-it-in-ci).
 
 ## Options
 
-| Option                  | What it does                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `--registry <location>` | Compares with another copy of the [registry](/docs/cli/registry) for this run. |
+| Option                  | What it does                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `--registry <location>` | Compares with [another copy of the registry](/docs/cli/registry#use-another-copy). |
+| `--no-update-notice`    | Skips the question about a newer version of the CLI.                               |
+| `-h`, `--help`          | Shows the command's help.                                                          |
 
-[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+## Fix a problem
 
-## Related
+`list` has no messages of its own. [CLI commands](/docs/cli#fix-a-problem) covers the messages any command can show, and [Registry](/docs/cli/registry#fix-a-problem) those about GitHub or the registry.
 
-<Cards>
-  <Card title="update" href="/docs/cli/update">
-    Bring installed items to the newest release, keeping your edits.
-  </Card>
-  <Card title="diff" href="/docs/cli/diff">
-    See how your files differ from Adire UI's, line by line.
-  </Card>
-  <Card title="adire-ui.json" href="/docs/cli/adire-ui-json">
-    The file that records each installed item.
-  </Card>
-</Cards>
+## Next steps
+
+- [Update your components](/docs/cli/update) and keep your edits.
+- [Delete the ones](/docs/cli/remove) you no longer use.

@@ -1,46 +1,65 @@
 ---
 title: "Use Adire UI with AI tools"
-description: "Give your AI coding tool Adire UI's components, props and tokens through the MCP server, `llms.txt` and each docs page's Markdown copy."
+description: "Choose how your AI tool learns Adire UI: the MCP server for coding tools, or `llms.txt` and Markdown pages for chat assistants."
 ---
 
-An AI tool writes better Adire UI code when it can look up the real props and tokens. Connect a coding tool to the MCP server, which also reads your app. Point a chat assistant at the docs, which every page offers as Markdown.
+An AI tool writes better code with Adire UI when it reads the real props instead of guessing them. How you give it those depends on what it can do:
 
-## Connect your coding tool
+| Your AI tool                                       | What to use                                                           |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| Works in your app and supports MCP, such as Cursor | [The MCP server](#connect-a-coding-tool)                              |
+| Opens web pages, such as a chat assistant          | [`llms.txt`, the list of these docs](#give-an-assistant-all-the-docs) |
+| Reads only what you paste                          | [One page, copied as Markdown](#ask-about-one-page)                   |
 
-Adire UI's MCP server lets a tool look up components, props, examples and your theme's tokens while it works. In your app's folder, run `mcp add` and pick your tool:
+## Connect a coding tool
+
+Adire UI's MCP server answers questions about Adire UI and about your app. MCP is the Model Context Protocol, the way AI coding tools connect to other programs. With the server, your AI coding tool can:
+
+- **Look things up:** find a component, read its props and examples, and read these docs.
+- **Match your app:** see which components you have, the version they came from, which files you edited, and your theme's own colors and sizes.
+- **Change your app:** set Adire UI up, add, update, or remove components, and switch themes. It gets a plan to show you before each change.
+- **Find problems:** check your setup and get a fix for each thing that's wrong.
+
+To connect Claude Code, Cursor, or VS Code, run this in your app's folder:
 
 ```bash
 npx adire-ui mcp add
 ```
 
-It adds the server to your project for Claude Code, Cursor or VS Code. Any other tool that supports MCP can use the server too: [add it by hand](/docs/cli/mcp#add-it-by-hand).
+[Connect the MCP server](/docs/get-started/mcp-server) has the full steps, and covers other AI coding tools.
 
-Because the server reads your `adire-ui.json` and your theme file, its answers match your app: which components you have, the path you import them from and your theme's own values. It also tells the tool how to build with Adire UI, such as setting a component's look through its props instead of extra classes.
+### Without the server
 
-[Connect the MCP server](/docs/get-started/mcp-server) walks through the setup and how to check that it works.
+An AI coding tool that can run commands can also use [Adire UI's CLI](/docs/cli). When no one can answer a question, commands such as `add` and `update` list their changes and stop. They apply the changes when run again with `--yes`.
 
-## Point an assistant at the docs
+## Give an assistant all the docs
 
-Give an assistant that can open web pages this address:
+An assistant that can open web pages can find its own way around these docs. Give it this address with your question:
 
 ```text
 https://www.adire-ui.com/llms.txt
 ```
 
-It lists every docs page with a link to the page's Markdown copy, so the assistant can open the ones it needs.
+`llms.txt` is a plain text list of the docs pages, with a sentence on each. Each docs page's entry links to its Markdown copy, which has the page's text, code, and props tables without the rest of the website.
 
 ## Ask about one page
 
-Every docs page has a **Copy page** button above its title, which copies the page as Markdown to paste into a chat. The menu beside it has more:
+For a question about one component or guide, give the assistant that page. Select **Copy page** at the top of any docs page, and paste the result into your chat.
 
-- **View as Markdown** opens the page's Markdown copy.
-- **Open in GitHub** opens the page's source.
-- **Ask about this page in** opens Claude, ChatGPT, Cursor or Scira AI in a new tab, with a message that links the page.
+The menu beside it, **More ways to use this page**, has other ways to share the page:
 
-A Markdown copy's address is `https://www.adire-ui.com/markdown/<page>.md`. Replace `<page>` with what follows `/docs/` in the page's address, such as `base/button`.
+- **View as Markdown** opens the page's Markdown copy, for its address.
+- **Open in GitHub** opens the file the page is written in.
+- **Ask about this page in** opens an assistant you choose, such as Claude or ChatGPT, with a message that links the page.
+
+To write the address of a Markdown copy yourself, change `/docs/` to `/markdown/` in the page's address, and put `.md` in place of the last slash. This is the copy of Button's page:
+
+```text
+https://www.adire-ui.com/markdown/base/button.md
+```
 
 ## Next steps
 
-- [Connect the MCP server](/docs/get-started/mcp-server) sets the server up and checks that it answers.
-- [mcp](/docs/cli/mcp) lists what the server can answer.
-- [Add your first component](/docs/get-started/first-component) installs one for your assistant to build with.
+- [Connect the MCP server](/docs/get-started/mcp-server) and check that it answers.
+- [Look up the server's tools](/docs/cli/mcp) to see what it can read and change.
+- [Add your first component](/docs/get-started/first-component) yourself, to see what your AI tool will be working with.

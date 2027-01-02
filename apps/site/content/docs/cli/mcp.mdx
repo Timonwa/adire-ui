@@ -1,38 +1,43 @@
 ---
 title: "mcp"
-description: "Connect an AI coding tool to Adire UI's MCP server, so it can look up components, props, examples and your theme's tokens."
+description: "Connect your AI coding tool to Adire UI's MCP server with `npx adire-ui mcp add`, and look up every tool the server has and what it takes."
 ---
 
-`mcp` runs Adire UI's MCP server, which lets an AI coding tool look up Adire UI's components and your theme over the Model Context Protocol (MCP). `mcp add` connects your tool to it.
+`mcp add` connects an AI coding tool, such as Claude Code, to Adire UI's MCP server. Through the server, it can look up components, your theme, and these docs. It can also set Adire UI up, add and update components, and change your theme, and it gets a plan to show you before each change.
 
-## Connect a tool
+MCP is the Model Context Protocol, the way AI coding tools connect to other programs. If you're setting the server up for the first time, [Connect the MCP server](/docs/get-started/mcp-server) goes through it step by step.
 
-Run `mcp add` with your tool's name, or leave the name out to pick from a list:
+In your app's folder, run:
+
+```bash
+npx adire-ui mcp add
+```
+
+You don't run the server yourself. `mcp add` writes the command that starts it, `npx -y adire-ui mcp`, and your AI coding tool uses that command to start it. In a terminal, `npx adire-ui mcp` waits for messages and prints nothing.
+
+## Connect an AI coding tool
+
+`mcp add` asks which AI coding tool you use, shows the file it will write, and asks `Make this change?` To skip the first question, give the name:
 
 ```bash
 npx adire-ui mcp add claude-code
 ```
 
-It adds the server to the tool's file in your project, at the workspace root in a monorepo, and keeps any servers already there:
+It knows these tools, and writes to a file in your project for each one:
 
-| Tool        | Name          | File               |
-| ----------- | ------------- | ------------------ |
-| Claude Code | `claude-code` | `.mcp.json`        |
-| Cursor      | `cursor`      | `.cursor/mcp.json` |
-| VS Code     | `vscode`      | `.vscode/mcp.json` |
+| AI coding tool | Name          | File               |
+| -------------- | ------------- | ------------------ |
+| Claude Code    | `claude-code` | `.mcp.json`        |
+| Cursor         | `cursor`      | `.cursor/mcp.json` |
+| VS Code        | `vscode`      | `.vscode/mcp.json` |
 
-Restart the tool if it's open. [Connect the MCP server](/docs/get-started/mcp-server) shows how to check that it answers.
+The servers and settings already in the file stay as they are. In a monorepo, the file goes in the workspace root. If your AI coding tool is open, restart it afterward.
 
-`mcp add` takes two options:
-
-| Option        | What it does                         |
-| ------------- | ------------------------------------ |
-| `-y`, `--yes` | Writes the file without asking.      |
-| `--dry-run`   | Shows the change and writes nothing. |
+`init` offers the same thing when it finishes, unless one of these files already has the server.
 
 ### Add it by hand
 
-For any other tool, use its MCP settings with the command `npx` and the arguments `-y adire-ui mcp`. Many tools take this format:
+For any other AI coding tool that supports MCP, add a server to its settings that runs `npx` with the arguments `-y`, `adire-ui`, and `mcp`. This is the entry `mcp add` writes for Claude Code and Cursor:
 
 ```json title=".mcp.json"
 {
@@ -45,7 +50,7 @@ For any other tool, use its MCP settings with the command `npx` and the argument
 }
 ```
 
-VS Code's file has its own format:
+VS Code's file uses other names, so its entry is different:
 
 ```json title=".vscode/mcp.json"
 {
@@ -59,36 +64,112 @@ VS Code's file has its own format:
 }
 ```
 
-Have the tool start the server in your app's folder or the workspace root, so it finds your [adire-ui.json](/docs/cli/adire-ui-json).
+The server has to start in your app's folder or the workspace root, because that's where it looks for your `adire-ui.json`.
 
-## What the server answers
+## Tools that look things up
 
-The server only reads. Your tool chooses which of these to call:
+These tools change nothing. Your AI coding tool chooses which to call:
 
-| Tool              | What it answers                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `list_components` | Every item in the registry, with what it is and whether your app has it installed.                                                         |
-| `get_component`   | One component's props, examples and the behavior its tests check, with the command that installs it and the path your app imports it from. |
-| `get_tokens`      | Your theme's CSS variables and their values, read from your own theme file, and the words that props such as `size` and `tone` take.       |
+| Tool              | What it answers                                                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_components` | What Adire UI has, with a sentence on each item and whether your app has it. A search returns the closest matches first.                 |
+| `get_component`   | How to use one item: its props, their values and defaults, its slots, its examples, and the path your app imports it from.               |
+| `get_tokens`      | Your theme's CSS variables and their values, read from the theme file in your app, your edits included. It doesn't read `overrides.css`. |
+| `get_docs`        | The list of these docs' pages, or one page. A long page comes back as its opening and its section headings, to choose from.              |
+| `doctor`          | What's wrong with your app's setup and how to fix each problem. It's the same check as the [`doctor` command](/docs/cli/doctor).         |
 
-These are the inputs each one takes. Only `name` is required:
+The server reads your files again on every call, so a component you add shows in the next answer. The answers depend on what's in your app:
+
+- **Your version:** `get_component` describes the release you installed the component from, and says when a newer one is out. If it can't read that release, it describes the newest one and says so.
+- **Your edits:** `get_component` lists the component's files and marks the ones you've edited, so your AI coding tool knows to read them too.
+- **No `adire-ui.json`:** the first four still answer, with Adire UI's own import paths and default theme. `doctor` needs the file.
+
+Only `name` is required in these inputs:
 
 | Tool              | Input      | What it does                                                                                 |
 | ----------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| `list_components` | `tier`     | Limits the list to `base`, `composites`, `lib`, `css`, `theme` or `style`.                   |
-| `list_components` | `query`    | Limits the list to items whose name, title or description has these words.                   |
-| `get_component`   | `name`     | The item, such as `button`.                                                                  |
-| `get_component`   | `examples` | `true` adds each example's code as JSX to copy, with the imports and sample data they share. |
-| `get_component`   | `source`   | `true` adds the item's files as they install in your app.                                    |
-| `get_tokens`      | `theme`    | One of your themes or Adire UI's. Without it, your active theme.                             |
-| `get_tokens`      | `mode`     | `light`, `dark`, `high-contrast-light` or `high-contrast-dark`. Without it, `light`.         |
-| `get_tokens`      | `group`    | Limits the tokens to names that start with this, such as `accent`.                           |
+| `list_components` | `query`    | Searches in everyday words, such as "confirm before delete".                                 |
+| `list_components` | `tier`     | Lists one kind: `base`, `composites`, `lib` (hooks and helpers), `css`, `theme`, or `style`. |
+| `get_component`   | `name`     | The item, such as `alert-dialog`.                                                            |
+| `get_component`   | `example`  | Adds the code of the example with this name, or of every example with `all`.                 |
+| `get_component`   | `behavior` | `true` adds what the component's tests check, such as the keys it answers to.                |
+| `get_component`   | `source`   | `true` adds Adire UI's code for the component, without your edits.                           |
+| `get_tokens`      | `group`    | Gives only the variables whose names start with this, such as `accent`.                      |
+| `get_tokens`      | `mode`     | `light`, `dark`, `high-contrast-light`, or `high-contrast-dark`. The default is `light`.     |
+| `get_tokens`      | `theme`    | Another theme, by name. The default is your active theme.                                    |
+| `get_tokens`      | `wordSets` | `true` adds the words that props such as `size`, `tone`, and `radius` take.                  |
+| `get_docs`        | `query`    | Lists only the pages about these words.                                                      |
+| `get_docs`        | `page`     | The page to read, such as `guides/forms`.                                                    |
+| `get_docs`        | `section`  | Gives only the part of that page under this heading.                                         |
 
-The server reads `adire-ui.json` on every call, so a component you add shows in the next answer. Without that file it still answers, with the registry's own import paths.
+`get_docs` reads this website, so it needs an internet connection even when the server reads a [registry on your computer](#read-another-registry).
+
+## Tools that change your app
+
+Each of these runs one of the CLI's commands, so it treats your files and your edits the way that command does:
+
+| Tool        | What it does                                                                    | Command                      |
+| ----------- | ------------------------------------------------------------------------------- | ---------------------------- |
+| `setup`     | Sets Adire UI up in your app, or puts back setup files that are missing.        | [`init`](/docs/cli/init)     |
+| `add`       | Adds components and everything they need. It never replaces a file you have.    | [`add`](/docs/cli/add)       |
+| `update`    | Brings components to the newest version and merges the changes into your edits. | [`update`](/docs/cli/update) |
+| `remove`    | Removes components. It keeps files that other components still use.             | [`remove`](/docs/cli/remove) |
+| `set_theme` | Switches to another theme, or writes one from a theme builder preset code.      | [`theme`](/docs/cli/theme)   |
+
+### How a change is agreed
+
+Every change takes two calls, one for the plan and one to apply it:
+
+1. The first call returns a plan with an id. The plan lists the files to create, change, merge, or delete, and the npm packages to install. Nothing in your app has changed.
+2. The plan tells your AI coding tool to show it to you. If you agree, the tool makes the same call again with the plan's id as `plan`, and the server applies it.
+
+On the second call, the server works the plan out again. If the list of changes is different, or the request is, it changes nothing and returns a new plan. When there's nothing to change, it says so and gives no plan.
+
+<Callout
+  type="warning"
+  title="Keep your AI coding tool's own permission prompt on"
+>
+  The server tells your AI coding tool to show you each plan, but it can't check
+  that it did. It marks these five tools as ones that change things, which an AI
+  coding tool can use to ask you before each call.
+</Callout>
+
+A plan names files, not the lines that change in them. Commit your work first, so you can read the change in Git and undo it.
+
+### Inputs
+
+`remove` needs `items`, and `add` needs either `items` or `all`. The rest are optional:
+
+| Tool        | Input           | What it does                                                                                               |
+| ----------- | --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `setup`     | `theme`         | The theme to start with.                                                                                   |
+| `setup`     | `preset`        | A theme builder preset code to start with, instead of a theme.                                             |
+| `setup`     | `name`          | A name for the theme that `preset` writes.                                                                 |
+| `setup`     | `stylesheet`    | Your main stylesheet, when more than one could be it.                                                      |
+| `setup`     | `ui-package`    | The package to install into, when more than one in a monorepo could be it.                                 |
+| `add`       | `items`         | The components to add, by name.                                                                            |
+| `add`       | `all`           | `true` adds every component.                                                                               |
+| `update`    | `items`         | The components to update. The default is everything installed.                                             |
+| `update`    | `overwrite`     | `true` replaces your edits with Adire UI's files.                                                          |
+| `remove`    | `items`         | The components to remove, by name.                                                                         |
+| `remove`    | `delete-edited` | `true` deletes files you edited too. Without it, `remove` deletes nothing when one of the files is edited. |
+| `set_theme` | `name`          | The theme to switch to, or the name for the theme that `preset` writes.                                    |
+| `set_theme` | `preset`        | A preset code from the theme builder.                                                                      |
+| `set_theme` | `only`          | The parts of the preset to take, separated by commas: `style`, `colors`, or `fonts`.                       |
+| `set_theme` | `overwrite`     | `true` replaces a theme file you already have with the preset's.                                           |
+| All five    | `plan`          | The id of the plan you agreed to.                                                                          |
+
+`overwrite` and `delete-edited` lose your edits. The server tells your AI coding tool to use them only when you ask for that.
+
+## Work in a monorepo
+
+Every tool except `get_docs` takes `dir`, the folder of the app to work on, such as `apps/web`. It's a path from the folder the server runs in, and it can't lead outside that folder.
+
+With one shared UI package, most tools find it from the workspace root without `dir`. `setup` and `doctor` need `dir` to set up or check an app's dark mode, and when more than one package has an `adire-ui.json`, all of them need it.
 
 ## Read another registry
 
-The server reads the same [registry](/docs/cli/registry) as `add`. To choose another one for the server alone, add `--registry` to its arguments:
+The server reads the same [registry](/docs/cli/registry) as the other commands. To have it read another copy, add `--registry` and a URL or folder to its arguments:
 
 ```json title=".mcp.json"
 {
@@ -101,27 +182,68 @@ The server reads the same [registry](/docs/cli/registry) as `add`. To choose ano
 }
 ```
 
-## Errors and fixes
+For a folder on your computer, give its full path. The server reads a shorter one from the app named in `dir`, so the folder it finds can change from call to call.
 
-The first two come from `mcp add`. The rest are answers from the server, which your AI tool reads:
+If your AI coding tool then runs `setup`, the address is saved in `adire-ui.json`, and every command in that app reads the same copy.
 
-| Message                                                              | Fix                                                                                   |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `<file> has comments or isn't valid JSON, so it's left as it is.`    | Add the entry it prints to the file yourself.                                         |
-| `mcp add doesn't know "<tool>".`                                     | [Add the server by hand](#add-it-by-hand).                                            |
-| `Adire UI has no item "<name>". Call list_components for the names.` | The tool can look the name up itself.                                                 |
-| `There's no theme "<name>" in this app or in Adire UI.`              | Use a theme in your `adire-ui/themes/` folder or one of Adire UI's.                   |
-| `No adire-ui.json here: run npx adire-ui init first`                 | Run [`init`](/docs/cli/init), or have the tool start the server in your app's folder. |
+Unless you choose another copy, the server looks up Adire UI's newest release once and keeps to it while it runs. After a release, restart your AI coding tool before you ask for updates.
 
-[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+## Options
 
-## Related
+`mcp` takes one option of its own, and `mcp add` takes two:
 
-<Cards>
-  <Card title="Connect the MCP server" href="/docs/get-started/mcp-server">
-    Set the server up and check that it answers, step by step.
-  </Card>
-  <Card title="Use Adire UI with AI tools" href="/docs/get-started/ai-tools">
-    The other ways an AI tool can read Adire UI's docs.
-  </Card>
-</Cards>
+| Command   | Option                  | What it does                                                |
+| --------- | ----------------------- | ----------------------------------------------------------- |
+| `mcp`     | `--registry <location>` | Reads another copy of the registry, from a URL or a folder. |
+| `mcp add` | `-y`, `--yes`           | Writes the file without asking.                             |
+| `mcp add` | `--dry-run`             | Shows which file it would write, and writes nothing.        |
+
+Both also take the two that every command takes:
+
+| Option               | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `-h`, `--help`       | Shows the command's help.                            |
+| `--no-update-notice` | Skips the question about a newer version of the CLI. |
+
+In a script, give `mcp add` a name and `--yes`, because there's no one to answer its questions:
+
+```bash
+npx adire-ui mcp add cursor --yes
+```
+
+## Fix a problem
+
+Each table lists part of a message and what to do about it. If the server doesn't answer at all, see [Fix a server that doesn't answer](/docs/get-started/mcp-server#fix-a-server-that-doesnt-answer).
+
+### Messages from mcp add
+
+These show in your terminal:
+
+| Message                             | What to do                                                                                                 |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `has comments or isn't valid JSON`  | Nothing was written. Add the entry it prints to the file yourself, under the name it gives.                |
+| `already has Adire UI's MCP server` | There's nothing to add. To write the entry again, delete `adire-ui` from the file and run `mcp add` again. |
+| `mcp add doesn't know`              | Use one of the names it lists, or [add the server by hand](#add-it-by-hand).                               |
+| `Name your AI coding tool`          | It can't ask you here, such as in a script. Add the name to the command.                                   |
+| `Run it again with --yes`           | It can't ask you here. Add `--yes` to write the file it listed.                                            |
+
+### Messages from the server
+
+Your AI coding tool gets these, and may put them in its own words:
+
+| Message                                                            | What to do                                                                                                                                                                                      |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet`                                   | Ask your AI coding tool to set Adire UI up. If you already have, the server started in the wrong folder: open your app's folder in your AI coding tool, or [name the app](#work-in-a-monorepo). |
+| `Several packages here have an adire-ui.json`                      | Say which app you mean, so your AI coding tool passes it as `dir`.                                                                                                                              |
+| `There's no folder at …`, or `"dir" must be a folder inside …`     | Give the app's path from the folder the server runs in, such as `apps/web`.                                                                                                                     |
+| `that plan no longer holds`                                        | Nothing was done. Read the new plan that comes with the message, then agree to that one.                                                                                                        |
+| `Nothing was deleted, because some of these files have your edits` | Decide whether to lose the edits. If so, say that, and ask for a new plan.                                                                                                                      |
+| `installing its npm packages failed`, or `Installing … failed`     | The files are in place, but the packages aren't. Run the install command in the message.                                                                                                        |
+| `GitHub's rate limit for this network was reached`                 | Wait, then ask again. The server reads Adire UI's newest release from GitHub.                                                                                                                   |
+| `Couldn't reach`                                                   | Check your internet connection, then ask again.                                                                                                                                                 |
+
+## Next steps
+
+- [Connect the MCP server](/docs/get-started/mcp-server) has requests to try once it's set up.
+- [Use Adire UI with AI tools](/docs/get-started/ai-tools) covers assistants that can't connect to an MCP server.
+- [Check your app's setup with `doctor`](/docs/cli/doctor), which has the fix for each problem the `doctor` tool reports.

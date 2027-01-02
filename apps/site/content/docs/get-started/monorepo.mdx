@@ -1,134 +1,187 @@
 ---
-title: "Install in a monorepo"
-description: "Set Adire UI up in a workspace where apps share a UI package: run `init` in an app, and Adire UI's components install into the shared package."
+title: "Set up Adire UI in a monorepo"
+sidebarTitle: "Monorepo"
+description: "Put Adire UI in a shared UI package with `init`, so every app in your workspace uses the same components and theme."
 ---
 
-In a workspace with a shared UI package, Adire UI's components install into that package, and every app imports them from it. Each app sets up its own light and dark mode.
+In a monorepo, Adire UI goes in one package that your apps share. Every app then imports the same components and has the same theme. `init` works with pnpm, npm, Yarn, and Bun workspaces.
 
-This page uses a Next.js app in `apps/web` and a UI package named `@workspace/ui` in `packages/ui`. Replace `@workspace/ui` with your package's name.
+The examples use a package called `@acme/ui` in `packages/ui/`, and a Next.js app in `apps/web/`. Use your own names in their place.
 
 ## Before you start
 
-[`init`](/docs/cli/init) finds your UI package by its name or folder, `ui`, as in `@workspace/ui` or `packages/ui`. Check that the package has:
+You need [Node.js](https://nodejs.org) 22 or later, and a workspace with:
 
-- **A `name` in its `package.json`.** Your apps import Adire UI by it, so `init` stops without one.
-- **A stylesheet that imports Tailwind CSS v4**, which your apps import. `init` doesn't install Tailwind CSS in a shared package.
+- **An app** with React 19.2 or later and TypeScript.
+- **A shared UI package** with a `name` in its `package.json`, and a stylesheet that imports Tailwind CSS v4. If you have none, [create one](#create-a-shared-package).
 
-Each app needs React 19.2 or later, and the UI package in its `dependencies`. When it isn't listed, `init` gives you the line to add.
+If your workspace has no UI package and only one app needs Adire UI, follow [that app's framework page](/docs/get-started/add-existing) instead.
 
-With no shared UI package, `init` sets the app up on its own. Follow the page for its framework in [Add to an existing app](/docs/get-started/add-existing) instead.
+## Create a shared package
 
-## Set Adire UI up
+Skip this section if you have a UI package already. The smallest one that works has three files. First, its `package.json`:
 
-Start from an app, so `init` can set up modes in it:
-
-1. In your app's folder, such as `apps/web`, run `init`:
-
-   ```bash
-   npx adire-ui init
-   ```
-
-   If several packages could hold your shared UI, `init` asks which one. In a script, name it with `--ui-package`.
-
-2. Check the list of changes. The paths start from your app, so the UI package's files begin with `../../packages/ui/`.
-
-3. Answer `y` at `Make these changes?`.
-
-4. Work through the `Left for you to do` list, if there is one. [Clear what overrides Adire UI](#clear-what-overrides-adire-ui) covers the most common steps.
-
-## What init changes
-
-In the UI package:
-
-- **Adire UI's stylesheets and a theme** go in an `adire-ui/` folder beside the package's stylesheet, which gets one import for them. It also gets an `@source` line when Tailwind CSS doesn't scan the package yet.
-- **`adire-ui.json`** records the setup for the whole workspace.
-- **`exports` in `package.json`** gets `./base/*`, `./composites/*` and `./lib/*`, so your apps can import each folder.
-
-In your app, the root layout renders [ThemeModeScript](/docs/theme-modes/theme-mode-script) in its `<head>`, which sets the mode before the page first paints.
-
-### When your package had no exports
-
-Without `exports`, any file in a package can be imported. Once it has some, only the paths listed there can. So `init` also adds an entry for the package's main file and for each file your workspace imports by its path. Add an entry yourself for anything else you import from the package later.
-
-## Clear what overrides Adire UI
-
-A UI package that already has a theme often sets names Adire UI uses too, and its values win. `init` finds them in the package's stylesheet, such as `packages/ui/src/styles/globals.css`, and lists what to do:
-
-1. **Remove the variables it names,** such as `--border` and `--color-accent`, or rename them if your own components need them. Look in the light and dark blocks and in `@theme`. `init` names the first few and counts the rest; [Tokens](/docs/theming/tokens) has every name your theme sets.
-2. **Remove the page's background and color,** often a `body` rule inside `@layer base`.
-3. **Remove `@custom-variant dark`.** Adire UI has its own, which follows the mode the reader picks.
-4. **Remove next-themes,** or any other mode script, with its provider and toggle. Two systems setting the mode undo each other.
-
-Components you already have may read what you removed, so check them afterward. To see whether anything still overrides your theme's colors, run `theme check` in your app's folder:
-
-```bash
-npx adire-ui theme check
+```json title="packages/ui/package.json"
+{
+  "name": "@acme/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/styles.css"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9.0"
+  }
+}
 ```
 
-It [names the stylesheet and the variables](/docs/cli/theme#when-your-own-stylesheet-is-the-cause) that cause a problem.
+Next, a `tsconfig.json`, so your editor can check the components:
 
-## Add components
+```json title="packages/ui/tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022"
+  },
+  "include": ["src"]
+}
+```
 
-Run [`add`](/docs/cli/add) from an app or the workspace root:
+Last, the stylesheet your apps will share:
+
+```css title="packages/ui/src/styles.css"
+@import "tailwindcss";
+```
+
+## Connect your app to the package
+
+Do this for every app that uses the components. `init` and `doctor` don't check that an app compiles Tailwind CSS or loads the shared stylesheet, and without both, components show with no styles.
+
+1. Make sure the app compiles Tailwind CSS v4. `init` doesn't add it to an app that uses a shared package, so if the app doesn't have it, follow [Tailwind CSS's guide](https://tailwindcss.com/docs/installation) for your framework.
+2. In the app's `package.json`, add the package to `dependencies`: `"@acme/ui": "workspace:*"` with pnpm or Bun, or `"@acme/ui": "*"` with npm or Yarn.
+3. In the app's root layout or entry file, import the shared stylesheet in place of the app's own. Use the path your package exports it under:
+
+   ```tsx title="apps/web/src/app/layout.tsx"
+   import "@acme/ui/styles.css";
+   ```
+
+4. Install from the workspace's root, such as with `pnpm install`.
+
+If the app's own stylesheet has rules you want to keep, keep its import after the shared one, and take its Tailwind CSS import out. `init` reads only the package's stylesheet, so look in the app's for rules that [override your theme](/docs/get-started/add-existing/next-js#clear-the-css-that-overrides-your-theme).
+
+## Set up Adire UI
+
+Run `init` in an app's folder, not in the package or the root, so it can set up that app's dark mode too:
+
+```bash
+cd apps/web
+npx adire-ui init
+```
+
+It lists its changes, then asks `Make these changes?` Check that the new files are in your package. If they're in the app, answer `n` and [name the package](#name-the-shared-package). Otherwise, press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your app works the same either way, so answer `n` if you're not sure.
+
+`init` makes these changes:
+
+- **The package's stylesheet** imports Adire UI's stylesheets and your theme, which go in an `adire-ui/` folder beside it. It also gets an `@source` line, unless it has one that covers the components, so Tailwind CSS finds the classes they use.
+- **The package's `package.json`** exports `./base/*`, `./composites/*`, and `./lib/*`, so your apps can import from them.
+- **The package's `adire-ui.json`** records the setup. Commit it with your code, because the other commands read it.
+- **Your app's layout or page** loads the script that sets light or dark mode before the page shows.
+
+If the package had no `exports` before, adding them closes off its other files. `init` adds an entry for each file your code imports today, and you add one for anything else you use.
+
+### Name the shared package
+
+`init` recognizes a shared package when its name is `ui`, as in `@acme/ui`, when its folder is named `ui`, or when it has a `components.json` file. If several packages fit, it asks which one to use. If none does, it sets up Adire UI inside the app instead.
+
+To choose the package yourself, pass the `name` from its `package.json`, not its folder:
+
+```bash
+npx adire-ui init --ui-package @acme/kit
+```
+
+Pass it again each time you run `init` in another app.
+
+### Finish what's left
+
+Do each thing under `Left for you to do`. In a shared package that already has styles, it's often:
+
+- **CSS to remove.** Your stylesheet sets variables or page colors that would override the theme's. [Add to an existing Next.js app](/docs/get-started/add-existing/next-js#clear-the-css-that-overrides-your-theme) explains each message, and the fixes are the same in a package.
+- **`next-themes` to remove.** It sets the mode its own way, and Adire UI's script replaces it.
+- **A dependency to add.** If your app doesn't list the package yet, the message has the line to add.
+
+## Use a component
+
+Run `add` in the app, the package, or the workspace's root. The component goes in the shared package either way:
 
 ```bash
 npx adire-ui add button
 ```
 
-The files and the npm packages they need go into the UI package. Import components by the package's name:
+It's now in `packages/ui/src/base/button.tsx`. In any app, import it by the package's name:
 
-```tsx title="apps/web/app/page.tsx"
-import { Button } from "@workspace/ui/base/button";
+```tsx title="apps/web/src/app/page.tsx"
+import { Button } from "@acme/ui/base/button";
 
 export default function Home() {
-  return <Button href="/patterns">See the patterns</Button>;
-}
-```
-
-## Add the providers
-
-`ThemeModeProvider` lets readers change the mode, and `LinkProvider` sends Adire UI's links through your router.
-
-Install the provider first:
-
-```bash
-npx adire-ui add theme-mode-provider
-```
-
-Then put both in one file. In a framework with Server Components, such as the Next.js App Router, it has to start with `"use client"`, because a server layout can't pass a link component to `LinkProvider`:
-
-```tsx title="apps/web/components/providers.tsx"
-"use client";
-
-import type { ReactNode } from "react";
-import NextLink from "next/link";
-import { LinkProvider } from "@workspace/ui/base/link";
-import { ThemeModeProvider } from "@workspace/ui/base/theme-mode-provider";
-
-export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ThemeModeProvider>
-      <LinkProvider component={NextLink}>{children}</LinkProvider>
-    </ThemeModeProvider>
+    <main className="space-y-4 p-8">
+      <h1>Dyed by Adeola</h1>
+      <p>Indigo cloth from Abeokuta, made by hand.</p>
+      <Button>See the patterns</Button>
+    </main>
   );
 }
 ```
 
-Render `<Providers>` around `{children}` in your root layout's `<body>`. [Connect your router](/docs/guides/connect-your-router) covers other routers.
-
-Build and open the app. The button has your theme's accent color, in light and dark mode.
+Start the app. The button shows in your theme's color.
 
 ## Set up another app
 
-In each other app that renders the components, run `init` again:
+Each app needs its own styles and dark mode script, so repeat these steps in every app that uses the components:
+
+1. [Connect the app to the package](#connect-your-app-to-the-package): Tailwind CSS, the dependency, and the shared stylesheet.
+2. In that app's folder, run `npx adire-ui init`, with `--ui-package` if you used it before. It uses the package you've set up, and changes only what this app needs.
+3. Import components from `@acme/ui`, as in the first app.
+
+An app that renders only in the browser, such as one built with Vite, gets `public/adire-ui-mode.js` and a tag in its `index.html`. Other apps render `ThemeModeScript` in their layout.
+
+## Check your setup
+
+Run `doctor` in each app's folder. From the package or the root, it can't check an app's dark mode, links, and images:
 
 ```bash
-npx adire-ui init
+npx adire-ui doctor
 ```
 
-It finds the UI package's `adire-ui.json` and only sets up the mode in this app. Import the package's stylesheet there if the app doesn't yet, then [add the providers](#add-the-providers).
+It prints `No problems found in Adire UI's setup.` If it finds a problem, it says how to fix it. It can't tell whether the app loads the shared stylesheet, so open each app and check that its button has a color.
+
+## Fix a problem
+
+- **`Which package holds your shared UI? Name one with --ui-package <name>`** Several packages fit, and there's no terminal to ask in. Run `npx adire-ui init --ui-package @acme/ui` with your package's name.
+- **`There's no package called …`** `--ui-package` takes the name in the package's `package.json`. Use one of the names the message lists.
+- **Adire UI's files went into the app.** `init` didn't recognize your UI package. Undo the changes in Git, then run `init` again with [`--ui-package`](#name-the-shared-package).
+- **`No stylesheet here imports Tailwind CSS`** Add `@import "tailwindcss";` to the shared package's stylesheet, then run `init` again.
+- **`package.json has no "name"`** Your apps import Adire UI by the package's name. Add one, such as `@acme/ui`, then run `init` again.
+- **`Several packages here have an adire-ui.json`** Adire UI is set up in more than one package. Run the command inside the one you mean.
+- **Components have no color or spacing in one app.** That app doesn't import the shared stylesheet, or doesn't compile Tailwind CSS. See [Connect your app to the package](#connect-your-app-to-the-package).
+- **Next.js can't read the package's TypeScript.** It compiles workspace packages for you, except in the Pages Router with Webpack. There, add the package to [`transpilePackages`](https://nextjs.org/docs/app/api-reference/config/next-config-js/transpilePackages).
+
+For anything else, [look up `doctor`'s message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Install and update components](/docs/get-started/install-and-update) covers updating and removing what you've installed.
-- [adire-ui.json](/docs/cli/adire-ui-json) explains each field `init` writes in the UI package.
+- [Add, update, and remove components](/docs/get-started/install-and-update) from any folder in the workspace.
+- [Connect each app's router](/docs/guides/connect-your-router), since the package doesn't know which one an app uses.
+- [Make your own theme](/docs/theming/make-your-own), which every app then shares.

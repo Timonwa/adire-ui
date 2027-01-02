@@ -1,62 +1,102 @@
 ---
 title: "Connect the MCP server"
-description: "Let Claude Code, Cursor, VS Code or another AI coding tool look up Adire UI's components, props, examples and your theme's tokens."
+description: "Connect Claude Code, Cursor, VS Code, or another AI coding tool to Adire UI, so it looks up real props and can add components for you."
 ---
 
-With Adire UI's MCP server, your AI coding tool looks up a component's real props and examples instead of guessing them. It also reads your theme's tokens and which components your app has. The server only reads, and never changes your app.
+Connect your AI coding tool to Adire UI's MCP server, and it looks up a component's real props and examples instead of guessing them. It can also set Adire UI up, add and update components, and change your theme. Before each change, it gets a plan to show you.
 
-You need an app with Adire UI [installed](/docs/get-started/installation) and Node.js 22 or later.
+MCP is the Model Context Protocol, the way AI coding tools connect to other programs. The server runs on your computer, and your AI coding tool starts it.
 
-## Add the server
+## Before you start
 
-1. In your app's folder, run `mcp add` with your tool's name: `claude-code`, `cursor` or `vscode`:
+You need [Node.js](https://nodejs.org) 22 or later and a React app. Adire UI doesn't have to be set up in the app first, because your AI coding tool can do that through the server.
 
-   ```bash
-   npx adire-ui mcp add claude-code
-   ```
+## Set it up
 
-2. Answer `y` to write the tool's file. It's in your project, such as `.mcp.json` for Claude Code, so commit it to share the server with your team.
+<Steps>
 
-3. Restart your tool if it's open. It may ask you to approve the new server the first time.
+<Step>
 
-For another tool, open its MCP settings and add a server with the command `npx` and the arguments `-y adire-ui mcp`. [`mcp`](/docs/cli/mcp#add-it-by-hand) has the entry to copy.
+### Add the server
 
-## Check that it answers
+In your app's folder, run `mcp add`:
 
-Ask your tool something only the server knows:
-
-```text
-Which Adire UI components does this app have installed, and which props does Button take?
+```bash
+npx adire-ui mcp add
 ```
 
-The answer should match what this command lists:
+Enter the number beside Claude Code, Cursor, or VS Code. It shows the file it will write, then asks `Make this change?` Press <kbd>Enter</kbd> to accept.
+
+The file is in your project, such as `.mcp.json` for Claude Code. In a monorepo, it's in the workspace root. Commit it, and everyone who works on the app has the server too.
+
+For another AI coding tool that supports MCP, [add the server by hand](/docs/cli/mcp#add-it-by-hand).
+
+</Step>
+
+<Step>
+
+### Restart your AI coding tool
+
+If your AI coding tool is open, restart it so that it reads the new file. Open the folder that holds the file, because the server looks for your app from the folder it starts in. If you're asked whether to allow a server called `adire-ui`, allow it.
+
+</Step>
+
+<Step>
+
+### Check that it answers
+
+Ask for something that only the server knows:
+
+```text
+Use Adire UI's MCP server to list the Adire UI components in this app.
+```
+
+If Adire UI is set up, compare the answer with what `list` prints:
 
 ```bash
 npx adire-ui list
 ```
 
+If it isn't set up, a server that answers can still tell you what Adire UI has. Ask for a component that confirms before deleting, and the answer should name AlertDialog.
+
+</Step>
+
+</Steps>
+
 ## Ask for what you need
 
-Your tool decides when to use the server, and naming Adire UI helps it choose. These requests each use a different part of it:
+Your AI coding tool decides when to use the server. Name Adire UI in your request, so it knows to. These are requests to start from:
 
+- **Set up your app:** "Set Adire UI up in this app."
 - **Find a component:** "Which Adire UI component suits a list of cloths with prices?"
-- **Build with one:** "Use Adire UI's DataTable to list the night market's stalls. Start from its examples."
-- **Match your theme:** "Which of my Adire UI theme's colors should a sold-out label use?"
+- **Build with one:** "List the market's stalls with Adire UI's DataTable. Start from one of its examples."
+- **Match your theme:** "Style this banner with my Adire UI theme's colors."
+- **Change what you have:** "Update my Adire UI components", or "Switch this app to Adire UI's ocean theme."
+- **Find a problem:** "My Adire UI colors don't show. Find out why."
+
+## Agree to each change
+
+When you ask for a change, the server first returns a plan and changes nothing. The plan lists the files and npm packages involved, and your AI coding tool should show it to you and wait for your answer.
+
+The server can't check that you were asked. Keep your AI coding tool's own permission prompt on for the tools that change your app, and commit your work before a large change. [How a change is agreed](/docs/cli/mcp#how-a-change-is-agreed) has the details.
 
 ## Fix a server that doesn't answer
 
-Start the server yourself to see whether the problem is the server or the tool. In your app's folder, send it one request:
+Find out whether the problem is the server or its entry in your AI coding tool. In your app's folder, start the server and send it one request:
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx -y adire-ui mcp
 ```
 
-- **It prints one line of JSON** that names `list_components`, `get_component` and `get_tokens`: the server works. Check that your tool has the entry, and restart it.
-- **It prints an error:** check that `node --version` shows 22 or later, and that you're online.
+- **It prints a long line of JSON** with names such as `list_components` in it. The server works. Check that the file `mcp add` wrote is in the folder you open in your AI coding tool, then restart the tool.
+- **It prints an error.** Run `node --version` and check that it shows 22 or later. Then check your internet connection, because `npx` may have to download the CLI.
 
-When the tool answers but says nothing is installed, it started the server in the wrong folder. Open your app's folder, or the workspace root, in the tool.
+If the server answers but finds no components in an app that has some, it started in the wrong folder. Open your app's folder or the workspace root. In a monorepo with several apps, say which one you mean.
+
+For a message you don't recognize, [look it up](/docs/cli/mcp#fix-a-problem).
 
 ## Next steps
 
-- [mcp](/docs/cli/mcp) lists what the server answers, with every input.
-- [Use Adire UI with AI tools](/docs/get-started/ai-tools) covers the docs' own files for AI tools.
+- [See every tool the server has](/docs/cli/mcp#tools-that-look-things-up), and what each one takes.
+- [Give an assistant these docs](/docs/get-started/ai-tools) when it can't connect to an MCP server.
+- [Make your own theme](/docs/theming/make-your-own), then give your AI coding tool its preset code to add it to your app.

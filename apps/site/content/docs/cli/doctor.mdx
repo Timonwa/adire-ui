@@ -1,0 +1,140 @@
+---
+title: "doctor"
+description: "Check your app's Adire UI setup with `npx adire-ui doctor`, and get a fix for each problem it finds."
+---
+
+`doctor` reads your app's files, reports what's wrong with its Adire UI setup, and says how to fix each problem. It changes nothing. Run it when components look unstyled, a page flashes in the wrong mode, or an import fails, and after you update Adire UI or move files.
+
+In your app's folder, the one that holds `adire-ui.json`, run:
+
+```bash
+npx adire-ui doctor
+```
+
+In a monorepo, run it in each app. Run from the shared UI package or the workspace root, it checks Adire UI's files but not the apps' dark mode, links, images, or theme toggle.
+
+## What it checks
+
+- **Versions:** the app has React 19.2 or later and Tailwind CSS v4.
+- **Stylesheet:** your main stylesheet exists, your app loads it, and it imports Tailwind CSS and Adire UI.
+- **Theme:** the active theme's file is there and in use, declares every variable, and has readable color contrast.
+- **Your own CSS:** no rule in your main stylesheet overrides the theme or the components by accident.
+- **Installed files:** every file Adire UI added is there, finds what it imports, and has no unfinished merge.
+- **Dark mode:** the script that sets the mode is in your layout or page, and nothing else sets the mode.
+- **Links, images, and the theme toggle:** `LinkProvider`, `ImageProvider`, and `ThemeModeToggle` are used in a way that works.
+
+It reads your code and doesn't run your app. To find components that have a newer version, use [`list`](/docs/cli/list). To see what you changed in a file, use [`diff`](/docs/cli/diff).
+
+## Read the result
+
+The result has up to three parts, and the exit code tells a script whether anything is broken:
+
+| `doctor` prints                                                | What it means                                                                                            | Exit code |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------- |
+| `No problems found in Adire UI's setup.`                       | Nothing is broken. A list of things to look at can still follow.                                         | `0`       |
+| `Fix these:`                                                   | Each line is a problem and its fix.                                                                      | `1`       |
+| `Worth a look, unless you meant it:`                           | Each line is something that may be deliberate, such as a color you set yourself.                         | No effect |
+| `Adire UI isn't set up here yet. Run npx adire-ui init first.` | It found no `adire-ui.json` it can read, so it checked nothing. See [Setup not found](#setup-not-found). | `1`       |
+
+Fix the problems from the top, then run `doctor` again. One cause can show up as several problems, such as a missing theme file.
+
+## Fix a problem
+
+Each table lists part of a message and what to do about it. The names and paths in yours are your app's own.
+
+### Setup not found
+
+These messages stop `doctor` before it checks anything:
+
+| Message                                       | What to do                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet`              | Go to the folder that holds `adire-ui.json` and run `doctor` again. If you have no such file, run [`npx adire-ui init`](/docs/cli/init). If you have one, it isn't valid JSON or has lost a setting: restore it from Git before you run `init`, which would replace it and its record of your components. |
+| `Several packages here have an adire-ui.json` | Run `doctor` inside the package you mean.                                                                                                                                                                                                                                                                 |
+
+### Versions and the stylesheet
+
+These problems leave components unstyled, or stop them from working:
+
+| Message                                | What to do                                                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Adire UI needs React 19.2 or later`   | Run the update command at the end of the message.                                                                                                                        |
+| `Adire UI needs Tailwind CSS v4`       | On v3, follow Tailwind CSS's [upgrade guide](https://tailwindcss.com/docs/upgrade-guide). With no Tailwind CSS, [install it](https://tailwindcss.com/docs/installation). |
+| `Your main stylesheet, …, is missing`  | If you moved or renamed it, set `stylesheet` in `adire-ui.json` to its new path. Otherwise, restore the file.                                                            |
+| `doesn't import Tailwind CSS`          | Add `@import "tailwindcss";` as the first line of the stylesheet.                                                                                                        |
+| `doesn't import Adire UI's stylesheet` | Run `npx adire-ui init`, which adds the import after Tailwind CSS's.                                                                                                     |
+| `Nothing loads …`                      | Import the stylesheet in your root layout or entry file, such as `import "./globals.css";`.                                                                              |
+
+### Theme
+
+These problems are about the theme named in `adire-ui.json`. To check every theme your app has, use [`theme check`](/docs/cli/theme-check).
+
+| Message                                                      | What to do                                                                                                                                                                                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Your active theme's file, …, is missing`                    | Restore the file. If you can't, run `npx adire-ui theme default`, which switches to Adire UI's default theme and adds its file if that's the one missing.                                                   |
+| `imports another theme than …`                               | Run the `theme` command in the message. It sets the import back to the theme `adire-ui.json` names.                                                                                                         |
+| `colors that are hard to read or variables that are missing` | If the list also tells you to remove CSS from your stylesheet, do that first, because it's often the cause. Then run the `theme check` command in the message, which lists every failure and how to fix it. |
+| `theme-variables.json is missing`                            | Run `npx adire-ui init`, which puts the file back.                                                                                                                                                          |
+
+### Installed files
+
+These problems are about the files `init` and `add` put in your app:
+
+| Message                                      | What to do                                                                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Some of Adire UI's setup files are missing` | Run `npx adire-ui init`. It creates the missing files and keeps the ones you have, your edits included.                                                                           |
+| `is missing a file it needs`                 | Run the `add` command in the message. If you deleted the component on purpose, run [`npx adire-ui remove <component>`](/docs/cli/remove) instead, with the name from the message. |
+| `which package.json doesn't list`            | Install the packages the message names, such as `npm install clsx tailwind-merge`. In a monorepo, install them in the package that holds `adire-ui.json`.                         |
+| `An update left changes to choose between`   | Open the file, keep the code you want between the `<<<<<<<` and `>>>>>>>` markers, and delete the marker lines.                                                                   |
+
+### Dark mode, links, images, and the theme toggle
+
+These problems are in the files that connect Adire UI to your app:
+
+| Message                                         | What to do                                                                                                                                                                                    |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `The dark mode script isn't in …`               | Run `npx adire-ui init`, which adds the script to that file.                                                                                                                                  |
+| `renders LinkProvider on the server`            | In Next.js, move the provider to a file that starts with `"use client"`, and render that file in your layout. [Connect your router](/docs/guides/connect-your-router#in-nextjs) has the code. |
+| `renders ImageProvider on the server`           | Move it the same way. [Images](/docs/guides/images#in-nextjs) has the code.                                                                                                                   |
+| `gives ImageProvider Next.js's Image as it is`  | Pass a small component that gives `next/image` a width and height, or `fill`. [Images](/docs/guides/images#in-nextjs) has one to copy.                                                        |
+| `ThemeModeToggle in … has no ThemeModeProvider` | Wrap your app in [`ThemeModeProvider`](/docs/theme-modes/theme-mode-provider#add-it-to-your-app), or pass the toggle its `mode` yourself.                                                     |
+
+## Decide what's worth a look
+
+`doctor` can't tell whether these are deliberate, so they don't change the exit code. Leave the ones you meant:
+
+| Message                                     | Why it's there                                                                                                                                                                                             |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Remove … from …; it replaces your theme's` | Your stylesheet sets a theme variable, or the page's background, color, or font. Delete it to use the theme's.                                                                                             |
+| `Move the … rule … into @layer base`        | A rule for a plain element, such as `h1`, sits outside a layer, so it beats the classes on Adire UI's components.                                                                                          |
+| `Remove @custom-variant dark`               | Your own `dark:` variant replaces Adire UI's, so `dark:` classes may not follow the mode your app is in.                                                                                                   |
+| `Remove next-themes`                        | A second tool sets the mode, and the two can disagree.                                                                                                                                                     |
+| `Remove the other dark mode script`         | Your layout has a script of its own that does the job of Adire UI's.                                                                                                                                       |
+| `render <ThemeModeScript />`                | `doctor` can't tell whether a page or layout loads the dark mode script. Add [`ThemeModeScript`](/docs/theme-modes/theme-mode-script) where the message says, unless the page already gets it another way. |
+| `Run npx adire-ui doctor in each app too`   | You ran it from a monorepo's UI package or root, which has no app to check.                                                                                                                                |
+
+The three messages about your own CSS move under **Fix these** when the theme fails its check, because that CSS may be the cause.
+
+## Options
+
+`doctor` has no options of its own. It takes the two that every command takes:
+
+| Option               | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `-h`, `--help`       | Shows the command's help.                            |
+| `--no-update-notice` | Skips the question about a newer version of the CLI. |
+
+## Run it in CI
+
+`doctor` asks no questions in CI and exits with `1` when something is broken, so it can stop a build. In GitHub Actions, add it as a step after the one that installs your packages:
+
+```yaml title=".github/workflows/ci.yml"
+- run: npx adire-ui doctor
+```
+
+Things worth a look appear in the log and don't fail the step.
+
+## Next steps
+
+- [Set up Adire UI with `init`](/docs/cli/init), the command behind many of these fixes.
+- [Check your themes](/docs/cli/theme-check) to see every color and variable `doctor` reports.
+- [Change one component or area](/docs/theming/overrides) with CSS of your own.

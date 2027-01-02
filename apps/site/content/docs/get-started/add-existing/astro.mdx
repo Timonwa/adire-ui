@@ -1,118 +1,219 @@
 ---
-title: "Add Adire UI to an existing Astro site"
+title: "Add Adire UI to an Astro site"
 sidebarTitle: "Astro"
-description: "Run `init` in an Astro site you already have, give every page the stylesheet and mode script, then render components as islands."
+description: "Set up Adire UI in an Astro site you already have, give every page its stylesheet and mode script, and use your first component."
 ---
 
-Set Adire UI up in an Astro site you already have. Check [what Adire UI needs](/docs/get-started/installation#what-your-app-needs) first; `init` adds React and Tailwind CSS if your site has neither.
+You'll set up Adire UI in an Astro site you already have, make sure every page loads it, and use a button on a page. If you don't have a site, [start a new one](/docs/get-started/start-new/astro).
+
+## Before you start
+
+You need the latest release of [Node.js](https://nodejs.org) 22 or later. `init` adds React, Tailwind CSS v4, and an `@/*` import alias, whichever your site doesn't have. If it has React already, it needs 19.2 or later.
+
+Commit your work first, so you can review what changes, or undo it.
+
+<Callout type="note" title="Your pages will look different">
+  Adire UI sets the page's background, text color, and font, and its heading and
+  table styles. If your site doesn't use Tailwind CSS, adding it also removes
+  the browser's default margins and heading sizes. Look through your pages
+  afterward.
+</Callout>
+
+## Set up Adire UI
 
 <Steps>
+
 <Step>
 
 ### Run init
 
-In your site's folder, run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+In your site's folder, run `init`:
 
 ```bash
 npx adire-ui init
 ```
 
-Besides adding its own files, it changes only these parts of your site:
+If more than one of your stylesheets imports Tailwind CSS, `init` asks which is your main one. Then it lists the files it will create and change, and asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your site works the same either way, so answer `n` if you're not sure.
 
-- **Your main stylesheet:** adds Adire UI's import after Tailwind CSS's, or creates `src/styles/global.css`. When more than one file imports Tailwind CSS, it asks which is your main one, such as `src/styles/global.css`.
-- **Every layout or page with a `<head>`:** renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), so the page has its mode before it paints, and imports the stylesheet if nothing loads it.
-- **`astro.config` and `tsconfig.json`:** adds React, Tailwind CSS and the `@/*` alias, whichever your site doesn't have.
+`init` makes these changes:
 
-When `astro.config` is built from a variable or a spread, `init` stops before changing anything. Add what it names with Astro's own command, then run `init` again:
+- **React and Tailwind CSS**, if you don't have them, are installed and added to your `astro.config` file.
+- **`tsconfig.json`** gets React's settings and the `@/*` import alias for `src/`, if they're missing.
+- **Your main stylesheet** imports Adire UI's stylesheets and your theme after Tailwind CSS. They go in an `adire-ui/` folder beside it. If `init` adds Tailwind CSS, your main stylesheet is `src/styles/global.css`.
+- **Every layout or page that has a `<head>`** renders `ThemeModeScript` there. The script becomes part of the page's HTML, so it sets light or dark mode before the page shows.
+- **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
 
-```bash
-npx astro add react tailwind
+</Step>
+
+<Step>
+
+### Give every page the setup
+
+A page gets Adire UI's styles and its mode from the layout it uses. If all your pages share a layout, there's nothing to do.
+
+If `init` says `Other pages need the stylesheet and ThemeModeScript lines`, your pages have a `<head>` of their own. Move it into a layout, and use the layout on every page:
+
+```astro title="src/layouts/Layout.astro"
+---
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <ThemeModeScript />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
 ```
 
 </Step>
+
 <Step>
 
-### Finish what init left
+### Clear the CSS that overrides your theme
 
-`init` ends with `Left for you to do` when your app has something only you should change. It lists the CSS the first time only, so work through it now:
+Your stylesheet loads after Adire UI's, so where both set the same thing, yours wins. `init` leaves your CSS as it is and lists each clash in `src/styles/global.css` under `Left for you to do`. Work through the list:
 
-- **A variable, color or font that replaces your theme's:** your stylesheet loads after Adire UI's, so its values win. Delete them, or [put your values in the theme](/docs/theming/make-your-own) instead.
-- **A rule to move into `@layer base`:** a plain `a` or `h1` rule outside a layer beats every class, so a Button that's a link would take your link color. Inside `@layer base`, your rule still styles your own elements.
-- **Another dark mode script, or next-themes:** remove it, with its toggle. Two systems setting the mode undo each other.
-- **Other pages that need the same lines:** without a layout, `init` edits only the pages that have a `<head>`. Move the stylesheet import and `<ThemeModeScript />` into a layout every page uses.
+- **`Remove --text, --bg, … they replace your theme's`** Your stylesheet sets variables that have the same names as your theme's. Delete them to use the theme's values. If your own components need the old value, rename the variable.
+- **`Remove the page's background, color and font`** The page's own colors and font hide the theme's. Delete those lines. To keep your brand's look, [put your colors and fonts in the theme](/docs/theming/make-your-own) instead.
+- **`Move the … rule into @layer base`** A rule for a plain element beats the classes on Adire UI's components. Wrap it in a layer, as in the example after this list.
+- **`Remove @custom-variant dark`** Adire UI has its own, so your `dark:` classes follow the same mode as its components.
 
-Then check your colors. If your stylesheet still sets one that makes text hard to read, this names the file and the variable:
+This keeps your own link color, and a button that's a link keeps Adire UI's:
 
-```bash
-npx adire-ui theme check
-```
-
-</Step>
-<Step>
-
-### Add components
-
-Add a button and a light and dark toggle:
-
-```bash
-npx adire-ui add button theme-mode-toggle
-```
-
-[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. It uses your package manager.
-
-</Step>
-<Step>
-
-### Put the toggle in an island
-
-Astro renders each component you mark with a `client:` directive as its own React root, called an _island_. A provider outside an island can't reach inside it, so the toggle and `ThemeModeProvider` go in one component:
-
-```tsx title="src/components/ModeControls.tsx"
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
-
-export function ModeControls() {
-  return (
-    <ThemeModeProvider>
-      <ThemeModeToggle />
-    </ThemeModeProvider>
-  );
+```css title="src/styles/global.css"
+@layer base {
+  a {
+    color: #b45309;
+  }
 }
 ```
 
-Do the same for any component whose state another one controls, such as an AlertDialog and the button that opens it.
+`init` reads only your main stylesheet. If another file styles plain elements or the page, give it the same changes.
+
+Styles in a component's own `<style>` tag apply only to that component, so they can stay.
 
 </Step>
+
+<Step>
+
+### Keep one dark mode
+
+Two scripts that set the mode undo each other. If your site already has dark mode:
+
+1. Remove the script that sets it now, such as an inline one in `src/layouts/Layout.astro`. `ThemeModeScript` replaces it. `init` lists the one it finds under `Left for you to do`.
+2. Remove your old toggle, and use [Adire UI's](/docs/theme-modes#let-the-reader-choose) in its place.
+3. Change CSS that looks for the old signal, such as `.dark`, to `[data-mode="dark"]`. `init` doesn't list these rules. Tailwind CSS's `dark:` classes already follow the new one.
+
+If your site has no dark mode, pages now turn dark for readers whose device is dark. Check that your own colors still read well there.
+
+</Step>
+
 <Step>
 
 ### Use a component
 
-Render the island with `client:load`, which runs it in the browser. A Button with `href` needs no directive, because a link works as plain HTML:
+Add `Button`:
+
+```bash
+npx adire-ui add button
+```
+
+It's now a file in your site, `src/ui/base/button.tsx`, beside the files it needs. Import it in any page:
 
 ```astro title="src/pages/index.astro"
 ---
-import { Button } from "@/ui/base/button";
-import { ModeControls } from "../components/ModeControls";
 import Layout from "../layouts/Layout.astro";
+import { Button } from "@/ui/base/button";
 ---
 
-<Layout>
-  <main class="flex flex-col items-start gap-4 p-8">
-    <ModeControls client:load />
-    <Button href="/patterns">See the patterns</Button>
+<Layout title="Dyed by Adeola">
+  <main class="p-8">
+    <Button>See the patterns</Button>
   </main>
 </Layout>
 ```
 
-Run your site and open the page. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
-
-To show an Adire UI [Image](/docs/base/image) without a `client:` directive, set `shimmer={false}`: its loading shimmer needs JavaScript to stop. [Use your image component](/docs/guides/images#in-astro) shows it with a resized file.
+Start your site and open that page. The button shows in your theme's color.
 
 </Step>
+
+<Step>
+
+### Load the JavaScript a component needs
+
+Astro sends a component's HTML to the browser without its JavaScript. That's enough for a button that's a link, and for anything else that only shows or links to something.
+
+A component that reacts to the reader, such as a menu or a dialog, needs its JavaScript too. Put it in a `.tsx` file of your own, with any state and click handlers it needs:
+
+```tsx title="src/components/SavePattern.tsx"
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+
+export function SavePattern() {
+  const [isSaved, setIsSaved] = useState(false);
+
+  return (
+    <Button onClick={() => setIsSaved(true)}>
+      {isSaved ? "Pattern saved" : "Save the pattern"}
+    </Button>
+  );
+}
+```
+
+Then render it in a page with a [client directive](https://docs.astro.build/en/reference/directives-reference/#client-directives), which tells Astro to load its JavaScript:
+
+```astro
+<SavePattern client:load />
+```
+
+Keep parts that work together in one `.tsx` file, such as a provider and the components inside it. Astro runs each component with a client directive on its own, so they can't share React context.
+
+</Step>
+
 </Steps>
+
+## Check your setup
+
+In the site's folder, run `doctor`:
+
+```bash
+npx adire-ui doctor
+```
+
+It prints `No problems found in Adire UI's setup.` when nothing is broken. A list headed `Worth a look, unless you meant it` can follow, with CSS of yours that still changes the theme.
+
+Then build the site, such as with `npm run build`, and look through its pages in light and dark mode. Reload after you switch your device's mode, because a page reads it only when it loads.
+
+## Fix a problem
+
+- **`Run this first, then init again: npx astro add react tailwind`** `init` edits your `astro.config` file only when its settings are one plain object. Run the command in the message, then run `init` again.
+- **`Adire UI needs React 19.2 or later`** Run the update command in the message, test your site, then run `init` again.
+- **`Adire UI needs Tailwind CSS v4; this project uses v3.`** Follow Tailwind CSS's [upgrade guide](https://tailwindcss.com/docs/upgrade-guide), then run `init` again.
+- **`Import … in your layout; nothing loads it`** Add the import to your layout's frontmatter, such as `import "../styles/global.css";`.
+- **A page has no styles, or ignores the mode a reader chose.** It doesn't use your layout. See [Give every page the setup](#give-every-page-the-setup).
+- **A component shows, but clicking it does nothing.** It has no client directive. See [Load the JavaScript a component needs](#load-the-javascript-a-component-needs).
+- **`Kept your own …`** You already have a file where a component would go, and `add` left it. Rename yours and run `add` again, or run the command in the message to replace it.
+
+For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
-- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
-- [init](/docs/cli/init): every option it takes and every message it can stop with.
+- [Let the reader choose light or dark mode](/docs/theme-modes), with a toggle that saves the choice.
+- [Keep your fonts](/docs/theming/fonts#in-astro) by giving them to the theme.
+- [Show images through Astro](/docs/guides/images#in-astro), so it makes them the right size.
+- [Browse the components](/docs/components), then add the ones you need.

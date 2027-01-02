@@ -1,67 +1,70 @@
 ---
 title: "diff"
-description: "See how your installed files differ from Adire UI's newest release, line by line, before you update or replace them."
+description: "See how your Adire UI files differ from the latest version, line by line, with `npx adire-ui diff`."
 ---
 
-`diff` compares your installed files with Adire UI's newest release, line by line. It changes nothing.
+`diff` compares the files Adire UI added to your app with its latest version, and shows each line that differs. It changes nothing. Use it to see what you've edited, or what's new before you update.
 
-## Usage
-
-Run `diff` in your app's folder with the items to compare. Leave the names out to compare everything installed:
+In your app's folder, name the components to compare:
 
 ```bash
-npx adire-ui diff [items...] [options]
+npx adire-ui diff button
 ```
+
+With no names, it compares everything Adire UI added, its stylesheets and themes included.
 
 ## Read the output
 
-`diff` prints each part of a file that differs, in the format `git diff` uses. Here, your `button.tsx` has another default `radius`:
+Each file that differs gets a block like this one, from a Badge with one line edited:
 
 ```text
---- src/ui/base/button.tsx (yours)
-+++ src/ui/base/button.tsx (Adire UI's)
-@@ -<line>,7 +<line>,7 @@
-     variant = "solid",
-     tone = containerTone ?? "primary",
+--- src/ui/base/badge.tsx (yours)
++++ src/ui/base/badge.tsx (Adire UI's)
+@@ -105,7 +105,7 @@
+  */
+ export function Badge(props: BadgeProps) {
+   const {
+-    variant = "solid",
++    variant = "soft",
+     tone = "neutral",
      size = "md",
--    radius = "full",
-+    radius = "md",
-     fullWidth = false,
-     justify = "center",
-     compact = false,
+     radius = "full",
 ```
 
-- Lines that start with `-` are only in your file.
-- Lines that start with `+` are only in Adire UI's.
-- Lines that start with a space are in both, to show where the change is.
-- The `@@` line gives the line numbers in your file and in Adire UI's.
+- **A line that starts with `-`** is in your file and not in Adire UI's.
+- **A line that starts with `+`** is in Adire UI's file and not in yours.
+- **Any other line** is the same in both, and shows where you are in the file.
 
-A difference can be your edit or a change in a newer release. [`list`](/docs/cli/list) shows whether the item has an update.
+Here, the app's default variant is `solid`, and Adire UI's is `soft`.
 
-A file you've deleted shows as `<path>: missing here`. When everything matches, `diff` says `No differences: your files match Adire UI's.`
+If there's a newer version than yours, the differences include what changed in it, beside your own edits. To see which components have one, run [`list`](/docs/cli/list).
+
+When nothing differs, `diff` prints `No differences: your files match Adire UI's.`
+
+`diff` exits with `0` whether or not it finds differences.
 
 ## Options
 
-| Option                  | What it does                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `--registry <location>` | Compares with another copy of the [registry](/docs/cli/registry) for this run. |
+| Option                  | What it does                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `--registry <location>` | Compares with [another copy of the registry](/docs/cli/registry#use-another-copy). |
+| `--no-update-notice`    | Skips the question about a newer version of the CLI.                               |
+| `-h`, `--help`          | Shows the command's help.                                                          |
 
-## Errors and fixes
+## Fix a problem
 
-| Message                                                                                   | Fix                                                                                                  |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `<name> isn't installed. Add it: npx adire-ui add <name>`                                 | Check the name with [`list`](/docs/cli/list).                                                        |
-| `<name> is no longer part of Adire UI; delete its files with: npx adire-ui remove <name>` | There's nothing to compare it with. Keep its files as your own, or run [`remove`](/docs/cli/remove). |
+These messages are about the components you named:
 
-[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+| Message                           | What to do                                                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `…: missing here`                 | Adire UI has the file and your app doesn't. Put it back with [`add`](/docs/cli/add) or [`update`](/docs/cli/update). |
+| `… isn't installed. Add it:`      | Your app doesn't have that component. Run the `add` command in the message.                                          |
+| `There's no item called …`        | Check the spelling. The message suggests close names.                                                                |
+| `… is no longer part of Adire UI` | Adire UI dropped the component or gave it another name, so there's nothing to compare with. Yours still works.       |
 
-## Related
+[CLI commands](/docs/cli#fix-a-problem) covers the messages any command can show, and [Registry](/docs/cli/registry#fix-a-problem) those about GitHub or the registry.
 
-<Cards>
-  <Card title="update" href="/docs/cli/update">
-    Merge Adire UI's changes into your files, or replace them.
-  </Card>
-  <Card title="list" href="/docs/cli/list">
-    See every installed item and its state.
-  </Card>
-</Cards>
+## Next steps
+
+- [Update a component](/docs/cli/update) and keep your edits.
+- [Drop your edits](/docs/cli/update#go-back-to-adire-uis-version) and go back to Adire UI's version.

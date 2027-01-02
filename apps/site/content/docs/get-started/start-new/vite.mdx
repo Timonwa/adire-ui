@@ -1,55 +1,75 @@
 ---
-title: "Start a new Vite app with Adire UI"
+title: "Start a Vite app with Adire UI"
 sidebarTitle: "Vite"
-description: "Create a Vite React app, let `init` set up Tailwind CSS and the import alias, then add a button and a light and dark toggle."
+description: "Create a Vite React app, set up Adire UI with `init`, clear the starter's styles, and put your first component on the page."
 ---
 
-Go from an empty folder to a Vite React app with an Adire UI button and a light and dark toggle. You need Node.js 22 or later.
+You'll create a React app with Vite, set up Adire UI in it, and show a button on the page. If you already have an app, [add Adire UI to it](/docs/get-started/add-existing/vite) instead.
+
+## Before you start
+
+You need the latest release of [Node.js](https://nodejs.org) 22 or later, and a terminal open in the folder where you keep your projects. The new app comes with React and TypeScript, and `init` adds Tailwind CSS v4.
+
+## Set up the app
 
 <Steps>
+
 <Step>
 
 ### Create the app
 
-Use Vite's React and TypeScript template:
+This command creates a React app with TypeScript in a new folder, `my-app`:
 
 ```bash
 npm create vite@latest my-app -- --template react-ts --no-interactive
 ```
 
-Move into its folder and install its packages:
+Go into the app's folder:
 
 ```bash
 cd my-app
+```
+
+Then install its packages:
+
+```bash
 npm install
 ```
 
+To use another package manager, install with that one, such as `pnpm install`, and Adire UI uses it too.
+
 </Step>
+
 <Step>
 
-### Set Adire UI up
+### Set up Adire UI
 
-Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+Run `init` in the app's folder:
 
 ```bash
 npx adire-ui init
 ```
 
-The template has no Tailwind CSS and no import alias, so `init` adds both:
+It lists the files it will create and change, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your app works the same either way, so answer `n` if you're not sure.
 
-- **Tailwind CSS:** installs it with its Vite plugin, and adds the plugin to `vite.config.ts`.
-- **The `@/*` alias:** adds it to `tsconfig.app.json`, and tells Vite to read it from there.
-- **Adire UI's stylesheets:** writes them and the default theme to `src/adire-ui/`, and imports them in `src/index.css`.
-- **Light and dark mode:** adds `public/adire-ui-mode.js` and loads it in `index.html`. It sets the mode before the page paints.
+`init` makes these changes:
+
+- **Tailwind CSS** and its Vite plugin are installed, and `vite.config.ts` uses the plugin.
+- **`tsconfig.app.json`** gets the `@/*` import alias for `src/`, and `vite.config.ts` reads it from there.
+- **`src/adire-ui/`** holds Adire UI's stylesheets and your theme.
+- **`src/index.css`** imports Tailwind CSS, then those stylesheets.
+- **`public/adire-ui-mode.js`** sets light or dark mode. `index.html` loads it in `<head>`, so the page has its mode before React starts.
+- **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
+
+It ends with a list of CSS left for you to remove, which is the next step.
 
 </Step>
+
 <Step>
 
-### Clear the starter's styles
+### Remove the starter's CSS
 
-The template's `src/index.css` styles its demo page. It also sets `--bg`, `--text`, `--border` and `--accent`, which your theme uses too. The template's values come later, so they'd replace your theme's in every component. That's what `init` lists under `Left for you to do`.
-
-Replace the whole file with the two imports:
+The starter sets its own colors, font, and heading styles, which override your theme. Replace everything in `src/index.css` with the two imports:
 
 ```css title="src/index.css"
 @import "tailwindcss";
@@ -57,81 +77,91 @@ Replace the whole file with the two imports:
 ```
 
 </Step>
+
 <Step>
 
-### Add components
+### Add a button
 
-Add a button and a light and dark toggle:
+`init` adds no components, so your app holds only what you choose. Add `Button`:
 
 ```bash
-npx adire-ui add button theme-mode-toggle
+npx adire-ui add button
 ```
 
-[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
+Press <kbd>Enter</kbd> to accept the changes. The button is now a file in your app, `src/ui/base/button.tsx`, beside the files it needs.
 
 </Step>
+
 <Step>
 
-### Add the provider
+### Show the button on the page
 
-`ThemeModeProvider` lets the toggle change the mode. Wrap the app in it:
-
-```tsx title="src/main.tsx"
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import "./index.css";
-import App from "./App.tsx";
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ThemeModeProvider>
-      <App />
-    </ThemeModeProvider>
-  </StrictMode>,
-);
-```
-
-</Step>
-<Step>
-
-### Use the components
-
-Replace the template's demo page:
+Replace everything in `src/App.tsx` with a page that uses the button:
 
 ```tsx title="src/App.tsx"
 import { Button } from "@/ui/base/button";
-import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
 
 export default function App() {
   return (
-    <main className="flex flex-col items-start gap-4 p-8">
-      <ThemeModeToggle />
-      <Button href="/patterns">See the patterns</Button>
+    <main className="space-y-4 p-8">
+      <h1>Dyed by Adeola</h1>
+      <p>Indigo cloth from Abeokuta, made by hand.</p>
+      <Button>See the patterns</Button>
     </main>
   );
 }
 ```
 
-`/patterns` stands for a page of your own, so change `href` to one you have. You can delete `src/App.css`, which nothing imports now.
+Nothing uses the starter's `src/App.css` now, so you can delete it.
 
 </Step>
+
 <Step>
 
-### Run the app
+### Start the app
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the address Vite prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+Open [localhost:5173](http://localhost:5173). You see a heading, a line of text, and a filled button in your theme's color. Switch your computer to dark mode and reload the page, and it turns dark too.
 
 </Step>
+
 </Steps>
+
+## Check your setup
+
+In a second terminal, in the app's folder, run `doctor`:
+
+```bash
+npx adire-ui doctor
+```
+
+It prints `No problems found in Adire UI's setup.` If it finds a problem, it says how to fix it.
+
+To check that the app is ready to deploy, build it:
+
+```bash
+npm run build
+```
+
+## Fix a problem
+
+- **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the app. Run `cd my-app`, then run `init` again.
+- **`installing its npm packages failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **`Failed to resolve import "@/ui/base/button"`** Either the button isn't in your app, or Vite was running when its settings changed. Run `npx adire-ui add button`, then stop the server and start it again.
+- **The button is the starter's purple, or the page is centered in a narrow column.** The starter's rules are still in `src/index.css`. Remove them as in [Remove the starter's CSS](#remove-the-starters-css).
+- **Tailwind CSS's `dark:` classes do nothing in dark mode.** The mode script isn't in `index.html`. Run `npx adire-ui init` to put it back, and keep it the first script in `<head>`.
+
+For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
-- [Connect your router](/docs/guides/connect-your-router): if you add a router, send Adire UI's links through it.
-- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
-- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
+- [Let the reader choose light or dark mode](/docs/theme-modes), with a toggle that saves the choice.
+- [Make your own theme](/docs/theming/make-your-own) with your colors, corners, and spacing.
+- [Use your own fonts](/docs/theming/fonts). Until you do, the page uses the system font.
+- [Connect your router](/docs/guides/connect-your-router) if you add one, so Adire UI's links change pages without a full reload.
+- [Browse the components](/docs/components), then add the ones you need.

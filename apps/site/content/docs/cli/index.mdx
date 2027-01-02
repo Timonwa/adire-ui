@@ -1,178 +1,137 @@
 ---
-title: "Overview"
-description: "Run Adire UI's CLI with `npx adire-ui` to set up your app, install components as your own files, keep them up to date and switch themes."
+title: "CLI commands"
+sidebarTitle: "Overview"
+description: "Every `npx adire-ui` command: set up Adire UI, add and update components, switch themes, and check your setup."
 ---
 
-Adire UI's CLI, `adire-ui` on npm, sets Adire UI up in your React app and installs components into it as source files you own. Everything it installs is an _item_: a component, or a helper, stylesheet or theme that components need. It records your app's folders, theme and installed items in [adire-ui.json](/docs/cli/adire-ui-json).
+Adire UI's CLI sets up your app, adds components as files you own, and keeps them up to date. Every command starts with `npx adire-ui`, so there's nothing to install first. You need [Node.js](https://nodejs.org) 22 or later.
 
-## Run the CLI
+Start with these two, in your app's folder:
 
-The CLI needs Node.js 22 or later. Run it with `npx` from your app's folder, starting with [`init`](/docs/cli/init), which sets up your app:
+1. Set up Adire UI:
 
-```bash
-npx adire-ui init
-```
+   ```bash
+   npx adire-ui init
+   ```
 
-Then install components with [`add`](/docs/cli/add):
+2. Add a component:
 
-```bash
-npx adire-ui add button
-```
+   ```bash
+   npx adire-ui add button
+   ```
 
-`npx` downloads the CLI and runs it, so there's nothing to install first.
-
-To have everyone on a project and your CI run the same version, install the CLI as a dev dependency. `npx adire-ui` then runs that copy:
-
-```bash
-npm install -D adire-ui
-```
+To run the CLI with another package manager, replace `npx` with `pnpm dlx`, `yarn dlx`, or `bunx`. Whichever one runs it, [your app's own package manager](#which-package-manager-it-uses) installs the npm packages.
 
 ## Commands
 
-Each command has its own page:
+Each command has a page with its options and the problems it can report. These change your app:
 
-<Cards>
-  <Card title="init" href="/docs/cli/init">
-    Set Adire UI up in your React app: its stylesheets, a theme, dark mode
-    before the first paint and the adire-ui.json file.
-  </Card>
-  <Card title="add" href="/docs/cli/add">
-    Install components by name, pick them from a list or add every one, with the
-    helpers and npm packages they need.
-  </Card>
-  <Card title="update" href="/docs/cli/update">
-    Bring installed items to Adire UI's newest release, merging its changes into
-    the files you've edited.
-  </Card>
-  <Card title="remove" href="/docs/cli/remove">
-    Uninstall components, keeping the files other items still use and naming
-    your files that still import them.
-  </Card>
-  <Card title="theme" href="/docs/cli/theme">
-    Install and switch themes, check their variables and contrast and write them
-    as Figma variables.
-  </Card>
-  <Card title="list" href="/docs/cli/list">
-    See every installed item, its version and whether it has an update or your
-    edits.
-  </Card>
-  <Card title="diff" href="/docs/cli/diff">
-    See how your installed files differ from Adire UI's, line by line.
-  </Card>
-  <Card title="mcp" href="/docs/cli/mcp">
-    Connect an AI coding tool to Adire UI's components, props, examples and your
-    theme's tokens.
-  </Card>
-  <Card title="build" href="/docs/cli/build">
-    Build a registry from its manifest, for maintainers of Adire UI or a fork.
-  </Card>
-</Cards>
+| Command                                                         | What it does                                                                                                     |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [`init`](/docs/cli/init)                                        | Sets up Adire UI in your app.                                                                                    |
+| [`add <components>`](/docs/cli/add)                             | Adds components by name, or from a list you pick from.                                                           |
+| [`update <components>`](/docs/cli/update)                       | Brings your components to Adire UI's latest version and keeps your edits. With no names, it updates all of them. |
+| [`remove <components>`](/docs/cli/remove)                       | Deletes components' files.                                                                                       |
+| [`theme <name>`](/docs/cli/theme)                               | Switches themes, or writes one of your own. With no name, it lists the themes.                                   |
+| [`theme tokens <theme>`](/docs/cli/theme#write-figma-variables) | Writes a theme as Figma variables.                                                                               |
+| [`mcp add <tool>`](/docs/cli/mcp)                               | Connects an AI coding tool to Adire UI's MCP server.                                                             |
 
-## Get help
+These only read it:
 
-`--help` lists every command. After a command, it shows that command's options:
+| Command                                         | What it does                                               |
+| ----------------------------------------------- | ---------------------------------------------------------- |
+| [`doctor`](/docs/cli/doctor)                    | Checks your setup, and says how to fix what's wrong.       |
+| [`list`](/docs/cli/list)                        | Shows what's in your app, and what has a newer version.    |
+| [`diff <components>`](/docs/cli/diff)           | Shows how your files differ from Adire UI's, line by line. |
+| [`theme check <themes>`](/docs/cli/theme-check) | Checks that your themes are complete and readable.         |
 
-```bash
-npx adire-ui add --help
-```
+You don't run [`mcp`](/docs/cli/mcp) yourself. An AI coding tool starts it, and can read or change your app through it.
 
-A command stops when you give it an option it doesn't have, and names the option.
+[`build`](/docs/cli/build) is for a different job: it builds a [registry](/docs/cli/registry), the set of files the CLI adds components from. You need it only if you maintain your own copy of Adire UI.
 
 ## Options
 
-These options work the same way on every command that takes them:
+Every command takes these:
 
-| Option                  | What it does                                                                                 | Commands                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `-y`, `--yes`           | Applies the changes without asking.                                                          | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`, `mcp add`               |
-| `--dry-run`             | Shows the changes and writes nothing.                                                        | `init`, `add`, `update`, `remove`, `theme`, `theme tokens`, `mcp add`               |
-| `--registry <location>` | Reads items from another copy of Adire UI's [registry](/docs/cli/registry): a URL or folder. | `init`, `add`, `update`, `remove`, `theme`, `theme check`, `list`, `diff` and `mcp` |
-| `--no-update-notice`    | Doesn't say when a newer version of the CLI is out.                                          | Every command                                                                       |
-| `-h`, `--help`          | Shows the help.                                                                              | Every command                                                                       |
-| `-v`, `--version`       | Shows the CLI's version.                                                                     | `npx adire-ui --version`                                                            |
+| Option               | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `-h`, `--help`       | Shows the command's help.                            |
+| `--no-update-notice` | Skips the question about a newer version of the CLI. |
+
+These three work the same way on every command that takes them:
+
+| Option                  | What it does                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `-y`, `--yes`           | Makes the changes without asking.                                                             |
+| `--dry-run`             | Lists the changes and makes none of them.                                                     |
+| `--registry <location>` | Reads another copy of the registry, by its URL or folder. See [Registry](/docs/cli/registry). |
+
+`npx adire-ui --version`, or `-v`, prints the version of the CLI itself.
 
 ## See the changes first
 
-Every command that writes files lists its changes, then asks before it makes them. The list groups files by what happens to them:
+Before a command changes your app, it lists the files it will change and the npm packages it will install, then asks whether to go ahead. It writes nothing until you accept. To see that list and stop there, add `--dry-run`:
 
-- **Create:** new files.
-- **Change:** files it edits or replaces.
-- **Merge Adire UI's changes into your edits:** files you've edited that [`update`](/docs/cli/update) brings up to date.
-- **Delete:** files it removes.
-- **Keep:** files it leaves alone, because they have your edits or your code still uses them.
-- **Install** and **Install for development:** npm packages it adds to `dependencies` and `devDependencies`.
+```bash
+npx adire-ui update --dry-run
+```
 
-Press <kbd>Enter</kbd> or answer `y` to go ahead, or answer `n` to stop with nothing changed.
+## Run it in a script or CI
 
-Your edits are safe by default. `adire-ui.json` holds a hash of each file as Adire UI wrote it, so the CLI knows which files you've changed. It replaces or deletes one only when you say so: by answering `remove`'s question, or with `--overwrite` or `--delete-edited`.
-
-## Run it in scripts and CI
-
-Without a terminal, such as in CI or when an AI agent runs it, the CLI can't ask. A command that changes files shows its plan, then stops with `Run it again with --yes to apply these changes without a prompt.` Pass `--yes` to go ahead:
+Without a terminal there's no one to answer a question, so a command that changes files stops and changes nothing. Add `--yes` to let it go ahead:
 
 ```bash
 npx adire-ui add button --yes
 ```
 
-Where a command would ask you to choose, an option gives the answer:
+With `--yes`, `remove` still stops when you've edited one of the files, unless you add [`--delete-edited`](/docs/cli/remove#files-youve-edited).
 
-| Command   | Question                                 | Option                                         |
-| --------- | ---------------------------------------- | ---------------------------------------------- |
-| `init`    | Which stylesheet is your app's main one? | `--stylesheet <path>`                          |
-| `init`    | Which package holds your shared UI?      | `--ui-package <name>`                          |
-| `add`     | Which components do you want to add?     | Name them, or pass `--all`                     |
-| `mcp add` | Which AI coding tool do you use?         | Name it, such as `npx adire-ui mcp add cursor` |
+A command exits with `0` when it works and `1` when it stops, so a failed one fails its step. To fail a build when something is broken, use `doctor`, or `theme check` for every theme your app has. `list` and `diff` exit with `0` whatever they find.
 
-The CLI exits with code `1` when a command fails, when you answer `n`, when an npm install fails and when [`theme check`](/docs/cli/theme#check-your-themes) finds a problem. Otherwise it exits with `0`.
+## Which package manager it uses
 
-## Know when a new version is out
+Some components need npm packages. The CLI adds them with the package manager it finds first:
 
-In a terminal, a command ends with one line when npm has a newer version of the CLI. The CLI asks npm at most once a day, and sends nothing about you or your app. It stays quiet in CI, with `--yes` and when a coding agent runs it.
+1. The one named in `packageManager` in `package.json`.
+2. The one your lock file belongs to.
+3. The one that ran the command, or npm.
 
-Turn the notice off for one command with `--no-update-notice`. To turn it off for good, set `NO_UPDATE_NOTIFIER` in your shell's profile:
+In a monorepo, it looks for each of these in the package it's installing into first, then at the workspace's root.
 
-```bash
-export NO_UPDATE_NOTIFIER=1
-```
+## When a newer CLI is out
+
+The CLI looks for a newer version of itself at most once a day. When there is one, it asks whether to use it, once for each version. If your `package.json` lists `adire-ui`, a yes updates it there. Otherwise it runs the new version and leaves your app alone.
+
+This is only about the CLI. Your components stay as they are until you run [`update`](/docs/cli/update).
+
+It never asks in CI, in a script, when an AI coding tool runs the command, or when you pass `--yes`. To turn the question off everywhere, set `NO_UPDATE_NOTIFIER`.
 
 ## Environment variables
 
-The CLI reads these variables:
+The CLI reads these from your terminal or your CI settings:
 
-| Variable             | What it does                                                                             |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `ADIRE_UI_REGISTRY`  | The registry to read, as a URL or a folder. `--registry` wins over it. It's never saved. |
-| `NO_UPDATE_NOTIFIER` | Any value turns off the notice about a newer version.                                    |
+| Variable             | What it does                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `ADIRE_UI_REGISTRY`  | Reads another copy of the registry, as `--registry` does. `--registry` wins when you set both.                      |
+| `NO_UPDATE_NOTIFIER` | Any value turns off the question about a newer CLI.                                                                 |
+| `CI`                 | Any value turns off that question and `init`'s offer to connect an AI coding tool. Most CI services set it for you. |
 
-## How it picks your package manager
+## Fix a problem
 
-`init`, `add` and `update` install npm packages with your project's package manager, which can be npm, pnpm, Yarn or Bun. The CLI uses the first of these it finds, in your app and then in the workspace root:
+Any command can show these messages:
 
-1. The `packageManager` field in `package.json`.
-2. A lock file.
-3. The package manager that ran the CLI.
-4. npm.
+| Message                                       | What to do                                                                                                                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Adire UI isn't set up here yet`              | Go to the folder that holds `adire-ui.json` and run the command again. If you have no such file, run [`init`](/docs/cli/init). If you have one, [it can't be read](/docs/cli/adire-ui-json#fix-a-problem). |
+| `Several packages here have an adire-ui.json` | Run the command inside the package you mean.                                                                                                                                                               |
+| `Run it again with --yes`                     | There's no terminal to ask in. Check the changes it listed, then add `--yes`.                                                                                                                              |
+| `has no option …`                             | Run the command with `--help` to see the options it takes.                                                                                                                                                 |
+| `Unknown command …`                           | Run `npx adire-ui --help` to see every command.                                                                                                                                                            |
 
-When an install fails, the files are already in place. The CLI prints the install command to run yourself.
+For a message about GitHub or the registry, see [Registry](/docs/cli/registry#fix-a-problem).
 
-## Related
+## Next steps
 
-<Cards>
-  <Card title="Installation" href="/docs/get-started/installation">
-    Set Adire UI up in a new or existing app, step by step.
-  </Card>
-  <Card
-    title="Install and update components"
-    href="/docs/get-started/install-and-update"
-  >
-    Add components, keep your edits and bring them up to date.
-  </Card>
-  <Card title="adire-ui.json" href="/docs/cli/adire-ui-json">
-    The file where the CLI records your app's folders, theme and installed
-    items.
-  </Card>
-  <Card title="Registry" href="/docs/cli/registry">
-    Where the CLI reads Adire UI's components from, and how to point it at
-    another copy.
-  </Card>
-</Cards>
+- [Install Adire UI](/docs/get-started/installation) in a new app or one you already have.
+- [Browse the components](/docs/components) to find the name to give `add`.
+- [Check your setup](/docs/cli/doctor) when something looks wrong.

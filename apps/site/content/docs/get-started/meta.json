@@ -2,6 +2,7 @@
   "title": "Get started",
   "pages": [
     "installation",
+    "how-it-works",
     "start-new",
     "add-existing",
     "monorepo",

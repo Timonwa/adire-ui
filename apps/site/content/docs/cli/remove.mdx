@@ -1,90 +1,71 @@
 ---
 title: "remove"
-description: "Uninstall components from your app, keeping the files other items still use and naming your files that still import them."
+description: "Delete Adire UI components from your app with `npx adire-ui remove`. It warns you about files you've edited or still import."
 ---
 
-`remove` deletes an installed item's files and takes it out of [adire-ui.json](/docs/cli/adire-ui-json).
+`remove` deletes a component's files and takes it out of `adire-ui.json`. It tells you first if you've edited a file, or if your code still imports it.
 
-## Usage
-
-Run `remove` in your app's folder with the items to uninstall. [`list`](/docs/cli/list) shows the ones you have:
+In your app's folder, name the components to remove:
 
 ```bash
-npx adire-ui remove <items...> [options]
+npx adire-ui remove data-table
 ```
 
-`remove` lists the files, then asks `Delete these files?` before it deletes anything.
+It lists the files it will delete, then asks `Delete these files?` Press <kbd>Enter</kbd> to accept.
 
-## What it leaves for you
+## What it leaves in your app
 
-- **Your imports:** when your code still imports a file it's about to delete, `remove` lists the files that do under `Still imported, so remove these imports too`. Your app doesn't build until you remove those imports.
-- **Items the component needed:** the helpers and components installed with it stay, as items of their own. Remove them by name when nothing uses them.
-- **npm packages:** other code in your app may use them. Uninstall them with your package manager.
+`remove` deletes only what belongs to the components you name. These stay:
+
+- **The imports in your code.** Under `Still imported, so remove these imports too:`, `remove` names each file that imports what it's deleting. It goes ahead if you accept, so fix those files before you build your app.
+- **The components and helpers it came with.** Removing Button leaves Link and Spinner, because you may use them yourself. Remove them by name.
+- **Files that another component uses.**
+- **npm packages.** Other code may need them. To take one out, use your package manager, such as `npm uninstall @floating-ui/dom`.
 
 ## What it won't remove
 
-- **An item another one uses:** `remove` stops and names the items that use it. Remove those first, or name them in the same command.
-- **Adire UI's setup:** every component reads the stylesheets and your themes. The dark mode script stays while your layout uses it.
+- **A component that another one is built from.** The message names the ones that use it. Remove them first, or all in one command, such as `npx adire-ui remove icon-button button`.
+- **Adire UI's setup:** its stylesheets, its themes, and the dark mode script while your layout uses it. Every component depends on these.
+
+To delete a theme you don't use, [switch to another one](/docs/cli/theme) if it's the active theme, then delete its file. If it's one of Adire UI's themes, also delete its `theme-<name>` entry from [`adire-ui.json`](/docs/cli/adire-ui-json), or `update` puts the file back.
 
 ## Files you've edited
 
-`remove` marks a file you've edited with `(edited by you)`, and its question defaults to no: press <kbd>Enter</kbd> to keep everything, or answer `y` to delete.
+The list marks a file you've changed with `(edited by you)`. The question then becomes `Delete them anyway?`, and <kbd>Enter</kbd> means no. Type `y` to delete them.
 
-With `--yes`, there's no question to answer. `remove` stops before deleting anything when a file has your edits, unless you also pass `--delete-edited`.
-
-## Options
-
-| Option                  | What it does                                                                |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `-y`, `--yes`           | Deletes the files without asking. Stops when one has your edits.            |
-| `--delete-edited`       | With `--yes`, deletes the files you've edited too.                          |
-| `--dry-run`             | Shows the files and deletes nothing.                                        |
-| `--registry <location>` | Reads from another copy of the [registry](/docs/cli/registry) for this run. |
-
-## Examples
-
-### Remove a component
-
-Name the item:
-
-```bash
-npx adire-ui remove badge
-```
-
-### Remove a component with the items that use it
-
-Name them together. Here Button goes with AlertDialog, the only installed item that uses it:
-
-```bash
-npx adire-ui remove button alert-dialog
-```
-
-### Remove components in a script
-
-`--yes` skips the question, and `--delete-edited` includes the files you've edited:
+With `--yes`, `remove` stops instead and deletes nothing. To delete your edited files too, add `--delete-edited`:
 
 ```bash
 npx adire-ui remove data-table --yes --delete-edited
 ```
 
-## Errors and fixes
+## Options
 
-| Message                                                                                                      | Fix                                                                       |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `<name> isn't installed.`                                                                                    | Check the name with [`list`](/docs/cli/list).                             |
-| `<name> is still used by <items>. Remove them first, or together.`                                           | Name those items in the same command.                                     |
-| `<name> can't be removed: it's part of Adire UI's setup.`                                                    | Leave it installed. To change your theme, run [`theme`](/docs/cli/theme). |
-| `Nothing was deleted, because some of these files have your edits. To delete them too, add --delete-edited.` | Copy anything you want to keep, then add `--delete-edited`.               |
+| Option                  | What it does                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `-y`, `--yes`           | Deletes the files without asking, unless you've edited one.                                                   |
+| `--delete-edited`       | With `--yes`, deletes the files you've edited too.                                                            |
+| `--dry-run`             | Lists the files it would delete, and deletes none.                                                            |
+| `--registry <location>` | Checks what each component needs against [another copy of the registry](/docs/cli/registry#use-another-copy). |
+| `--no-update-notice`    | Skips the question about a newer version of the CLI.                                                          |
+| `-h`, `--help`          | Shows the command's help.                                                                                     |
 
-[Registry](/docs/cli/registry#errors-and-fixes) covers the messages about reaching the registry.
+## Fix a problem
 
-## Related
+These messages are about the components you named:
 
-<Cards>
-  <Card title="add" href="/docs/cli/add">
-    Install components, with everything they need.
-  </Card>
-  <Card title="list" href="/docs/cli/list">
-    See every item you have installed.
-  </Card>
-</Cards>
+| Message                                                             | What to do                                                                                                             |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `… isn't installed.`                                                | Check the name against [`list`](/docs/cli/list).                                                                       |
+| `… is still used by …`                                              | Remove the components it names first, or in the same command.                                                          |
+| `… can't be removed: it's part of Adire UI's setup.`                | Every component needs it, so leave it.                                                                                 |
+| `theme-mode-script can't be removed`                                | Your layout sets dark mode with it. Take it out of the files the message names first, if you no longer want dark mode. |
+| `Already deleted: …`                                                | You deleted the files yourself. Accept, and `remove` takes the component out of `adire-ui.json`.                       |
+| `Nothing was deleted, because some of these files have your edits.` | Add `--delete-edited`, or run it without `--yes` to choose.                                                            |
+
+[CLI commands](/docs/cli#fix-a-problem) covers the messages any command can show, and [Registry](/docs/cli/registry#fix-a-problem) those about GitHub or the registry.
+
+## Next steps
+
+- [See what's left](/docs/cli/list) in your app.
+- [Add a component](/docs/cli/add) in its place.

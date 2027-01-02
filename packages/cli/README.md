@@ -51,7 +51,7 @@ Each command's page has its options, examples, and errors:
 | [`adire-ui list`](https://www.adire-ui.com/docs/cli/list)                                        | Shows what's installed, and what has an update                                         |
 | [`adire-ui diff [items...]`](https://www.adire-ui.com/docs/cli/diff)                             | Shows how your files differ from Adire UI's                                            |
 | [`adire-ui theme [name]`](https://www.adire-ui.com/docs/cli/theme)                               | Lists the themes, installs one, or writes your own from a preset                       |
-| [`adire-ui theme check [themes...]`](https://www.adire-ui.com/docs/cli/theme#check-your-themes)  | Checks your themes' variables and color contrast                                       |
+| [`adire-ui theme check [themes...]`](https://www.adire-ui.com/docs/cli/theme-check)              | Checks your themes' variables and color contrast                                       |
 | [`adire-ui theme tokens [theme]`](https://www.adire-ui.com/docs/cli/theme#write-figma-variables) | Writes a theme as Figma variables, one file per mode                                   |
 | `adire-ui doctor`                                                                                | Checks the setup, and says how to fix what's wrong                                     |
 | [`adire-ui mcp`](https://www.adire-ui.com/docs/cli/mcp)                                          | Runs the MCP server, which finds, adds, and updates components for your AI coding tool |

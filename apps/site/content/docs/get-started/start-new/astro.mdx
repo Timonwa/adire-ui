@@ -1,120 +1,211 @@
 ---
-title: "Start a new Astro site with Adire UI"
+title: "Start an Astro site with Adire UI"
 sidebarTitle: "Astro"
-description: "Create an Astro site with React and Tailwind CSS, set Adire UI up with `init`, then add a button and a light and dark toggle."
+description: "Create an Astro site, let `init` add React, Tailwind CSS, and Adire UI, and put your first component on a page."
 ---
 
-Go from an empty folder to an Astro site with an Adire UI button and a light and dark toggle. Astro turns React components into plain HTML, and runs in the browser only the ones you ask it to. You need Node.js 22 or later.
+You'll create an Astro site, set up Adire UI in it, and show a button on the home page. If you already have a site, [add Adire UI to it](/docs/get-started/add-existing/astro) instead.
+
+## Before you start
+
+You need the latest release of [Node.js](https://nodejs.org) 22 or later, and a terminal open in the folder where you keep your projects. A new Astro site has no React or Tailwind CSS, and `init` adds both.
+
+## Set up the site
 
 <Steps>
+
 <Step>
 
 ### Create the site
 
-Start from Astro's basics template:
+This command creates an Astro site with one page in a new folder, `my-site`, and installs its packages:
 
 ```bash
-npm create astro@latest my-app -- --template basics --install --yes
+npm create astro@latest my-site -- --template minimal --yes
 ```
 
-Move into its folder, then add React and Tailwind CSS:
+To use another package manager, create the site with that one, and Adire UI uses it too. With pnpm, run `pnpm create astro my-site --template minimal --yes`.
+
+Then go into the site's folder:
 
 ```bash
-cd my-app
-npx astro add react tailwind --yes
+cd my-site
 ```
 
 </Step>
+
 <Step>
 
-### Set Adire UI up
+### Set up Adire UI
 
-Run [`init`](/docs/cli/init). It shows every file it will create or change, then asks `Make these changes? [Y/n]`. Press <kbd>Enter</kbd>:
+Run `init` in the site's folder:
 
 ```bash
 npx adire-ui init
 ```
 
-It writes Adire UI's stylesheets and the default theme to `src/styles/adire-ui/`, and adds the `@/*` import alias to `tsconfig.json`. In `src/layouts/Layout.astro`, it imports your stylesheet and renders [ThemeModeScript](/docs/theme-modes/theme-mode-script), which sets light or dark mode before the page paints. Every page that uses the layout gets both.
+It lists the files it will create and change, then asks `Make these changes?` Press <kbd>Enter</kbd> to accept. It may also ask whether to connect an AI coding tool. Your site works the same either way, so answer `n` if you're not sure.
+
+`init` makes these changes:
+
+- **React and Tailwind CSS** are installed, and `astro.config.mjs` uses both.
+- **`tsconfig.json`** gets React's settings and the `@/*` import alias for `src/`.
+- **`src/styles/global.css`** is your main stylesheet. It imports Tailwind CSS, then Adire UI's stylesheets and your theme from `src/styles/adire-ui/`.
+- **`src/pages/index.astro`** imports that stylesheet and renders `ThemeModeScript` in `<head>`. The script becomes part of the page's HTML, so it sets light or dark mode before the page shows.
+- **`adire-ui.json`** records your setup. Commit it with your code, because `add`, `update`, and the other commands read it.
+
+It ends with a reminder that other pages need the stylesheet and the script too. The next step gives them one place.
 
 </Step>
+
 <Step>
 
-### Add components
+### Put the setup in a layout
 
-Add a button and a light and dark toggle:
+Every page needs the stylesheet and the mode script. Create a layout that holds them once:
+
+```astro title="src/layouts/Layout.astro"
+---
+import { ThemeModeScript } from "@/ui/base/theme-mode-script";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <ThemeModeScript />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+```
+
+</Step>
+
+<Step>
+
+### Add a button
+
+`init` adds no components apart from the dark mode script, so your site holds only what you choose. Add `Button`:
 
 ```bash
-npx adire-ui add button theme-mode-toggle
+npx adire-ui add button
 ```
 
-[`add`](/docs/cli/add) also installs what they need, including the providers the next step uses. The files go in `src/ui/` and `src/lib/`, and they're yours to edit.
+Press <kbd>Enter</kbd> to accept the changes. The button is now a file in your site, `src/ui/base/button.tsx`, beside the files it needs.
 
 </Step>
+
 <Step>
 
-### Put the toggle in an island
+### Show the button on a page
 
-Astro renders each component you mark with a `client:` directive as its own React root, called an _island_. A provider outside an island can't reach inside it, so the toggle and `ThemeModeProvider` go in one component:
-
-```tsx title="src/components/ModeControls.tsx"
-import { ThemeModeProvider } from "@/ui/base/theme-mode-provider";
-import { ThemeModeToggle } from "@/ui/composites/theme-mode-toggle";
-
-export function ModeControls() {
-  return (
-    <ThemeModeProvider>
-      <ThemeModeToggle />
-    </ThemeModeProvider>
-  );
-}
-```
-
-Do the same for any component whose state another one controls, such as an AlertDialog and the button that opens it.
-
-</Step>
-<Step>
-
-### Use the components
-
-Replace the template's home page. `client:load` runs the toggle in the browser. The button needs no directive, because a link works as plain HTML:
+Replace everything in `src/pages/index.astro` with a page that uses the layout and the button:
 
 ```astro title="src/pages/index.astro"
 ---
-import { Button } from "@/ui/base/button";
-import { ModeControls } from "../components/ModeControls";
 import Layout from "../layouts/Layout.astro";
+import { Button } from "@/ui/base/button";
 ---
 
-<Layout>
-  <main class="flex flex-col items-start gap-4 p-8">
-    <ModeControls client:load />
-    <Button href="/patterns">See the patterns</Button>
+<Layout title="Dyed by Adeola">
+  <main class="space-y-4 p-8">
+    <h1>Dyed by Adeola</h1>
+    <p>Indigo cloth from Abeokuta, made by hand.</p>
+    <Button>See the patterns</Button>
   </main>
 </Layout>
 ```
 
-`/patterns` stands for a page of your own, so change `href` to one you have.
-
-To show an Adire UI [Image](/docs/base/image) without a `client:` directive, set `shimmer={false}`: its loading shimmer needs JavaScript to stop. [Use your image component](/docs/guides/images#in-astro) shows it with a resized file.
+Use the layout for every page you add.
 
 </Step>
+
 <Step>
 
-### Run the site
+### Start the site
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the address it prints. Choose **Dark** in the toggle and the page turns dark. Reload, and it opens dark with no flash of light.
+Open [localhost:4321](http://localhost:4321). You see a heading, a line of text, and a filled button in your theme's color. Switch your computer to dark mode and reload the page, and it turns dark too.
 
 </Step>
+
 </Steps>
+
+## Make a component respond to the reader
+
+Astro sends a component's HTML to the browser without its JavaScript. That's enough for the button on this page, and for anything else that only shows or links to something.
+
+A component that reacts to the reader, such as a menu or a dialog, needs its JavaScript too. Put it in a `.tsx` file of your own, with any state and click handlers it needs:
+
+```tsx title="src/components/SavePattern.tsx"
+import { useState } from "react";
+import { Button } from "@/ui/base/button";
+
+export function SavePattern() {
+  const [isSaved, setIsSaved] = useState(false);
+
+  return (
+    <Button onClick={() => setIsSaved(true)}>
+      {isSaved ? "Pattern saved" : "Save the pattern"}
+    </Button>
+  );
+}
+```
+
+Then render it in a page with a [client directive](https://docs.astro.build/en/reference/directives-reference/#client-directives), which tells Astro to load its JavaScript:
+
+```astro
+<SavePattern client:load />
+```
+
+Keep parts that work together in one `.tsx` file, such as a provider and the components inside it. Astro runs each component with a client directive on its own, so they can't share React context.
+
+## Check your setup
+
+In a second terminal, in the site's folder, run `doctor`:
+
+```bash
+npx adire-ui doctor
+```
+
+It prints `No problems found in Adire UI's setup.` If it finds a problem, it says how to fix it.
+
+To check that the site is ready to deploy, build it:
+
+```bash
+npm run build
+```
+
+## Fix a problem
+
+- **`Adire UI needs React, and this project doesn't use it yet.`** You ran `init` outside the site. Run `cd my-site`, then run `init` again.
+- **`installing its npm packages failed`** The files are in place, but the packages aren't. Check your internet connection, then run the install command the message shows.
+- **A page has no styles, or ignores the mode a reader chose.** It doesn't use the layout. Wrap it in `<Layout>`, as in [Show the button on a page](#show-the-button-on-a-page).
+- **A component shows, but clicking it does nothing.** It has no client directive. See [Make a component respond to the reader](#make-a-component-respond-to-the-reader).
+
+For anything else, run `npx adire-ui doctor` and [look up its message](/docs/cli/doctor#fix-a-problem).
 
 ## Next steps
 
-- [Add your first component](/docs/get-started/first-component): choose a component, use it and change how it looks.
-- [Themes](/docs/theming/themes): switch to another theme, or start from your own colors.
-- [Set up modes](/docs/theme-modes): follow the reader's system or keep their choice, and support high contrast.
-- [init](/docs/cli/init): every option it takes and every message it can stop with.
+- [Use your own fonts](/docs/theming/fonts#in-astro). Until you do, the page uses the system font.
+- [Let the reader choose light or dark mode](/docs/theme-modes), with a toggle that saves the choice.
+- [Make your own theme](/docs/theming/make-your-own) with your colors, corners, and spacing.
+- [Show images through Astro](/docs/guides/images#in-astro), so it makes them the right size.
+- [Browse the components](/docs/components), then add the ones you need.
